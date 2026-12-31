@@ -166,6 +166,10 @@ vi.mock("../discovery/workspace", () => ({
 	resolveSharedHubOwnerContext,
 }));
 
+vi.mock("@hopline/shared/storage", () => ({
+	resolveLegacyClineDir: () => "/tmp/cline-data",
+}));
+
 vi.mock("../discovery", () => ({
 	clearHubDiscovery,
 	compareHubBuilds,
@@ -760,6 +764,43 @@ describe("ensureDetachedHubServer", () => {
 			"A compatible Hopline Hub is already running at ws://127.0.0.1:25463/hub, but its discovery record is missing or unreadable and no usable auth token is available.",
 		);
 		expect(spawn).not.toHaveBeenCalled();
+	});
+
+	it("adopts a healthy hub via the pre-rename ~/.cline discovery record", async () => {
+		// The hub was started by a Cline build, so its discovery record
+		// lives under ~/.cline/data; the renamed build has no record of
+		// its own. ensure must adopt the hub with the legacy record's
+		// token (and repair the owner's record) instead of failing.
+		readHubDiscovery
+			.mockResolvedValueOnce(undefined) // owner record missing
+			.mockResolvedValueOnce({
+				url: "ws://127.0.0.1:25463/hub",
+				authToken: "legacy-cline-token",
+				pid: 4242,
+			}); // legacy ~/.cline record
+		probeHubServer.mockResolvedValue({
+			url: "ws://127.0.0.1:25463/hub",
+			protocolVersion: "v1",
+			buildId: "current-build",
+			host: "127.0.0.1",
+			port: 25463,
+		});
+		verifyHubConnection.mockResolvedValue(true);
+
+		const { ensureDetachedHubServer } = await import(".");
+		await expect(ensureDetachedHubServer("/workspace")).resolves.toEqual({
+			url: "ws://127.0.0.1:25463/hub",
+			authToken: "legacy-cline-token",
+		});
+		expect(spawn).not.toHaveBeenCalled();
+		expect(writeHubDiscovery).toHaveBeenCalledWith(
+			"/tmp/hub-discovery.json",
+			expect.objectContaining({
+				url: "ws://127.0.0.1:25463/hub",
+				authToken: "legacy-cline-token",
+				pid: 4242,
+			}),
+		);
 	});
 
 	it("repairs discovery and attaches when a live hub can be authenticated", async () => {

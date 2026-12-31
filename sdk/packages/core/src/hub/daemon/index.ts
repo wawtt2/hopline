@@ -17,6 +17,7 @@ import {
 	withHubLauncherIdentity,
 	withResolvedHoplineBuildEnv,
 } from "@hopline/shared";
+import { resolveLegacyClineDir } from "@hopline/shared/storage";
 import {
 	queryHubSessionActivity,
 	rememberRecoverableLocalHubUrl,
@@ -199,6 +200,35 @@ function withMatchingDiscoveryRetirementMetadata(
 		authToken: probe.authToken ?? discovered.authToken,
 		pid: probe.pid ?? discovered.pid,
 	};
+}
+
+/**
+ * Discovery record written by a pre-rename (~/.cline) build. Such a
+ * build can still own the expected hub port, but its record lives
+ * under the legacy data dir, so a renamed build sees a healthy hub
+ * with no usable token. Reading it lets `ensure` adopt that hub and
+ * repair its own record instead of failing with "no usable auth
+ * token". Returns undefined when the legacy path is the owner's own
+ * path or the record is missing/unreadable.
+ */
+async function readLegacyClineHubDiscovery(
+	ownerDiscoveryPath: string,
+): Promise<HubServerDiscoveryRecord | undefined> {
+	const legacyPath = join(
+		resolveLegacyClineDir(),
+		"data",
+		"locks",
+		"hub",
+		"production.json",
+	);
+	if (legacyPath === ownerDiscoveryPath) {
+		return undefined;
+	}
+	try {
+		return await readHubDiscovery(legacyPath);
+	} catch {
+		return undefined;
+	}
 }
 
 async function safeProbeHubServer(
@@ -671,21 +701,16 @@ async function ensureDetachedHubServerLocked(
 			// Live hub is healthy but discovery is missing/unreadable (or auth
 			// token was empty). Prefer attaching via any known auth token rather
 			// than spawning a second daemon that dies with EADDRINUSE.
-			const candidateTokens = [
-				expected.authToken,
-				discovered?.authToken,
-				superseded?.authToken,
-			].filter(
-				(token): token is string =>
-					typeof token === "string" && token.trim().length > 0,
-			);
-			for (const token of candidateTokens) {
+			const attachWithVerifiedToken = async (
+				token: string,
+				pidFallback?: number,
+			): Promise<DetachedHubResolution | undefined> => {
 				if (
 					!(await verifyHubConnection(expected.url, {
 						authToken: token,
 					}))
 				) {
-					continue;
+					return undefined;
 				}
 				const repaired: HubServerDiscoveryRecord = {
 					hubId: expected.hubId ?? `repaired-${expected.port}`,
@@ -699,7 +724,11 @@ async function ensureDetachedHubServerLocked(
 					host: expected.host,
 					port: expected.port,
 					url: expected.url,
-					pid: expected.pid ?? discovered?.pid ?? superseded?.pid,
+					pid:
+						expected.pid ??
+						discovered?.pid ??
+						superseded?.pid ??
+						pidFallback,
 					startedAt: expected.startedAt ?? new Date().toISOString(),
 					updatedAt: new Date().toISOString(),
 				};
@@ -714,6 +743,35 @@ async function ensureDetachedHubServerLocked(
 					url: expected.url,
 					authToken: token,
 				});
+			};
+			const candidateTokens = [
+				expected.authToken,
+				discovered?.authToken,
+				superseded?.authToken,
+			].filter(
+				(token): token is string =>
+					typeof token === "string" && token.trim().length > 0,
+			);
+			for (const token of candidateTokens) {
+				const attached = await attachWithVerifiedToken(token);
+				if (attached) {
+					return attached;
+				}
+			}
+			// Last resort before failing: a hub started by a pre-rename
+			// (~/.cline) build owns the expected port, but its discovery
+			// record lives under the legacy data dir. Adopt it with that
+			// record's token (which repairs the owner's record above)
+			// instead of leaving the user with a dead desktop on upgrade.
+			const legacy = await readLegacyClineHubDiscovery(owner.discoveryPath);
+			if (legacy?.url === expected.url && legacy.authToken) {
+				const attached = await attachWithVerifiedToken(
+					legacy.authToken,
+					legacy.pid,
+				);
+				if (attached) {
+					return attached;
+				}
 			}
 			const upgradeHint = retiredUnusableDiscovery
 				? " This can happen immediately after upgrading from a build that wrote an empty hub auth token; run 'hopline doctor fix' to stop the old daemon and repair local hub discovery."
@@ -739,6 +797,19 @@ async function ensureDetachedHubServerLocked(
 				if (await verifyHubConnection(expected.url, { authToken: token })) {
 					return rememberIfManaged({ url: expected.url, authToken: token });
 				}
+			}
+			const legacy = await readLegacyClineHubDiscovery(owner.discoveryPath);
+			if (
+				legacy?.url === expected.url &&
+				legacy.authToken &&
+				(await verifyHubConnection(expected.url, {
+					authToken: legacy.authToken,
+				}))
+			) {
+				return rememberIfManaged({
+					url: expected.url,
+					authToken: legacy.authToken,
+				});
 			}
 			if (endpointOverrides.allowPortFallback !== true && endpoint.port !== 0) {
 				throw new Error(

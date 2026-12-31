@@ -30,6 +30,7 @@ export {
 	resolveClineDir,
 	resolveHoplineDataDir,
 	resolveHoplineDir,
+	resolveLegacyClineDir,
 	resolveConfiguredPluginModulePaths,
 	resolveConnectorDataDir,
 	resolveConnectorLogPath,

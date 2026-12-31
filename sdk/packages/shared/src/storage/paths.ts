@@ -185,6 +185,16 @@ export function migrateLegacyClineDirIfNeeded(): void {
 	}
 }
 
+/**
+ * The pre-rename home directory (`~/.cline`). Read-only fallback for
+ * artifacts written before the Hopline rename (e.g. a hub discovery
+ * record left by a still-running Cline-build daemon); new state is
+ * never written here.
+ */
+export function resolveLegacyClineDir(): string {
+	return join(HOME_DIR, ".cline");
+}
+
 export function resolveHoplineDir(): string {
 	if (HOPLINE_DIR) {
 		return HOPLINE_DIR;
