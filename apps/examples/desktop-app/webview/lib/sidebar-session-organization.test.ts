@@ -51,14 +51,14 @@ describe("sidebar session organization", () => {
 	});
 
 	it("uses the repository directory instead of the full workspace path", () => {
-		expect(workspaceDisplayName("/Users/saoud/code/cline/")).toBe("cline");
-		expect(workspaceDisplayName("C:\\Users\\saoud\\code\\cline\\")).toBe(
-			"cline",
+		expect(workspaceDisplayName("/Users/saoud/code/hopline/")).toBe("hopline");
+		expect(workspaceDisplayName("C:\\Users\\saoud\\code\\hopline\\")).toBe(
+			"hopline",
 		);
 	});
 
 	it("puts pure chat sessions in a Sessions group below every project", () => {
-		const chatPath = "/home/host/.cline/data/workspaces/chat";
+		const chatPath = "/home/host/.hopline/data/workspaces/chat";
 		const groups = groupThreadsByProject([
 			// Chat is newest here; it must still sink below real projects.
 			thread("chat-1", chatPath),

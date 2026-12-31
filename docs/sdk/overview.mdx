@@ -1,29 +1,29 @@
 ---
-title: "Cline SDK"
+title: "Hopline SDK"
 sidebarTitle: "Overview"
-description: "TypeScript packages for embedding Cline's agent runtime in your own applications."
+description: "TypeScript packages for embedding Hopline's agent runtime in your own applications."
 ---
 
-The Cline SDK is an open source framework for building agentic applications, and is the same harness used in the Cline IDE extensions and CLI. It uses a plugin architecture that makes it easy to customize and comes with all the features you expect from agents like checkpoints, web fetch, MCPs, cron jobs, subagents, and more.
+The Hopline SDK is an open source framework for building agentic applications, and is the same harness used in the Hopline IDE extensions and CLI. It uses a plugin architecture that makes it easy to customize and comes with all the features you expect from agents like checkpoints, web fetch, MCPs, cron jobs, subagents, and more.
 
-Use the Cline SDK to run agents from CI/CD pipelines, create automations for end-to-end workflows, or embed agents directly inside your products.
+Use the Hopline SDK to run agents from CI/CD pipelines, create automations for end-to-end workflows, or embed agents directly inside your products.
 
 ## Install
 
 ```bash
-npm install @cline/sdk
+npm install @hopline/sdk
 ```
 
-`@cline/sdk` exports all SDK packages: `@cline/core` for the full agent harness, `@cline/agents` for the stateless agent loop, `@cline/llms` for control over the model gateway, and `@cline/shared` for common utilities.
+`@hopline/sdk` exports all SDK packages: `@hopline/core` for the full agent harness, `@hopline/agents` for the stateless agent loop, `@hopline/llms` for control over the model gateway, and `@hopline/shared` for common utilities.
 
 Requires Node.js 22 or later.
 
 ## SDK Skill
 
-If you use a coding agent (Claude Code, Codex, Cline, etc.), install the [Cline SDK skill](https://github.com/cline/sdk-skill) to give your agent context on the SDK's APIs and best practices to help you build with the Cline SDK.
+If you use a coding agent (Claude Code, Codex, Hopline, etc.), install the [Hopline SDK skill](https://github.com/hopline/sdk-skill) to give your agent context on the SDK's APIs and best practices to help you build with the Hopline SDK.
 
 ```bash
-npx skills add cline/sdk-skill
+npx skills add hopline/sdk-skill
 ```
 
 Prompt it to scaffold agents, create custom tools, wire up plugins, configure providers, and more.
@@ -31,7 +31,7 @@ Prompt it to scaffold agents, create custom tools, wire up plugins, configure pr
 ## Your First Agent
 
 ```typescript
-import { Agent } from "@cline/sdk"
+import { Agent } from "@hopline/sdk"
 
 const agent = new Agent({
   providerId: "anthropic",
@@ -50,18 +50,18 @@ const result = await agent.run("Explain what an SDK is in two sentences.")
 ```
 
 <Note>
-  Here is a complete [quickstart example](https://github.com/cline/cline/tree/main/apps/examples/quickstart). Clone it and run `bun dev` to try it.
+  Here is a complete [quickstart example](https://github.com/wawtt2/hopline/tree/main/apps/examples/quickstart). Clone it and run `bun dev` to try it.
 </Note>
 
 ## Packages
 
 | Package | Purpose |
 |---------|---------|
-| `@cline/sdk` | Public SDK surface (re-exports `@cline/core`) |
-| `@cline/core` | Node runtime for sessions, built-in tools, persistence, hub support, automation |
-| `@cline/agents` | Browser-compatible stateless agent execution loop |
-| `@cline/llms` | Provider gateway and model catalogs |
-| `@cline/shared` | Types, schemas, tool helpers, hooks, storage helpers |
+| `@hopline/sdk` | Public SDK surface (re-exports `@hopline/core`) |
+| `@hopline/core` | Node runtime for sessions, built-in tools, persistence, hub support, automation |
+| `@hopline/agents` | Browser-compatible stateless agent execution loop |
+| `@hopline/llms` | Provider gateway and model catalogs |
+| `@hopline/shared` | Types, schemas, tool helpers, hooks, storage helpers |
 
 
 
@@ -74,7 +74,7 @@ See [Packages](/sdk/architecture/overview) for package boundaries and exports.
     Browse complete, runnable SDK examples.
   </Card>
   <Card title="Plugins" icon="diagram-project" href="/sdk/plugins">
-    Extend Cline's functionality.
+    Extend Hopline's functionality.
   </Card>
   <Card title="Tools" icon="wrench" href="/sdk/tools">
     Add actions the model can call.

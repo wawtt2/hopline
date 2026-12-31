@@ -1,4 +1,4 @@
-import type { AgentMessage, AgentModelEvent } from "@cline/shared";
+import type { AgentMessage, AgentModelEvent } from "@hopline/shared";
 import { describe, expect, it, vi } from "vitest";
 import { createGateway } from "./gateway";
 
@@ -55,7 +55,7 @@ describe("OpenRouter image transport", () => {
 		const gateway = createGateway({
 			providerConfigs: [
 				{
-					providerId: "cline",
+					providerId: "hopline",
 					apiKey: "test",
 					fetch: fetchMock as typeof fetch,
 					models: [
@@ -75,7 +75,7 @@ describe("OpenRouter image transport", () => {
 
 		const events = await collect(
 			await gateway.stream({
-				providerId: "cline",
+				providerId: "hopline",
 				modelId: "google/gemini-image-test",
 				messages,
 			}),
@@ -141,7 +141,7 @@ describe("OpenRouter image transport", () => {
 		const gateway = createGateway({
 			providerConfigs: [
 				{
-					providerId: "cline",
+					providerId: "hopline",
 					apiKey: "test",
 					fetch: fetchMock as typeof fetch,
 					models: [
@@ -160,7 +160,7 @@ describe("OpenRouter image transport", () => {
 
 		const events = await collect(
 			await gateway.stream({
-				providerId: "cline",
+				providerId: "hopline",
 				modelId,
 				messages,
 			}),

@@ -1,13 +1,13 @@
 import {
 	captureExtensionActivated,
-	createClineTelemetryServiceConfig,
+	createHoplineTelemetryServiceConfig,
 	createConfiguredTelemetryHandle,
 	type ITelemetryService,
 	identifyAccount,
 	ProviderSettingsManager,
 	setSdkLogger,
-} from "@cline/core";
-import type { UserContext } from "@cline/shared";
+} from "@hopline/core";
+import type { UserContext } from "@hopline/shared";
 import {
 	DESKTOP_TELEMETRY_METADATA,
 	resolveDesktopTelemetryUser,
@@ -31,7 +31,7 @@ export function createDesktopObservability(): DesktopObservability {
 	setSdkLogger(logger);
 
 	const telemetryHandle = createConfiguredTelemetryHandle({
-		...createClineTelemetryServiceConfig({
+		...createHoplineTelemetryServiceConfig({
 			metadata: DESKTOP_TELEMETRY_METADATA,
 		}),
 		logger,

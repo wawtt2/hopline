@@ -1,8 +1,8 @@
 {
-	"name": "cline-agent-squad-plugin",
+	"name": "hopline-agent-squad-plugin",
 	"version": "0.1.0",
 	"private": true,
-	"description": "Background Subagents Plugin for Cline",
+	"description": "Background Subagents Plugin for Hopline",
 	"type": "module",
 	"scripts": {
 		"typecheck": "tsc --noEmit",
@@ -25,10 +25,10 @@
 		]
 	},
 	"peerDependencies": {
-		"@cline/core": "*"
+		"@hopline/core": "*"
 	},
 	"peerDependenciesMeta": {
-		"@cline/core": {
+		"@hopline/core": {
 			"optional": true
 		}
 	},

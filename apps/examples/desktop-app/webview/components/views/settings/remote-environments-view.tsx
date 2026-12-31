@@ -634,7 +634,7 @@ export function RemoteEnvironmentsContent() {
 									value={selectedRuntime.test}
 								/>
 								<StatusBadge
-									label={te("settingsProviders.remote.statusClineSetup")}
+									label={te("settingsProviders.remote.statusHoplineSetup")}
 									value={selectedRuntime.bootstrap}
 								/>
 							</div>

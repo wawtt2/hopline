@@ -2,7 +2,7 @@
 //
 // The SDK-backed Controller. It provides the same interface as the classic
 // Controller but delegates session lifecycle (initTask, askResponse,
-// cancelTask, …) to the Cline SDK (@cline/core) and bridges SDK events to
+// cancelTask, …) to the Hopline SDK (@hopline/core) and bridges SDK events to
 // the webview's gRPC streams.
 import * as fs from "node:fs/promises"
 import * as path from "node:path"
@@ -21,23 +21,23 @@ import {
 	type SessionHistoryRecord,
 	setTelemetryOptOutGlobally,
 	type UserInstructionConfigService,
-} from "@cline/core"
-import { loadCloudModels } from "@cline/core/cloud"
-import { formatDisplayUserInput, type RemoteConfig, type RemoteConfigBundle } from "@cline/shared"
-import { isWorkspaceTrusted, trustWorkspace } from "@cline/shared/storage"
+} from "@hopline/core"
+import { loadCloudModels } from "@hopline/core/cloud"
+import { formatDisplayUserInput, type RemoteConfig, type RemoteConfigBundle } from "@hopline/shared"
+import { isWorkspaceTrusted, trustWorkspace } from "@hopline/shared/storage"
 import type { ApiConfiguration } from "@shared/api"
 import type { ChatContent } from "@shared/ChatContent"
-import { CLINE_ACCOUNT_AUTH_ERROR_MESSAGE } from "@shared/ClineAccount"
+import { HOPLINE_ACCOUNT_AUTH_ERROR_MESSAGE } from "@shared/HoplineAccount"
 import { CLOUD_CREATION_UNCONFIRMED_ERROR_CODE, CLOUD_SESSION_MODE, isCloudSessionId } from "@shared/cloud/cloud-sessions"
 import { mentionRegexGlobal } from "@shared/context-mentions"
-import type { ClineApiReqInfo, ClineMessage, ExtensionState } from "@shared/ExtensionMessage"
+import type { HoplineApiReqInfo, HoplineMessage, ExtensionState } from "@shared/ExtensionMessage"
 import type { HistoryItem } from "@shared/HistoryItem"
-import { DeleteAllTaskHistoryCount, type GetTaskHistoryRequest, TaskHistoryArray, TaskResponse } from "@shared/proto/cline/task"
+import { DeleteAllTaskHistoryCount, type GetTaskHistoryRequest, TaskHistoryArray, TaskResponse } from "@shared/proto/hopline/task"
 import type { Settings } from "@shared/storage/state-keys"
 import type { Mode } from "@shared/storage/types"
 import type { TelemetrySetting } from "@shared/TelemetrySetting"
-import type { ClineCheckpointRestore } from "@shared/WebviewMessage"
-import { ClineEnv } from "@/config"
+import type { HoplineCheckpointRestore } from "@shared/WebviewMessage"
+import { HoplineEnv } from "@/config"
 import { HookDiscoveryCache } from "@/core/hooks/HookDiscoveryCache"
 import { parseMentions } from "@/core/mentions"
 import { ensureMcpServersDirectoryExists, getWindowWorkspaceRoots } from "@/core/storage/disk"
@@ -51,22 +51,22 @@ import { OcaAuthService } from "@/services/auth/oca/OcaAuthService"
 import { UrlContentFetcher } from "@/services/browser/UrlContentFetcher"
 import { CloudSessionsService } from "@/services/cloud/CloudSessionsService"
 import { isCloudSessionsFeatureAvailable, isCloudSessionsFeatureEnabled } from "@/services/cloud/cloudSessionsFeature"
-import { ClineError } from "@/services/error/ClineError"
+import { HoplineError } from "@/services/error/HoplineError"
 import { McpHub } from "@/services/mcp/McpHub"
 import { telemetryService } from "@/services/telemetry"
-import type { ClineExtensionContext } from "@/shared/cline"
+import type { HoplineExtensionContext } from "@/shared/hopline"
 import { toLegacyApiProvider } from "@/shared/model-catalog/provider-helpers"
 import { fetch } from "@/shared/net"
 import { ShowMessageRequest, ShowMessageType } from "@/shared/proto/host/window"
 import { Logger } from "@/shared/services/Logger"
 import { resolveDataDirFromEnv } from "@/shared/storage/storage-context"
-import { isClineManagedProvider } from "@/shared/utils/cline"
+import { isHoplineManagedProvider } from "@/shared/utils/hopline"
 import { arePathsEqual, getDesktopDir } from "@/utils/path"
-import { ClineAccountService } from "./account-service"
+import { HoplineAccountService } from "./account-service"
 import { AuthService, LogoutReason } from "./auth-service"
 import { BUILTIN_SLASH_COMMANDS } from "./builtin-slash-commands"
-import { assertClineProviderAvailable } from "./cline-provider-gate"
-import { buildStartSessionInput, createHistoryItemFromSession } from "./cline-session-factory"
+import { assertHoplineProviderAvailable } from "./hopline-provider-gate"
+import { buildStartSessionInput, createHistoryItemFromSession } from "./hopline-session-factory"
 import { MessageTranslatorState, reshapeErrorForWebview } from "./message-translator"
 import { createProviderCatalog } from "./model-catalog/catalog"
 import type { Disposable, ProviderCatalog, ProviderConfigChange, ProviderConfigStore } from "./model-catalog/contracts"
@@ -137,8 +137,8 @@ function metadataNumber(metadata: SessionHistoryRecord["metadata"] | undefined, 
 	return typeof value === "number" && Number.isFinite(value) ? value : undefined
 }
 
-function usesClineAccountAuth(providerId: string): boolean {
-	return getProviderAuthStorageId(providerId) === "cline"
+function usesHoplineAccountAuth(providerId: string): boolean {
+	return getProviderAuthStorageId(providerId) === "hopline"
 }
 
 function metadataBoolean(metadata: SessionHistoryRecord["metadata"] | undefined, key: string): boolean | undefined {
@@ -178,7 +178,7 @@ function historyItemToTaskResponse(item: HistoryItem): TaskResponse {
 /**
  * A task start that failed before it had a session, kept so the footer's
  * Retry (or a prompt typed into the composer) can run it again: a local start
- * refused with "Sign in to Cline", or a cloud start whose sandbox never came
+ * refused with "Sign in to Hopline", or a cloud start whose sandbox never came
  * up. `task` is the task view that shows the error.
  */
 interface StartRetry {
@@ -247,7 +247,7 @@ export class Controller {
 	task?: TaskProxy
 
 	mcpHub: McpHub
-	accountService: ClineAccountService
+	accountService: HoplineAccountService
 	authService: AuthService
 	ocaAuthService: OcaAuthService
 	readonly stateManager: StateManager
@@ -287,7 +287,7 @@ export class Controller {
 	})
 
 	// Watches user-instruction files (workflows/skills/rules), including those
-	// materialized by remote config under `.cline/remote-config/`. Used to expand
+	// materialized by remote config under `.hopline/remote-config/`. Used to expand
 	// `/workflow` and `/skill` slash commands into their instruction bodies before
 	// the prompt reaches the model — the same mechanism the CLI uses in
 	// `buildUserInputMessage`. The agent loop never auto-expands commands, so this
@@ -319,7 +319,7 @@ export class Controller {
 		return this.remoteConfigRevision
 	}
 
-	constructor(readonly context: ClineExtensionContext) {
+	constructor(readonly context: HoplineExtensionContext) {
 		// StateManager must be initialized before creating the Controller
 		this.stateManager = StateManager.get()
 		syncTelemetrySettingFromSharedGlobalSettings(this.stateManager)
@@ -334,10 +334,10 @@ export class Controller {
 			this.handleProviderConfigChange(event)
 		})
 
-		// IMPORTANT: Use ~/.cline/data/settings/ for the settings directory,
+		// IMPORTANT: Use ~/.hopline/data/settings/ for the settings directory,
 		// NOT ensureSettingsDirectoryExists() which returns the VSCode extension
 		// storage path (HostProvider.globalStorageFsPath/settings/). The MCP
-		// settings file lives at ~/.cline/data/settings/cline_mcp_settings.json
+		// settings file lives at ~/.hopline/data/settings/hopline_mcp_settings.json
 		// (shared across VSCode, CLI, and JetBrains clients).
 		this.mcpHub = new McpHub(
 			() => ensureMcpServersDirectoryExists(),
@@ -353,14 +353,14 @@ export class Controller {
 		// Initialize SDK-backed auth and account services.
 		this.authService = AuthService.getInstance(this, this.sdkTelemetry.telemetry)
 		this.ocaAuthService = OcaAuthService.initialize(this)
-		this.accountService = ClineAccountService.getInstance()
+		this.accountService = HoplineAccountService.getInstance()
 
 		// Initialize message translator state. The mode getter styles the inferred turn-final
 		// completion row (plan → yellow plan box, act → green completion box).
 		this.messageTranslatorState = new MessageTranslatorState(
 			undefined,
 			// Provider backing the active turn — error reshaping branches on it
-			// (BYOK credential guidance vs the cline sign-in card). Prefer the
+			// (BYOK credential guidance vs the hopline sign-in card). Prefer the
 			// active session's start metadata over the current settings
 			// selection: a provider/mode switch made while a turn is in flight
 			// changes the settings selection immediately, but the failing turn
@@ -371,7 +371,7 @@ export class Controller {
 			() => this.getDisplayedTaskMode(),
 			() => this.lastKnownWorkspaceRoot,
 			// Model backing the active turn — lets error reshaping recognize
-			// retired cline-free/ models (the error payload itself never names one).
+			// retired hopline-free/ models (the error payload itself never names one).
 			// The task shim is preferred over session-start metadata: a mid-task
 			// model-only switch updates the running session's model in place
 			// (updateActiveSessionModel) and refreshes the shim, but never touches
@@ -478,13 +478,13 @@ export class Controller {
 				this.turnStateTracker.set("error")
 				const errorMessage = error instanceof Error ? error.message : String(error)
 				const providerId = this.getSessionProviderId(sessionId) ?? this.getActiveProviderId()
-				const isClineAuthError =
-					isClineManagedProvider(providerId) &&
-					(errorMessage.includes(CLINE_ACCOUNT_AUTH_ERROR_MESSAGE) ||
+				const isHoplineAuthError =
+					isHoplineManagedProvider(providerId) &&
+					(errorMessage.includes(HOPLINE_ACCOUNT_AUTH_ERROR_MESSAGE) ||
 						errorMessage.toLowerCase().includes("missing api key") ||
 						errorMessage.toLowerCase().includes("unauthorized"))
 
-				if (isClineAuthError) {
+				if (isHoplineAuthError) {
 					this.captureProviderFailure({
 						sessionId,
 						error,
@@ -492,8 +492,8 @@ export class Controller {
 						errorType: PROVIDER_FAILURE_ERROR_TYPE.AUTH,
 						failurePhase: PROVIDER_FAILURE_PHASE.PREFLIGHT,
 					})
-					this.emitClineAuthError()
-				} else if (isClineManagedProvider(providerId) && this.isClineBalanceError(errorMessage)) {
+					this.emitHoplineAuthError()
+				} else if (isHoplineManagedProvider(providerId) && this.isHoplineBalanceError(errorMessage)) {
 					this.captureProviderFailure({
 						sessionId,
 						error,
@@ -501,7 +501,7 @@ export class Controller {
 						errorType: PROVIDER_FAILURE_ERROR_TYPE.BALANCE,
 						failurePhase: PROVIDER_FAILURE_PHASE.PREFLIGHT,
 					})
-					this.emitClineBalanceError(errorMessage)
+					this.emitHoplineBalanceError(errorMessage)
 				} else {
 					this.captureProviderFailure({
 						sessionId,
@@ -554,7 +554,7 @@ export class Controller {
 			loadInitialMessages: async (sdkHost, sessionId) =>
 				(await this.sessionHistory.loadInitialMessages(sdkHost, sessionId)) ?? [],
 			buildStartSessionInput,
-			emitClineAuthError: () => this.emitClineAuthErrorWithTelemetry(),
+			emitHoplineAuthError: () => this.emitHoplineAuthErrorWithTelemetry(),
 			resetMessageTranslator: () => this.resetMessageTranslatorAndFence(),
 			postStateToWebview: () => this.postStateToWebview(),
 			getTurnPhase: () => this.turnStateTracker.currentPhase,
@@ -620,8 +620,8 @@ export class Controller {
 			loadInitialMessages: (sessionHost, taskId) => this.sessionHistory.loadInitialMessages(sessionHost, taskId),
 			buildStartSessionInput,
 			resolveContextMentions: (text) => this.resolveContextMentions(text),
-			isClineManagedProviderActive: () => this.isClineManagedProviderActive(),
-			emitClineAuthError: () => this.emitClineAuthErrorWithTelemetry(),
+			isHoplineManagedProviderActive: () => this.isHoplineManagedProviderActive(),
+			emitHoplineAuthError: () => this.emitHoplineAuthErrorWithTelemetry(),
 			resetMessageTranslator: () => this.resetMessageTranslatorAndFence(),
 			postStateToWebview: () => this.postStateToWebview(),
 			onResumeFailed: () => {
@@ -679,8 +679,8 @@ export class Controller {
 			createTempSessionHost: () => this.createRemoteConfigAwareSessionHost(),
 			loadInitialMessages: (reader, taskId) => this.sessionHistory.loadInitialMessages(reader, taskId),
 			resolveContextMentions: (text) => this.resolveContextMentions(text),
-			isClineManagedProviderActive: () => this.isClineManagedProviderActive(),
-			emitClineAuthError: (task) => this.emitClineAuthErrorWithTelemetry(task),
+			isHoplineManagedProviderActive: () => this.isHoplineManagedProviderActive(),
+			emitHoplineAuthError: (task) => this.emitHoplineAuthErrorWithTelemetry(task),
 			onStartBlocked: (task, input) => {
 				// Only the start that still owns the view may settle its phase.
 				if (this.task !== task) {
@@ -746,7 +746,7 @@ export class Controller {
 			pendingStartsDir: path.join(resolveDataDirFromEnv(), "cloud-pending-starts"),
 			getAccountScope,
 			loadCloudModels: () =>
-				loadCloudModels(ClineEnv.config().apiBaseUrl, {
+				loadCloudModels(HoplineEnv.config().apiBaseUrl, {
 					isOrganizationSession: !!this.authService.getActiveOrganizationId(),
 					fetchImpl: fetch,
 				}),
@@ -965,7 +965,7 @@ export class Controller {
 			if (this.stateManager.getGlobalStateKey("lastManagedOrganizationId")) {
 				// This install last ran under organization policy, but the current
 				// identity could not be resolved (refresh failed and no org was
-				// restored). The Cline backend that serves the policy is being shut
+				// restored). The Hopline backend that serves the policy is being shut
 				// down, so fail open: blocking here would lock managed installs out
 				// of every provider for good.
 				Logger.warn("[SdkController] Organization policy could not be verified; starting without it")
@@ -1023,7 +1023,7 @@ export class Controller {
 			return false
 		}
 		// Remote config may have materialized new workflows/skills/rules under
-		// `.cline/remote-config/`. Refresh the watcher so slash-command expansion
+		// `.hopline/remote-config/`. Refresh the watcher so slash-command expansion
 		// sees them without waiting on filesystem events.
 		await this.refreshUserInstructionWatchers()
 		return refreshed
@@ -1089,8 +1089,8 @@ export class Controller {
 	/**
 	 * Lazily create (or rebuild on workspace-root change) the user-instruction
 	 * watcher. Pointed at the workspace root so it discovers both local config
-	 * (`.clinerules/workflows`, `.cline/workflows`, …) and remote-config files
-	 * materialized under `<root>/.cline/remote-config/{workflows,skills,rules}`.
+	 * (`.hoplinerules/workflows`, `.hopline/workflows`, …) and remote-config files
+	 * materialized under `<root>/.hopline/remote-config/{workflows,skills,rules}`.
 	 *
 	 * `workspaceRoot` is resolved by the caller so the memoization check below runs
 	 * synchronously on entry — there is no `await` before the assignment, so
@@ -1139,7 +1139,7 @@ export class Controller {
 	 *
 	 * "Enabled" means what the SDK means by it: the rule file has no
 	 * `disabled: true` frontmatter. The Rules panel's on/off toggles are stored
-	 * in extension state that the SDK does not read (CLINE-3120), so a rule
+	 * in extension state that the SDK does not read (HOPLINE-3120), so a rule
 	 * switched off there is still sent here — exactly as it is still sent to
 	 * chat. Fixing that in one place fixes both.
 	 */
@@ -1279,7 +1279,7 @@ export class Controller {
 
 	/**
 	 * Directory used when no workspace folder is open: the SDK's shared chat
-	 * workspace (`~/.cline/data/workspaces/chat`, seeded with an AGENTS.md
+	 * workspace (`~/.hopline/data/workspaces/chat`, seeded with an AGENTS.md
 	 * etiquette file), matching how the desktop app and CLI host sessions
 	 * started without a project. Desktop is only a last resort when the chat
 	 * workspace cannot be created. Memoized so repeated no-workspace calls
@@ -1315,7 +1315,7 @@ export class Controller {
 	// ---- Session event subscription ----
 
 	/**
-	 * Subscribe to session events translated to ClineMessages.
+	 * Subscribe to session events translated to HoplineMessages.
 	 * Returns an unsubscribe function.
 	 */
 	onSessionEvent(listener: SessionEventListener): () => void {
@@ -1365,10 +1365,10 @@ export class Controller {
 	}
 
 	/**
-	 * Check if the active API provider uses Cline account auth for the current mode.
+	 * Check if the active API provider uses Hopline account auth for the current mode.
 	 */
-	private isClineManagedProviderActive(): boolean {
-		return isClineManagedProvider(this.getActiveProviderId())
+	private isHoplineManagedProviderActive(): boolean {
+		return isHoplineManagedProvider(this.getActiveProviderId())
 	}
 
 	private captureProviderFailure(event: ProviderFailureTelemetry): void {
@@ -1385,15 +1385,15 @@ export class Controller {
 
 		const provider = event.providerId ?? this.getSessionProviderId(event.sessionId) ?? "unknown"
 		const model = event.modelId ?? this.getSessionModelId(event.sessionId) ?? this.getTaskModelId() ?? "unknown"
-		const clineError = ClineError.transform(event.error, model, provider)
+		const hoplineError = HoplineError.transform(event.error, model, provider)
 
 		telemetryService.captureProviderApiError({
 			ulid,
 			model,
 			provider,
-			errorMessage: clineError.message || String(event.error),
-			errorStatus: clineError.status,
-			requestId: clineError.requestId,
+			errorMessage: hoplineError.message || String(event.error),
+			errorStatus: hoplineError.status,
+			requestId: hoplineError.requestId,
 			errorType: event.errorType,
 			failurePhase: event.failurePhase,
 			// Every event here is a failure the user actually saw: transient
@@ -1405,11 +1405,11 @@ export class Controller {
 		})
 	}
 
-	private emitClineAuthErrorWithTelemetry(task?: string, sessionId?: string): void {
-		this.emitClineAuthError(task)
+	private emitHoplineAuthErrorWithTelemetry(task?: string, sessionId?: string): void {
+		this.emitHoplineAuthError(task)
 		this.captureProviderFailure({
 			sessionId: sessionId ?? this.task?.taskId,
-			error: CLINE_ACCOUNT_AUTH_ERROR_MESSAGE,
+			error: HOPLINE_ACCOUNT_AUTH_ERROR_MESSAGE,
 			providerId: this.getActiveProviderId(),
 			errorType: PROVIDER_FAILURE_ERROR_TYPE.AUTH,
 			failurePhase: PROVIDER_FAILURE_PHASE.PREFLIGHT,
@@ -1428,16 +1428,16 @@ export class Controller {
 	}
 
 	/**
-	 * Emit a proper auth error for the 'cline' provider when the user is not
+	 * Emit a proper auth error for the 'hopline' provider when the user is not
 	 * logged in. The message sequence drives ErrorRow to render the
-	 * "Sign in to Cline" button.
+	 * "Sign in to Hopline" button.
 	 *
 	 * Message sequence:
 	 *   1. say:'task'           – the user's message text
 	 *   2. say:'api_req_started' – opens the API request row
-	 *   3. ask:'api_req_failed'  – ClineError JSON → ErrorRow renders auth UI
+	 *   3. ask:'api_req_failed'  – HoplineError JSON → ErrorRow renders auth UI
 	 */
-	private emitClineAuthError(task?: string): void {
+	private emitHoplineAuthError(task?: string): void {
 		const ts = Date.now()
 		const hasConversation = this.task !== undefined
 		if (!this.task) {
@@ -1449,15 +1449,15 @@ export class Controller {
 		}
 		this.pendingStartRetry = task === undefined ? undefined : { task: this.task, prompt: task, hasConversation }
 
-		const clineError = new ClineError(
-			{ message: CLINE_ACCOUNT_AUTH_ERROR_MESSAGE, status: 401 },
+		const hoplineError = new HoplineError(
+			{ message: HOPLINE_ACCOUNT_AUTH_ERROR_MESSAGE, status: 401 },
 			undefined, // modelId
-			"cline",
+			"hopline",
 		)
-		const serializedError = clineError.serialize()
+		const serializedError = hoplineError.serialize()
 
 		const failedAskTs = ts + 2
-		const messages: ClineMessage[] = [
+		const messages: HoplineMessage[] = [
 			{
 				ts,
 				type: "say",
@@ -1471,7 +1471,7 @@ export class Controller {
 				say: "api_req_started",
 				text: JSON.stringify({
 					streamingFailedMessage: serializedError,
-				} satisfies ClineApiReqInfo),
+				} satisfies HoplineApiReqInfo),
 				partial: false,
 			},
 			{
@@ -1498,9 +1498,9 @@ export class Controller {
 
 	/**
 	 * Check if an error message indicates an insufficient credits / balance error
-	 * by reshaping it into ClineError format and inspecting the result.
+	 * by reshaping it into HoplineError format and inspecting the result.
 	 */
-	private isClineBalanceError(errorMessage: string): boolean {
+	private isHoplineBalanceError(errorMessage: string): boolean {
 		try {
 			const shaped = JSON.parse(reshapeErrorForWebview({ message: errorMessage }))
 			return shaped.code === "insufficient_credits"
@@ -1510,33 +1510,33 @@ export class Controller {
 	}
 
 	/**
-	 * Emit a balance error for the 'cline' provider when the user has insufficient
-	 * credits. Produces the same message sequence as emitClineAuthError so the
+	 * Emit a balance error for the 'hopline' provider when the user has insufficient
+	 * credits. Produces the same message sequence as emitHoplineAuthError so the
 	 * webview renders the "Buy Credits" button via CreditLimitError.
 	 *
 	 * Message sequence:
-	 *   1. say:'api_req_started' – streamingFailedMessage holds the ClineError JSON
-	 *   2. ask:'api_req_failed'  – ClineError JSON → ErrorRow renders balance UI
+	 *   1. say:'api_req_started' – streamingFailedMessage holds the HoplineError JSON
+	 *   2. ask:'api_req_failed'  – HoplineError JSON → ErrorRow renders balance UI
 	 */
-	private emitClineBalanceError(rawErrorMessage: string): void {
+	private emitHoplineBalanceError(rawErrorMessage: string): void {
 		const ts = Date.now()
 
 		// reshapeErrorForWebview extracts structured fields from the SDK error
 		// message (which may be plain text or embedded JSON) and produces the
-		// ClineError-serialized JSON that the webview's ErrorRow expects.
+		// HoplineError-serialized JSON that the webview's ErrorRow expects.
 		const serializedError = reshapeErrorForWebview({
 			message: rawErrorMessage,
 		})
 
 		const failedAskTs = ts + 1
-		const messages: ClineMessage[] = [
+		const messages: HoplineMessage[] = [
 			{
 				ts,
 				type: "say",
 				say: "api_req_started",
 				text: JSON.stringify({
 					streamingFailedMessage: serializedError,
-				} satisfies ClineApiReqInfo),
+				} satisfies HoplineApiReqInfo),
 				partial: false,
 			},
 			{
@@ -1772,9 +1772,9 @@ export class Controller {
 			// not change.
 			const provisioning = this.cloud.getCurrentTaskInfo()?.status === "provisioning"
 			const anchorTs = this.turnStateTracker.get().anchorTs
-			const anchor = this.task.messageStateHandler.getClineMessages().find((message) => message.ts === anchorTs)
+			const anchor = this.task.messageStateHandler.getHoplineMessages().find((message) => message.ts === anchorTs)
 			const anchoredError =
-				anchor?.type === "ask" && anchor.ask === "api_req_failed" ? ClineError.parse(anchor.text) : undefined
+				anchor?.type === "ask" && anchor.ask === "api_req_failed" ? HoplineError.parse(anchor.text) : undefined
 			const guidance =
 				anchoredError?._error.code === CLOUD_CREATION_UNCONFIRMED_ERROR_CODE ? anchoredError.message : undefined
 			this.messages.appendAndEmit(
@@ -1855,18 +1855,18 @@ export class Controller {
 			throw new Error("Editing an earlier message is not available for cloud tasks yet.")
 		}
 
-		const clineMessages = currentTask.messageStateHandler.getClineMessages()
-		const targetIndex = clineMessages.findIndex((message) => message.ts === input.messageTs)
+		const hoplineMessages = currentTask.messageStateHandler.getHoplineMessages()
+		const targetIndex = hoplineMessages.findIndex((message) => message.ts === input.messageTs)
 		if (targetIndex === -1) {
 			throw new Error("Message to edit was not found")
 		}
-		const targetMessage = clineMessages[targetIndex]
+		const targetMessage = hoplineMessages[targetIndex]
 		if (targetMessage.type !== "say" || (targetMessage.say !== "task" && targetMessage.say !== "user_feedback")) {
 			throw new Error("Only user messages can be edited")
 		}
 
-		const userOrdinal = clineMessages.slice(0, targetIndex + 1).filter(isVisibleCheckpointUserMessage).length
-		const canRestoreWorkspace = getCheckpointRunCountForMessage(clineMessages, targetIndex) !== undefined
+		const userOrdinal = hoplineMessages.slice(0, targetIndex + 1).filter(isVisibleCheckpointUserMessage).length
+		const canRestoreWorkspace = getCheckpointRunCountForMessage(hoplineMessages, targetIndex) !== undefined
 		const sourceSessionId = activeSession?.sessionId ?? currentTask.taskId
 		let sdkMessages: SdkUserMessage[]
 		let tempHost: VscodeSessionHost | undefined
@@ -1888,7 +1888,7 @@ export class Controller {
 			const historyTitle =
 				userOrdinal === 1
 					? editedText
-					: extractSdkUserText(firstUserMessage ?? {}) || clineMessages[0]?.text || editedText
+					: extractSdkUserText(firstUserMessage ?? {}) || hoplineMessages[0]?.text || editedText
 			const fallbackCwd = await this.getWorkspaceRoot()
 			const [sessionRecord, historyItem] = await Promise.all([
 				sessionHost.get(sourceSessionId).catch(() => undefined),
@@ -1908,9 +1908,9 @@ export class Controller {
 				fallbackCwd
 			const mode = this.stateManager.getGlobalSettingsKey("mode") === "plan" ? "plan" : "act"
 			const config = await this.sessionConfigBuilder.build({ cwd, mode, prompt: historyTitle })
-			assertClineProviderAvailable(config.providerId)
-			if (usesClineAccountAuth(config.providerId) && !config.apiKey) {
-				this.emitClineAuthErrorWithTelemetry(editedText)
+			assertHoplineProviderAvailable(config.providerId)
+			if (usesHoplineAccountAuth(config.providerId) && !config.apiKey) {
+				this.emitHoplineAuthErrorWithTelemetry(editedText)
 				return
 			}
 
@@ -1968,7 +1968,7 @@ export class Controller {
 			const newHistoryItem = createHistoryItemFromSession(startResult.sessionId, historyTitle, config.modelId, cwd)
 			await this.taskHistory.updateTaskHistoryItem(newHistoryItem)
 
-			const visibleMessages = clineMessages.slice(0, targetIndex)
+			const visibleMessages = hoplineMessages.slice(0, targetIndex)
 			if (visibleMessages.length > 0) {
 				task.messageStateHandler.addMessages(visibleMessages)
 			}
@@ -1991,7 +1991,7 @@ export class Controller {
 		}
 	}
 
-	async restoreCheckpoint(input: { checkpointRunCount: number; restoreType: ClineCheckpointRestore }): Promise<void> {
+	async restoreCheckpoint(input: { checkpointRunCount: number; restoreType: HoplineCheckpointRestore }): Promise<void> {
 		// Reads the mode setting and swaps the session outside the rebuild lock;
 		// tracking it makes a concurrent mode toggle wait for the result.
 		await this.sessions.trackSessionStart(() => this.performRestoreCheckpoint(input))
@@ -1999,7 +1999,7 @@ export class Controller {
 
 	private async performRestoreCheckpoint(input: {
 		checkpointRunCount: number
-		restoreType: ClineCheckpointRestore
+		restoreType: HoplineCheckpointRestore
 	}): Promise<void> {
 		const restoreMessages = input.restoreType === "task" || input.restoreType === "taskAndWorkspace"
 		const restoreWorkspace = input.restoreType === "workspace" || input.restoreType === "taskAndWorkspace"
@@ -2015,13 +2015,13 @@ export class Controller {
 		}
 		// Check before cancelling, so a blocked restore leaves the running task alone.
 		if (restoreMessages) {
-			assertClineProviderAvailable(this.getActiveProviderId())
+			assertHoplineProviderAvailable(this.getActiveProviderId())
 		}
 		if (activeSession.isRunning) {
 			await this.cancelTask()
 		}
 
-		const currentMessages = currentTask.messageStateHandler.getClineMessages()
+		const currentMessages = currentTask.messageStateHandler.getHoplineMessages()
 		const target = restoreMessages ? findVisibleCheckpointUserMessageByRun(currentMessages, checkpointRunCount) : undefined
 		if (restoreMessages && !target) {
 			throw new Error(`Could not find user message for checkpoint run ${checkpointRunCount}`)
@@ -2033,8 +2033,8 @@ export class Controller {
 		const restoredText = target?.message.text ?? ""
 		const historyTitle = checkpointRunCount === 1 ? restoredText : firstUserMessage?.text || restoredText
 		const config = restoreMessages ? await this.sessionConfigBuilder.build({ cwd, mode, prompt: historyTitle }) : undefined
-		if (config && usesClineAccountAuth(config.providerId) && !config.apiKey) {
-			this.emitClineAuthErrorWithTelemetry(restoredText)
+		if (config && usesHoplineAccountAuth(config.providerId) && !config.apiKey) {
+			this.emitHoplineAuthErrorWithTelemetry(restoredText)
 			return
 		}
 
@@ -2156,12 +2156,12 @@ export class Controller {
 		if (!currentTask) {
 			return false
 		}
-		const clineMessages = currentTask.messageStateHandler.getClineMessages()
-		const targetIndex = clineMessages.findIndex((message) => message.ts === messageTs)
-		if (targetIndex === -1 || getCheckpointRunCountForMessage(clineMessages, targetIndex) === undefined) {
+		const hoplineMessages = currentTask.messageStateHandler.getHoplineMessages()
+		const targetIndex = hoplineMessages.findIndex((message) => message.ts === messageTs)
+		if (targetIndex === -1 || getCheckpointRunCountForMessage(hoplineMessages, targetIndex) === undefined) {
 			return false
 		}
-		const userOrdinal = clineMessages.slice(0, targetIndex + 1).filter(isVisibleCheckpointUserMessage).length
+		const userOrdinal = hoplineMessages.slice(0, targetIndex + 1).filter(isVisibleCheckpointUserMessage).length
 		const sessionId = activeSession?.sessionId ?? currentTask.taskId
 		let tempHost: VscodeSessionHost | undefined
 		try {
@@ -2245,7 +2245,7 @@ export class Controller {
 	 * this.task = undefined and may trigger async operations (session stop/dispose)
 	 * that race with the new task proxy creation. If any of those async operations
 	 * trigger postStateToWebview() while this.task is undefined, the webview
-	 * receives a state with no currentTaskItem/clineMessages and flashes back
+	 * receives a state with no currentTaskItem/hoplineMessages and flashes back
 	 * to the welcome screen (S6-6/S6-23 fix).
 	 *
 	 * Instead, we:
@@ -2291,7 +2291,7 @@ export class Controller {
 		// Capture before deauth nulls the auth info, so the per-org config cache
 		// (which can hold enterprise secrets) is actually deleted on sign-out.
 		const organizationId = this.authService.getActiveOrganizationId() ?? undefined
-		await this.taskControl.cancelClineTaskOnSignOut(isClineManagedProvider(sessionProviderId))
+		await this.taskControl.cancelHoplineTaskOnSignOut(isHoplineManagedProvider(sessionProviderId))
 		if (this.task && this.cloud.isCloudSessionId(this.task.taskId)) {
 			await this.clearTask()
 		}
@@ -2468,7 +2468,7 @@ export class Controller {
 
 		if (offset === 0 && !favoritesOnly && this.task?.taskId && !tasks.some((task) => task.id === this.task?.taskId)) {
 			const taskMessage = this.task.messageStateHandler
-				.getClineMessages()
+				.getHoplineMessages()
 				.find((message) => message.type === "say" && message.say === "task" && message.text)
 			const matchesSearch = !searchQuery || taskMessage?.text?.toLowerCase().includes(searchQuery.toLowerCase())
 			const currentCloudTask = this.cloud.getCurrentTaskInfo()
@@ -2503,8 +2503,8 @@ export class Controller {
 		return this.cloud.resolveStatuses(sessionIds)
 	}
 
-	refreshClinePassSubscription(): Promise<void> {
-		return this.cloud.refreshClinePassSubscription()
+	refreshHoplinePassSubscription(): Promise<void> {
+		return this.cloud.refreshHoplinePassSubscription()
 	}
 
 	invalidateTaskHistoryCache(): void {
@@ -2694,7 +2694,7 @@ export class Controller {
 			// asserts that taskHistory reflects newTask before the model turn completes.
 			if (snapshotTask?.taskId && !mergedTaskHistoryById.has(snapshotTask.taskId)) {
 				const taskMessage = snapshotTask.messageStateHandler
-					.getClineMessages()
+					.getHoplineMessages()
 					.find((message) => message.type === "say" && message.say === "task" && message.text)
 				if (taskMessage?.text) {
 					const currentCloudTask = this.cloud.getCurrentTaskInfo()
@@ -2773,7 +2773,7 @@ export class Controller {
 				currentCloudTask,
 				cloudModelId: isCloudSessionsFeatureEnabled() || currentCloudTask ? this.cloud.getCloudModelId() : undefined,
 				nextCloudModelId: isCloudSessionsFeatureEnabled() || currentCloudTask ? this.cloud.nextCloudModelId() : undefined,
-				clinePassSubscribed: isCloudSessionsFeatureEnabled() ? this.cloud.clinePassSubscribed() : undefined,
+				hoplinePassSubscribed: isCloudSessionsFeatureEnabled() ? this.cloud.hoplinePassSubscribed() : undefined,
 				stateVersion: minter.nextSeq(),
 				epoch: minter.epoch,
 			}

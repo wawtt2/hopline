@@ -39,7 +39,7 @@ describe("loadCloudModels", () => {
 			fetchImpl: fetcher as unknown as typeof fetch,
 		});
 		expect(models).toEqual([
-			{ id: "recommended", name: "recommended", catalogId: "cline-cloud" },
+			{ id: "recommended", name: "recommended", catalogId: "hopline-cloud" },
 			{ id: "local-model", name: "Local model", catalogId: "cline" },
 		]);
 	});

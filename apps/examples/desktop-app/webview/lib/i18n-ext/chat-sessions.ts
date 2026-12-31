@@ -46,7 +46,7 @@ export const en: Record<string, string> = {
 	"chatSessions.bubble.expandAttachment": "Expand attachment {index}",
 	"chatSessions.bubble.attachment": "Attachment {index}",
 	"chatSessions.bubble.openSettings": "Open settings",
-	"chatSessions.bubble.signInToCline": "Sign in to Cline",
+	"chatSessions.bubble.signInToHopline": "Sign in to Hopline",
 	"chatSessions.bubble.openApiProviders": "Open API providers",
 	"chatSessions.bubble.copied": "Copied",
 	"chatSessions.bubble.copyMessage": "Copy message",
@@ -70,7 +70,7 @@ export const en: Record<string, string> = {
 	"chatSessions.activity.thinking": "Thinking...",
 	"chatSessions.activity.compacting": "Compacting context...",
 	"chatSessions.activity.autoCompacting": "Auto-compacting context...",
-	"chatSessions.activity.reconnecting": "Reconnecting to Cline Hub...",
+	"chatSessions.activity.reconnecting": "Reconnecting to Hopline Hub...",
 	"chatSessions.activity.importedHistorySummary":
 		"Summarizing the imported {tool} history...",
 	// Context window usage ring
@@ -343,12 +343,12 @@ export const en: Record<string, string> = {
 	// Welcome setup notice / imported session notice
 	"chatSessions.setup.title": "Connect a model to start building",
 	"chatSessions.setup.description":
-		"Sign in with Cline or add an API key — it takes under a minute.",
+		"Sign in with Hopline or add an API key — it takes under a minute.",
 	"chatSessions.setup.connectModel": "Connect a model",
 	"chatSessions.setup.modelSettings": "Model settings",
 	"chatSessions.imported.title": "Imported from {label}",
 	"chatSessions.imported.description":
-		"The earlier turns were recorded by {label}, whose tools and workflow differ from Cline's. When you continue, the model works from a summary of them rather than the original tool calls, so results may not be as reliable as in a session started with Cline.",
+		"The earlier turns were recorded by {label}, whose tools and workflow differ from Hopline's. When you continue, the model works from a summary of them rather than the original tool calls, so results may not be as reliable as in a session started with Hopline.",
 	// Transcript outline
 	"chatSessions.outline.aria": "Transcript outline",
 	"chatSessions.outline.imageAttachment": "Image attachment",
@@ -399,7 +399,7 @@ export const zhCN: Record<string, string> = {
 	"chatSessions.bubble.expandAttachment": "展开附件 {index}",
 	"chatSessions.bubble.attachment": "附件 {index}",
 	"chatSessions.bubble.openSettings": "打开设置",
-	"chatSessions.bubble.signInToCline": "登录 Cline",
+	"chatSessions.bubble.signInToHopline": "登录 Hopline",
 	"chatSessions.bubble.openApiProviders": "打开 API 提供商",
 	"chatSessions.bubble.copied": "已复制",
 	"chatSessions.bubble.copyMessage": "复制消息",
@@ -421,7 +421,7 @@ export const zhCN: Record<string, string> = {
 	"chatSessions.activity.thinking": "思考中...",
 	"chatSessions.activity.compacting": "正在压缩上下文...",
 	"chatSessions.activity.autoCompacting": "正在自动压缩上下文...",
-	"chatSessions.activity.reconnecting": "正在重新连接到 Cline Hub...",
+	"chatSessions.activity.reconnecting": "正在重新连接到 Hopline Hub...",
 	"chatSessions.activity.importedHistorySummary": "正在总结导入的 {tool} 历史记录...",
 	"chatSessions.contextWindow.title": "上下文窗口",
 	"chatSessions.contextWindow.trigger":
@@ -658,11 +658,11 @@ export const zhCN: Record<string, string> = {
 	"chatSessions.wc.waitingBrowser": "正在等待浏览器…",
 	"chatSessions.wc.signInCloud": "登录以使用 Cloud",
 	"chatSessions.setup.title": "连接模型以开始构建",
-	"chatSessions.setup.description": "使用 Cline 登录或添加 API 密钥——只需不到一分钟。",
+	"chatSessions.setup.description": "使用 Hopline 登录或添加 API 密钥——只需不到一分钟。",
 	"chatSessions.setup.connectModel": "连接模型",
 	"chatSessions.setup.modelSettings": "模型设置",
 	"chatSessions.imported.title": "来自 {label} 的导入",
-	"chatSessions.imported.description": "此前的对话由 {label} 记录，其工具和工作流程与 Cline 不同。继续时，模型会依据其摘要而非原始工具调用进行工作，因此结果可能不如使用 Cline 开始的会话那样可靠。",
+	"chatSessions.imported.description": "此前的对话由 {label} 记录，其工具和工作流程与 Hopline 不同。继续时，模型会依据其摘要而非原始工具调用进行工作，因此结果可能不如使用 Hopline 开始的会话那样可靠。",
 	"chatSessions.outline.aria": "对话大纲",
 	"chatSessions.outline.imageAttachment": "图片附件",
 	"chatSessions.outline.userMessage": "用户消息",

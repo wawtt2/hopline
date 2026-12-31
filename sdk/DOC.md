@@ -1,8 +1,8 @@
 ## Plugin slash commands
 
-Use `core.pluginCommands` on an existing `ClineCore` (local or hub-backed), or
+Use `core.pluginCommands` on an existing `HoplineCore` (local or hub-backed), or
 `client.pluginCommands` on an existing `HubSessionClient`. Hosts with a
-`NodeHubClient` can use `createHubPluginCommandsApi(client)` from `@cline/core`.
+`NodeHubClient` can use `createHubPluginCommandsApi(client)` from `@hopline/core`.
 These APIs reuse the runtime and connection; clients do not load plugins or own
 a separate command sandbox. Pass the active `sessionId` so a command runs in
 that session's plugin instance and retains the state and context shared with
@@ -43,15 +43,15 @@ either budget does not trigger another whole-turn retry.
 
 Cached text excludes native image data. Cache admission uses the persisted JSON/string model-preview size for the truncation threshold; YAML size controls only cache capacity. Plain strings stay unchanged; structured cached text is serialized as YAML, preserving multiline payloads as literal blocks without automatic wrapping. Original history and tool events keep their existing format. Recovery uses the existing `read_files` output and per-line limits; disabling that tool does not disable caching or remove recovery notices.
 
-Tools created with `createTool` may set `resultPolicy: "cache-oversized"`. Core enables this for MCP and Composio tools. Original output remains in history and events; synchronous model preparation sends a bounded preview with a `cline://cache/<encoded-session-id>/<result-id>.result.txt` URI for cached oversized responses. Use `read_files` with `start_line`/`end_line` to read omitted content. Shell and filesystem search tools do not support these URIs. The stateless agent runtime does not own a cache.
+Tools created with `createTool` may set `resultPolicy: "cache-oversized"`. Core enables this for MCP and Composio tools. Original output remains in history and events; synchronous model preparation sends a bounded preview with a `hopline://cache/<encoded-session-id>/<result-id>.result.txt` URI for cached oversized responses. Use `read_files` with `start_line`/`end_line` to read omitted content. Shell and filesystem search tools do not support these URIs. The stateless agent runtime does not own a cache.
 
 Entries expire after five further model iterations without a cache read, across follow-up turns. Explicit reads refresh expiry; model requests do not. A 16 MiB UTF-8 text limit per session evicts least recently read entries; individually larger results have no recovery URI. Shutdown, history reset, and restore clear the cache, and resume does not regenerate entries. Missing reads instruct the agent to refetch with an appropriate read/query tool without repeating side-effecting actions. Evicting cached text does not remove original conversation output or change earlier recovery notices; URI references remain until the cache is cleared. Cache-miss feedback appears only when an agent attempts to read missing content.
 
 ## Shared agent review UI
 
-`@cline/ui` exports presentation-only components for showing a session's changed
+`@hopline/ui` exports presentation-only components for showing a session's changed
 files and pull-request status. Configure Tailwind v4 and a token entry point before
-importing `@cline/ui/components.css`, following the
+importing `@hopline/ui/components.css`, following the
 [complete styling setup](./packages/ui/ADOPTION.md#option-2-tailwind-mappings-without-base-styles).
 Then import the components from the package root:
 
@@ -60,7 +60,7 @@ import {
   AgentChangedFile,
   AgentChangesPanel,
   AgentPullRequestBar,
-} from "@cline/ui";
+} from "@hopline/ui";
 ```
 
 `AgentChangesPanel` owns the Changes header, count, close action, empty state,
@@ -79,7 +79,7 @@ host presentation.
 
 ## Fork metadata
 
-`createForkSessionMetadata` from `@cline/core` copies metadata, replaces fork ancestry, and removes inherited handoff markers. Callers supply the source ID, timestamp, source, and optional `beforeRunCount`; titles and session creation remain caller-owned.
+`createForkSessionMetadata` from `@hopline/core` copies metadata, replaces fork ancestry, and removes inherited handoff markers. Callers supply the source ID, timestamp, source, and optional `beforeRunCount`; titles and session creation remain caller-owned.
 
 ## Starting a runtime from saved Hub history
 
@@ -91,7 +91,7 @@ Only `unsupported_command` permits falling back to `session.messages` followed b
 
 ## Cloud sessions (experimental)
 
-`summarizeConversation({ messages, config, signal? })` from `@cline/core` returns
+`summarizeConversation({ messages, config, signal? })` from `@hopline/core` returns
 a continuation note without changing session history or compaction state.
 Top-level credentials in `config` override those in `providerConfig`.
 The request retains the prior summary, latest instruction, and its most recent
@@ -100,13 +100,13 @@ requests if the retained context cannot fit. It also rejects
 empty, incomplete, failed, or cancelled output. Claude Code, Codex CLI, OpenCode,
 and Dify are unsupported because they may execute their own tools.
 
-`CloudSessionApi` and `CloudSessionController` are exported from `@cline/core/cloud`.
+`CloudSessionApi` and `CloudSessionController` are exported from `@hopline/core/cloud`.
 The API handles REST requests; the controller handles remote Hub connections,
 session lifecycle, transcript reconciliation, and approvals. Hosts provide API
 URLs and a fresh-token callback; feature gating and account selection stay in the
 host. Importing this subpath does not start a local agent.
 
-`createPublishArtifactsTool({ publish })` from `@cline/core` creates the opt-in
+`createPublishArtifactsTool({ publish })` from `@hopline/core` creates the opt-in
 `publish_artifacts` tool. It validates batches and local file paths, defaults IDs
 to the filename including its extension, and returns ordered per-file IDs or errors.
 Reusing an ID replaces the session's file; use distinct filenames to preserve
@@ -117,7 +117,7 @@ and persistence belong to the publisher; constructing the tool does not register
 it in default local tools. Hosts control tool approval and which local paths may
 be published; the tool itself does not restrict paths to a workspace.
 
-`createUxVerificationReportTool()` from `@cline/core` creates the opt-in
+`createUxVerificationReportTool()` from `@hopline/core` creates the opt-in
 `report_ux_verification` tool. It returns a UX verification report with captions,
 observed passed/failed/blocked results, and screenshot references (`artifactId`,
 `mediaType`). Passed and failed checks require a screenshot; blocked checks may
@@ -145,7 +145,7 @@ report blocked checks. Computer/browser tooling must be available in the child
 environment; this feature does not install it or add tools to the child.
 
 SDK hosts can opt into the same worker separately with
-`createUxVerifierTool(spawnTool)` from `@cline/core`, or use the exported
+`createUxVerifierTool(spawnTool)` from `@hopline/core`, or use the exported
 `UX_VERIFIER_INSTRUCTIONS` with their own existing delegation setup. Cancellation,
 child tools, hooks, telemetry, and lifecycle callbacks remain owned by that
 delegation implementation. Oversized findings use Core's existing result cache;
@@ -153,12 +153,12 @@ the main agent can recover omitted text with `read_files` rather than repeating
 UI actions. The worker is independent of the report schema and renderer.
 
 For cloud sessions, inject `createArtifactPublisher({ request, cloudSessionId })`
-from `@cline/core/cloud`. The host provides authenticated transport and the owning
+from `@hopline/core/cloud`. The host provides authenticated transport and the owning
 session ID. The publisher uploads directly with one signed policy per batch,
 refreshes expired policies, and retries transient failures with the same IDs.
 The service remains responsible for upload authorization and limits.
 
-`createArtifactFetcher({ request, cloudSessionId })` from `@cline/core/cloud`
+`createArtifactFetcher({ request, cloudSessionId })` from `@hopline/core/cloud`
 returns `fetchArtifact({ artifactId, signal? })`, which downloads a streaming
 `Response`. Each fetcher caches up to 128 signed URLs, refreshing 30 seconds before
 expiry or once after a storage HTTP 403. Missing files and file bytes are not cached.
@@ -220,15 +220,15 @@ authorizes recreation of a missing established task.
 
 ### Hub-owned cloud viewers
 
-`HubCloudSessionClient` from `@cline/core/cloud` uses an authenticated,
-registered `NodeHubClient` from `@cline/core/hub`. Reuse the host's existing
+`HubCloudSessionClient` from `@hopline/core/cloud` uses an authenticated,
+registered `NodeHubClient` from `@hopline/core/hub`. Reuse the host's existing
 Hub connection, or create and connect a `NodeHubClient` with the Hub URL,
 auth token, client ID, and workspace root. The cloud client accepts an async
 connection factory and connects lazily; `connect()` explicitly hydrates it.
 
 ```ts
-import { HubCloudSessionClient } from "@cline/core/cloud";
-import type { NodeHubClient } from "@cline/core/hub";
+import { HubCloudSessionClient } from "@hopline/core/cloud";
+import type { NodeHubClient } from "@hopline/core/hub";
 
 async function openCloudSession(hub: NodeHubClient, sessionId: string) {
   const viewer = new HubCloudSessionClient(async () => {
@@ -286,7 +286,7 @@ unreachable without interrupting existing cloud work.
 `loadCloudModels` and `CloudSessionController.listModels()` provide eligible cloud
 models. Handoff requires the selected model; it never substitutes another.
 
-`publishCloudHandoff({ controller, input, assertCurrent })` from `@cline/core/cloud`
+`publishCloudHandoff({ controller, input, assertCurrent })` from `@hopline/core/cloud`
 publishes a confirmed Git snapshot and creates the cloud task with its initial
 message, defaulting to a resumable sandbox. Hosts prevent duplicate confirmation
 and supply `assertCurrent`, which throws if the account changes or the host is
@@ -303,14 +303,14 @@ Callback errors preserve their original type; they do not prove an earlier POST 
 
 ## Voice input models
 
-`getLocalTranscriptionModels(providerId, config?)` from `@cline/core` returns the
+`getLocalTranscriptionModels(providerId, config?)` from `@hopline/core` returns the
 voice models supported by a provider's transcription transport. Use it to build
 voice pickers rather than filtering the bundled chat catalog. Vercel uses its live
 model list and advertised streaming tags; unavailable or malformed responses fail
 discovery rather than restoring stale bundled models. Voice selection saves and
 both batch and streaming execution revalidate through the same service.
 
-`isTranscriptionModel` from `@cline/shared` (also exported for browsers) accepts
+`isTranscriptionModel` from `@hopline/shared` (also exported for browsers) accepts
 exact audio-only input and text-only output modalities. An explicit transcription
 label does not override additional input or output modalities. Multimodal live
 models are classified as `realtime`, which currently has no built-in transport
@@ -325,7 +325,7 @@ ElevenLabs exposes batch `scribe_v2` and live `scribe_v2_realtime` separately.
 
 ## Local model runtimes
 
-`getLocalModelsStatus(runtime?)` from `@cline/core` reports this machine's
+`getLocalModelsStatus(runtime?)` from `@hopline/core` reports this machine's
 hardware, whether Ollama and LM Studio are installed and running, and the
 chosen runtime's downloaded and loaded models. Without a runtime it picks
 whichever is running, then whichever is installed. `LOCAL_RUNTIME_BACKENDS`
@@ -334,14 +334,14 @@ starts a runtime and loads, unloads, deletes, and describes its models.
 callback; `cancelLocalModelPull` stops it. Base URLs and API keys come from
 the `ollama` and `lmstudio` provider settings.
 
-`@cline/shared` (also exported for browsers) holds the pieces a UI needs:
-`LOCAL_MODEL_CATALOG`, the curated models with the context window Cline runs
+`@hopline/shared` (also exported for browsers) holds the pieces a UI needs:
+`LOCAL_MODEL_CATALOG`, the curated models with the context window Hopline runs
 each at, and `evaluateLocalModelFit` / `getRecommendedLocalModel`, which
 check a model's memory needs against the hardware.
 
 ## SSH remote environments
 
-`RemoteEnvironmentService` (exported by `@cline/core` and `@cline/sdk`) owns SSH
+`RemoteEnvironmentService` (exported by `@hopline/core` and `@hopline/sdk`) owns SSH
 profiles, connection testing, helper installation, authenticated loopback tunnels,
 remote commands, status changes, and cleanup. It runs in the client's Node host;
 browser clients expose this API through their host transport. No desktop code is
@@ -352,7 +352,7 @@ fingerprint through a trusted channel and enroll it using your SSH client. Unkno
 or changed keys are rejected before inspection, upload, or execution.
 
 ```ts
-import { ClineCore, RemoteEnvironmentService } from "@cline/core";
+import { HoplineCore, RemoteEnvironmentService } from "@hopline/core";
 
 const environments = new RemoteEnvironmentService({
   helperBinaryDirectory: "/opt/my-client/remote-helpers",
@@ -360,7 +360,7 @@ const environments = new RemoteEnvironmentService({
 });
 const profile = await environments.upsert({ name: "Build host", host: "builder" });
 const connection = await environments.connect(profile.id);
-const core = await ClineCore.create({
+const core = await HoplineCore.create({
   clientName: "my-client",
   backendMode: "remote",
   remote: {
@@ -385,31 +385,31 @@ The service also exposes `list`, `upsert`, `delete`, `test`, `disconnect`, `run`
 Each service instance has a unique remote Hub discovery record, so another
 client connecting to the same host cannot stop its Hub.
 Connect/disconnect/profile mutations are serialized; concurrent connects reuse
-one tunnel. Dispose the `ClineCore` runtime before disconnecting its environment.
+one tunnel. Dispose the `HoplineCore` runtime before disconnecting its environment.
 Do not expose the connection's authentication token to a browser or logs.
 
-Profiles default to `~/.cline/data/settings/remote-environments.json`, written
+Profiles default to `~/.hopline/data/settings/remote-environments.json`, written
 atomically with mode 0600. They contain identity-file paths, never private keys.
 Options include `profilesPath`, `sshPath`, `knownHostsPath`, process timeouts,
 `helperBinaryPath`, and `helperBinaryDirectory`. The corresponding helper/SSH
-configuration variables are `CLINE_REMOTE_HELPER_BINARY`,
-`CLINE_REMOTE_HELPER_DIRECTORY`, `CLINE_SSH_PATH`, and
-`CLINE_SSH_KNOWN_HOSTS_FILE`.
+configuration variables are `HOPLINE_REMOTE_HELPER_BINARY`,
+`HOPLINE_REMOTE_HELPER_DIRECTORY`, `HOPLINE_SSH_PATH`, and
+`HOPLINE_SSH_KNOWN_HOSTS_FILE`.
 
-Remote Hubs are CLI-managed. Clients package the self-contained Cline CLI
+Remote Hubs are CLI-managed. Clients package the self-contained Hopline CLI
 binary (`apps/cli`, compiled with Bun) for each remote OS and architecture; the
-service stages it on the host and runs `cline hub ensure --json --discovery-path
-<path> ...` to start or reuse a loopback Hub, and `cline hub stop
+service stages it on the host and runs `hopline hub ensure --json --discovery-path
+<path> ...` to start or reuse a loopback Hub, and `hopline hub stop
 --discovery-path <path>` to stop it. Use `remoteHelperBinaryFilename({ platform,
-arch })` for the bundled filename (`cline-<target-triple>`). Linux and macOS on
+arch })` for the bundled filename (`hopline-<target-triple>`). Linux and macOS on
 x64/arm64 are supported. The CLI must be built from the same SDK build as the
 client; missing binaries produce an explicit error, without installing a
 runtime from the network. Agent tools and persistence run remotely; the host
 only manages SSH and forwards the authenticated hub connection.
 
 Clients whose own process cannot host the Hub daemon can call
-`setHubDaemonLauncher({ command: "/path/to/cline" })` so detached Hubs they
-start are launched through the Cline CLI.
+`setHubDaemonLauncher({ command: "/path/to/hopline" })` so detached Hubs they
+start are launched through the Hopline CLI.
 The launcher also accepts `args` and child-only `env` overrides. For an Electron
 executable, pass `ELECTRON_RUN_AS_NODE: "1"` in `env`. Required Hub daemon markers
 take precedence over these overrides.
@@ -418,7 +418,7 @@ The hub `/health` endpoint includes `hubId`, the instance identity also returned
 
 ### Hub provider and model management
 
-Use `createHubProvidersApi(client)` from `@cline/core` or `@cline/core/hub`
+Use `createHubProvidersApi(client)` from `@hopline/core` or `@hopline/core/hub`
 with an existing registered `NodeHubClient`. Provider settings belong to the
 machine running that Hub; Desktop uses its local connection even while viewing
 an SSH environment.
@@ -434,14 +434,14 @@ an SSH environment.
 
 The network-free catalog includes saved voice selection and authentication
 metadata. Model discovery uses current provider credentials and omits bundled
-known-model overrides; Cline cloud models are included only when explicitly
+known-model overrides; Hopline cloud models are included only when explicitly
 requested. Recommended models retain the bundled offline fallback.
 
 Settings writes merge nested configuration. Null or empty-string nested values
-remove individual fields. Disabling Cline Pass also removes its shared Cline
+remove individual fields. Disabling Hopline Pass also removes its shared Hopline
 credentials, and disabling a provider clears applicable legacy secrets so they
 cannot restore the removed credentials. `saveSettings` returns
-`clineCredentialsChanged` alongside the saved provider id, enabled state, and
+`hoplineCredentialsChanged` alongside the saved provider id, enabled state, and
 settings path, allowing hosts to update account and cloud views. Provider API
 calls do not automatically resend dispatched requests after a connection loss.
 OAuth login and audio transcription remain separate APIs.
@@ -498,11 +498,11 @@ participates in drain/replacement checks; shutdown aborts it and waits for clean
 
 ### Provider authentication metadata for host UIs
 
-`@cline/shared` (including its browser entry point) exports `ProviderAuthInfo`,
+`@hopline/shared` (including its browser entry point) exports `ProviderAuthInfo`,
 `ProviderLocalCli`, `resolveProviderLocalCli(provider)`, and
 `resolveProviderApiKeyOptional(provider)`. The resolvers accept provider data
 (`metadata.localCliCommand` with optional `docsUrl`, and `metadata.apiKeyOptional`);
-they perform no registry lookup. Hosts resolve providers through `@cline/llms` and
+they perform no registry lookup. Hosts resolve providers through `@hopline/llms` and
 then pass that data to the shared helpers. `listLocalProviders` includes the
 resulting facts in each `ProviderListItem.auth` (`localCli`, and `apiKeyOptional`
 for local inference servers and cloud-credential providers that run without a
@@ -570,7 +570,7 @@ capability overrides continue to take precedence after refreshes.
 
 ## Shared UI session rows
 
-`@cline/ui` exports `AgentSessionRow`, `AgentSessionRowEditor`, and
+`@hopline/ui` exports `AgentSessionRow`, `AgentSessionRowEditor`, and
 `AgentSessionOverview`, together with their public props types. These are
 presentation primitives for session navigation, rename, and metadata content;
 the host retains session data, routing, menus, permissions, formatting, and
@@ -598,7 +598,7 @@ metadata rows; the host owns the hover-card lifecycle, positioning, and
 metadata formatting. See the [session-row adoption guide](./packages/ui/ADOPTION.md#session-rows)
 for the import, slot, and trigger/ref examples.
 
-## Shared context usage presentation (`@cline/ui`)
+## Shared context usage presentation (`@hopline/ui`)
 
 `AgentContextUsage` exposes desktop's context ring and token breakdown through
 its `children` render callback. It adds no wrapper: the host receives
@@ -616,10 +616,10 @@ are part of input usage, not additional context consumption.
 `costLabel` is a separate host-formatted cost. Numeric zero is displayed;
 previously hidden falsy values remain omitted. Desktop retains its existing
 cost formatter and usage source. Import the component and all three public
-types from `@cline/ui`; see [UI adoption guidance](packages/ui/ADOPTION.md) for
+types from `@hopline/ui`; see [UI adoption guidance](packages/ui/ADOPTION.md) for
 theme setup, styling, and composition examples.
 
-## Shared command output and image presentation (`@cline/ui`)
+## Shared command output and image presentation (`@hopline/ui`)
 
 `AgentCommandOutput` renders `output` with a running cursor controlled by
 `isRunning`. Optional `children` let the host retain ANSI rendering or normalize
@@ -639,7 +639,7 @@ or its inline-byte validation.
 ## Shell executor errors
 
 The executor returned by `createShellExecutor` rejects on execution failure.
-The following error classes are exported from `@cline/core` so hosts can
+The following error classes are exported from `@hopline/core` so hosts can
 distinguish process outcomes without parsing messages. They are not an exhaustive
 list of rejections: cancellation, timeout, and stdin-write failures can reject
 with other errors.
@@ -678,7 +678,7 @@ numeric exit is reported as `exitCode`.
 
 `AgentTool` and `createTool` accept optional `successContext` text. The agent runtime appends it after the iteration’s tool results, once after-tool hooks have run, without changing the tool output. It reaches the model as a user-role context message with `displayRole: "system"`, hidden from client transcripts. Errors, skipped calls, and hooks that stop execution do not add it. It is retained as conversation history and remains subject to context compaction.
 
-`createAskQuestionTool` and the question tool from `createDefaultTools` use this field to remind the model to continue after an answer, in both direct `Agent` and `ClineCore` sessions.
+`createAskQuestionTool` and the question tool from `createDefaultTools` use this field to remind the model to continue after an answer, in both direct `Agent` and `HoplineCore` sessions.
 
 ## Symlinked instruction files
 
@@ -733,7 +733,7 @@ it.
 For sessions, set `mcpApps: true` in the session config (`CoreRuntimeFeatures`).
 The runtime builder then advertises the extension to every settings and Agent
 Plugin MCP server it connects, and the session gains an MCP Apps runtime that
-uses those same connections. Hosts reach it through `ClineCore`:
+uses those same connections. Hosts reach it through `HoplineCore`:
 
 - `resolveMcpAppTool(sessionId, toolName)` maps an agent tool name (as it
   appears in tool events, for example `weather__show_weather`) to
@@ -764,7 +764,7 @@ own MCP manager.
 
 ## Run stall telemetry
 
-`@cline/core` measures stalls with a `RunHealthObserver`
+`@hopline/core` measures stalls with a `RunHealthObserver`
 (`packages/core/src/services/telemetry/run-health.ts`). `SessionRuntime`
 creates one per run, for root agents and subagents, when telemetry is
 configured. It watches only the run's runtime events and is disposed when the
@@ -789,9 +789,9 @@ No message text leaves the client: `textSignature` and `session.input_sent`'s
 
 ### UX verification report renderer
 
-`@cline/shared/browser` exports `UxVerificationReportSchema`, `UxVerificationCheckSchema`, `UxScreenshotSchema` and their types. A report contains a title, environment subtitle and ordered checks with unique IDs, passed/failed/blocked statuses, observations and optional action labels. Passed/failed checks require screenshot evidence. This contract describes presentation independently of how checks are run.
+`@hopline/shared/browser` exports `UxVerificationReportSchema`, `UxVerificationCheckSchema`, `UxScreenshotSchema` and their types. A report contains a title, environment subtitle and ordered checks with unique IDs, passed/failed/blocked statuses, observations and optional action labels. Passed/failed checks require screenshot evidence. This contract describes presentation independently of how checks are run.
 
-`@cline/ui` exports `AgentUxVerification` with `output` and `state` (`running`, `completed`, `error`). It validates the report and renders screenshot evidence, derived status counts, titles, observations, thumbnails and optional slideshow. Left/Right switch slides and pause playback; Space toggles playback while the carousel itself has focus. Import `@cline/ui/components.css` for styling.
+`@hopline/ui` exports `AgentUxVerification` with `output` and `state` (`running`, `completed`, `error`). It validates the report and renders screenshot evidence, derived status counts, titles, observations, thumbnails and optional slideshow. Left/Right switch slides and pause playback; Space toggles playback while the carousel itself has focus. Import `@hopline/ui/components.css` for styling.
 
 Native inline screenshots use validated browser-owned Blob URLs and show a fallback on load errors. Hosts supply `renderScreenshot(check, className, presentation)` for trusted remote or authenticated asset references, including retrying signed URLs only after a fetch error; the renderer performs no URL refresh or transport. Hosts supply `onExpandScreenshot(check)` to open their own image viewer. No producer tool, subagent lifecycle, storage format, CLI projection or product transcript policy is part of this component.
 

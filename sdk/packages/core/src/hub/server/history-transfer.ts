@@ -3,8 +3,8 @@ import { EventEmitter, once } from "node:events";
 import { type FileHandle, mkdir, open, unlink } from "node:fs/promises";
 import { join } from "node:path";
 import { TextDecoder } from "node:util";
-import type { HubCommandEnvelope, HubReplyEnvelope } from "@cline/shared";
-import { resolveClineDataDir } from "@cline/shared/storage";
+import type { HubCommandEnvelope, HubReplyEnvelope } from "@hopline/shared";
+import { resolveHoplineDataDir } from "@hopline/shared/storage";
 import { errorReply, extractSessionId, okReply } from "./handlers/context";
 import { logHubMessage } from "./hub-server-logging";
 
@@ -212,7 +212,7 @@ export class HistoryTransferPool {
 		messages: unknown,
 		transfer: Transfer,
 	): Promise<Snapshot | undefined> {
-		const directory = join(resolveClineDataDir(), "history-transfers");
+		const directory = join(resolveHoplineDataDir(), "history-transfers");
 		await mkdir(directory, { recursive: true, mode: 0o700 });
 		if (transfer.cancelled) return undefined;
 		const path = join(directory, `${key}.json`);

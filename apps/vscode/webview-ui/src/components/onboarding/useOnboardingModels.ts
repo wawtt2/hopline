@@ -1,12 +1,12 @@
 import { buildModelInfoNameMap, type ModelInfo, resolveClinePassModelInfo } from "@shared/api"
-import { CLINE_ONBOARDING_MODELS, type OnboardingModel, type OnboardingModelGroup } from "@shared/cline/onboarding"
-import { EmptyRequest } from "@shared/proto/cline/common"
-import type { ClineRecommendedModel } from "@shared/proto/cline/models"
+import { HOPLINE_ONBOARDING_MODELS, type OnboardingModel, type OnboardingModelGroup } from "@shared/hopline/onboarding"
+import { EmptyRequest } from "@shared/proto/hopline/common"
+import type { HoplineRecommendedModel } from "@shared/proto/hopline/models"
 import { useEffect, useMemo, useState } from "react"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { useProviderModels } from "@/hooks/useProviderModels"
 import { ModelsServiceClient } from "@/services/grpc-client"
-import { CLINEPASS_GROUP, getRecommendedModelsData, type RecommendedModelsData } from "./data-models"
+import { HOPLINEPASS_GROUP, getRecommendedModelsData, type RecommendedModelsData } from "./data-models"
 
 type OnboardingModelsStatus = "loading" | "success" | "empty"
 
@@ -16,7 +16,7 @@ export interface UseOnboardingModelsResult {
 }
 
 function toOnboardingModel(
-	rec: ClineRecommendedModel,
+	rec: HoplineRecommendedModel,
 	group: string,
 	fallbackBadge: string,
 	modelCatalog: Record<string, ModelInfo>,
@@ -50,7 +50,7 @@ type FetchState = { status: "loading" } | { status: "success"; data: Recommended
 
 export function useOnboardingModels(): UseOnboardingModelsResult {
 	const { openRouterModels } = useExtensionState()
-	const { models: clineModels } = useProviderModels("cline")
+	const { models: hoplineModels } = useProviderModels("hopline")
 	const [fetchState, setFetchState] = useState<FetchState>({ status: "loading" })
 
 	useEffect(() => {
@@ -58,7 +58,7 @@ export function useOnboardingModels(): UseOnboardingModelsResult {
 
 		const refreshRecommendedModels = async () => {
 			try {
-				const response = await ModelsServiceClient.refreshClineRecommendedModelsRpc(EmptyRequest.create({}))
+				const response = await ModelsServiceClient.refreshHoplineRecommendedModelsRpc(EmptyRequest.create({}))
 				if (!cancelled) {
 					const data = getRecommendedModelsData(response)
 					if (!data) {
@@ -81,10 +81,10 @@ export function useOnboardingModels(): UseOnboardingModelsResult {
 		}
 	}, [])
 
-	// Merge openRouter and cline models into a single catalog for lookups
+	// Merge openRouter and hopline models into a single catalog for lookups
 	const modelCatalog = useMemo<Record<string, ModelInfo>>(() => {
-		return { ...openRouterModels, ...(clineModels ?? {}) }
-	}, [openRouterModels, clineModels])
+		return { ...openRouterModels, ...(hoplineModels ?? {}) }
+	}, [openRouterModels, hoplineModels])
 
 	// ClinePass model IDs omit the upstream lab (e.g. "cline-pass/glm-5.2"), so look up
 	// capabilities via the model slug against the OpenRouter catalog, falling back to
@@ -93,17 +93,17 @@ export function useOnboardingModels(): UseOnboardingModelsResult {
 
 	return useMemo<UseOnboardingModelsResult>(() => {
 		if (fetchState.status !== "success") {
-			return { status: fetchState.status, models: { models: CLINE_ONBOARDING_MODELS } }
+			return { status: fetchState.status, models: { models: HOPLINE_ONBOARDING_MODELS } }
 		}
 
 		const { data } = fetchState
 		const freeModels = data.free.map((rec) => toOnboardingModel(rec, "free", "Free", modelCatalog))
 		const frontierModels = data.recommended.map((rec) => toOnboardingModel(rec, "frontier", "", modelCatalog))
-		const clinePassCatalog = Object.fromEntries(
-			data.clinePass.map((rec) => [rec.id, resolveClinePassModelInfo(rec.id, openRouterModelsByName)]),
+		const hoplinePassCatalog = Object.fromEntries(
+			data.hoplinePass.map((rec) => [rec.id, resolveClinePassModelInfo(rec.id, openRouterModelsByName)]),
 		)
-		const clinePassModels = data.clinePass.map((rec) => toOnboardingModel(rec, CLINEPASS_GROUP, "", clinePassCatalog))
+		const hoplinePassModels = data.hoplinePass.map((rec) => toOnboardingModel(rec, HOPLINEPASS_GROUP, "", hoplinePassCatalog))
 
-		return { status: "success", models: { models: [...clinePassModels, ...freeModels, ...frontierModels] } }
+		return { status: "success", models: { models: [...hoplinePassModels, ...freeModels, ...frontierModels] } }
 	}, [fetchState, modelCatalog, openRouterModelsByName])
 }

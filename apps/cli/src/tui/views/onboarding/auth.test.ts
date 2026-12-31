@@ -2,30 +2,30 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const hoisted = vi.hoisted(() => ({
 	loginLocalProvider: vi.fn(),
-	startClineDeviceAuth: vi.fn(),
-	completeClineDeviceAuth: vi.fn(),
+	startHoplineDeviceAuth: vi.fn(),
+	completeHoplineDeviceAuth: vi.fn(),
 	saveLocalProviderOAuthCredentials: vi.fn(),
 	identifyFeatureFlagsAccount: vi.fn(async () => {}),
 	openMock: vi.fn(() => Promise.resolve()),
-	isClineProviderRemoved: vi.fn(() => false),
+	isHoplineProviderRemoved: vi.fn(() => false),
 }));
 
-vi.mock("@cline/core", () => ({
+vi.mock("@hopline/core", () => ({
 	loginLocalProvider: hoisted.loginLocalProvider,
-	startClineDeviceAuth: hoisted.startClineDeviceAuth,
-	completeClineDeviceAuth: hoisted.completeClineDeviceAuth,
+	startHoplineDeviceAuth: hoisted.startHoplineDeviceAuth,
+	completeHoplineDeviceAuth: hoisted.completeHoplineDeviceAuth,
 	saveLocalProviderOAuthCredentials: hoisted.saveLocalProviderOAuthCredentials,
 	ProviderSettingsManager: class {},
 }));
 
-vi.mock("@cline/shared", () => ({
-	getClineEnvironmentConfig: () => ({ apiBaseUrl: "https://api.example" }),
+vi.mock("@hopline/shared", () => ({
+	getHoplineEnvironmentConfig: () => ({ apiBaseUrl: "https://api.example" }),
 }));
 
 vi.mock("../../../utils/open", () => ({ default: hoisted.openMock }));
 
-vi.mock("../../../utils/cline-provider-stage", () => ({
-	isClineProviderRemoved: hoisted.isClineProviderRemoved,
+vi.mock("../../../utils/hopline-provider-stage", () => ({
+	isHoplineProviderRemoved: hoisted.isHoplineProviderRemoved,
 }));
 
 vi.mock("../../../utils/feature-flags", () => ({
@@ -52,8 +52,8 @@ function makeManager() {
 describe("onboarding auth telemetry forwarding", () => {
 	beforeEach(() => {
 		hoisted.loginLocalProvider.mockReset();
-		hoisted.startClineDeviceAuth.mockReset();
-		hoisted.completeClineDeviceAuth.mockReset();
+		hoisted.startHoplineDeviceAuth.mockReset();
+		hoisted.completeHoplineDeviceAuth.mockReset();
 		hoisted.saveLocalProviderOAuthCredentials.mockReset();
 		hoisted.identifyFeatureFlagsAccount.mockReset();
 		hoisted.identifyFeatureFlagsAccount.mockResolvedValue(undefined);
@@ -121,8 +121,8 @@ describe("onboarding auth telemetry forwarding", () => {
 		expect(telemetryArg).toBeUndefined();
 	});
 
-	it("forwards telemetry into completeClineDeviceAuth for the device-code flow", async () => {
-		hoisted.startClineDeviceAuth.mockResolvedValueOnce({
+	it("forwards telemetry into completeHoplineDeviceAuth for the device-code flow", async () => {
+		hoisted.startHoplineDeviceAuth.mockResolvedValueOnce({
 			deviceCode: "dc",
 			userCode: "uc",
 			verificationUri: "https://verify",
@@ -130,7 +130,7 @@ describe("onboarding auth telemetry forwarding", () => {
 			expiresInSeconds: 600,
 			pollIntervalSeconds: 5,
 		});
-		hoisted.completeClineDeviceAuth.mockResolvedValueOnce({
+		hoisted.completeHoplineDeviceAuth.mockResolvedValueOnce({
 			access: "a",
 			refresh: "r",
 			expires: 0,
@@ -154,13 +154,13 @@ describe("onboarding auth telemetry forwarding", () => {
 		await Promise.resolve();
 		await Promise.resolve();
 
-		expect(hoisted.completeClineDeviceAuth).toHaveBeenCalledTimes(1);
-		const [opts] = hoisted.completeClineDeviceAuth.mock.calls[0];
+		expect(hoisted.completeHoplineDeviceAuth).toHaveBeenCalledTimes(1);
+		const [opts] = hoisted.completeHoplineDeviceAuth.mock.calls[0];
 		expect(opts.telemetry).toBe(fakeTelemetry);
-		// We do NOT forward telemetry to startClineDeviceAuth — auth_started is
-		// emitted by completeClineDeviceAuth, so passing telemetry to the start
+		// We do NOT forward telemetry to startHoplineDeviceAuth — auth_started is
+		// emitted by completeHoplineDeviceAuth, so passing telemetry to the start
 		// helper would double-emit the event.
-		expect(hoisted.startClineDeviceAuth).toHaveBeenCalledWith();
+		expect(hoisted.startHoplineDeviceAuth).toHaveBeenCalledWith();
 		expect(hoisted.identifyFeatureFlagsAccount).toHaveBeenCalledWith({
 			id: "acct-1",
 			email: "user@example.com",
@@ -171,16 +171,16 @@ describe("onboarding auth telemetry forwarding", () => {
 		);
 	});
 
-	it("saves a Cline sign-in without making a removed provider active", async () => {
-		hoisted.isClineProviderRemoved.mockReturnValueOnce(true);
-		hoisted.startClineDeviceAuth.mockResolvedValueOnce({
+	it("saves a Hopline sign-in without making a removed provider active", async () => {
+		hoisted.isHoplineProviderRemoved.mockReturnValueOnce(true);
+		hoisted.startHoplineDeviceAuth.mockResolvedValueOnce({
 			deviceCode: "dc",
 			userCode: "uc",
 			verificationUri: "https://verify",
 			expiresInSeconds: 600,
 			pollIntervalSeconds: 5,
 		});
-		hoisted.completeClineDeviceAuth.mockResolvedValueOnce({ accountId: "a" });
+		hoisted.completeHoplineDeviceAuth.mockResolvedValueOnce({ accountId: "a" });
 
 		runDeviceCodeAuthFlow({
 			providerId: "cline",
@@ -203,7 +203,7 @@ describe("onboarding auth telemetry forwarding", () => {
 
 	it("falls back to displaying the device auth URL when browser open fails", async () => {
 		hoisted.openMock.mockRejectedValueOnce(new Error("no browser"));
-		hoisted.startClineDeviceAuth.mockResolvedValueOnce({
+		hoisted.startHoplineDeviceAuth.mockResolvedValueOnce({
 			deviceCode: "dc",
 			userCode: "uc",
 			verificationUri: "https://verify",
@@ -211,7 +211,7 @@ describe("onboarding auth telemetry forwarding", () => {
 			expiresInSeconds: 600,
 			pollIntervalSeconds: 5,
 		});
-		hoisted.completeClineDeviceAuth.mockResolvedValueOnce({
+		hoisted.completeHoplineDeviceAuth.mockResolvedValueOnce({
 			access: "a",
 			refresh: "r",
 			expires: 0,

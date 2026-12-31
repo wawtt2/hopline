@@ -1,15 +1,15 @@
-import { NodeHubClient } from "@cline/core";
-import { HubCloudSessionClient } from "@cline/core/cloud";
-import { getClineProviderCapabilities } from "../../utils/cline-provider-stage";
+import { NodeHubClient } from "@hopline/core";
+import { HubCloudSessionClient } from "@hopline/core/cloud";
+import { getHoplineProviderCapabilities } from "../../utils/hopline-provider-stage";
 import { ensureCliHubServer } from "../../utils/hub-runtime";
 
-/** Cloud sessions are experimental; `CLINE_CLOUD_SESSIONS=1` opts in. */
+/** Cloud sessions are experimental; `HOPLINE_CLOUD_SESSIONS=1` opts in. */
 export function isCloudSessionsEnabled(
 	env: NodeJS.ProcessEnv = process.env,
-	capabilities = getClineProviderCapabilities(),
+	capabilities = getHoplineProviderCapabilities(),
 ): boolean {
 	if (!capabilities.canStartCloud) return false;
-	const value = env.CLINE_CLOUD_SESSIONS?.trim().toLowerCase();
+	const value = env.HOPLINE_CLOUD_SESSIONS?.trim().toLowerCase();
 	return value === "1" || value === "true";
 }
 
@@ -27,7 +27,7 @@ export function createCliCloudSessions(workspaceRoot: string): {
 		const next = new NodeHubClient({
 			url,
 			clientType: "cli-cloud",
-			displayName: "Cline CLI cloud sessions",
+			displayName: "Hopline CLI cloud sessions",
 			workspaceRoot,
 			cwd: workspaceRoot,
 		});

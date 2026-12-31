@@ -2,7 +2,7 @@
 // it: through `createDifyProviderModule` and the AI SDK's `streamText`, which
 // adapts the provider's v2 model to the current model interface. A stubbed
 // fetch records the outgoing request and returns a canned Dify SSE stream.
-import type { GatewayResolvedProviderConfig } from "@cline/shared";
+import type { GatewayResolvedProviderConfig } from "@hopline/shared";
 import { streamText } from "ai";
 import { describe, expect, it } from "vitest";
 import { createDifyProviderModule } from "../community";

@@ -2,12 +2,12 @@ import type {
 	ChatModelModalities,
 	ModelModality,
 	ModelOperation,
-} from "@cline/shared";
+} from "@hopline/shared";
 import { isChatProviderModel } from "../../../utils/chat-models";
 import {
-	type ClineProviderStage,
-	clineProviderCapabilities,
-} from "../../../utils/cline-provider-stage";
+	type HoplineProviderStage,
+	hoplineProviderCapabilities,
+} from "../../../utils/hopline-provider-stage";
 import type {
 	LocalCliStatus,
 	ProviderLocalCli,
@@ -25,8 +25,8 @@ export type OnboardingStep =
 	| "byo_apikey"
 	| "local_cli_setup"
 	| "local_models"
-	| "cline_pass_subscription"
-	| "cline_model"
+	| "hopline_pass_subscription"
+	| "hopline_model"
 	| "model_picker"
 	| "custom_model_id"
 	| "thinking_level"
@@ -71,8 +71,8 @@ export interface ClinePassSubscriptionOption {
 
 export const MAIN_MENU: MenuOption[] = [
 	{
-		label: "Sign in with Cline",
-		value: "cline",
+		label: "Sign in with Hopline",
+		value: "hopline",
 		detail: "Latest models with regular free promos",
 		icon: "\u263a",
 	},
@@ -133,19 +133,19 @@ export function canContinueLocalCliSetup(
 
 export function getMainMenuOptions(options?: {
 	isClinePassEnabled?: boolean;
-	clineProviderStage?: ClineProviderStage;
+	hoplineProviderStage?: HoplineProviderStage;
 }): MenuOption[] {
-	if (!clineProviderCapabilities(options?.clineProviderStage).canSignUp) {
-		// Provider setup first; existing Cline accounts can still sign in.
-		const [cline, ...rest] = MAIN_MENU.filter(
+	if (!hoplineProviderCapabilities(options?.hoplineProviderStage).canSignUp) {
+		// Provider setup first; existing Hopline accounts can still sign in.
+		const [hopline, ...rest] = MAIN_MENU.filter(
 			(option) => option.value !== "cline-pass",
 		);
 		return [
 			...rest,
 			{
-				...cline,
-				label: "Sign in to Cline",
-				detail: "Use your existing Cline account",
+				...hopline,
+				label: "Sign in to Hopline",
+				detail: "Use your existing Hopline account",
 			},
 		];
 	}
@@ -277,7 +277,7 @@ export function getOAuthProviderLabel(providerId: string): string {
 		return "ClinePass";
 	}
 	if (providerId === "cline") {
-		return "Cline";
+		return "Hopline";
 	}
 	if (providerId === "openai-codex") {
 		return "ChatGPT";
@@ -285,7 +285,7 @@ export function getOAuthProviderLabel(providerId: string): string {
 	return providerId;
 }
 
-export function shouldUseFeaturedClineModelPicker(providerId: string): boolean {
+export function shouldUseFeaturedHoplineModelPicker(providerId: string): boolean {
 	// ClinePass uses the featured picker too, with Subscribed/Free sections
 	return providerId === "cline" || providerId === "cline-pass";
 }

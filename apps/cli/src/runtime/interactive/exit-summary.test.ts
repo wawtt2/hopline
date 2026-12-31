@@ -1,4 +1,4 @@
-import type { SessionRecord } from "@cline/core";
+import type { SessionRecord } from "@hopline/core";
 import { describe, expect, it } from "vitest";
 import {
 	createInteractiveExitSummary,
@@ -84,11 +84,11 @@ describe("interactive exit summary", () => {
 
 		expect(output).toContain("Session Summary");
 		expect(output).toContain("  ID        sess_123");
-		expect(output).toContain("  Model     cline:openai/gpt-5.3-codex");
+		expect(output).toContain("  Model     hopline:openai/gpt-5.3-codex");
 		expect(output).toContain("  Messages  2");
 		expect(output).toContain("  Cost      $0.250000");
 		expect(output).toContain("  Continue  ");
-		expect(output).toContain("cline --id sess_123");
+		expect(output).toContain("hopline --id sess_123");
 	});
 
 	it("formats an invalid start time without leaking NaN", () => {

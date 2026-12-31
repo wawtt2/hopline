@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { type FileHandle, mkdtemp, open, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { HubCommandEnvelope, HubReplyEnvelope } from "@cline/shared";
+import type { HubCommandEnvelope, HubReplyEnvelope } from "@hopline/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HistoryTransferPool } from "./history-transfer";
 
@@ -20,7 +20,7 @@ describe("HistoryTransferPool", () => {
 	let directory: string;
 	beforeEach(async () => {
 		directory = await mkdtemp(join(tmpdir(), "hub-history-transfer-"));
-		vi.stubEnv("CLINE_DATA_DIR", directory);
+		vi.stubEnv("HOPLINE_DATA_DIR", directory);
 	});
 	afterEach(async () => {
 		vi.useRealTimers();

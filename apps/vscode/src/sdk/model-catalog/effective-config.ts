@@ -62,7 +62,7 @@ const apiKeyFields: Partial<Record<string, keyof ApiConfiguration>> = {
 	"vercel-ai-gateway": "vercelAiGatewayApiKey",
 	wandb: "wandbApiKey",
 	oca: "ocaApiKey",
-	cline: "clineApiKey",
+	hopline: "hoplineApiKey",
 }
 
 const baseUrlFields: Partial<Record<string, keyof ApiConfiguration>> = {
@@ -271,8 +271,8 @@ function readStateAuth(provider: string, config: ApiConfiguration): AuthConfig |
 		return undefined
 	}
 
-	const accessToken = readStringFromConfig(config, "clineApiKey")
-	const accountId = readStringFromConfig(config, "clineAccountId")
+	const accessToken = readStringFromConfig(config, "hoplineApiKey")
+	const accountId = readStringFromConfig(config, "hoplineAccountId")
 	return accessToken || accountId ? { accessToken, accountId } : undefined
 }
 

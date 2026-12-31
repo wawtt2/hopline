@@ -65,7 +65,7 @@ function trimDecimal(value: number): string {
 }
 
 export const CONTEXT_WINDOW_OVERRIDES_STORAGE_KEY =
-	"cline.contextWindowOverrides.v1";
+	"hopline.contextWindowOverrides.v1";
 
 export function readContextWindowOverrides(
 	storage: Pick<Storage, "getItem"> | undefined,

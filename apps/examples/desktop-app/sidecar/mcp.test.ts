@@ -13,8 +13,8 @@ const { api, client } = vi.hoisted(() => ({
 		inspect: vi.fn(),
 	},
 }));
-vi.mock("@cline/core", async (original) => ({
-	...(await original<typeof import("@cline/core")>()),
+vi.mock("@hopline/core", async (original) => ({
+	...(await original<typeof import("@hopline/core")>()),
 	createHubMcpApi: (actual: unknown) => {
 		expect(actual).toBe(client);
 		return api;

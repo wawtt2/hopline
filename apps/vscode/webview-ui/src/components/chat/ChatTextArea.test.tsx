@@ -49,7 +49,7 @@ vi.mock("@/services/grpc-client", () => ({
 	},
 }))
 
-vi.mock("../cline-rules/ClineRulesToggleModal", () => ({ default: () => <div data-testid="rules-toggle" /> }))
+vi.mock("../hopline-rules/HoplineRulesToggleModal", () => ({ default: () => <div data-testid="rules-toggle" /> }))
 vi.mock("./ServersToggleModal", () => ({ default: () => <div data-testid="mcp-toggle" /> }))
 
 const PNG_DATA_URL = "data:image/png;base64,iVBORw0KGgo="
@@ -116,7 +116,7 @@ describe("ChatTextArea model label", () => {
 	])("shows the cloud model and hides local-only controls when %s", (_case, cloudState) => {
 		mocks.cloudState = { ...cloudState, cloudModelId: "anthropic/claude-sonnet-4.5" }
 		const { textarea } = renderTextArea()
-		expect(screen.getByTitle("Open API Settings")).toHaveTextContent("cline:anthropic/claude-sonnet-4.5")
+		expect(screen.getByTitle("Open API Settings")).toHaveTextContent("hopline:anthropic/claude-sonnet-4.5")
 		expect(screen.queryByTestId("mode-switch")).not.toBeInTheDocument()
 		expect(screen.queryByTestId("context-button")).not.toBeInTheDocument()
 		expect(screen.queryByTestId("mcp-toggle")).not.toBeInTheDocument()

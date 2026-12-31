@@ -1,34 +1,34 @@
 import {
-	type ClineSubscriptionPlan,
-	extractClineFreeModelLimitResetTime,
-} from "@cline/core";
-import { CLINE_CREDIT_PURCHASES_ENDED } from "@cline/shared";
+	type HoplineSubscriptionPlan,
+	extractHoplineFreeModelLimitResetTime,
+} from "@hopline/core";
+import { HOPLINE_CREDIT_PURCHASES_ENDED } from "@hopline/shared";
 import { useTerminalDimensions } from "@opentui/react";
 import type React from "react";
 import { useEffect, useState } from "react";
 import "opentui-spinner/react";
 import {
 	CLI_CLINE_PASS_SUBSCRIBERS_ONLY_MESSAGE,
-	getClineOrgIndividualInferenceSubscriptionMessage,
+	getHoplineOrgIndividualInferenceSubscriptionMessage,
 	getClinePassLimitDetailMessage,
 	getCliSubscriptionUrl,
 	getIndividualPlanFeatures,
-	isClineFreeModelLimitErrorMessage,
-	isClineFreePromotionEndedErrorMessage,
-	isClineOrgIndividualInferenceSubscriptionErrorMessage,
+	isHoplineFreeModelLimitErrorMessage,
+	isHoplineFreePromotionEndedErrorMessage,
+	isHoplineOrgIndividualInferenceSubscriptionErrorMessage,
 	isClinePassLimitErrorMessage,
 	isClinePassSubscriptionError,
-} from "../../utils/cline-pass-errors";
+} from "../../utils/hopline-pass-errors";
 import {
 	CHOOSE_ANOTHER_PROVIDER,
-	CLINE_PROVIDER_REMOVED_GUIDANCE,
-	clineProviderRemovedMessage,
-	getClineProviderCapabilities,
-} from "../../utils/cline-provider-stage";
+	HOPLINE_PROVIDER_REMOVED_GUIDANCE,
+	hoplineProviderRemovedMessage,
+	getHoplineProviderCapabilities,
+} from "../../utils/hopline-provider-stage";
 import {
-	CLINE_CREDITS_DASHBOARD_URL,
-	isClineAccountCreditsErrorMessage,
-} from "../cline-account";
+	HOPLINE_CREDITS_DASHBOARD_URL,
+	isHoplineAccountCreditsErrorMessage,
+} from "../hopline-account";
 import { getUserMessageBackground } from "../palette";
 import type { ResolvedTheme } from "../themes";
 import type { ChatEntry } from "../types";
@@ -280,13 +280,13 @@ function ToolCallView(props: {
 	);
 }
 
-function ClineCreditsClinePassErrorView(props: {
+function HoplineCreditsClinePassErrorView(props: {
 	defaultFg?: string;
 	theme: ResolvedTheme;
 }) {
 	const linkColor = props.theme.accents.act;
 	const subscriptionUrl = getCliSubscriptionUrl();
-	const { canPurchase } = getClineProviderCapabilities();
+	const { canPurchase } = getHoplineProviderCapabilities();
 	return (
 		<box flexDirection="row">
 			<text fg="red" content="* " />
@@ -297,14 +297,14 @@ function ClineCreditsClinePassErrorView(props: {
 				borderColor="red"
 				paddingX={1}
 			>
-				<text fg="red">Cline Credits depleted</text>
+				<text fg="red">Hopline Credits depleted</text>
 				<text
 					fg={props.defaultFg}
 					selectable
 					content={
 						canPurchase
-							? "You have run out of Cline credits. Add credits in the dashboard or purchase and switch to ClinePass to continue."
-							: `You have run out of Cline credits. ${CLINE_CREDIT_PURCHASES_ENDED} ${CHOOSE_ANOTHER_PROVIDER} to continue.`
+							? "You have run out of Hopline credits. Add credits in the dashboard or purchase and switch to ClinePass to continue."
+							: `You have run out of Hopline credits. ${HOPLINE_CREDIT_PURCHASES_ENDED} ${CHOOSE_ANOTHER_PROVIDER} to continue.`
 					}
 				/>
 				{canPurchase && (
@@ -312,8 +312,8 @@ function ClineCreditsClinePassErrorView(props: {
 						<box flexDirection="row">
 							<text fg="gray">Purchase Credits: </text>
 							<text fg={linkColor} selectable>
-								<a href={CLINE_CREDITS_DASHBOARD_URL}>
-									{CLINE_CREDITS_DASHBOARD_URL}
+								<a href={HOPLINE_CREDITS_DASHBOARD_URL}>
+									{HOPLINE_CREDITS_DASHBOARD_URL}
 								</a>
 							</text>
 						</box>
@@ -336,12 +336,12 @@ function ClineCreditsClinePassErrorView(props: {
 	);
 }
 
-function ClineCreditsErrorView(props: {
+function HoplineCreditsErrorView(props: {
 	defaultFg?: string;
 	theme: ResolvedTheme;
 }) {
 	return (
-		<ClineCreditsClinePassErrorView
+		<HoplineCreditsClinePassErrorView
 			defaultFg={props.defaultFg}
 			theme={props.theme}
 		/>
@@ -350,11 +350,11 @@ function ClineCreditsErrorView(props: {
 
 function ClinePassSubscriptionErrorView(props: {
 	defaultFg?: string;
-	loadIndividualSubscriptionPlans?: () => Promise<ClineSubscriptionPlan[]>;
+	loadIndividualSubscriptionPlans?: () => Promise<HoplineSubscriptionPlan[]>;
 	theme: ResolvedTheme;
 }) {
 	const subscriptionUrl = getCliSubscriptionUrl();
-	const { canPurchase } = getClineProviderCapabilities();
+	const { canPurchase } = getHoplineProviderCapabilities();
 	const [planFeatures, setPlanFeatures] = useState<string[]>([]);
 	const planAccent = props.theme.accents.plan;
 
@@ -431,7 +431,7 @@ function ClinePassSubscriptionErrorView(props: {
 	);
 }
 
-function ClineOrgIndividualInferenceSubscriptionErrorView(props: {
+function HoplineOrgIndividualInferenceSubscriptionErrorView(props: {
 	defaultFg?: string;
 	theme: ResolvedTheme;
 }) {
@@ -451,7 +451,7 @@ function ClineOrgIndividualInferenceSubscriptionErrorView(props: {
 				<text
 					fg={props.defaultFg}
 					selectable
-					content={getClineOrgIndividualInferenceSubscriptionMessage()}
+					content={getHoplineOrgIndividualInferenceSubscriptionMessage()}
 				/>
 			</box>
 		</box>
@@ -513,13 +513,13 @@ function ClinePassLimitErrorView(props: {
 				<text
 					fg={props.defaultFg}
 					selectable
-					content="Switch to Cline usage-based billing and retry with the Cline provider."
+					content="Switch to Hopline usage-based billing and retry with the Hopline provider."
 				/>
 				<box flexDirection="row">
 					<text fg="gray">Headless CLI: </text>
 					<text fg={props.defaultFg} selectable content="rerun with " />
 					<code
-						content="--provider cline"
+						content="--provider hopline"
 						filetype="bash"
 						syntaxStyle={getSyntaxStyle(props.theme)}
 						selectable
@@ -531,12 +531,12 @@ function ClinePassLimitErrorView(props: {
 	);
 }
 
-function ClineFreeModelLimitErrorView(props: {
+function HoplineFreeModelLimitErrorView(props: {
 	message: string;
 	defaultFg?: string;
 	theme: ResolvedTheme;
 }) {
-	const resetTime = extractClineFreeModelLimitResetTime(props.message);
+	const resetTime = extractHoplineFreeModelLimitResetTime(props.message);
 	const accent = props.theme.accents.act;
 
 	return (
@@ -572,7 +572,7 @@ function ClineFreeModelLimitErrorView(props: {
 	);
 }
 
-function ClineFreePromotionEndedErrorView(props: {
+function HoplineFreePromotionEndedErrorView(props: {
 	defaultFg?: string;
 	theme: ResolvedTheme;
 }) {
@@ -609,7 +609,7 @@ export function ChatEntryView(props: {
 	accent?: string;
 	/** Mode the entry was produced in (resolved with the current-mode fallback). */
 	mode?: SyntaxAccentMode;
-	loadIndividualSubscriptionPlans?: () => Promise<ClineSubscriptionPlan[]>;
+	loadIndividualSubscriptionPlans?: () => Promise<HoplineSubscriptionPlan[]>;
 	theme: ResolvedTheme;
 }) {
 	const { entry, mode = "act", theme } = props;
@@ -733,24 +733,24 @@ export function ChatEntryView(props: {
 		case "error":
 			// Guidance, not a crash: no "Error:" prefix (or "Failed to resume
 			// session:" and the like), no red.
-			if (entry.text.endsWith(CLINE_PROVIDER_REMOVED_GUIDANCE)) {
+			if (entry.text.endsWith(HOPLINE_PROVIDER_REMOVED_GUIDANCE)) {
 				return (
 					<box flexDirection="row">
 						<text fg="gray" content="* " />
 						<text
 							fg={defaultFg}
 							selectable
-							content={clineProviderRemovedMessage()}
+							content={hoplineProviderRemovedMessage()}
 						/>
 					</box>
 				);
 			}
-			if (isClineAccountCreditsErrorMessage(entry.text)) {
-				return <ClineCreditsErrorView defaultFg={defaultFg} theme={theme} />;
+			if (isHoplineAccountCreditsErrorMessage(entry.text)) {
+				return <HoplineCreditsErrorView defaultFg={defaultFg} theme={theme} />;
 			}
-			if (isClineOrgIndividualInferenceSubscriptionErrorMessage(entry.text)) {
+			if (isHoplineOrgIndividualInferenceSubscriptionErrorMessage(entry.text)) {
 				return (
-					<ClineOrgIndividualInferenceSubscriptionErrorView
+					<HoplineOrgIndividualInferenceSubscriptionErrorView
 						defaultFg={defaultFg}
 						theme={theme}
 					/>
@@ -776,18 +776,18 @@ export function ChatEntryView(props: {
 					/>
 				);
 			}
-			if (isClineFreeModelLimitErrorMessage(entry.text)) {
+			if (isHoplineFreeModelLimitErrorMessage(entry.text)) {
 				return (
-					<ClineFreeModelLimitErrorView
+					<HoplineFreeModelLimitErrorView
 						defaultFg={defaultFg}
 						message={entry.text}
 						theme={theme}
 					/>
 				);
 			}
-			if (isClineFreePromotionEndedErrorMessage(entry.text)) {
+			if (isHoplineFreePromotionEndedErrorMessage(entry.text)) {
 				return (
-					<ClineFreePromotionEndedErrorView
+					<HoplineFreePromotionEndedErrorView
 						defaultFg={defaultFg}
 						theme={theme}
 					/>

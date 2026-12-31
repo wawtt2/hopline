@@ -15,19 +15,19 @@ import {
 	type ITelemetryService,
 	NoOpFeatureFlagsProvider,
 	resolveCoreDistinctId,
-} from "@cline/core";
+} from "@hopline/core";
 import {
-	buildClinePostHogClient,
+	buildHoplinePostHogClient,
 	PostHogFeatureFlagsProvider,
-} from "@cline/core/services/feature-flags/posthog";
-import { FeatureFlag as SharedFeatureFlag } from "@cline/shared";
-import { resolveClineDataDir } from "@cline/shared/storage";
+} from "@hopline/core/services/feature-flags/posthog";
+import { FeatureFlag as SharedFeatureFlag } from "@hopline/shared";
+import { resolveHoplineDataDir } from "@hopline/shared/storage";
 
 import {
-	CLINE_PROVIDER_STAGE_FLAG,
-	type ClineProviderStage,
-	clineProviderCapabilities,
-} from "../webview/lib/cline-provider-stage";
+	HOPLINE_PROVIDER_STAGE_FLAG,
+	type HoplineProviderStage,
+	hoplineProviderCapabilities,
+} from "../webview/lib/hopline-provider-stage";
 
 const FEATURE_FLAG_CODE_CLOUD_AGENTS = SharedFeatureFlag.CODE_CLOUD_AGENTS;
 
@@ -35,13 +35,13 @@ const DESKTOP_FEATURE_FLAGS_CACHE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 const DESKTOP_ACCOUNT_CONTEXT_FILE_VERSION = 1;
 
 let desktopFeatureFlagsContext: FeatureFlagsContext = {
-	clientName: "cline-code",
+	clientName: "hopline-code",
 };
 let desktopFeatureFlagsService: FeatureFlagsService | undefined;
 let desktopAccountContextHydrated = false;
 
 function resolveDesktopFeatureFlagsCachePath(): string {
-	return join(resolveClineDataDir(), "cache", "feature-flags.cline-code.json");
+	return join(resolveHoplineDataDir(), "cache", "feature-flags.hopline-code.json");
 }
 
 /**
@@ -51,9 +51,9 @@ function resolveDesktopFeatureFlagsCachePath(): string {
  */
 function resolveDesktopAccountContextPath(): string {
 	return join(
-		resolveClineDataDir(),
+		resolveHoplineDataDir(),
 		"cache",
-		"feature-flags-account.cline-code.json",
+		"feature-flags-account.hopline-code.json",
 	);
 }
 
@@ -147,7 +147,7 @@ export function getDesktopFeatureFlagsService(options?: {
 			process.env.IS_TEST !== "true" &&
 			process.env.E2E_TEST !== "true"
 				? new PostHogFeatureFlagsProvider({
-						client: buildClinePostHogClient(apiKey),
+						client: buildHoplinePostHogClient(apiKey),
 						config: {
 							logger: options?.logger,
 						},
@@ -162,7 +162,7 @@ export function getDesktopFeatureFlagsService(options?: {
 					const result = await provider.getAllFlagsAndPayloads({
 						...options,
 						// Desktop-only flag, so it is not in the shared registry.
-						flagKeys: [...(options.flagKeys ?? []), CLINE_PROVIDER_STAGE_FLAG],
+						flagKeys: [...(options.flagKeys ?? []), HOPLINE_PROVIDER_STAGE_FLAG],
 					});
 					// PostHog reports fetch failures as `{}` or empty flag maps; throwing
 					// keeps the last good cache instead of caching an empty result.
@@ -244,16 +244,16 @@ export function setDesktopFeatureFlagsAccountContext(
 
 export type FeatureFlagsSnapshot = {
 	flags: Record<string, FeatureFlagPayload>;
-	clineProviderStage?: ClineProviderStage;
+	hoplineProviderStage?: HoplineProviderStage;
 };
 
 /**
- * Fork decision: the Cline account / ClinePass / Cloud services are retired,
+ * Fork decision: the Hopline account / ClinePass / Cloud services are retired,
  * so this fork pins the provider stage to "removed" instead of trusting the
  * upstream PostHog flag, which may go dark. Every downstream capability check
- * (sign-up, Cline provider, cloud tasks, connectors) reads this snapshot.
+ * (sign-up, Hopline provider, cloud tasks, connectors) reads this snapshot.
  */
-const FORK_CLINE_PROVIDER_STAGE: ClineProviderStage = { stage: "removed" };
+const FORK_HOPLINE_PROVIDER_STAGE: HoplineProviderStage = { stage: "removed" };
 
 export function buildFeatureFlagsSnapshot(
 	service: FeatureFlagsService,
@@ -264,7 +264,7 @@ export function buildFeatureFlagsSnapshot(
 	}
 	return {
 		flags,
-		clineProviderStage: FORK_CLINE_PROVIDER_STAGE,
+		hoplineProviderStage: FORK_HOPLINE_PROVIDER_STAGE,
 	};
 }
 
@@ -308,12 +308,12 @@ export async function identifyDesktopFeatureFlagsAccount(
 
 export function resetDesktopFeatureFlagsForTesting(): void {
 	desktopFeatureFlagsService = undefined;
-	desktopFeatureFlagsContext = { clientName: "cline-code" };
+	desktopFeatureFlagsContext = { clientName: "hopline-code" };
 	desktopAccountContextHydrated = false;
 }
 
 export function readCloudAgentsEnvOverride(): boolean | undefined {
-	const override = process.env.CLINE_CODE_CLOUD_AGENTS?.trim().toLowerCase();
+	const override = process.env.HOPLINE_CODE_CLOUD_AGENTS?.trim().toLowerCase();
 	if (override === "1" || override === "true") return true;
 	if (override === "0" || override === "false") return false;
 	return undefined;
@@ -326,8 +326,8 @@ export function isCloudAgentsEnabled(options?: {
 }): boolean {
 	const service = getDesktopFeatureFlagsService(options);
 	// The stage overrides the env too.
-	const { clineProviderStage } = buildFeatureFlagsSnapshot(service);
-	if (!clineProviderCapabilities(clineProviderStage).canStartCloud) {
+	const { hoplineProviderStage } = buildFeatureFlagsSnapshot(service);
+	if (!hoplineProviderCapabilities(hoplineProviderStage).canStartCloud) {
 		return false;
 	}
 	const override = readCloudAgentsEnvOverride();

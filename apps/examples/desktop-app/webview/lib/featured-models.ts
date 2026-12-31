@@ -1,6 +1,6 @@
 "use client";
 
-import type { SearchComboboxOption, SearchComboboxSection } from "@cline/ui";
+import type { SearchComboboxOption, SearchComboboxSection } from "@hopline/ui";
 import type {
 	ProviderModel,
 	ProviderModelFeaturedTier,
@@ -62,8 +62,8 @@ function tierOptions(
 
 /**
  * Builds the sectioned model picker for a provider from the tier data the SDK
- * stamps onto `ProviderModel.featured` (see @cline/core's
- * applyClineFeaturedModels). The `cline` provider gets Recommended / Free /
+ * stamps onto `ProviderModel.featured` (see @hopline/core's
+ * applyHoplineFeaturedModels). The `hopline` provider gets Recommended / Free /
  * All models; `cline-pass` gets Subscribed / Free only — its offer is exactly
  * those tiers, and stale catalog leftovers must not be advertised (the full
  * catalog returns in the same two groups when the subscribed tier is empty, so a subscriber is
@@ -112,7 +112,7 @@ export function buildModelPickerData(
 		const free = tierOptions(models, "free", "free");
 		if (subscribed.length === 0) {
 			// ClinePass catalogs contain subscription routes under cline-pass/
-			// plus the free feed overlay (cline-free/ or upstream IDs). Keep those
+			// plus the free feed overlay (hopline-free/ or upstream IDs). Keep those
 			// groups separate offline too; live featured tiers remain authoritative.
 			const fallback = models.filter((model) => !model.featured);
 			subscribed.push(

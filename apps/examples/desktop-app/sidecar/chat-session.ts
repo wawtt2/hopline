@@ -4,8 +4,8 @@ import { isDeepStrictEqual } from "node:util";
 import {
 	buildConnectionUpdate,
 	buildWorkspaceMetadata,
-	type ClineCore,
-	type ClineCoreStartConfig,
+	type HoplineCore,
+	type HoplineCoreStartConfig,
 	createContextCompactionPrepareTurn,
 	createSessionCompactionState,
 	createUserInstructionConfigService,
@@ -28,20 +28,20 @@ import {
 	summarizeConversation,
 	toProviderConfig,
 	trimMessagesBeforeUserRun,
-} from "@cline/core";
+} from "@hopline/core";
 import {
 	getGeneratedModelsForRuntimeProvider,
 	type MessageWithMetadata,
-} from "@cline/llms";
+} from "@hopline/llms";
 import {
-	buildClineSystemPrompt,
+	buildHoplineSystemPrompt,
 	type ConsecutiveMistakeLimitContext,
 	type ConsecutiveMistakeLimitDecision,
 	formatUserCommandBlock,
 	type SessionPluginIssue,
-} from "@cline/shared";
-import { isWorkspaceTrusted } from "@cline/shared/storage";
-import { assertClineProviderAvailable } from "../webview/lib/cline-provider-stage";
+} from "@hopline/shared";
+import { isWorkspaceTrusted } from "@hopline/shared/storage";
+import { assertHoplineProviderAvailable } from "../webview/lib/hopline-provider-stage";
 import {
 	deleteMaterializedAttachments,
 	discardAllTrackedAttachments,
@@ -97,18 +97,18 @@ async function assertLocalProviderAvailable(
 	ctx: SidecarContext,
 	readConfig: () => JsonRecord | Promise<JsonRecord>,
 ): Promise<void> {
-	const { clineProviderStage } = await refreshDesktopFeatureFlags({
+	const { hoplineProviderStage } = await refreshDesktopFeatureFlags({
 		logger: ctx.logger,
 		telemetry: ctx.telemetry,
 	});
-	assertClineProviderAvailable(
-		clineProviderStage,
+	assertHoplineProviderAvailable(
+		hoplineProviderStage,
 		readAliasedString(await readConfig(), "provider", "providerId"),
 	);
 }
 
 type SessionConnectionUpdate = Parameters<
-	ClineCore["updateSessionConnection"]
+	HoplineCore["updateSessionConnection"]
 >[1];
 
 type WorkspaceMetadataLoader = (cwd: string) => Promise<string>;
@@ -152,7 +152,7 @@ const COMPACT_WHILE_RUNNING_MESSAGE =
  */
 async function compactSession(
 	ctx: SidecarContext,
-	manager: ClineCore,
+	manager: HoplineCore,
 	sessionId: string,
 	config: JsonRecord,
 	abortSignal: AbortSignal,
@@ -192,7 +192,7 @@ async function compactSession(
 	);
 	abortSignal.throwIfAborted();
 	const result = await compact?.({
-		agentId: "cline-desktop",
+		agentId: "hopline-desktop",
 		conversationId: sessionId,
 		parentAgentId: null,
 		iteration: 0,
@@ -530,7 +530,7 @@ const MISTAKE_LIMIT_DETAIL_MAX_CHARS = 600;
  * how to proceed. Without a decision callback the default is "stop", which
  * reaches the webview as a plain aborted turn: indistinguishable from the
  * user pressing Stop, with no explanation. A model stuck re-issuing the same
- * failing tool call therefore looked like Cline randomly gave up mid-task.
+ * failing tool call therefore looked like Hopline randomly gave up mid-task.
  * Route the decision through the existing ask-question channel instead so
  * the user sees what went wrong and can choose.
  *
@@ -559,9 +559,9 @@ export function createDesktopMistakeLimitPrompt(
 				? `${detail.slice(0, MISTAKE_LIMIT_DETAIL_MAX_CHARS)}…`
 				: detail;
 		const question = [
-			"Cline detected repeated mistakes or tool calls and needs your guidance.",
+			"Hopline detected repeated mistakes or tool calls and needs your guidance.",
 			truncatedDetail ? `Latest: ${truncatedDetail}` : "",
-			"How should Cline continue?",
+			"How should Hopline continue?",
 		]
 			.filter((line) => line.length > 0)
 			.join("\n");
@@ -761,7 +761,7 @@ export function buildSessionConnectionUpdate(
 ): SessionConnectionUpdate {
 	// Coerce the untrusted webview JSON (snake_case aliases, blank strings)
 	// into typed fields; the thinking/reasoning transition rules live in the
-	// shared @cline/core builder.
+	// shared @hopline/core builder.
 	const providerId = String(config.provider ?? config.providerId ?? "").trim();
 	const modelId = String(config.model ?? config.modelId ?? "").trim();
 	const rawApiKey =
@@ -886,7 +886,7 @@ async function resolveSystemPrompt(config: JsonRecord): Promise<string> {
 		typeof config.rules === "string" && config.rules.trim().length > 0
 			? config.rules
 			: undefined;
-	return buildClineSystemPrompt({
+	return buildHoplineSystemPrompt({
 		ide: "Terminal Shell",
 		workspaceRoot: cwd,
 		workspaceName: basename(cwd),
@@ -1052,7 +1052,7 @@ function getSessionManager(
 	ctx: SidecarContext,
 	sessionId?: string,
 	config?: JsonRecord,
-): ClineCore {
+): HoplineCore {
 	return getSessionRuntimeBinding(ctx, sessionId, readEnvironmentId(config))
 		.sessionManager;
 }
@@ -1146,7 +1146,7 @@ async function handleStart(
 		modelId: String(coreConfig.modelId ?? ""),
 	});
 	const startResult = await manager.start({
-		...splitCoreSessionConfig(coreConfig as unknown as ClineCoreStartConfig),
+		...splitCoreSessionConfig(coreConfig as unknown as HoplineCoreStartConfig),
 		source: SessionSource.DESKTOP,
 		interactive: true,
 		...(initialMessages ? { initialMessages } : {}),
@@ -1299,7 +1299,7 @@ async function handleAttach(
 }
 
 async function startRebuiltSession(
-	manager: ClineCore,
+	manager: HoplineCore,
 	ctx: SidecarContext,
 	sessionId: string,
 	config: JsonRecord,
@@ -1320,7 +1320,7 @@ async function startRebuiltSession(
 				},
 				ctx.telemetryUser,
 				createDesktopMistakeRecovery(ctx, () => sessionId),
-			) as unknown as ClineCoreStartConfig,
+			) as unknown as HoplineCoreStartConfig,
 		),
 		source: SessionSource.DESKTOP,
 		interactive: true,
@@ -1430,7 +1430,7 @@ async function rebuildSessionForProviderChange(
 const HUB_RECONNECT_WINDOW_MS = 60_000;
 const HUB_RECONNECT_MAX_DELAY_MS = 5_000;
 const HUB_INTERRUPTED_TEXT =
-	"Interrupted: Cline Hub restarted. Send your message again to continue.";
+	"Interrupted: Hopline Hub restarted. Send your message again to continue.";
 
 // Reconnect loops in flight, so stop/abort/reset can end them before they
 // rebuild a session the user has since walked away from.
@@ -1507,7 +1507,7 @@ type HubReconnectOutcome = "rebuilt" | "survived" | "failed";
  */
 async function reconnectSessionAfterHubLoss(
 	ctx: SidecarContext,
-	manager: ClineCore,
+	manager: HoplineCore,
 	sessionId: string,
 	session: LiveSession | undefined,
 ): Promise<HubReconnectOutcome> {
@@ -1525,7 +1525,7 @@ async function reconnectSessionAfterHubLoss(
 		ctx,
 		sessionId,
 		"started",
-		"Cline Hub connection lost; reconnecting",
+		"Hopline Hub connection lost; reconnecting",
 	);
 	const completion = Promise.resolve(existing?.completion)
 		.catch(() => undefined)
@@ -1553,8 +1553,8 @@ async function reconnectSessionAfterHubLoss(
 					sessionId,
 					"finished",
 					result === "failed"
-						? "Cline Hub reconnect gave up"
-						: "Cline Hub reconnected",
+						? "Hopline Hub reconnect gave up"
+						: "Hopline Hub reconnected",
 				);
 			return result;
 		},
@@ -1587,7 +1587,7 @@ function waitForHubRecovery(
 
 async function recoverSessionAfterHubLoss(
 	ctx: SidecarContext,
-	manager: ClineCore,
+	manager: HoplineCore,
 	sessionId: string,
 	session: LiveSession,
 	signal: AbortSignal,
@@ -1882,7 +1882,7 @@ async function handleSendOnce(
 			request.attachments?.userFiles,
 		);
 		if (session?.attachedViaHub) {
-			// Once ClineCore sends a turn it owns the session: the attach-time
+			// Once HoplineCore sends a turn it owns the session: the attach-time
 			// connection refresh above has happened and the observer projection is
 			// muted by its subscription, so the session is no longer attach-only.
 			session.attachedViaHub = false;
@@ -1949,7 +1949,7 @@ async function handleSendOnce(
 			promptLength: prompt.length,
 			delivery,
 		});
-		let result: Awaited<ReturnType<ClineCore["send"]>>;
+		let result: Awaited<ReturnType<HoplineCore["send"]>>;
 		try {
 			result = await manager.send({
 				sessionId,
@@ -2261,7 +2261,7 @@ async function handleForkUnlocked(
 				},
 				ctx.telemetryUser,
 				createDesktopMistakeRecovery(ctx, () => newSessionId),
-			) as unknown as ClineCoreStartConfig,
+			) as unknown as HoplineCoreStartConfig,
 		),
 		source: SessionSource.DESKTOP,
 		interactive: true,
@@ -2430,7 +2430,7 @@ async function handleRestoreCheckpoint(
 						},
 						ctx.telemetryUser,
 						createDesktopMistakeRecovery(ctx, () => restoredSessionId),
-					) as unknown as ClineCoreStartConfig,
+					) as unknown as HoplineCoreStartConfig,
 				),
 				source: SessionSource.DESKTOP,
 				interactive: true,

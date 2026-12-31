@@ -129,9 +129,9 @@ const TYPE_FILTER_ORDER: MarketplacePrimitiveType[] = [
 ];
 
 const primitiveCommands = {
-	mcp: "cline mcp install",
-	plugin: "cline plugin install",
-	skill: "cline skill add",
+	mcp: "hopline mcp install",
+	plugin: "hopline plugin install",
+	skill: "hopline skill add",
 } satisfies Record<MarketplacePrimitiveType, string>;
 
 export type MarketplaceLocalInstalledItemRenderContext = {

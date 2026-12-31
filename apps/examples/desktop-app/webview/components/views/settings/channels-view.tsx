@@ -5,8 +5,8 @@ import {
 	type ConnectorChannel,
 	type ConnectorChannelsResponse,
 	shouldIncludeConnectorField,
-} from "@cline/shared/browser";
-import { Switch } from "@cline/ui";
+} from "@hopline/shared/browser";
+import { Switch } from "@hopline/ui";
 import { Circle, Eye, EyeOff, RefreshCw, Search } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -613,7 +613,7 @@ export function ChannelsContent({
 					description={te("settingsProviders.channels.headerDesc")}
 					meta={
 						<span className="rounded-md border border-border bg-background px-2 py-0.5 text-xs text-muted-foreground">
-							cline connect
+							hopline connect
 						</span>
 					}
 					title={te("settingsProviders.channels.title")}

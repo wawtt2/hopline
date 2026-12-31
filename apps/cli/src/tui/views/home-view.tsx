@@ -45,7 +45,7 @@ export function HomeView(props: {
 	autocomplete?: AutocompleteDropdownProps;
 	onToggleMode: () => void;
 	cloud?: StatusBarCloud;
-	/** Cline provider stage banner, shown after its dialog was closed. */
+	/** Hopline provider stage banner, shown after its dialog was closed. */
 	stageNotice?: CliMigrationNotice;
 }) {
 	const {

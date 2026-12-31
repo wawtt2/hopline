@@ -2,8 +2,8 @@ import os from "os"
 import * as path from "path"
 
 const SKILL_DIRECTORY_NAMES = {
-	clineruleSkillsDir: ".clinerules/skills",
-	clineSkillsDir: ".cline/skills",
+	hoplineruleSkillsDir: ".hoplinerules/skills",
+	hoplineSkillsDir: ".hopline/skills",
 	claudeSkillsDir: ".claude/skills",
 	agentsSkillsDir: ".agents/skills",
 } as const
@@ -13,12 +13,12 @@ export type SkillsScanDirectory = {
 	source: "project" | "global"
 }
 
-function getClineHomePath(): string {
-	return path.join(os.homedir(), ".cline")
+function getHoplineHomePath(): string {
+	return path.join(os.homedir(), ".hopline")
 }
 
-function getClineSkillsDirectoryPath(): string {
-	return path.join(getClineHomePath(), "skills")
+function getHoplineSkillsDirectoryPath(): string {
+	return path.join(getHoplineHomePath(), "skills")
 }
 
 function getAgentSkillsDirectoryPath(): string {
@@ -31,11 +31,11 @@ function getAgentSkillsDirectoryPath(): string {
  */
 export function getSkillsDirectoriesForScan(cwd: string): SkillsScanDirectory[] {
 	return [
-		{ path: path.join(cwd, SKILL_DIRECTORY_NAMES.clineruleSkillsDir), source: "project" },
-		{ path: path.join(cwd, SKILL_DIRECTORY_NAMES.clineSkillsDir), source: "project" },
+		{ path: path.join(cwd, SKILL_DIRECTORY_NAMES.hoplineruleSkillsDir), source: "project" },
+		{ path: path.join(cwd, SKILL_DIRECTORY_NAMES.hoplineSkillsDir), source: "project" },
 		{ path: path.join(cwd, SKILL_DIRECTORY_NAMES.claudeSkillsDir), source: "project" },
 		{ path: path.join(cwd, SKILL_DIRECTORY_NAMES.agentsSkillsDir), source: "project" },
-		{ path: getClineSkillsDirectoryPath(), source: "global" },
+		{ path: getHoplineSkillsDirectoryPath(), source: "global" },
 		{ path: getAgentSkillsDirectoryPath(), source: "global" },
 	]
 }

@@ -1,10 +1,10 @@
 {
-	"name": "@cline/shared",
+	"name": "@hopline/shared",
 	"version": "0.2.3",
-	"description": "Shared utilities, types, and schemas for Cline packages",
+	"description": "Shared utilities, types, and schemas for Hopline packages",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/cline/cline",
+		"url": "https://github.com/wawtt2/hopline",
 		"directory": "sdk/packages/shared"
 	},
 	"type": "module",

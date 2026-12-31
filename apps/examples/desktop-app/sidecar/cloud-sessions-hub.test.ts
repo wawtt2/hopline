@@ -2,8 +2,8 @@ import {
 	HubCommandError,
 	HubTransportError,
 	type NodeHubClient,
-} from "@cline/core";
-import type { HubEventEnvelope } from "@cline/shared";
+} from "@hopline/core";
+import type { HubEventEnvelope } from "@hopline/shared";
 import { describe, expect, it, vi } from "vitest";
 import { createCloudSessionTestRuntime } from "./cloud-session-test-runtime";
 import {
@@ -21,7 +21,7 @@ const REMOTE_SESSION: CloudSessionRecord = {
 	id: "ses-outer",
 	status: "ready",
 	sandboxUrl: "https://pod.example/hub",
-	repoContext: { repoUrl: "https://github.com/cline/test" },
+	repoContext: { repoUrl: "https://github.com/hopline/test" },
 	metadata: { modelId: "anthropic/claude-sonnet-5" },
 	createdAt: "2026-08-05T10:00:00.000Z",
 	updatedAt: "2026-08-05T10:01:00.000Z",
@@ -29,7 +29,7 @@ const REMOTE_SESSION: CloudSessionRecord = {
 
 const CREATE_INPUT = {
 	modelId: "anthropic/claude-sonnet-5",
-	repoUrl: "https://github.com/cline/test",
+	repoUrl: "https://github.com/hopline/test",
 };
 const createRemote = async () => ({
 	sessionId: "ses-outer",
@@ -214,7 +214,7 @@ class FakeHubClient {
 async function createFixture({
 	hub = new FakeHubClient(),
 	...options
-}: Partial<import("@cline/core/cloud").CloudSessionControllerOptions> & {
+}: Partial<import("@hopline/core/cloud").CloudSessionControllerOptions> & {
 	hub?: FakeHubClient;
 } = {}) {
 	const { ctx, events } = createContext();
@@ -821,7 +821,7 @@ describe("CloudSessionManager Hub runtime", () => {
 		});
 		await manager.create({
 			modelId: "model",
-			repoUrl: "https://github.com/cline/test",
+			repoUrl: "https://github.com/hopline/test",
 		});
 		const rejected = expect(
 			manager.send("ses-outer", "Fix this"),
@@ -1345,7 +1345,7 @@ describe("CloudSessionManager Hub runtime", () => {
 			getActiveOrganizationId: async () => {
 				organizationLookups += 1;
 				if (organizationLookups > 1) throw new Error("account endpoint down");
-				return "org-cline-bot";
+				return "org-hopline-bot";
 			},
 			hub,
 		});
@@ -1357,7 +1357,7 @@ describe("CloudSessionManager Hub runtime", () => {
 		await vi.waitFor(() => expect(organizationLookups).toBe(2));
 
 		expect(hub.disposed).toBe(false);
-		expect(listScopes).toEqual(["org-cline-bot"]);
+		expect(listScopes).toEqual(["org-hopline-bot"]);
 		expect(
 			events.some((event) => event.name === "cloud_session_sync_failed"),
 		).toBe(true);
@@ -1558,8 +1558,8 @@ describe("CloudSessionManager Hub runtime", () => {
 	});
 
 	it.each([
-		[" tsk-01ABCDEF1234ABCD ", "cline/1234abcd"],
-		[undefined, "cline/es-outer"],
+		[" tsk-01ABCDEF1234ABCD ", "hopline/1234abcd"],
+		[undefined, "hopline/es-outer"],
 	])("includes save-work guidance when the task id is %s", async (taskId, branch) => {
 		const { manager, hub } = await createFixture({
 			hub: new FakeHubClient(false),
@@ -1613,7 +1613,7 @@ describe("CloudSessionManager Hub runtime", () => {
 
 		const created = await manager.create({
 			modelId: "anthropic/claude-sonnet-5",
-			repoUrl: "https://github.com/cline/test",
+			repoUrl: "https://github.com/hopline/test",
 			initialPrompt: "Fix it",
 			thinking: true,
 			reasoningEffort: "high",
@@ -2111,7 +2111,7 @@ describe("CloudSessionManager Hub runtime", () => {
 		});
 		const creating = manager.create({
 			modelId: "anthropic/claude-sonnet-5",
-			repoUrl: "https://github.com/cline/test",
+			repoUrl: "https://github.com/hopline/test",
 		});
 		await new Promise((resolve) => setTimeout(resolve, 0));
 		authToken = "workos:new-account";
@@ -2142,16 +2142,16 @@ describe("CloudSessionManager Hub runtime", () => {
 			api: {
 				list: async (organizationId?: string) => {
 					listCalls.push(organizationId);
-					return organizationId === "org-cline-bot" ? [orgSession] : [];
+					return organizationId === "org-hopline-bot" ? [orgSession] : [];
 				},
 			} as unknown as CloudSessionApi,
-			getActiveOrganizationId: async () => "org-cline-bot",
+			getActiveOrganizationId: async () => "org-hopline-bot",
 		});
 
 		await manager.list();
 		await expect(manager.attach("ses-org")).rejects.toThrow("pod offline");
 
-		expect(listCalls).toEqual(["org-cline-bot", "org-cline-bot"]);
+		expect(listCalls).toEqual(["org-hopline-bot", "org-hopline-bot"]);
 	});
 
 	it("recovers with a fresh connection after inner-session creation fails", async () => {

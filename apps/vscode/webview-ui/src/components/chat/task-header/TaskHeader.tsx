@@ -1,4 +1,4 @@
-import { ClineMessage } from "@shared/ExtensionMessage"
+import { HoplineMessage } from "@shared/ExtensionMessage"
 import { ChevronDownIcon, ChevronRightIcon } from "lucide-react"
 import React, { useCallback, useLayoutEffect, useMemo, useState } from "react"
 import { CloudTaskBadge } from "@/components/cloud/CloudTaskBadge"
@@ -19,7 +19,7 @@ import TaskWorkingDirectoryBadge from "./TaskWorkingDirectoryBadge"
 
 const IS_DEV = process.env.IS_DEV === "true"
 interface TaskHeaderProps {
-	task: ClineMessage
+	task: HoplineMessage
 	tokensIn: number
 	tokensOut: number
 	doesModelSupportPromptCache: boolean

@@ -1,34 +1,34 @@
-import type { OnboardingModel, OnboardingModelGroup } from "@shared/cline/onboarding"
-import type { ClineRecommendedModel, OpenRouterModelInfo } from "@shared/proto/cline/models"
+import type { OnboardingModel, OnboardingModelGroup } from "@shared/hopline/onboarding"
+import type { HoplineRecommendedModel, OpenRouterModelInfo } from "@shared/proto/hopline/models"
 
-export const CLINEPASS_GROUP = "cline-pass"
+export const HOPLINEPASS_GROUP = "cline-pass"
 
 export interface RecommendedModelsData {
-	recommended: ClineRecommendedModel[]
-	free: ClineRecommendedModel[]
-	clinePass: ClineRecommendedModel[]
+	recommended: HoplineRecommendedModel[]
+	free: HoplineRecommendedModel[]
+	hoplinePass: HoplineRecommendedModel[]
 }
 
 type RecommendedModelsResponseLike = {
-	recommended?: ClineRecommendedModel[]
-	free?: ClineRecommendedModel[]
-	clinePass?: ClineRecommendedModel[]
+	recommended?: HoplineRecommendedModel[]
+	free?: HoplineRecommendedModel[]
+	hoplinePass?: HoplineRecommendedModel[]
 }
 
 export function getRecommendedModelsData(response: RecommendedModelsResponseLike): RecommendedModelsData | undefined {
 	const recommended = response.recommended ?? []
 	const free = response.free ?? []
-	const clinePass = response.clinePass ?? []
+	const hoplinePass = response.hoplinePass ?? []
 
-	if (recommended.length === 0 && free.length === 0 && clinePass.length === 0) {
+	if (recommended.length === 0 && free.length === 0 && hoplinePass.length === 0) {
 		return undefined
 	}
 
-	return { recommended, free, clinePass }
+	return { recommended, free, hoplinePass }
 }
 
 export interface OnboardingModelsByGroup {
-	clinePass: ModelGroup[]
+	hoplinePass: ModelGroup[]
 	free: ModelGroup[]
 	power: ModelGroup[]
 }
@@ -39,19 +39,19 @@ interface ModelGroup {
 }
 
 function isClinePassOnboardingModel(model: OnboardingModel): boolean {
-	return model.group === CLINEPASS_GROUP
+	return model.group === HOPLINEPASS_GROUP
 }
 
-export function getClineUIOnboardingGroups(groupedModels: OnboardingModelGroup): OnboardingModelsByGroup {
+export function getHoplineUIOnboardingGroups(groupedModels: OnboardingModelGroup): OnboardingModelsByGroup {
 	const { models } = groupedModels
 
-	const clinePassModels = models.filter(isClinePassOnboardingModel)
+	const hoplinePassModels = models.filter(isClinePassOnboardingModel)
 	const freeModels = models.filter((m) => m.group === "free")
 	const frontierModels = models.filter((m) => m.group === "frontier")
 	const openSourceModels = models.filter((m) => m.group === "open source")
 
 	return {
-		clinePass: clinePassModels.length > 0 ? [{ group: CLINEPASS_GROUP, models: clinePassModels }] : [],
+		hoplinePass: hoplinePassModels.length > 0 ? [{ group: HOPLINEPASS_GROUP, models: hoplinePassModels }] : [],
 		free: freeModels.length > 0 ? [{ group: "free", models: freeModels }] : [],
 		power: [
 			...(frontierModels.length > 0 ? [{ group: "frontier", models: frontierModels }] : []),
@@ -61,7 +61,7 @@ export function getClineUIOnboardingGroups(groupedModels: OnboardingModelGroup):
 }
 
 export function getOnboardingGroupDisplayName(group: string): string {
-	if (group === CLINEPASS_GROUP) {
+	if (group === HOPLINEPASS_GROUP) {
 		return "ClinePass"
 	}
 	return group

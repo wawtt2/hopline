@@ -1,18 +1,18 @@
 export * from "./agent";
 export * from "./agents";
 export {
-	CLINE_CREDIT_PURCHASES_ENDED,
+	HOPLINE_CREDIT_PURCHASES_ENDED,
 	CLINE_PASS_CLOSED,
-	CLINE_PROVIDER_ANNOUNCEMENT_URL,
-	CLINE_PROVIDER_END_DATE,
-	CLINE_PROVIDER_REFUNDS_URL,
-	type ClineProviderStage,
-	type ClineProviderStageNotice,
-	clineProviderCapabilities,
-	clineProviderStageNotice,
-	clineProviderStageTitle,
-	resolveClineProviderStage,
-} from "./cline-provider-stage";
+	HOPLINE_PROVIDER_ANNOUNCEMENT_URL,
+	HOPLINE_PROVIDER_END_DATE,
+	HOPLINE_PROVIDER_REFUNDS_URL,
+	type HoplineProviderStage,
+	type HoplineProviderStageNotice,
+	hoplineProviderCapabilities,
+	hoplineProviderStageNotice,
+	hoplineProviderStageTitle,
+	resolveHoplineProviderStage,
+} from "./hopline-provider-stage";
 export type {
 	ConnectorAuthorizationDecision,
 	ConnectorAuthorizationRequest,
@@ -309,13 +309,13 @@ export {
 } from "./parse/string";
 export { formatHumanReadableDate, formatUptime } from "./parse/time";
 export { validateWithZod, zodToJsonSchema } from "./parse/zod";
-export type { ClineSystemPromptOptions } from "./prompt/cline";
+export type { HoplineSystemPromptOptions } from "./prompt/hopline";
 export {
-	buildClineSystemPrompt,
+	buildHoplineSystemPrompt,
 	MODE_TAG_INSTRUCTIONS,
 	PLAN_MODE_INSTRUCTIONS,
 	PLAN_MODE_INSTRUCTIONS_MANUAL_SWITCH,
-} from "./prompt/cline";
+} from "./prompt/hopline";
 export type {
 	ModeSwitchNotice,
 	ModeSwitchNoticeTracker,
@@ -344,9 +344,9 @@ export {
 } from "./provider-auth";
 export {
 	ANTHROPIC_DEFAULT_MODEL_ID,
-	CLINE_DEFAULT_MODEL_ID,
+	HOPLINE_DEFAULT_MODEL_ID,
 } from "./providers/defaults";
-export { isClineProvider } from "./providers/utils";
+export { isHoplineProvider } from "./providers/utils";
 export { REMOTE_URI_SCHEME } from "./remote-config/constants";
 export type {
 	AnthropicModel,
@@ -378,8 +378,8 @@ export {
 	AwsBedrockCustomModelSchema,
 	AwsBedrockModelSchema,
 	AwsBedrockSettingsSchema,
-	ClineModelSchema,
-	ClineSettingsSchema,
+	HoplineModelSchema,
+	HoplineSettingsSchema,
 	EnterpriseTelemetrySchema,
 	GlobalInstructionsFileSchema,
 	LiteLLMModelSchema,
@@ -393,7 +393,7 @@ export {
 	VertexModelSchema,
 	VertexSettingsSchema,
 } from "./remote-config/schema";
-export { CLINE_DEFAULT_RPC_ADDRESS, CLINE_DEFAULT_RPC_PORT } from "./rpc";
+export { HOPLINE_DEFAULT_RPC_ADDRESS, HOPLINE_DEFAULT_RPC_PORT } from "./rpc";
 export type {
 	AddProviderActionRequest,
 	ChatAttachmentFile,
@@ -405,7 +405,7 @@ export type {
 	ChatStartSessionResponse,
 	ChatToolCallResult,
 	ChatTurnResult,
-	ClineAccountActionRequest,
+	HoplineAccountActionRequest,
 	EnterpriseAuthenticateRequest,
 	EnterpriseAuthenticateResponse,
 	EnterpriseStatusRequest,
@@ -456,25 +456,25 @@ export {
 	TEAM_LIFECYCLE_EVENT_TYPE,
 	TEAM_PROGRESS_EVENT_TYPE,
 } from "./rpc/team-progress";
-export type { ClineClientIdentity } from "./runtime/cline-client-identity";
+export type { HoplineClientIdentity } from "./runtime/hopline-client-identity";
 export {
-	getClineClientIdentity,
-	setClineClientIdentity,
-} from "./runtime/cline-client-identity";
+	getHoplineClientIdentity,
+	setHoplineClientIdentity,
+} from "./runtime/hopline-client-identity";
 export type {
-	ClineEnvironment,
-	ClineEnvironmentConfig,
-	ResolveClineEnvironmentOptions,
-} from "./runtime/cline-environment";
+	HoplineEnvironment,
+	HoplineEnvironmentConfig,
+	ResolveHoplineEnvironmentOptions,
+} from "./runtime/hopline-environment";
 export {
-	CLINE_ENVIRONMENT_ENV,
-	CLINE_ENVIRONMENT_OVERRIDE_ENV,
-	CLINE_ENVIRONMENTS,
-	DEFAULT_CLINE_ENVIRONMENT,
-	getClineEnvironmentConfig,
-	resolveClineAppUrl,
-	resolveClineEnvironment,
-} from "./runtime/cline-environment";
+	HOPLINE_ENVIRONMENT_ENV,
+	HOPLINE_ENVIRONMENT_OVERRIDE_ENV,
+	HOPLINE_ENVIRONMENTS,
+	DEFAULT_HOPLINE_ENVIRONMENT,
+	getHoplineEnvironmentConfig,
+	resolveHoplineAppUrl,
+	resolveHoplineEnvironment,
+} from "./runtime/hopline-environment";
 export type {
 	CaptureAgentUnexpectedReasoningTokensInput,
 	CaptureSdkErrorInput,
@@ -506,10 +506,10 @@ export {
 	TASK_PROVIDER_STREAM_FAILED_EVENT,
 	TASK_PROVIDER_STREAM_STARTED_EVENT,
 } from "./services/telemetry";
-export type { ClineTelemetryServiceConfig } from "./services/telemetry-config";
+export type { HoplineTelemetryServiceConfig } from "./services/telemetry-config";
 export {
-	createClineTelemetryServiceConfig,
-	createClineTelemetryServiceMetadata,
+	createHoplineTelemetryServiceConfig,
+	createHoplineTelemetryServiceMetadata,
 } from "./services/telemetry-config";
 export type {
 	TelemetrySelfcheckConfig,
@@ -549,8 +549,8 @@ export {
 export type { RuntimeEnv } from "./session/runtime-env";
 export * from "./session/workspace";
 export {
-	CLINE_CHAT_WORKSPACE_DIRECTORY_NAME,
-	CLINE_WORKSPACES_DIRECTORY_NAME,
+	HOPLINE_CHAT_WORKSPACE_DIRECTORY_NAME,
+	HOPLINE_WORKSPACES_DIRECTORY_NAME,
 	isChatWorkspacePath,
 } from "./storage/chat-workspace-paths";
 export * from "./tasks";

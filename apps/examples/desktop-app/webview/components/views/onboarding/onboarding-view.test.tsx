@@ -66,7 +66,7 @@ describe("sortProvidersForApiKeySetup", () => {
 	it("drops OAuth-managed providers and ranks popular ones first", () => {
 		const sorted = sortProvidersForApiKeySetup([
 			makeProvider({ id: "zai", name: "Z AI" }),
-			makeProvider({ id: "cline", name: "Cline" }),
+			makeProvider({ id: "cline", name: "Hopline" }),
 			makeProvider({ id: "openai-codex", name: "ChatGPT" }),
 			makeProvider({ id: "openrouter", name: "OpenRouter" }),
 			makeProvider({ id: "anthropic", name: "Anthropic" }),
@@ -140,8 +140,8 @@ describe("OnboardingView", () => {
 		// AccountProvider fetches the account on mount; unresolved auth means
 		// the signed-out variant of the connect step renders.
 		invoke.mockImplementation(async (command: string) => {
-			if (command === "cline_account") {
-				throw new Error("No Cline account auth token found");
+			if (command === "hopline_account") {
+				throw new Error("No Hopline account auth token found");
 			}
 			if (command === "list_provider_catalog") {
 				return {
@@ -221,26 +221,26 @@ describe("OnboardingView", () => {
 		const original = invoke.getMockImplementation();
 		invoke.mockImplementation(async (command: string, ...args: unknown[]) =>
 			command === "get_feature_flags"
-				? { flags: {}, clineProviderStage: { stage: "paused" } }
+				? { flags: {}, hoplineProviderStage: { stage: "paused" } }
 				: original?.(command, ...args),
 		);
 		await render();
 		await act(async () => buttonByText("Get started").click());
 
-		const clineOption = container.querySelector(
-			'[data-onboarding-option="cline"]',
+		const hoplineOption = container.querySelector(
+			'[data-onboarding-option="hopline"]',
 		);
-		expect(clineOption?.textContent).toContain("Sign in to Cline");
-		expect(clineOption?.textContent).toContain(
-			"Use your existing Cline account",
+		expect(hoplineOption?.textContent).toContain("Sign in to Hopline");
+		expect(hoplineOption?.textContent).toContain(
+			"Use your existing Hopline account",
 		);
-		expect(clineOption?.getAttribute("data-selected")).toBe("false");
+		expect(hoplineOption?.getAttribute("data-selected")).toBe("false");
 		// Sign-in for existing accounts goes last.
 		expect(
 			[...container.querySelectorAll("[data-onboarding-option]")].map(
 				(option) => option.getAttribute("data-onboarding-option"),
 			),
-		).toEqual(["local", "api-key", "cline"]);
+		).toEqual(["local", "api-key", "hopline"]);
 		expect(
 			container
 				.querySelector('[data-onboarding-option="api-key"]')
@@ -248,16 +248,16 @@ describe("OnboardingView", () => {
 		).toBe("true");
 		expect(container.textContent).not.toMatch(/sign up|create account/i);
 		expect(container.textContent).not.toContain("ClinePass");
-		// The local model is recommended instead of Cline.
+		// The local model is recommended instead of Hopline.
 		expect(
 			container.querySelector('[data-onboarding-option="local"]')?.textContent,
 		).toContain("Recommended");
-		expect(clineOption?.textContent).not.toContain("Recommended");
+		expect(hoplineOption?.textContent).not.toContain("Recommended");
 
 		await act(async () =>
 			container
 				.querySelector<HTMLButtonElement>(
-					'button[aria-label="Sign in to Cline"]',
+					'button[aria-label="Sign in to Hopline"]',
 				)
 				?.click(),
 		);
@@ -267,17 +267,17 @@ describe("OnboardingView", () => {
 	it.each([
 		"warning",
 		"removed",
-	])("offers Cline sign-in in the %s stage", async (stage) => {
+	])("offers Hopline sign-in in the %s stage", async (stage) => {
 		const original = invoke.getMockImplementation();
 		invoke.mockImplementation(async (command: string, ...args: unknown[]) =>
 			command === "get_feature_flags"
-				? { flags: {}, clineProviderStage: { stage } }
+				? { flags: {}, hoplineProviderStage: { stage } }
 				: original?.(command, ...args),
 		);
 		await render();
 		await act(async () => buttonByText("Get started").click());
 		expect(
-			container.querySelector('[data-onboarding-option="cline"]'),
+			container.querySelector('[data-onboarding-option="hopline"]'),
 		).not.toBeNull();
 		expect(
 			container
@@ -316,14 +316,14 @@ describe("OnboardingView", () => {
 			buttonByText("Get started").click();
 		});
 
-		// Cline is selected by default. The inactive API-key card is inert so its
+		// Hopline is selected by default. The inactive API-key card is inert so its
 		// controls cannot receive pointer or keyboard input through the overlay.
-		expect(container.textContent).toContain("Set up Cline");
-		const clineOption = container.querySelector(
-			'[data-onboarding-option="cline"]',
+		expect(container.textContent).toContain("Set up Hopline");
+		const hoplineOption = container.querySelector(
+			'[data-onboarding-option="hopline"]',
 		);
 		expect(
-			Array.from(clineOption?.querySelectorAll("li") ?? []).map((item) =>
+			Array.from(hoplineOption?.querySelectorAll("li") ?? []).map((item) =>
 				item.textContent?.trim(),
 			),
 		).toEqual([
@@ -337,7 +337,7 @@ describe("OnboardingView", () => {
 		const recommendedBadge = Array.from(
 			container.querySelectorAll<HTMLElement>('[data-slot="badge"]'),
 		).find((badge) => badge.textContent === "Recommended");
-		expect(clineOption?.getAttribute("data-selected")).toBe("true");
+		expect(hoplineOption?.getAttribute("data-selected")).toBe("true");
 		expect(apiKeyOption?.getAttribute("data-selected")).toBe("false");
 		expect(recommendedBadge).not.toBeNull();
 		// Preserve the appearance of the desktop-local Badge after decoupling
@@ -353,7 +353,7 @@ describe("OnboardingView", () => {
 			expect(recommendedBadge?.className).toContain(className);
 		}
 		expect(
-			clineOption
+			hoplineOption
 				?.querySelector("[data-onboarding-option-content]")
 				?.hasAttribute("inert"),
 		).toBe(false);
@@ -380,8 +380,8 @@ describe("OnboardingView", () => {
 			buttonByText("Get started").click();
 		});
 
-		const clineOption = container.querySelector(
-			'[data-onboarding-option="cline"]',
+		const hoplineOption = container.querySelector(
+			'[data-onboarding-option="hopline"]',
 		);
 		const apiKeyOption = container.querySelector(
 			'[data-onboarding-option="api-key"]',
@@ -400,10 +400,10 @@ describe("OnboardingView", () => {
 
 		// Selecting a card moves both the visual state and the accessibility
 		// boundary, expands its form, and focuses the first usable control.
-		expect(clineOption?.getAttribute("data-selected")).toBe("false");
+		expect(hoplineOption?.getAttribute("data-selected")).toBe("false");
 		expect(apiKeyOption?.getAttribute("data-selected")).toBe("true");
 		expect(
-			clineOption
+			hoplineOption
 				?.querySelector("[data-onboarding-option-content]")
 				?.hasAttribute("inert"),
 		).toBe(true);
@@ -418,16 +418,16 @@ describe("OnboardingView", () => {
 			container.querySelector('button[aria-label="Use your own API key"]'),
 		).toBeNull();
 
-		const clineCardAction = container.querySelector<HTMLButtonElement>(
-			'button[aria-label="Sign in with Cline"]',
+		const hoplineCardAction = container.querySelector<HTMLButtonElement>(
+			'button[aria-label="Sign in with Hopline"]',
 		);
-		expect(clineCardAction).not.toBeNull();
+		expect(hoplineCardAction).not.toBeNull();
 		await act(async () => {
-			clineCardAction?.click();
+			hoplineCardAction?.click();
 		});
 		// Switching back performs the inverse transition and restores focus to
-		// the primary Cline action.
-		expect(clineOption?.getAttribute("data-selected")).toBe("true");
+		// the primary Hopline action.
+		expect(hoplineOption?.getAttribute("data-selected")).toBe("true");
 		expect(apiKeyOption?.getAttribute("data-selected")).toBe("false");
 		expect(apiKeyForm?.getAttribute("aria-hidden")).toBe("true");
 		expect(document.activeElement?.textContent?.trim()).toBe("Sign in");
@@ -436,7 +436,7 @@ describe("OnboardingView", () => {
 		).not.toBeNull();
 	});
 
-	it("keeps the Cline API key form chevron static while toggling the panel", async () => {
+	it("keeps the Hopline API key form chevron static while toggling the panel", async () => {
 		await render();
 		await act(async () => {
 			buttonByText("Get started").click();
@@ -444,13 +444,13 @@ describe("OnboardingView", () => {
 
 		// The design uses the chevron as a disclosure affordance without rotating
 		// it; aria-expanded and panel visibility carry the actual state.
-		const trigger = buttonByText("Use a Cline API key");
+		const trigger = buttonByText("Use a Hopline API key");
 		const chevron = trigger.querySelector("svg");
 		const chevronClassName = chevron?.getAttribute("class");
-		const panel = container.querySelector("#onboarding-cline-key-form");
+		const panel = container.querySelector("#onboarding-hopline-key-form");
 
 		expect(trigger.getAttribute("aria-controls")).toBe(
-			"onboarding-cline-key-form",
+			"onboarding-hopline-key-form",
 		);
 		expect(trigger.getAttribute("aria-expanded")).toBe("false");
 		expect(chevronClassName).toBeTruthy();
@@ -484,14 +484,14 @@ describe("OnboardingView", () => {
 		expect(onComplete).toHaveBeenCalledTimes(1);
 	});
 
-	it("records Cline as the provider when a signed-in user continues", async () => {
+	it("records Hopline as the provider when a signed-in user continues", async () => {
 		// Simulate replaying onboarding after previously using another provider.
 		window.localStorage.setItem(
 			MODEL_SELECTION_STORAGE_KEY,
 			JSON.stringify({ lastProvider: "anthropic", lastModelByProvider: {} }),
 		);
 		invoke.mockImplementation(async (command: string) => {
-			if (command === "cline_account") {
+			if (command === "hopline_account") {
 				return { email: "dev@example.com", displayName: "Dev" };
 			}
 			if (command === "list_provider_catalog") {
@@ -500,14 +500,14 @@ describe("OnboardingView", () => {
 			if (command === "get_feature_flags") {
 				return GITHUB_STEP_ENABLED_FLAGS;
 			}
-			if (command === "list_cline_recommended_models") {
+			if (command === "list_hopline_recommended_models") {
 				return {
 					recommended: [],
 					free: [
 						{ id: "deepseek/deepseek-v4-flash", name: "deepseek-v4-flash" },
-						{ id: "cline-free/solar-pro4", name: "Solar Pro 4" },
+						{ id: "hopline-free/solar-pro4", name: "Solar Pro 4" },
 					],
-					clinePass: [],
+					hoplinePass: [],
 				};
 			}
 			return {};
@@ -521,7 +521,7 @@ describe("OnboardingView", () => {
 		await act(async () => {
 			buttonByText("Continue").click();
 		});
-		// Connecting a Cline account routes through the GitHub integration step.
+		// Connecting a Hopline account routes through the GitHub integration step.
 		expect(container.textContent).toContain("Connect GitHub");
 		await act(async () => {
 			buttonByText("Skip for now").click();
@@ -529,13 +529,13 @@ describe("OnboardingView", () => {
 		// The redesigned completion step places transparent content over a static,
 		// wide version of the hero grid.
 		expect(container.textContent).toContain("You're all set");
-		// A Cline sign-in ends on the current free models plus the ClinePass upsell.
-		const clineModels = container.querySelector(
-			"[data-onboarding-cline-models]",
+		// A Hopline sign-in ends on the current free models plus the ClinePass upsell.
+		const hoplineModels = container.querySelector(
+			"[data-onboarding-hopline-models]",
 		);
-		expect(clineModels?.textContent).toContain("Free models");
-		expect(clineModels?.textContent).toContain("deepseek-v4-flash");
-		expect(clineModels?.textContent).toContain("Solar Pro 4");
+		expect(hoplineModels?.textContent).toContain("Free models");
+		expect(hoplineModels?.textContent).toContain("deepseek-v4-flash");
+		expect(hoplineModels?.textContent).toContain("Solar Pro 4");
 		await act(async () => {
 			buttonByText("Get ClinePass").click();
 		});
@@ -554,7 +554,7 @@ describe("OnboardingView", () => {
 			parseModelSelectionStorage(
 				window.localStorage.getItem(MODEL_SELECTION_STORAGE_KEY),
 			).lastProvider,
-		).toBe("cline");
+		).toBe("hopline");
 	});
 
 	it("lets a signed-in user stay signed in but requires another provider in the removed stage", async () => {
@@ -563,14 +563,14 @@ describe("OnboardingView", () => {
 			JSON.stringify({ lastProvider: "anthropic", lastModelByProvider: {} }),
 		);
 		invoke.mockImplementation(async (command: string) => {
-			if (command === "cline_account") {
+			if (command === "hopline_account") {
 				return { email: "dev@example.com", displayName: "Dev" };
 			}
 			if (command === "list_provider_catalog") {
 				return { providers: [makeProvider()], settingsPath: "/tmp/p.json" };
 			}
 			if (command === "get_feature_flags") {
-				return { flags: {}, clineProviderStage: { stage: "removed" } };
+				return { flags: {}, hoplineProviderStage: { stage: "removed" } };
 			}
 			return {};
 		});
@@ -592,10 +592,10 @@ describe("OnboardingView", () => {
 
 	it("skips the GitHub step silently when the integration is already connected", async () => {
 		invoke.mockImplementation(async (command: string) => {
-			if (command === "cline_account") {
+			if (command === "hopline_account") {
 				return { email: "dev@example.com", displayName: "Dev" };
 			}
-			if (command === "cline_integrations") {
+			if (command === "hopline_integrations") {
 				return [{ provider: "github" }];
 			}
 			if (command === "list_provider_catalog") {
@@ -619,7 +619,7 @@ describe("OnboardingView", () => {
 
 	it("bypasses the GitHub step when the rollout flag is off", async () => {
 		invoke.mockImplementation(async (command: string) => {
-			if (command === "cline_account") {
+			if (command === "hopline_account") {
 				return { email: "dev@example.com", displayName: "Dev" };
 			}
 			if (command === "list_provider_catalog") {
@@ -658,8 +658,8 @@ describe("OnboardingView", () => {
 				rejectLogin(new Error("Sign-in cancelled"));
 				return { cancelled: true };
 			}
-			if (command === "cline_account") {
-				throw new Error("No Cline account auth token found");
+			if (command === "hopline_account") {
+				throw new Error("No Hopline account auth token found");
 			}
 			if (command === "list_provider_catalog") {
 				return { providers: [makeProvider()], settingsPath: "/tmp/p.json" };
@@ -693,7 +693,7 @@ describe("OnboardingView", () => {
 					finishLogin = resolve;
 				});
 			}
-			if (command === "cline_account") {
+			if (command === "hopline_account") {
 				return { email: "dev@example.com", displayName: "Dev" };
 			}
 			return {};
@@ -720,7 +720,7 @@ describe("OnboardingView", () => {
 		await act(async () => buttonByText("Get started").click());
 		let finishRefresh!: (user: { email: string; displayName: string }) => void;
 		invoke.mockImplementation(async (command: string) => {
-			if (command === "cline_account") {
+			if (command === "hopline_account") {
 				return await new Promise((resolve) => {
 					finishRefresh = resolve;
 				});
@@ -739,17 +739,17 @@ describe("OnboardingView", () => {
 		expect(buttonByText("Continue").disabled).toBe(false);
 	});
 
-	it("connects with a Cline API key when OAuth sign-in is not used", async () => {
+	it("connects with a Hopline API key when OAuth sign-in is not used", async () => {
 		const onComplete = await render();
 		await act(async () => {
 			buttonByText("Get started").click();
 		});
 
 		await act(async () => {
-			buttonByText("Use a Cline API key").click();
+			buttonByText("Use a Hopline API key").click();
 		});
 		const keyInput = container.querySelector<HTMLInputElement>(
-			'input[aria-label="Cline API key"]',
+			'input[aria-label="Hopline API key"]',
 		);
 		expect(keyInput).not.toBeNull();
 
@@ -758,7 +758,7 @@ describe("OnboardingView", () => {
 			if (command === "save_provider_settings") {
 				return { providerId: "cline", enabled: true };
 			}
-			if (command === "cline_account") {
+			if (command === "hopline_account") {
 				return { email: "dev@example.com", displayName: "Dev" };
 			}
 			return {};
@@ -769,7 +769,7 @@ describe("OnboardingView", () => {
 				window.HTMLInputElement.prototype,
 				"value",
 			)?.set;
-			setter?.call(keyInput, "cline_key_123");
+			setter?.call(keyInput, "hopline_key_123");
 			keyInput?.dispatchEvent(new Event("input", { bubbles: true }));
 		});
 		await act(async () => {
@@ -779,19 +779,19 @@ describe("OnboardingView", () => {
 		expect(invoke).toHaveBeenCalledWith("save_provider_settings", {
 			provider: "cline",
 			enabled: true,
-			api_key: "cline_key_123",
+			api_key: "hopline_key_123",
 		});
 		expect(container.textContent).toContain("Connect GitHub");
 		await act(async () => {
 			buttonByText("Skip for now").click();
 		});
 		expect(container.textContent).toContain("You're all set");
-		expect(container.textContent).toContain("Your Cline account is connected");
+		expect(container.textContent).toContain("Your Hopline account is connected");
 		expect(
 			parseModelSelectionStorage(
 				window.localStorage.getItem(MODEL_SELECTION_STORAGE_KEY),
 			).lastProvider,
-		).toBe("cline");
+		).toBe("hopline");
 
 		await act(async () => {
 			buttonByText("Start building").click();
@@ -799,28 +799,28 @@ describe("OnboardingView", () => {
 		expect(onComplete).toHaveBeenCalledTimes(1);
 	});
 
-	it("saves a Cline API key in the removed stage without completing onboarding", async () => {
+	it("saves a Hopline API key in the removed stage without completing onboarding", async () => {
 		const original = invoke.getMockImplementation();
 		invoke.mockImplementation(async (command: string, ...args: unknown[]) =>
 			command === "get_feature_flags"
-				? { flags: {}, clineProviderStage: { stage: "removed" } }
+				? { flags: {}, hoplineProviderStage: { stage: "removed" } }
 				: original?.(command, ...args),
 		);
 		const onComplete = await render();
 		await act(async () => buttonByText("Get started").click());
-		await act(async () => buttonByText("Use a Cline API key").click());
+		await act(async () => buttonByText("Use a Hopline API key").click());
 		const keyInput = container.querySelector<HTMLInputElement>(
-			'input[aria-label="Cline API key"]',
+			'input[aria-label="Hopline API key"]',
 		);
 
 		invoke.mockImplementation(async (command: string) => {
 			if (command === "get_feature_flags") {
-				return { flags: {}, clineProviderStage: { stage: "removed" } };
+				return { flags: {}, hoplineProviderStage: { stage: "removed" } };
 			}
 			if (command === "save_provider_settings") {
 				return { providerId: "cline", enabled: true };
 			}
-			if (command === "cline_account") {
+			if (command === "hopline_account") {
 				return { email: "dev@example.com", displayName: "Dev" };
 			}
 			return {};
@@ -830,21 +830,21 @@ describe("OnboardingView", () => {
 				window.HTMLInputElement.prototype,
 				"value",
 			)?.set;
-			setter?.call(keyInput, "cline_key_123");
+			setter?.call(keyInput, "hopline_key_123");
 			keyInput?.dispatchEvent(new Event("input", { bubbles: true }));
 		});
-		// The Cline card is last here, after the API key card's own Connect.
+		// The Hopline card is last here, after the API key card's own Connect.
 		await act(async () =>
 			[
 				...container.querySelectorAll<HTMLButtonElement>(
-					'[data-onboarding-option="cline"] button',
+					'[data-onboarding-option="hopline"] button',
 				),
 			]
 				.find((button) => button.textContent?.trim() === "Connect")
 				?.click(),
 		);
 
-		expect(container.textContent).toContain("Set up Cline");
+		expect(container.textContent).toContain("Set up Hopline");
 		expect(container.textContent).not.toContain("Connect GitHub");
 		expect(
 			container
@@ -856,19 +856,19 @@ describe("OnboardingView", () => {
 			parseModelSelectionStorage(
 				window.localStorage.getItem(MODEL_SELECTION_STORAGE_KEY),
 			).lastProvider,
-		).not.toBe("cline");
+		).not.toBe("hopline");
 	});
 
-	it("rejects an invalid Cline API key and rolls back the saved key", async () => {
+	it("rejects an invalid Hopline API key and rolls back the saved key", async () => {
 		await render();
 		await act(async () => {
 			buttonByText("Get started").click();
 		});
 		await act(async () => {
-			buttonByText("Use a Cline API key").click();
+			buttonByText("Use a Hopline API key").click();
 		});
 		const keyInput = container.querySelector<HTMLInputElement>(
-			'input[aria-label="Cline API key"]',
+			'input[aria-label="Hopline API key"]',
 		);
 
 		const savedKeys: Array<string | undefined> = [];
@@ -879,8 +879,8 @@ describe("OnboardingView", () => {
 					savedKeys.push(args?.api_key as string | undefined);
 					return { providerId: "cline", enabled: true };
 				}
-				if (command === "cline_account") {
-					throw new Error("Cline account request failed with status 401");
+				if (command === "hopline_account") {
+					throw new Error("Hopline account request failed with status 401");
 				}
 				return {};
 			},
@@ -906,7 +906,7 @@ describe("OnboardingView", () => {
 		expect(savedKeys).toEqual(["bad_key", ""]);
 	});
 
-	it("keeps Cline sign-in available while API-key setup is expanded", async () => {
+	it("keeps Hopline sign-in available while API-key setup is expanded", async () => {
 		const onComplete = await render();
 		await act(async () => {
 			buttonByText("Get started").click();
@@ -923,11 +923,11 @@ describe("OnboardingView", () => {
 		expect(container.textContent).toContain("Choose a provider");
 
 		// Expanding bring-your-own-key changes the selected card, but the user can
-		// still switch back and finish through the Cline OAuth path.
+		// still switch back and finish through the Hopline OAuth path.
 		await act(async () => {
 			container
 				.querySelector<HTMLButtonElement>(
-					'button[aria-label="Sign in with Cline"]',
+					'button[aria-label="Sign in with Hopline"]',
 				)
 				?.click();
 		});
@@ -935,8 +935,8 @@ describe("OnboardingView", () => {
 			if (command === "run_provider_oauth_login") {
 				return { provider: "cline", accessToken: "token" };
 			}
-			if (command === "cline_account") {
-				throw new Error("No Cline account auth token found");
+			if (command === "hopline_account") {
+				throw new Error("No Hopline account auth token found");
 			}
 			return {};
 		});
@@ -947,7 +947,7 @@ describe("OnboardingView", () => {
 			"run_provider_oauth_login",
 			{ provider: "cline" },
 			// The browser round-trip must get the extended OAuth deadline, not
-			// the default 120s command deadline (cline/cline#14201).
+			// the default 120s command deadline (hopline/hopline#14201).
 			{ timeoutMs: 15 * 60_000, signal: expect.any(AbortSignal) },
 		);
 		expect(container.textContent).toContain("Connect GitHub");
@@ -959,7 +959,7 @@ describe("OnboardingView", () => {
 			parseModelSelectionStorage(
 				window.localStorage.getItem(MODEL_SELECTION_STORAGE_KEY),
 			).lastProvider,
-		).toBe("cline");
+		).toBe("hopline");
 
 		await act(async () => {
 			buttonByText("Start building").click();

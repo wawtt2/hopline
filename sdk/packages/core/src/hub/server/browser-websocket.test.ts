@@ -5,7 +5,7 @@ import type {
 	HubCommandEnvelope,
 	HubEventEnvelope,
 	HubReplyEnvelope,
-} from "@cline/shared";
+} from "@hopline/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BrowserWebSocketHubAdapter } from "./browser-websocket";
 import type { HubConnectionAuthority } from "./command-transport";
@@ -93,7 +93,7 @@ describe("BrowserWebSocketHubAdapter history", () => {
 	let directory: string;
 	beforeEach(async () => {
 		directory = await mkdtemp(join(tmpdir(), "hub-browser-history-"));
-		vi.stubEnv("CLINE_DATA_DIR", directory);
+		vi.stubEnv("HOPLINE_DATA_DIR", directory);
 	});
 	it.each([
 		"cancel",

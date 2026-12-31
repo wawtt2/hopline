@@ -1,18 +1,18 @@
 import type { Decorator, Preview } from "@storybook/react-vite";
 import "./preview.css";
 
-const withClineTheme: Decorator = (Story, context) => {
+const withHoplineTheme: Decorator = (Story, context) => {
 	const isDark = context.globals.theme === "dark";
 	document.documentElement.classList.toggle("dark", isDark);
 	return (
-		<div className="cline-storybook-surface" data-view-mode={context.viewMode}>
+		<div className="hopline-storybook-surface" data-view-mode={context.viewMode}>
 			<Story />
 		</div>
 	);
 };
 
 const preview: Preview = {
-	decorators: [withClineTheme],
+	decorators: [withHoplineTheme],
 	parameters: {
 		backgrounds: { disable: true },
 		controls: {
@@ -39,7 +39,7 @@ const preview: Preview = {
 	},
 	globalTypes: {
 		theme: {
-			description: "Cline color theme",
+			description: "Hopline color theme",
 			defaultValue: "dark",
 			toolbar: {
 				dynamicTitle: true,

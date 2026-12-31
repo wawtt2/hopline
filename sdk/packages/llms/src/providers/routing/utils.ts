@@ -1,4 +1,4 @@
-import { isClineProvider } from "@cline/shared";
+import { isHoplineProvider } from "@hopline/shared";
 import { inferProviderOptionsTarget } from "./provider-options-types";
 
 export type ProviderOptionsPatch = Record<string, Record<string, unknown>>;
@@ -52,10 +52,10 @@ export function toProviderOptionsBucket(providerId: string): string {
  * The bucket name must match the AI SDK provider `name`, because the
  * openai-compatible model only applies request-body passthrough from
  * `providerOptions[<name>]` (and its camelCase alias). For almost every
- * provider the name is the gateway provider id, but both Cline gateway ids
- * (`cline` and `cline-pass`) are served by the shared "cline" AI SDK provider
- * (see `createClineProviderModule`) and hit the same Cline API, so their
- * options key to the shared `cline` bucket.
+ * provider the name is the gateway provider id, but both Hopline gateway ids
+ * (`hopline` and `cline-pass`) are served by the shared "hopline" AI SDK provider
+ * (see `createHoplineProviderModule`) and hit the same Hopline API, so their
+ * options key to the shared `hopline` bucket.
  */
 export function buildProviderAndAliasPatch(options: {
 	providerId: string;
@@ -63,11 +63,11 @@ export function buildProviderAndAliasPatch(options: {
 	bucketOptions: Record<string, unknown>;
 }): ProviderOptionsPatch {
 	const { bucketOptions } = options;
-	const providerBucket = isClineProvider(options.providerId)
-		? "cline"
+	const providerBucket = isHoplineProvider(options.providerId)
+		? "hopline"
 		: toProviderOptionsBucket(options.providerId);
-	const aliasBucket = isClineProvider(options.providerId)
-		? "cline"
+	const aliasBucket = isHoplineProvider(options.providerId)
+		? "hopline"
 		: options.providerOptionsKey;
 	const needsAlias =
 		aliasBucket !== providerBucket && aliasBucket !== "anthropic";

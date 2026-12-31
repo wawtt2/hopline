@@ -1,13 +1,13 @@
 "use client";
 
-import type { PluginCommandCatalog } from "@cline/core";
+import type { PluginCommandCatalog } from "@hopline/core";
 
 import {
 	ANTHROPIC_DEFAULT_MODEL_ID,
-	CLINE_DEFAULT_MODEL_ID,
+	HOPLINE_DEFAULT_MODEL_ID,
 	formatDisplayUserInput,
 	isLocalRuntime,
-} from "@cline/shared/browser";
+} from "@hopline/shared/browser";
 import {
 	AgentComposer,
 	AgentComposerActions,
@@ -22,7 +22,7 @@ import {
 	AgentComposerTextarea,
 	AgentPromptQueue,
 	SearchCombobox,
-} from "@cline/ui";
+} from "@hopline/ui";
 import {
 	ArrowUp,
 	Brain,
@@ -50,7 +50,7 @@ import { useFeatureFlags } from "@/hooks/use-feature-flags";
 import { formatTokenCount } from "@/hooks/use-session-history";
 import { toast } from "@/hooks/use-toast";
 import type { ChatSessionConfig, ChatSessionStatus } from "@/lib/chat-schema";
-import { isClineManagedProvider } from "@/lib/cline-provider-stage";
+import { isHoplineManagedProvider } from "@/lib/hopline-provider-stage";
 import { imageFilesFromClipboard } from "@/lib/clipboard-images";
 import { cloudRepositoryLabel } from "@/lib/cloud-repositories";
 import {
@@ -138,7 +138,7 @@ const BUILTIN_SLASH_COMMANDS: SlashCommand[] = [
 ];
 const CLOUD_HANDOFF_SLASH_COMMAND: SlashCommand = {
 	name: "cloud",
-	description: "Continue this local session in Cline Cloud",
+	description: "Continue this local session in Hopline Cloud",
 };
 
 export function withCloudHandoffSlashCommand(
@@ -185,20 +185,20 @@ export function buildUserInstructionSlashCommands(
 }
 
 const FALLBACK_PROVIDER_MODELS: Record<string, string[]> = {
-	cline: [CLINE_DEFAULT_MODEL_ID],
+	hopline: [HOPLINE_DEFAULT_MODEL_ID],
 	// Anthropic's own API expects bare ids, so use the Anthropic-format
-	// equivalent of CLINE_DEFAULT_MODEL_ID rather than the prefixed id.
+	// equivalent of HOPLINE_DEFAULT_MODEL_ID rather than the prefixed id.
 	anthropic: [ANTHROPIC_DEFAULT_MODEL_ID],
 	"openai-native": ["gpt-5.5"],
-	openrouter: [CLINE_DEFAULT_MODEL_ID],
+	openrouter: [HOPLINE_DEFAULT_MODEL_ID],
 	gemini: ["gemini-3-pro-latest"],
 };
 
 const FALLBACK_PROVIDER_REASONING_MODELS: Record<string, string[]> = {
-	cline: [CLINE_DEFAULT_MODEL_ID],
+	hopline: [HOPLINE_DEFAULT_MODEL_ID],
 	anthropic: [ANTHROPIC_DEFAULT_MODEL_ID],
 	"openai-native": ["gpt-5.5"],
-	openrouter: [CLINE_DEFAULT_MODEL_ID],
+	openrouter: [HOPLINE_DEFAULT_MODEL_ID],
 	gemini: ["gemini-3-pro-latest"],
 };
 
@@ -709,7 +709,7 @@ function ChatInputBarImpl({
 			toast({
 				title: "Add a message to go with your attachments",
 				description:
-					"Describe what you want Cline to do with the attached files before sending.",
+					"Describe what you want Hopline to do with the attached files before sending.",
 			});
 			return;
 		}
@@ -971,7 +971,7 @@ function ChatInputBarImpl({
 			variant: "destructive",
 			title: "Speech input failed",
 			description: isMicrophoneError
-				? "Check the microphone permission for Cline and try again."
+				? "Check the microphone permission for Hopline and try again."
 				: message,
 		});
 	}, []);
@@ -983,9 +983,9 @@ function ChatInputBarImpl({
 	useEffect(() => {
 		if (
 			executionTarget === "cloud" &&
-			normalizeProviderId(provider) !== "cline"
+			normalizeProviderId(provider) !== "hopline"
 		) {
-			onProviderChange("cline");
+			onProviderChange("hopline");
 		}
 	}, [executionTarget, onProviderChange, provider]);
 	const hasExplicitReasoningSelection =
@@ -1984,9 +1984,9 @@ const ModelSelector = memo(function ModelSelector({
 			) ??
 			(model.startsWith("cline-pass/")
 				? "cline-pass"
-				: model.startsWith("cline-cloud/")
-					? "cline-cloud"
-					: "cline"))
+				: model.startsWith("hopline-cloud/")
+					? "hopline-cloud"
+					: "hopline"))
 		: normalizeProviderId(provider);
 	useEffect(() => {
 		if (!includeCloudModels) return;
@@ -2045,7 +2045,7 @@ const ModelSelector = memo(function ModelSelector({
 				// Keep the current list when the refresh fails.
 			});
 	}, [applyProviderModels, includeCloudModels, normalizedProvider]);
-	const clineRemoved = !useFeatureFlags().capabilities.canUseClineProvider;
+	const hoplineRemoved = !useFeatureFlags().capabilities.canUseHoplineProvider;
 	const visibleProviderModels = useMemo(() => {
 		const next: Record<string, string[]> = {};
 		for (const providerId of enabledProviderIds) {
@@ -2053,10 +2053,10 @@ const ModelSelector = memo(function ModelSelector({
 				continue;
 			}
 			if (
-				clineRemoved &&
+				hoplineRemoved &&
 				!includeCloudModels &&
-				isClineManagedProvider(providerId) &&
-				// Keep a saved Cline choice so its send fails visibly instead of switching.
+				isHoplineManagedProvider(providerId) &&
+				// Keep a saved Hopline choice so its send fails visibly instead of switching.
 				providerId !== normalizedProvider
 			) {
 				continue;
@@ -2066,7 +2066,7 @@ const ModelSelector = memo(function ModelSelector({
 		return next;
 	}, [
 		allowedProviderIds,
-		clineRemoved,
+		hoplineRemoved,
 		enabledProviderIds,
 		includeCloudModels,
 		normalizedProvider,
@@ -2107,7 +2107,7 @@ const ModelSelector = memo(function ModelSelector({
 		[resolvedProvider, visibleProviderModels],
 	);
 	// Sectioned picker data: display names plus the Recommended/Free tiers the
-	// SDK stamps onto cline/cline-pass models (ProviderModel.featured).
+	// SDK stamps onto hopline/cline-pass models (ProviderModel.featured).
 	const pickerDataForProvider = useCallback(
 		(providerId: string): ModelPickerData => {
 			const detailsById = new Map(
@@ -2183,9 +2183,9 @@ const ModelSelector = memo(function ModelSelector({
 					? visibleProviderModels["cline-pass"]?.[0]
 					: undefined) ??
 				(Object.values(visibleProviderModels).some((ids) =>
-					ids.includes(CLINE_DEFAULT_MODEL_ID),
+					ids.includes(HOPLINE_DEFAULT_MODEL_ID),
 				)
-					? CLINE_DEFAULT_MODEL_ID
+					? HOPLINE_DEFAULT_MODEL_ID
 					: undefined);
 			if (fallback) return fallback;
 		}
@@ -2337,7 +2337,7 @@ const ModelSelector = memo(function ModelSelector({
 				if (!modelId) return;
 				try {
 					writeModelSelectionStorageToWindow(
-						{ lastProvider: "cline", lastModelByProvider: { cline: modelId } },
+						{ lastProvider: "cline", lastModelByProvider: { hopline: modelId } },
 						"cloud",
 					);
 				} catch {
@@ -2631,7 +2631,7 @@ const ModelSelector = memo(function ModelSelector({
 			) : null}
 
 			<div className="flex min-w-0 items-center gap-0.5 group-data-[compact]/composer:hidden">
-				{/* Wide enough for the longest built-in provider names ("Cline
+				{/* Wide enough for the longest built-in provider names ("Hopline
 				    Usage-Billing", "OpenAI ChatGPT Subscription") untruncated. */}
 				<div className="shrink-0">{renderProviderSelect("max-w-56")}</div>
 				<div className="bg-border-2 h-4 w-[0.1rem] shrink-0" />

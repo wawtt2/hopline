@@ -18,7 +18,7 @@ import type {
 	GatewayStreamRequest,
 	ModelInfo,
 	ModelReasoningOption,
-} from "@cline/shared";
+} from "@hopline/shared";
 import { describe, expect, it } from "vitest";
 import { createGateway } from "../gateway";
 

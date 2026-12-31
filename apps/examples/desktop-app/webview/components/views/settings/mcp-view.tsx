@@ -4,8 +4,8 @@ import type {
 	McpServerConfigView as McpServer,
 	McpServersResponse,
 	McpServerConfigInput as McpServerUpsertInput,
-} from "@cline/shared";
-import { Switch } from "@cline/ui";
+} from "@hopline/shared";
+import { Switch } from "@hopline/ui";
 import {
 	ChevronRight,
 	Circle,
@@ -736,7 +736,7 @@ export function McpServersContent({
 					title={te("settingsProviders.mcp.title")}
 					meta={
 						<>
-							<CommandBadge>cline config mcp</CommandBadge>
+							<CommandBadge>hopline config mcp</CommandBadge>
 							<span className="rounded-md border border-border bg-background px-2 py-0.5 text-xs text-muted-foreground">
 								{te("settingsProviders.mcp.fromSettingsFile")}
 							</span>
@@ -800,7 +800,7 @@ export function McpServersContent({
 								? te("settingsProviders.mcp.dialogDescEdit")
 								: te("settingsProviders.mcp.dialogDescAdd")}
 							<code className="font-mono">
-								{settingsPath || "cline_mcp_settings.json"}
+								{settingsPath || "hopline_mcp_settings.json"}
 							</code>
 							.
 						</DialogDescription>

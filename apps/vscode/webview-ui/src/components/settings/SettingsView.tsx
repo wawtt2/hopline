@@ -1,7 +1,7 @@
 import type { ExtensionMessage } from "@shared/ExtensionMessage"
-import { isClineInternalTester } from "@shared/internal/account"
-import { ResetStateRequest } from "@shared/proto/cline/state"
-import type { UserOrganization } from "@shared/proto/index.cline"
+import { isHoplineInternalTester } from "@shared/internal/account"
+import { ResetStateRequest } from "@shared/proto/hopline/state"
+import type { UserOrganization } from "@shared/proto/index.hopline"
 import {
 	CheckCheck,
 	Cpu,
@@ -16,7 +16,7 @@ import {
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useEvent } from "react-use"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { type ClineUser, useClineAuth } from "@/context/ClineAuthContext"
+import { type HoplineUser, useHoplineAuth } from "@/context/HoplineAuthContext"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { cn } from "@/lib/utils"
 import { StateServiceClient } from "@/services/grpc-client"
@@ -45,7 +45,7 @@ interface SettingsTab {
 	tooltipText: string
 	headerText: string
 	icon: LucideIcon
-	hidden?: (params?: { user: ClineUser | null; activeOrganization: UserOrganization | null }) => boolean
+	hidden?: (params?: { user: HoplineUser | null; activeOrganization: UserOrganization | null }) => boolean
 }
 
 const SETTINGS_TABS: SettingsTab[] = [
@@ -96,7 +96,7 @@ const SETTINGS_TABS: SettingsTab[] = [
 	{
 		id: "about",
 		name: "About",
-		tooltipText: "About Cline",
+		tooltipText: "About Hopline",
 		headerText: "About",
 		icon: Info,
 	},
@@ -107,7 +107,7 @@ const SETTINGS_TABS: SettingsTab[] = [
 		tooltipText: "Debug Tools",
 		headerText: "Debug",
 		icon: FlaskConical,
-		hidden: ({ user } = { user: null, activeOrganization: null }) => !IS_DEV && !isClineInternalTester(user?.email || ""),
+		hidden: ({ user } = { user: null, activeOrganization: null }) => !IS_DEV && !isHoplineInternalTester(user?.email || ""),
 	},
 ]
 
@@ -151,7 +151,7 @@ const SettingsView = ({ navigationRequest, onDone }: SettingsViewProps) => {
 	) // Empty deps - these imports never change
 
 	const { version, extensionVariant, environment, settingsInitialModelTab } = useExtensionState()
-	const { activeOrganization, clineUser } = useClineAuth()
+	const { activeOrganization, hoplineUser } = useHoplineAuth()
 
 	const [activeTab, setActiveTab] = useState<string>(initialTarget?.tabId || SETTINGS_TABS[0].id)
 	const [pendingTarget, setPendingTarget] = useState<{ requestId: number; target: string } | undefined>(undefined)
@@ -267,7 +267,7 @@ const SettingsView = ({ navigationRequest, onDone }: SettingsViewProps) => {
 					className="shrink-0 flex flex-col overflow-y-auto border-r border-sidebar-background"
 					onValueChange={setActiveTab}
 					value={activeTab}>
-					{SETTINGS_TABS.filter((tab) => !tab.hidden?.({ user: clineUser, activeOrganization })).map(renderTabItem)}
+					{SETTINGS_TABS.filter((tab) => !tab.hidden?.({ user: hoplineUser, activeOrganization })).map(renderTabItem)}
 				</TabList>
 
 				<TabContent className="flex-1 overflow-auto">

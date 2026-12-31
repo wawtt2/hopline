@@ -1,8 +1,8 @@
 "use client";
 
-import type { HandoffGitPreview } from "@cline/core/cloud";
-import type { ProviderAuthInfo } from "@cline/shared/browser";
-import { AttachmentDropZone } from "@cline/ui";
+import type { HandoffGitPreview } from "@hopline/core/cloud";
+import type { ProviderAuthInfo } from "@hopline/shared/browser";
+import { AttachmentDropZone } from "@hopline/ui";
 import { Loader2, LoaderCircle, SquareTerminal } from "lucide-react";
 import dynamic from "next/dynamic";
 import {
@@ -16,7 +16,7 @@ import {
 } from "react";
 import { AgentHeader } from "@/components/agent-header";
 import { AgentSidebar } from "@/components/agent-sidebar";
-import { ClineProviderStageNotice } from "@/components/cline-provider-stage-notice";
+import { HoplineProviderStageNotice } from "@/components/hopline-provider-stage-notice";
 import { HubStartupScreen } from "@/components/hub-startup-screen";
 import { HubUpdateRequiredDialog } from "@/components/hub-update-required-dialog";
 import { QuitHoldHandler } from "@/components/quit-hold-handler";
@@ -84,7 +84,7 @@ import { toast } from "@/hooks/use-toast";
 import { applyAppZoomAction, syncAppFontSize } from "@/lib/app-font-size";
 import { syncAppIcon } from "@/lib/app-icon";
 import type { ChatSessionConfig } from "@/lib/chat-schema";
-import { openPersonalGitHubInstallUrl } from "@/lib/cline-integrations";
+import { openPersonalGitHubInstallUrl } from "@/lib/hopline-integrations";
 import {
 	HANDOFF_PROGRESS_LABELS,
 	isExpectedHandoffSourceActive,
@@ -384,7 +384,7 @@ function CloudProvisioningPane({ phase }: { phase: string }) {
 				className="mt-4 flex items-center gap-2 text-sm text-muted-foreground"
 			>
 				<LoaderCircle className="h-4 w-4 animate-spin" />
-				<span className="cline-chat-streaming-title">{phase}</span>
+				<span className="hopline-chat-streaming-title">{phase}</span>
 			</div>
 		</div>
 	);
@@ -2491,7 +2491,7 @@ function ChatThreadPane({
 			if (isCloudSession) {
 				setPromptInput(commandDraft);
 				toast({
-					title: "Already in Cline Cloud",
+					title: "Already in Hopline Cloud",
 					description: "Handoff is available from local sessions.",
 				});
 				return;
@@ -2882,7 +2882,7 @@ function ChatThreadPane({
 			hydratedSessionRef.current = null;
 			manualTitleSessionRef.current = null;
 			window.dispatchEvent(
-				new CustomEvent("cline:session-deleted", {
+				new CustomEvent("hopline:session-deleted", {
 					detail: {
 						sessionId: activeSessionToDelete,
 						environmentId,
@@ -2938,7 +2938,7 @@ function ChatThreadPane({
 						executionTarget: "cloud",
 						provider: "cline",
 						model: getInitialCloudModel(prev.provider, prev.model),
-						apiKey: providerCredentials.cline?.apiKey ?? "",
+						apiKey: providerCredentials.hopline?.apiKey ?? "",
 						workspaceRoot: "",
 						cwd: "",
 					};
@@ -2970,7 +2970,7 @@ function ChatThreadPane({
 		},
 		[
 			environmentId,
-			providerCredentials.cline?.apiKey,
+			providerCredentials.hopline?.apiKey,
 			setConfig,
 			cloudAgentsEnabled,
 			setPendingAttachments,
@@ -3221,7 +3221,7 @@ function ChatThreadPane({
 					title: normalizedTitle || undefined,
 				});
 				window.dispatchEvent(
-					new CustomEvent("cline:session-title-updated", {
+					new CustomEvent("hopline:session-title-updated", {
 						detail: {
 							sessionId: activeSessionForTitle,
 							environmentId,
@@ -3348,7 +3348,7 @@ function ChatThreadPane({
 	if (workspaceTrust.status === "untrusted") {
 		return (
 			<WorkspaceTrustGate
-				onDecline={
+				onDehopline={
 					sessionId || historySession ? undefined : () => void selectChat()
 				}
 				onTrust={workspaceTrust.trust}
@@ -3432,7 +3432,7 @@ function ChatThreadPane({
 
 	return (
 		<WorkspaceProvider value={workspaceContextValue}>
-			<ClineProviderStageNotice
+			<HoplineProviderStageNotice
 				provider={config.provider}
 				visible={stageNoticeVisible && !isCloudSession}
 				onConfigure={() => onOpenModelSettings?.()}
@@ -3458,7 +3458,7 @@ function ChatThreadPane({
 			>
 				{!isWelcomeState ? (
 					<WindowTitleBarContent>
-						<div className="cline-view-enter z-20 border-b border-border/70 bg-background/85 backdrop-blur-sm">
+						<div className="hopline-view-enter z-20 border-b border-border/70 bg-background/85 backdrop-blur-sm">
 							<AgentHeader
 								agentActivity={isCloudSession ? undefined : agentActivity}
 								agents={isCloudSession ? undefined : agents}

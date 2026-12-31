@@ -11,7 +11,7 @@ import {
 	IMAGE_UNSUPPORTED_PLACEHOLDER,
 	type ITelemetryService,
 	resetSdkErrorRateLimiterForTests,
-} from "@cline/shared";
+} from "@hopline/shared";
 import { APICallError } from "ai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { normalizeModelsDevProviderModels } from "../catalog/catalog-live";
@@ -251,19 +251,19 @@ async function captureReasoningOptions({
 	options,
 	defaults,
 }: {
-	providerId: "cline" | "openrouter";
+	providerId: "hopline" | "openrouter";
 	options: Record<string, unknown>;
 	defaults?: GatewayModelHandleOptions;
 }): Promise<unknown> {
 	mockSuccessfulStream();
-	const isCline = providerId === "cline";
-	const modelId = isCline ? "anthropic/claude-sonnet-4.6" : "openai/gpt-5.4";
+	const isHopline = providerId === "hopline";
+	const modelId = isHopline ? "anthropic/claude-sonnet-4.6" : "openai/gpt-5.4";
 	const gateway = createGateway({
 		providerConfigs: [
-			isCline
+			isHopline
 				? {
-						providerId: "cline",
-						apiKey: "cline-key",
+						providerId: "hopline",
+						apiKey: "hopline-key",
 						models: [
 							{
 								id: modelId,
@@ -644,14 +644,14 @@ describe("sdk-gateway", () => {
 					type: "tool-call",
 					toolCallId: "search_1",
 					toolName: "web_search",
-					input: { query: "Cline" },
+					input: { query: "Hopline" },
 					providerExecuted: true,
 				},
 				{
 					type: "tool-result",
 					toolCallId: "search_1",
 					toolName: "web_search",
-					input: { query: "Cline" },
+					input: { query: "Hopline" },
 					output: { results: [] },
 					providerExecuted: true,
 				},
@@ -1020,8 +1020,8 @@ describe("sdk-gateway", () => {
 		expect(strategyProviders).toEqual([
 			"aihubmix",
 			"anthropic",
-			"cline",
 			"cline-pass",
+			"hopline",
 			"minimax",
 			"oca",
 			"openrouter",
@@ -1825,19 +1825,19 @@ describe("sdk-gateway", () => {
 		expect(events[0]).toEqual(generatedImageEvent("image/png", "aGVsbG8="));
 	});
 
-	it("uses the OpenRouter image transport for dedicated Cline image models", async () => {
+	it("uses the OpenRouter image transport for dedicated Hopline image models", async () => {
 		generateImageSpy.mockResolvedValue({
 			images: [{ mediaType: "image/png", base64: "aGVsbG8=" }],
 		});
 		const gateway = createGateway({
 			providerConfigs: [
 				{
-					providerId: "cline",
+					providerId: "hopline",
 					apiKey: "test",
 					models: [
 						{
 							id: "openai/gpt-image-test",
-							name: "Cline Image Test",
+							name: "Hopline Image Test",
 							operation: "image-generation",
 							modalities: { input: ["text"], output: ["image"] },
 						},
@@ -1848,7 +1848,7 @@ describe("sdk-gateway", () => {
 
 		const events = await collect(
 			await gateway.stream({
-				providerId: "cline",
+				providerId: "hopline",
 				modelId: "openai/gpt-image-test",
 				messages: baseMessages,
 			}),
@@ -1875,7 +1875,7 @@ describe("sdk-gateway", () => {
 		]);
 	});
 
-	it("uses the OpenRouter image transport for mixed Cline image models", async () => {
+	it("uses the OpenRouter image transport for mixed Hopline image models", async () => {
 		streamTextSpy.mockReturnValue({
 			fullStream: makeStreamParts([
 				{
@@ -1888,12 +1888,12 @@ describe("sdk-gateway", () => {
 		const gateway = createGateway({
 			providerConfigs: [
 				{
-					providerId: "cline",
+					providerId: "hopline",
 					apiKey: "test",
 					models: [
 						{
 							id: "google/gemini-image-test",
-							name: "Cline Gemini Image Test",
+							name: "Hopline Gemini Image Test",
 							modalities: {
 								input: ["text", "image"],
 								output: ["text", "image"],
@@ -1906,7 +1906,7 @@ describe("sdk-gateway", () => {
 
 		const events = await collect(
 			await gateway.stream({
-				providerId: "cline",
+				providerId: "hopline",
 				modelId: "google/gemini-image-test",
 				messages: baseMessages,
 				reasoning: { enabled: true, effort: "low" },
@@ -3707,8 +3707,8 @@ describe("sdk-gateway", () => {
 		const gateway = createGateway({
 			providerConfigs: [
 				{
-					providerId: "cline",
-					apiKey: "cline-key",
+					providerId: "hopline",
+					apiKey: "hopline-key",
 					models: [
 						{
 							id: "openai/gpt-5.4",
@@ -3724,7 +3724,7 @@ describe("sdk-gateway", () => {
 
 		const events = await collect(
 			await gateway.stream({
-				providerId: "cline",
+				providerId: "hopline",
 				modelId: "openai/gpt-5.4",
 				messages: baseMessages,
 			}),
@@ -3744,7 +3744,7 @@ describe("sdk-gateway", () => {
 
 	it.each([
 		"cline-pass",
-		"cline",
+		"hopline",
 	])("emits zero cost for included models on %s", async (providerId) => {
 		streamTextSpy.mockReturnValue({
 			fullStream: makeStreamParts([
@@ -3909,7 +3909,7 @@ describe("sdk-gateway", () => {
 		expect(usageEvent?.usage.totalCost).toBeCloseTo(0.003475, 12);
 	});
 
-	it("reads nested raw market cost for cline before falling back to pricing", async () => {
+	it("reads nested raw market cost for hopline before falling back to pricing", async () => {
 		streamTextSpy.mockReturnValue({
 			fullStream: makeStreamParts([
 				{
@@ -3929,8 +3929,8 @@ describe("sdk-gateway", () => {
 		const gateway = createGateway({
 			providerConfigs: [
 				{
-					providerId: "cline",
-					apiKey: "cline-key",
+					providerId: "hopline",
+					apiKey: "hopline-key",
 					models: [
 						{
 							id: "openai/gpt-5.4",
@@ -3946,7 +3946,7 @@ describe("sdk-gateway", () => {
 
 		const events = await collect(
 			await gateway.stream({
-				providerId: "cline",
+				providerId: "hopline",
 				modelId: "openai/gpt-5.4",
 				messages: baseMessages,
 			}),
@@ -4197,8 +4197,8 @@ describe("sdk-gateway", () => {
 		const gateway = createGateway({
 			providerConfigs: [
 				{
-					providerId: "cline",
-					apiKey: "cline-key",
+					providerId: "hopline",
+					apiKey: "hopline-key",
 					models: [{ id: "openai/gpt-5.3-codex", name: "GPT-5.3 Codex" }],
 				},
 			],
@@ -4206,7 +4206,7 @@ describe("sdk-gateway", () => {
 
 		const events = await collect(
 			await gateway.stream({
-				providerId: "cline",
+				providerId: "hopline",
 				modelId: "openai/gpt-5.3-codex",
 				messages: baseMessages,
 			}),
@@ -4246,8 +4246,8 @@ describe("sdk-gateway", () => {
 		const gateway = createGateway({
 			providerConfigs: [
 				{
-					providerId: "cline",
-					apiKey: "cline-key",
+					providerId: "hopline",
+					apiKey: "hopline-key",
 					models: [
 						{
 							id: "anthropic/claude-opus-4.6",
@@ -4260,7 +4260,7 @@ describe("sdk-gateway", () => {
 
 		const events = await collect(
 			await gateway.stream({
-				providerId: "cline",
+				providerId: "hopline",
 				modelId: "anthropic/claude-opus-4.6",
 				messages: baseMessages,
 			}),
@@ -5962,9 +5962,9 @@ describe("sdk-gateway", () => {
 
 	it.each([
 		{
-			providerId: "cline",
+			providerId: "hopline",
 			modelId: "qwen/qwen3.6-plus",
-			providerOptionsKey: "cline",
+			providerOptionsKey: "hopline",
 			aliasKey: undefined,
 		},
 		{
@@ -6145,8 +6145,8 @@ describe("sdk-gateway", () => {
 		const gateway = createGateway({
 			providerConfigs: [
 				{
-					providerId: "cline",
-					apiKey: "cline-key",
+					providerId: "hopline",
+					apiKey: "hopline-key",
 					models: [
 						{
 							id: "openai/gpt-5.4",
@@ -6162,7 +6162,7 @@ describe("sdk-gateway", () => {
 
 		await collect(
 			await gateway.stream({
-				providerId: "cline",
+				providerId: "hopline",
 				modelId: "openai/gpt-5.4",
 				messages: baseMessages,
 				reasoning: {
@@ -6184,7 +6184,7 @@ describe("sdk-gateway", () => {
 		expect(call?.providerOptions?.openaiCompatible).not.toHaveProperty(
 			"reasoningSummary",
 		);
-		expect(call?.providerOptions?.cline).not.toHaveProperty("reasoningSummary");
+		expect(call?.providerOptions?.hopline).not.toHaveProperty("reasoningSummary");
 	});
 
 	it("passes native Z.AI thinking enabled and disabled provider options for GLM", async () => {
@@ -6306,8 +6306,8 @@ describe("sdk-gateway", () => {
 					apiKey: "openrouter-key",
 				},
 				{
-					providerId: "cline",
-					apiKey: "cline-key",
+					providerId: "hopline",
+					apiKey: "hopline-key",
 				},
 				{
 					providerId: "vercel-ai-gateway",
@@ -6338,7 +6338,7 @@ describe("sdk-gateway", () => {
 		);
 		await collect(
 			await gateway.stream({
-				providerId: "cline",
+				providerId: "hopline",
 				modelId: "z-ai/glm-4.7",
 				messages: baseMessages,
 				reasoning: {
@@ -6358,7 +6358,7 @@ describe("sdk-gateway", () => {
 		);
 		await collect(
 			await gateway.stream({
-				providerId: "cline",
+				providerId: "hopline",
 				modelId: "z-ai/glm-4.7",
 				messages: baseMessages,
 				reasoning: {
@@ -6408,7 +6408,7 @@ describe("sdk-gateway", () => {
 					openaiCompatible: expect.objectContaining({
 						reasoning: { exclude: true },
 					}),
-					cline: expect.objectContaining({
+					hopline: expect.objectContaining({
 						reasoning: { exclude: true },
 					}),
 				}),
@@ -6443,7 +6443,7 @@ describe("sdk-gateway", () => {
 			const call = streamTextSpy.mock.calls[4]?.[0] as {
 				providerOptions?: Record<string, Record<string, unknown> | undefined>;
 			};
-			expect(call.providerOptions?.cline).not.toEqual(
+			expect(call.providerOptions?.hopline).not.toEqual(
 				expect.objectContaining({ reasoning: expect.anything() }),
 			);
 			expect(call.providerOptions?.openaiCompatible).not.toEqual(
@@ -6584,7 +6584,7 @@ describe("sdk-gateway", () => {
 	])("$name", async ({ options, defaults }) => {
 		expect(
 			await captureReasoningOptions({
-				providerId: "cline",
+				providerId: "hopline",
 				options,
 				defaults,
 			}),
@@ -6817,18 +6817,18 @@ describe("sdk-gateway", () => {
 	it("allows unregistered model ids on known providers", async () => {
 		streamTextSpy.mockReturnValue({
 			fullStream: makeStreamParts([
-				{ type: "text-delta", textDelta: "Cline custom model" },
+				{ type: "text-delta", textDelta: "Hopline custom model" },
 				{ type: "finish", usage: { inputTokens: 4, outputTokens: 2 } },
 			]),
 		});
 
 		const gateway = createGateway({
-			providerConfigs: [{ providerId: "cline", apiKey: "test-key" }],
+			providerConfigs: [{ providerId: "hopline", apiKey: "test-key" }],
 		});
 
 		const events = await collect(
 			await gateway.stream({
-				providerId: "cline",
+				providerId: "hopline",
 				modelId: "google/gemma-4-31b-it",
 				messages: baseMessages,
 			}),
@@ -6837,7 +6837,7 @@ describe("sdk-gateway", () => {
 		expect(openaiCompatibleSpy).toHaveBeenCalledWith("google/gemma-4-31b-it");
 		expect(events[0]).toEqual({
 			type: "text-delta",
-			text: "Cline custom model",
+			text: "Hopline custom model",
 		});
 	});
 

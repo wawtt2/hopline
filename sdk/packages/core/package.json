@@ -1,10 +1,10 @@
 {
-	"name": "@cline/core",
-	"description": "Cline Core SDK for Node Runtime",
+	"name": "@hopline/core",
+	"description": "Hopline Core SDK for Node Runtime",
 	"version": "0.2.3",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/cline/cline",
+		"url": "https://github.com/wawtt2/hopline",
 		"directory": "sdk/packages/core"
 	},
 	"type": "module",
@@ -53,9 +53,9 @@
 		"test:watch": "vitest --config vitest.config.ts"
 	},
 	"dependencies": {
-		"@cline/agents": "workspace:*",
-		"@cline/shared": "workspace:*",
-		"@cline/llms": "workspace:*",
+		"@hopline/agents": "workspace:*",
+		"@hopline/shared": "workspace:*",
+		"@hopline/llms": "workspace:*",
 		"@modelcontextprotocol/sdk": "^1.29.0",
 		"@opentelemetry/api": "^1.9.0",
 		"@opentelemetry/api-logs": "^0.214.0",

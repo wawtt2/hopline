@@ -2,12 +2,12 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 const MARKETPLACE_CATALOG_URL =
-	process.env.CLINE_MARKETPLACE_CATALOG_URL?.trim();
+	process.env.HOPLINE_MARKETPLACE_CATALOG_URL?.trim();
 
 // Fork decision: the marketplace catalog is vendored at
 // `public/marketplace/catalog.json` (a snapshot of the upstream catalog) so
-// the app no longer depends on cline.github.io. Set
-// CLINE_MARKETPLACE_CATALOG_URL to fetch a remote catalog instead.
+// the app no longer depends on hopline.github.io. Set
+// HOPLINE_MARKETPLACE_CATALOG_URL to fetch a remote catalog instead.
 const VENDORED_CATALOG_PATH = fileURLToPath(
 	new URL("../../../../public/marketplace/catalog.json", import.meta.url),
 );

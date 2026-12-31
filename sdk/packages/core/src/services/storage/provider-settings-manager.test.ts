@@ -8,7 +8,7 @@ import {
 } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import * as LlmsModels from "@cline/llms";
+import * as LlmsModels from "@hopline/llms";
 import { afterEach, describe, expect, it } from "vitest";
 import { ProviderSettingsManager } from "./provider-settings-manager";
 
@@ -202,7 +202,7 @@ describe("ProviderSettingsManager", () => {
 
 		manager.saveProviderSettings(
 			{
-				provider: "cline",
+				provider: "hopline",
 				model: "anthropic/claude-sonnet-4.6",
 				baseUrl: "https://api.example.test",
 				auth: {
@@ -246,7 +246,7 @@ describe("ProviderSettingsManager", () => {
 		});
 	});
 
-	it("falls back to cline when last-used provider is cline-pass and the feature is disabled", () => {
+	it("falls back to hopline when last-used provider is cline-pass and the feature is disabled", () => {
 		const tempDir = mkdtempSync(
 			path.join(os.tmpdir(), "core-provider-settings-"),
 		);
@@ -256,7 +256,7 @@ describe("ProviderSettingsManager", () => {
 
 		manager.saveProviderSettings(
 			{
-				provider: "cline",
+				provider: "hopline",
 				model: "anthropic/claude-sonnet-4.6",
 				baseUrl: "https://api.example.test",
 				auth: {
@@ -281,7 +281,7 @@ describe("ProviderSettingsManager", () => {
 		expect(
 			manager.getLastUsedProviderSettings({ isClinePassEnabled: false }),
 		).toEqual({
-			provider: "cline",
+			provider: "hopline",
 			model: "anthropic/claude-sonnet-4.6",
 			baseUrl: "https://api.example.test",
 			auth: {
@@ -292,13 +292,13 @@ describe("ProviderSettingsManager", () => {
 		expect(
 			manager.getLastUsedProviderConfig({ isClinePassEnabled: false }),
 		).toMatchObject({
-			providerId: "cline",
+			providerId: "hopline",
 			apiKey: "workos:shared-token",
 			baseUrl: "https://api.example.test",
 		});
 	});
 
-	it("returns default cline settings when cline-pass is last-used and no cline settings exist", () => {
+	it("returns default hopline settings when cline-pass is last-used and no hopline settings exist", () => {
 		const tempDir = mkdtempSync(
 			path.join(os.tmpdir(), "core-provider-settings-"),
 		);
@@ -316,18 +316,18 @@ describe("ProviderSettingsManager", () => {
 
 		manager.saveProviderSettings(
 			{
-				provider: "cline",
+				provider: "hopline",
 			},
 			{ setLastUsed: true },
 		);
 
 		expect(
 			manager.getLastUsedProviderSettings({ isClinePassEnabled: false }),
-		).toEqual({ provider: "cline" });
+		).toEqual({ provider: "hopline" });
 		expect(
 			manager.getLastUsedProviderConfig({ isClinePassEnabled: false })
 				?.providerId,
-		).toBe("cline");
+		).toBe("hopline");
 	});
 
 	it("migrates legacy provider settings during manager construction", () => {
@@ -689,7 +689,7 @@ describe("ProviderSettingsManager", () => {
 			const { manager, filePath } = createManager();
 
 			manager.saveProviderSettings({
-				provider: "cline",
+				provider: "hopline",
 				auth: {
 					apiKey: " auth-key\u200b ",
 					accessToken: " access-token ",
@@ -699,7 +699,7 @@ describe("ProviderSettingsManager", () => {
 				},
 			});
 
-			expect(readStoredSettings(filePath, "cline")?.auth).toEqual({
+			expect(readStoredSettings(filePath, "hopline")?.auth).toEqual({
 				apiKey: "auth-key",
 				accessToken: "access-token",
 				refreshToken: "refresh-token",

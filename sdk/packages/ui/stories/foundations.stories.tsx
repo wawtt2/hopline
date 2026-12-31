@@ -63,7 +63,7 @@ const meta: Meta = {
 		docs: {
 			description: {
 				component:
-					"Cline-owned color palettes feed readable visual roles and the shadcn semantic compatibility contract. Use the toolbar to compare light and dark modes.",
+					"Hopline-owned color palettes feed readable visual roles and the shadcn semantic compatibility contract. Use the toolbar to compare light and dark modes.",
 			},
 		},
 	},
@@ -84,21 +84,21 @@ const TokenCard = ({ label, token }: { label: string; token: string }) => (
 export const Overview = () => (
 	<main className="mx-auto grid max-w-6xl gap-10 p-8">
 		<header className="space-y-3">
-			<p className="text-sm font-medium text-accent-foreground">@cline/ui</p>
+			<p className="text-sm font-medium text-accent-foreground">@hopline/ui</p>
 			<h1 className="text-4xl font-semibold tracking-tight">
-				Cline visual foundations
+				Hopline visual foundations
 			</h1>
 			<p className="max-w-3xl text-base text-muted-foreground">
-				Adjust Cline-owned palettes and visual roles; shadcn semantic tokens
+				Adjust Hopline-owned palettes and visual roles; shadcn semantic tokens
 				remain the stable component compatibility layer.
 			</p>
 		</header>
 
 		<section className="space-y-4">
 			<div>
-				<h2 className="text-xl font-semibold">Cline-owned palettes</h2>
+				<h2 className="text-xl font-semibold">Hopline-owned palettes</h2>
 				<p className="text-sm text-muted-foreground">
-					Cline brand scales use OKLCH. Generated alpha colors match each solid
+					Hopline brand scales use OKLCH. Generated alpha colors match each solid
 					swatch over the theme’s neutral background.
 				</p>
 			</div>
@@ -253,7 +253,7 @@ export const Overview = () => (
 				<input
 					aria-label="Example input"
 					className="w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
-					placeholder="Ask Cline something..."
+					placeholder="Ask Hopline something..."
 				/>
 			</div>
 		</section>

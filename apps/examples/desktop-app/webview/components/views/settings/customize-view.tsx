@@ -21,7 +21,7 @@ import { McpServersContent } from "./mcp-view";
 
 /**
  * Unified Customize hub: the installed inventory of everything that extends
- * Cline — skills, MCP servers, plugins, rules, hooks, and tools — as sub-tabs
+ * Hopline — skills, MCP servers, plugins, rules, hooks, and tools — as sub-tabs
  * with live counts. Browsing happens on the dedicated Marketplace page,
  * reached from the sidebar or the header button here.
  */
@@ -71,7 +71,7 @@ export function CustomizeView({
 	const { locale } = useLocale();
 	const te = createExtTranslate(en, zhCN)(locale);
 	// Connectors is the first tab; when the account cannot use them the tab
-	// explains why and offers sign-in. The removed Cline provider stage drops it.
+	// explains why and offers sign-in. The removed Hopline provider stage drops it.
 	const connectorsRemoved = !useFeatureFlags().capabilities.canUseConnectors;
 	const [chosenTab, setTab] = useState<CustomizeTab>("integrations");
 	const tab =

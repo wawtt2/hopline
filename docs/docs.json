@@ -1,7 +1,7 @@
 {
 	"$schema": "https://mintlify.com/docs.json",
 	"theme": "mint",
-	"name": "Cline",
+	"name": "Hopline",
 	"description": "AI-powered coding agent for complex work",
 	"colors": {
 		"primary": "#9D4EDD",
@@ -9,13 +9,13 @@
 		"dark": "#000000"
 	},
 	"logo": {
-		"light": "/assets/cline-wordmark-black.svg",
-		"dark": "/assets/cline-wordmark-white.svg",
+		"light": "/assets/hopline-wordmark-black.svg",
+		"dark": "/assets/hopline-wordmark-white.svg",
 		"href": "https://cline.bot/"
 	},
 	"favicon": {
-		"light": "/assets/cline-icon-dark.svg",
-		"dark": "/assets/cline-icon-white.svg"
+		"light": "/assets/hopline-icon-dark.svg",
+		"dark": "/assets/hopline-icon-white.svg"
 	},
 	"background": {
 		"color": {
@@ -36,14 +36,14 @@
 		"family": "Geist Sans"
 	},
 	"banner": {
-		"content": "Cline is joining Replit. Cline credits and ClinePass work until January 15, 2027. [See what's changing and how to keep using Cline](/joining-replit)."
+		"content": "Hopline is joining Replit. Hopline credits and ClinePass work until January 15, 2027. [See what's changing and how to keep using Hopline](/joining-replit)."
 	},
 	"navbar": {
 		"links": [
 			{
 				"label": "GitHub",
 				"icon": "github",
-				"href": "https://github.com/cline/cline"
+				"href": "https://github.com/wawtt2/hopline"
 			},
 			{
 				"label": "Discord",
@@ -53,29 +53,29 @@
 		],
 		"primary": {
 			"type": "button",
-			"label": "Install Cline",
+			"label": "Install Hopline",
 			"href": "https://cline.bot/install?utm_source=website&utm_medium=header"
 		}
 	},
 	"navigation": {
 		"tabs": [
 			{
-				"tab": "Cline",
+				"tab": "Hopline",
 				"icon": "robot",
 				"groups": [
 					{
 						"group": "Getting Started",
 						"pages": [
 							"joining-replit",
-							"cline-overview",
-							"getting-started/installing-cline",
-							"getting-started/cline-provider",
+							"hopline-overview",
+							"getting-started/installing-hopline",
+							"getting-started/hopline-provider",
 							"getting-started/clinepass",
 							"getting-started/free-models",
 							{
 								"group": "Other Models & Providers",
 								"pages": [
-									"getting-started/authorizing-with-cline",
+									"getting-started/authorizing-with-hopline",
 									"running-models-locally/overview",
 									{
 										"group": "Cloud Providers",
@@ -110,11 +110,11 @@
 						"group": "Usage",
 						"pages": [
 							{
-								"group": "Cline Desktop",
+								"group": "Hopline Desktop",
 								"pages": [
-									"usage/cline-desktop",
-									"usage/cline-desktop-ssh",
-									"usage/cline-desktop-local-models"
+									"usage/hopline-desktop",
+									"usage/hopline-desktop-ssh",
+									"usage/hopline-desktop-local-models"
 								]
 							},
 							"usage/cloud-agents",
@@ -151,15 +151,15 @@
 					{
 						"group": "Configurations",
 						"pages": [
-							"tools-reference/all-cline-tools",
-							"customization/cline-rules",
+							"tools-reference/all-hopline-tools",
+							"customization/hopline-rules",
 							"customization/skills",
 							"customization/plugins",
 							"mcp/mcp-overview",
 							"customization/hooks",
 							"cli/scheduling",
 							"cli/connectors",
-							"customization/clineignore"
+							"customization/hoplineignore"
 						]
 					},
 					{
@@ -234,7 +234,7 @@
 							"sdk/guides/scheduled-agents",
 							"sdk/events",
 							"sdk/model-providers",
-							"sdk/clinecore"
+							"sdk/hoplinecore"
 						]
 					},
 					{
@@ -256,7 +256,7 @@
 					{
 						"group": "API Reference",
 						"pages": [
-							"sdk/reference/cline-core",
+							"sdk/reference/hopline-core",
 							"sdk/reference/agent",
 							"sdk/reference/gateway",
 							"sdk/reference/tools-api",
@@ -319,10 +319,10 @@
 								]
 							},
 							{
-								"group": "Control Other Cline Features",
+								"group": "Control Other Hopline Features",
 								"pages": [
-									"enterprise-solutions/configuration/infrastructure-configuration/control-other-cline-features/yolo-mode",
-									"enterprise-solutions/configuration/infrastructure-configuration/control-other-cline-features/mcp-server-controls"
+									"enterprise-solutions/configuration/infrastructure-configuration/control-other-hopline-features/yolo-mode",
+									"enterprise-solutions/configuration/infrastructure-configuration/control-other-hopline-features/mcp-server-controls"
 								]
 							},
 							{
@@ -346,7 +346,7 @@
 				"icon": "code",
 				"groups": [
 					{
-						"group": "Cline API",
+						"group": "Hopline API",
 						"pages": [
 							"api/overview",
 							"api/getting-started",
@@ -373,8 +373,8 @@
 	},
 	"footer": {
 		"socials": {
-			"x": "https://x.com/cline",
-			"github": "https://github.com/cline/cline",
+			"x": "https://x.com/hopline",
+			"github": "https://github.com/wawtt2/hopline",
 			"discord": "https://discord.gg/cline"
 		}
 	},
@@ -382,29 +382,29 @@
 		{
 			"name": "Overview",
 			"icon": "house",
-			"url": "cline-overview"
+			"url": "hopline-overview"
 		}
 	],
 	"redirects": [
 		{
-			"source": "/enterprise-solutions/configuration/infrastructure-configuration/control-other-cline-features/mcp-marketplace",
-			"destination": "/enterprise-solutions/configuration/infrastructure-configuration/control-other-cline-features/mcp-server-controls"
+			"source": "/enterprise-solutions/configuration/infrastructure-configuration/control-other-hopline-features/mcp-marketplace",
+			"destination": "/enterprise-solutions/configuration/infrastructure-configuration/control-other-hopline-features/mcp-server-controls"
 		},
 		{
 			"source": "/usage/cli",
 			"destination": "/usage/cli-overview"
 		},
 		{
-			"source": "/getting-started/installing-cline-jetbrains",
-			"destination": "/getting-started/installing-cline"
+			"source": "/getting-started/installing-hopline-jetbrains",
+			"destination": "/getting-started/installing-hopline"
 		},
 		{
 			"source": "/getting-started/for-new-coders",
-			"destination": "/getting-started/installing-cline"
+			"destination": "/getting-started/installing-hopline"
 		},
 		{
 			"source": "/getting-started/overview",
-			"destination": "/cline-overview"
+			"destination": "/hopline-overview"
 		},
 		{
 			"source": "/getting-started/your-first-project",
@@ -412,19 +412,19 @@
 		},
 		{
 			"source": "/introduction",
-			"destination": "/cline-overview"
+			"destination": "/hopline-overview"
 		},
 		{
 			"source": "/introduction/welcome",
-			"destination": "/cline-overview"
+			"destination": "/hopline-overview"
 		},
 		{
 			"source": "/introduction/overview",
-			"destination": "/cline-overview"
+			"destination": "/hopline-overview"
 		},
 		{
 			"source": "/getting-started/model-selection-guide",
-			"destination": "/getting-started/cline-provider"
+			"destination": "/getting-started/hopline-provider"
 		},
 		{
 			"source": "/provider-config/ollama",
@@ -444,30 +444,30 @@
 		},
 		{
 			"source": "/getting-started/understanding-context-management",
-			"destination": "/getting-started/cline-provider"
+			"destination": "/getting-started/hopline-provider"
 		},
 		{
 			"source": "/best-practices/understanding-context-management",
-			"destination": "/getting-started/cline-provider"
+			"destination": "/getting-started/hopline-provider"
 		},
 		{
 			"source": "/prompting/understanding-context-management",
-			"destination": "/getting-started/cline-provider"
+			"destination": "/getting-started/hopline-provider"
 		},
 		{
 			"source": "/model-config/context-windows",
-			"destination": "/getting-started/cline-provider"
+			"destination": "/getting-started/hopline-provider"
 		},
 		{
 			"source": "/core-features/model-selection-guide",
-			"destination": "/getting-started/cline-provider"
+			"destination": "/getting-started/hopline-provider"
 		},
 		{
 			"source": "/prompting/prompt-engineering-guide",
-			"destination": "/customization/cline-rules"
+			"destination": "/customization/hopline-rules"
 		},
 		{
-			"source": "/prompting/cline-memory-bank",
+			"source": "/prompting/hopline-memory-bank",
 			"destination": "/best-practices/memory-bank"
 		},
 		{
@@ -567,16 +567,16 @@
 			"destination": "/features/auto-approve"
 		},
 		{
-			"source": "/features/cline-rules",
-			"destination": "/customization/cline-rules"
+			"source": "/features/hopline-rules",
+			"destination": "/customization/hopline-rules"
 		},
 		{
-			"source": "/features/cline-rules/overview",
-			"destination": "/customization/cline-rules"
+			"source": "/features/hopline-rules/overview",
+			"destination": "/customization/hopline-rules"
 		},
 		{
-			"source": "/features/cline-rules/conditional-rules",
-			"destination": "/customization/cline-rules"
+			"source": "/features/hopline-rules/conditional-rules",
+			"destination": "/customization/hopline-rules"
 		},
 		{
 			"source": "/features/commands-and-shortcuts/overview",
@@ -603,16 +603,16 @@
 			"destination": "/core-workflows/using-commands"
 		},
 		{
-			"source": "/exploring-clines-tools/cline-tools-guide",
-			"destination": "/tools-reference/all-cline-tools"
+			"source": "/exploring-hoplines-tools/hopline-tools-guide",
+			"destination": "/tools-reference/all-hopline-tools"
 		},
 		{
-			"source": "/exploring-clines-tools/new-task-tool",
-			"destination": "/tools-reference/all-cline-tools"
+			"source": "/exploring-hoplines-tools/new-task-tool",
+			"destination": "/tools-reference/all-hopline-tools"
 		},
 		{
-			"source": "/exploring-clines-tools/remote-browser-support",
-			"destination": "/tools-reference/all-cline-tools"
+			"source": "/exploring-hoplines-tools/remote-browser-support",
+			"destination": "/tools-reference/all-hopline-tools"
 		},
 		{
 			"source": "/mcp/adding-mcp-servers-from-github",
@@ -651,20 +651,20 @@
 			"destination": "/enterprise-solutions/team-management/managing-members"
 		},
 		{
-			"source": "/features/customization/opening-cline-in-sidebar",
-			"destination": "/usage/ide#move-cline-to-the-right-sidebar"
+			"source": "/features/customization/opening-hopline-in-sidebar",
+			"destination": "/usage/ide#move-hopline-to-the-right-sidebar"
 		},
 		{
-			"source": "/prompting/prompt-engineering-guide/clineignore-file-guide",
-			"destination": "/customization/clineignore"
+			"source": "/prompting/prompt-engineering-guide/hoplineignore-file-guide",
+			"destination": "/customization/hoplineignore"
 		},
 		{
 			"source": "/getting-started/selecting-your-model",
-			"destination": "/getting-started/authorizing-with-cline"
+			"destination": "/getting-started/authorizing-with-hopline"
 		},
 		{
 			"source": "/model-config/model-comparison",
-			"destination": "/getting-started/cline-provider"
+			"destination": "/getting-started/hopline-provider"
 		},
 		{
 			"source": "/troubleshooting/terminal-integration-guide",
@@ -728,34 +728,34 @@
 		},
 		{
 			"source": "/cli/installation",
-			"destination": "/getting-started/installing-cline"
+			"destination": "/getting-started/installing-hopline"
 		},
 		{
 			"source": "/cli/three-core-flows",
 			"destination": "/usage/cli-overview#headless-mode"
 		},
 		{
-			"source": "/cline-cli/getting-started",
+			"source": "/hopline-cli/getting-started",
 			"destination": "/usage/cli-overview"
 		},
 		{
-			"source": "/cline-cli/installation",
-			"destination": "/getting-started/installing-cline"
+			"source": "/hopline-cli/installation",
+			"destination": "/getting-started/installing-hopline"
 		},
 		{
-			"source": "/cline-cli/three-core-flows",
+			"source": "/hopline-cli/three-core-flows",
 			"destination": "/usage/cli-overview#headless-mode"
 		},
 		{
-			"source": "/cline-cli/connectors",
+			"source": "/hopline-cli/connectors",
 			"destination": "/cli/connectors"
 		},
 		{
-			"source": "/cline-cli/scheduling",
+			"source": "/hopline-cli/scheduling",
 			"destination": "/cli/scheduling"
 		},
 		{
-			"source": "/cline-cli/mcp-servers",
+			"source": "/hopline-cli/mcp-servers",
 			"destination": "/mcp/mcp-overview"
 		},
 		{
@@ -763,15 +763,15 @@
 			"destination": "/mcp/mcp-overview"
 		},
 		{
-			"source": "/cline-cli/agent-teams",
+			"source": "/hopline-cli/agent-teams",
 			"destination": "/cli/agent-teams"
 		},
 		{
-			"source": "/cline-cli/cli-reference",
+			"source": "/hopline-cli/cli-reference",
 			"destination": "/cli/cli-reference"
 		},
 		{
-			"source": "/cline-cli/configuration",
+			"source": "/hopline-cli/configuration",
 			"destination": "/getting-started/config"
 		},
 		{
@@ -787,31 +787,31 @@
 			"destination": "/getting-started/config"
 		},
 		{
-			"source": "/cline-cli/acp-editor-integrations",
+			"source": "/hopline-cli/acp-editor-integrations",
 			"destination": "/usage/acp"
 		},
 		{
-			"source": "/cline-cli/samples/github-issue-rca",
+			"source": "/hopline-cli/samples/github-issue-rca",
 			"destination": "/cli/samples/github-issue-rca"
 		},
 		{
-			"source": "/cline-cli/samples/github-integration",
+			"source": "/hopline-cli/samples/github-integration",
 			"destination": "/cli/samples/github-integration"
 		},
 		{
-			"source": "/cline-cli/samples/github-pr-review",
+			"source": "/hopline-cli/samples/github-pr-review",
 			"destination": "/cli/samples/github-pr-review"
 		},
 		{
-			"source": "/cline-cli/samples/model-orchestration",
+			"source": "/hopline-cli/samples/model-orchestration",
 			"destination": "/cli/samples/model-orchestration"
 		},
 		{
-			"source": "/cline-sdk/overview",
+			"source": "/hopline-sdk/overview",
 			"destination": "/sdk/overview"
 		},
 		{
-			"source": "/cline-sdk/quickstart",
+			"source": "/hopline-sdk/quickstart",
 			"destination": "/sdk/guides/building-an-agent"
 		},
 		{
@@ -819,63 +819,63 @@
 			"destination": "/sdk/guides/building-an-agent"
 		},
 		{
-			"source": "/cline-sdk/examples",
+			"source": "/hopline-sdk/examples",
 			"destination": "/sdk/guides/building-an-agent"
 		},
 		{
-			"source": "/cline-sdk/agents",
-			"destination": "/sdk/clinecore"
+			"source": "/hopline-sdk/agents",
+			"destination": "/sdk/hoplinecore"
 		},
 		{
-			"source": "/cline-sdk/sessions",
-			"destination": "/sdk/clinecore"
+			"source": "/hopline-sdk/sessions",
+			"destination": "/sdk/hoplinecore"
 		},
 		{
-			"source": "/cline-sdk/tools",
+			"source": "/hopline-sdk/tools",
 			"destination": "/sdk/tools"
 		},
 		{
-			"source": "/cline-sdk/streaming-and-events",
+			"source": "/hopline-sdk/streaming-and-events",
 			"destination": "/sdk/events"
 		},
 		{
-			"source": "/cline-sdk/plugins",
+			"source": "/hopline-sdk/plugins",
 			"destination": "/sdk/plugins"
 		},
 		{
-			"source": "/cline-sdk/hooks",
+			"source": "/hopline-sdk/hooks",
 			"destination": "/sdk/plugins"
 		},
 		{
-			"source": "/cline-sdk/model-providers",
+			"source": "/hopline-sdk/model-providers",
 			"destination": "/sdk/model-providers"
 		},
 		{
-			"source": "/cline-sdk/guides/building-an-agent",
+			"source": "/hopline-sdk/guides/building-an-agent",
 			"destination": "/sdk/guides/building-an-agent"
 		},
 		{
-			"source": "/cline-sdk/guides/creating-custom-tools",
+			"source": "/hopline-sdk/guides/creating-custom-tools",
 			"destination": "/sdk/guides/creating-custom-tools"
 		},
 		{
-			"source": "/cline-sdk/guides/writing-plugins",
+			"source": "/hopline-sdk/guides/writing-plugins",
 			"destination": "/sdk/guides/writing-plugins"
 		},
 		{
-			"source": "/cline-sdk/guides/permission-handling",
+			"source": "/hopline-sdk/guides/permission-handling",
 			"destination": "/sdk/guides/permission-handling"
 		},
 		{
-			"source": "/cline-sdk/guides/scheduled-agents",
+			"source": "/hopline-sdk/guides/scheduled-agents",
 			"destination": "/sdk/guides/scheduled-agents"
 		},
 		{
-			"source": "/cline-sdk/guides/multi-agent-teams",
+			"source": "/hopline-sdk/guides/multi-agent-teams",
 			"destination": "/sdk/guides/multi-agent-teams"
 		},
 		{
-			"source": "/cline-sdk/guides/connectors",
+			"source": "/hopline-sdk/guides/connectors",
 			"destination": "/cli/connectors"
 		},
 		{
@@ -883,47 +883,47 @@
 			"destination": "/cli/connectors"
 		},
 		{
-			"source": "/cline-sdk/guides/going-to-production",
+			"source": "/hopline-sdk/guides/going-to-production",
 			"destination": "/sdk/guides/going-to-production"
 		},
 		{
-			"source": "/cline-sdk/architecture/overview",
+			"source": "/hopline-sdk/architecture/overview",
 			"destination": "/sdk/architecture/overview"
 		},
 		{
-			"source": "/cline-sdk/architecture/hub-spoke",
+			"source": "/hopline-sdk/architecture/hub-spoke",
 			"destination": "/sdk/architecture/hub-spoke"
 		},
 		{
-			"source": "/cline-sdk/architecture/packages",
+			"source": "/hopline-sdk/architecture/packages",
 			"destination": "/sdk/architecture/overview"
 		},
 		{
-			"source": "/cline-sdk/reference/cline-core",
-			"destination": "/sdk/reference/cline-core"
+			"source": "/hopline-sdk/reference/hopline-core",
+			"destination": "/sdk/reference/hopline-core"
 		},
 		{
-			"source": "/cline-sdk/reference/agent",
+			"source": "/hopline-sdk/reference/agent",
 			"destination": "/sdk/reference/agent"
 		},
 		{
-			"source": "/cline-sdk/reference/gateway",
+			"source": "/hopline-sdk/reference/gateway",
 			"destination": "/sdk/reference/gateway"
 		},
 		{
-			"source": "/cline-sdk/reference/tools-api",
+			"source": "/hopline-sdk/reference/tools-api",
 			"destination": "/sdk/reference/tools-api"
 		},
 		{
-			"source": "/cline-sdk/reference/events",
+			"source": "/hopline-sdk/reference/events",
 			"destination": "/sdk/reference/events"
 		},
 		{
-			"source": "/cline-sdk/reference/types",
+			"source": "/hopline-sdk/reference/types",
 			"destination": "/sdk/reference/types"
 		},
 		{
-			"source": "/cline-sdk/extensions",
+			"source": "/hopline-sdk/extensions",
 			"destination": "/sdk/plugins"
 		},
 		{
@@ -931,7 +931,7 @@
 			"destination": "/sdk/guides/writing-plugins"
 		},
 		{
-			"source": "/cline-sdk/guides/writing-extensions",
+			"source": "/hopline-sdk/guides/writing-extensions",
 			"destination": "/sdk/guides/writing-plugins"
 		},
 		{
@@ -956,11 +956,11 @@
 		},
 		{
 			"source": "/sdk/agents",
-			"destination": "/sdk/clinecore"
+			"destination": "/sdk/hoplinecore"
 		},
 		{
 			"source": "/sdk/sessions",
-			"destination": "/sdk/clinecore"
+			"destination": "/sdk/hoplinecore"
 		},
 		{
 			"source": "/sdk/streaming-and-events",
@@ -979,48 +979,48 @@
 			"destination": "/sdk/guides/building-an-agent"
 		},
 		{
-			"source": "/cline-cli/interactive-mode",
+			"source": "/hopline-cli/interactive-mode",
 			"destination": "/usage/cli-overview"
 		},
 		{
-			"source": "/cline-cli/overview",
+			"source": "/hopline-cli/overview",
 			"destination": "/usage/cli-overview"
 		},
 		{
-			"source": "/cline-cli/samples/overview",
+			"source": "/hopline-cli/samples/overview",
 			"destination": "/usage/cli-overview"
 		},
 		{
-			"source": "/cline-cli/samples/worktree-workflows",
+			"source": "/hopline-cli/samples/worktree-workflows",
 			"destination": "/usage/cli-overview"
 		},
 		{
 			"source": "/contributing/doc-templates",
-			"destination": "/cline-overview"
+			"destination": "/hopline-overview"
 		},
 		{
 			"source": "/contributing/documentation-guide",
-			"destination": "/cline-overview"
+			"destination": "/hopline-overview"
 		},
 		{
 			"source": "/customization/workflows",
-			"destination": "/customization/cline-rules"
+			"destination": "/customization/hopline-rules"
 		},
 		{
 			"source": "/features/web-tools",
-			"destination": "/tools-reference/all-cline-tools"
+			"destination": "/tools-reference/all-hopline-tools"
 		},
 		{
 			"source": "/getting-started/quick-start",
-			"destination": "/cline-overview"
+			"destination": "/hopline-overview"
 		},
 		{
-			"source": "/getting-started/what-is-cline",
-			"destination": "/cline-overview"
+			"source": "/getting-started/what-is-hopline",
+			"destination": "/hopline-overview"
 		},
 		{
 			"source": "/home",
-			"destination": "/cline-overview"
+			"destination": "/hopline-overview"
 		},
 		{
 			"source": "/provider-config/aihubmix",
@@ -1075,7 +1075,7 @@
 			"destination": "/provider-config/other-30-plus-providers#hugging-face"
 		},
 		{
-			"source": "/provider-config/litellm-and-cline-using-codestral",
+			"source": "/provider-config/litellm-and-hopline-using-codestral",
 			"destination": "/provider-config/openai-compatible"
 		},
 		{
@@ -1132,7 +1132,7 @@
 		},
 		{
 			"source": "/tools-reference/browser-automation",
-			"destination": "/tools-reference/all-cline-tools"
+			"destination": "/tools-reference/all-hopline-tools"
 		},
 		{
 			"source": "/troubleshooting/task-history-recovery",
@@ -1144,6 +1144,6 @@
 		}
 	],
 	"search": {
-		"prompt": "Search Cline documentation..."
+		"prompt": "Search Hopline documentation..."
 	}
 }

@@ -1,6 +1,7 @@
 import type { Dirent } from "node:fs";
 import {
 	appendFileSync,
+	cpSync,
 	existsSync,
 	mkdirSync,
 	readdirSync,
@@ -19,25 +20,25 @@ import {
 } from "node:path";
 import type { PluginManifest } from "..";
 import {
-	CLINE_CHAT_WORKSPACE_DIRECTORY_NAME,
-	CLINE_WORKSPACES_DIRECTORY_NAME,
+	HOPLINE_CHAT_WORKSPACE_DIRECTORY_NAME,
+	HOPLINE_WORKSPACES_DIRECTORY_NAME,
 } from "./chat-workspace-paths";
 
 // Keep the structural pieces browser-safe while exposing them through the
 // canonical Node storage-path module alongside the data-dir resolver.
 export {
-	CLINE_CHAT_WORKSPACE_DIRECTORY_NAME,
-	CLINE_WORKSPACES_DIRECTORY_NAME,
+	HOPLINE_CHAT_WORKSPACE_DIRECTORY_NAME,
+	HOPLINE_WORKSPACES_DIRECTORY_NAME,
 	isChatWorkspacePath,
 } from "./chat-workspace-paths";
 
-const DEPRECATED_CONFIG_DIR = ".clinerules";
-const CLINE_CONFIG_DIR = ".cline";
+const DEPRECATED_CONFIG_DIR = ".hoplinerules";
+const HOPLINE_CONFIG_DIR = ".hopline";
 /**
  * Claude Code's project directory. Skills authored for Claude Code live in
  * `.claude/skills`, which is documented as a supported project skill location,
- * so Cline must scan it too — otherwise the same skill folder works in Claude
- * Code but is silently invisible in Cline.
+ * so Hopline must scan it too — otherwise the same skill folder works in Claude
+ * Code but is silently invisible in Hopline.
  */
 const CLAUDE_CONFIG_DIR = ".claude";
 /**
@@ -62,31 +63,31 @@ export const AGENTS_RULES_FILE_NAME = "AGENTS.md";
  * it the discriminator between the two package lanes:
  *
  * - Agent plugin  -> `<root>/plugin.json`, discovered under `.agents/plugins`
- * - Cline plugin  -> a JS/TS module, discovered under `.cline/plugins`
+ * - Hopline plugin  -> a JS/TS module, discovered under `.hopline/plugins`
  *
- * Cline plugin discovery treats it as a hard stop: a directory carrying this
- * file is never scanned for Cline plugin modules, so a plugin authored for
- * another client and dropped into a Cline plugin root cannot have its skill
- * scripts or another vendor's extension directory imported as Cline code.
+ * Hopline plugin discovery treats it as a hard stop: a directory carrying this
+ * file is never scanned for Hopline plugin modules, so a plugin authored for
+ * another client and dropped into a Hopline plugin root cannot have its skill
+ * scripts or another vendor's extension directory imported as Hopline code.
  */
 export const AGENT_PLUGIN_MANIFEST_FILE_NAME = "plugin.json";
 
 /**
  * Shared workspace for all sessions started without a `cwd`/`workspaceRoot`.
- * Lives under the cline data dir (not `os.tmpdir()`) so OS temp reapers never
+ * Lives under the hopline data dir (not `os.tmpdir()`) so OS temp reapers never
  * delete user work, the path is private to the user on multi-user hosts, and
  * the directory shares the session store's lifecycle and env overrides.
  */
 export function resolveChatWorkspacePath(): string {
 	return join(
-		resolveClineDataDir(),
-		CLINE_WORKSPACES_DIRECTORY_NAME,
-		CLINE_CHAT_WORKSPACE_DIRECTORY_NAME,
+		resolveHoplineDataDir(),
+		HOPLINE_WORKSPACES_DIRECTORY_NAME,
+		HOPLINE_CHAT_WORKSPACE_DIRECTORY_NAME,
 	);
 }
 
-export const CLINE_MCP_SETTINGS_FILE_NAME = "cline_mcp_settings.json";
-export const CLINE_CONNECTOR_SETTINGS_FILE_NAME = "settings.json";
+export const HOPLINE_MCP_SETTINGS_FILE_NAME = "hopline_mcp_settings.json";
+export const HOPLINE_CONNECTOR_SETTINGS_FILE_NAME = "settings.json";
 
 function resolveDefaultHomeDir(): string {
 	const envHome = process?.env?.HOME?.trim();
@@ -132,42 +133,84 @@ export function setHomeDirIfUnset(dir: string) {
 	HOME_DIR = trimmed;
 }
 
-let CLINE_DIR: string | undefined;
-let CLINE_DIR_SET_EXPLICITLY = false;
+let HOPLINE_DIR: string | undefined;
+let HOPLINE_DIR_SET_EXPLICITLY = false;
 
-export function setClineDir(dir: string): void {
+export function setHoplineDir(dir: string): void {
 	const trimmed = dir.trim();
 	if (!trimmed) {
 		return;
 	}
-	CLINE_DIR = trimmed;
-	CLINE_DIR_SET_EXPLICITLY = true;
+	HOPLINE_DIR = trimmed;
+	HOPLINE_DIR_SET_EXPLICITLY = true;
 }
 
-export function setClineDirIfUnset(dir: string): void {
-	if (CLINE_DIR_SET_EXPLICITLY) {
+export function setHoplineDirIfUnset(dir: string): void {
+	if (HOPLINE_DIR_SET_EXPLICITLY) {
 		return;
 	}
 	const trimmed = dir.trim();
 	if (!trimmed) {
 		return;
 	}
-	CLINE_DIR = trimmed;
+	HOPLINE_DIR = trimmed;
 }
 
-export function resolveClineDir(): string {
-	if (CLINE_DIR) {
-		return CLINE_DIR;
+let LEGACY_DIR_MIGRATION_ATTEMPTED = false;
+
+/**
+ * One-time migration for pre-rename installs: copy the legacy `~/.cline`
+ * directory to `~/.hopline` when the new directory does not exist yet.
+ * Only runs on the default (unset) home-relative path, never when the user
+ * pinned an explicit dir via `setHoplineDir`/`HOPLINE_DIR`/`CLINE_DIR`.
+ * Best-effort: failures leave resolution untouched so startup never breaks.
+ */
+export function migrateLegacyClineDirIfNeeded(): void {
+	if (LEGACY_DIR_MIGRATION_ATTEMPTED || HOPLINE_DIR_SET_EXPLICITLY) {
+		return;
 	}
-	const envDir = process.env.CLINE_DIR?.trim();
+	LEGACY_DIR_MIGRATION_ATTEMPTED = true;
+	if (process.env.HOPLINE_DIR?.trim() || process.env.CLINE_DIR?.trim()) {
+		return;
+	}
+	const legacyDir = join(HOME_DIR, ".cline");
+	const defaultDir = join(HOME_DIR, ".hopline");
+	try {
+		if (!existsSync(defaultDir) && statSync(legacyDir).isDirectory()) {
+			cpSync(legacyDir, defaultDir, { recursive: true });
+		}
+	} catch {
+		// Legacy dir missing or unreadable — resolveHoplineDir() still returns
+		// the (fresh) default path below.
+	}
+}
+
+export function resolveHoplineDir(): string {
+	if (HOPLINE_DIR) {
+		return HOPLINE_DIR;
+	}
+	const envDir = process.env.HOPLINE_DIR?.trim();
 	if (envDir) {
 		return envDir;
 	}
-	return join(HOME_DIR, ".cline");
+	// Deprecated pre-rename override, kept for one release.
+	const legacyEnvDir = process.env.CLINE_DIR?.trim();
+	if (legacyEnvDir) {
+		return legacyEnvDir;
+	}
+	migrateLegacyClineDirIfNeeded();
+	return join(HOME_DIR, ".hopline");
 }
 
-export function resolveDocumentsClineDirectoryPath(): string {
-	return join(HOME_DIR, "Documents", "Cline");
+/** @deprecated Use `setHoplineDir`. Kept for one release after the rename. */
+export const setClineDir = setHoplineDir;
+/** @deprecated Use `setHoplineDirIfUnset`. Kept for one release after the rename. */
+export const setClineDirIfUnset = setHoplineDirIfUnset;
+/** @deprecated Use `resolveHoplineDir`. Kept for one release after the rename. */
+export const resolveClineDir = resolveHoplineDir;
+
+export function resolveDocumentsHoplineDirectoryPath(): string {
+	return join(HOME_DIR, "Documents", "Hopline");
 }
 
 type DocumentsExtensionName =
@@ -180,39 +223,43 @@ type DocumentsExtensionName =
 export function resolveDocumentsExtensionPath(
 	name: DocumentsExtensionName,
 ): string {
-	return join(resolveDocumentsClineDirectoryPath(), name);
+	return join(resolveDocumentsHoplineDirectoryPath(), name);
 }
 
-export function resolveClineDataDir(): string {
-	const explicitDir = process.env.CLINE_DATA_DIR?.trim();
+export function resolveHoplineDataDir(): string {
+	// `CLINE_DATA_DIR` is the deprecated pre-rename override, kept for one release.
+	const explicitDir = process.env.HOPLINE_DATA_DIR?.trim() ?? process.env.CLINE_DATA_DIR?.trim();
 	if (explicitDir) {
 		return explicitDir;
 	}
-	return join(resolveClineDir(), "data");
+	return join(resolveHoplineDir(), "data");
 }
+
+/** @deprecated Use `resolveHoplineDataDir`. Kept for one release after the rename. */
+export const resolveClineDataDir = resolveHoplineDataDir;
 
 export function resolveSessionDataDir(): string {
-	const explicitDir = process.env.CLINE_SESSION_DATA_DIR?.trim();
+	const explicitDir = process.env.HOPLINE_SESSION_DATA_DIR?.trim();
 	if (explicitDir) {
 		return explicitDir;
 	}
-	return join(resolveClineDataDir(), "sessions");
+	return join(resolveHoplineDataDir(), "sessions");
 }
 
 export function resolveTeamDataDir(): string {
-	const explicitDir = process.env.CLINE_TEAM_DATA_DIR?.trim();
+	const explicitDir = process.env.HOPLINE_TEAM_DATA_DIR?.trim();
 	if (explicitDir) {
 		return explicitDir;
 	}
-	return join(resolveClineDataDir(), "teams");
+	return join(resolveHoplineDataDir(), "teams");
 }
 
 export function resolveConnectorDataDir(): string {
-	const explicitDir = process.env.CLINE_CONNECTOR_DATA_DIR?.trim();
+	const explicitDir = process.env.HOPLINE_CONNECTOR_DATA_DIR?.trim();
 	if (explicitDir) {
 		return explicitDir;
 	}
-	return join(resolveClineDataDir(), "connectors");
+	return join(resolveHoplineDataDir(), "connectors");
 }
 
 /**
@@ -228,7 +275,7 @@ export function resolveConnectorLogPath(
 	const safeChannel = channel.replace(/[^a-zA-Z0-9._-]+/g, "_");
 	const safeKey = instanceKey.replace(/[^a-zA-Z0-9._-]+/g, "_");
 	return join(
-		resolveClineDataDir(),
+		resolveHoplineDataDir(),
 		"logs",
 		"connectors",
 		safeChannel,
@@ -237,19 +284,19 @@ export function resolveConnectorLogPath(
 }
 
 export function resolveConnectorSettingsPath(): string {
-	const explicitPath = process.env.CLINE_CONNECTOR_SETTINGS_PATH?.trim();
+	const explicitPath = process.env.HOPLINE_CONNECTOR_SETTINGS_PATH?.trim();
 	if (explicitPath) {
 		return explicitPath;
 	}
-	return join(resolveConnectorDataDir(), CLINE_CONNECTOR_SETTINGS_FILE_NAME);
+	return join(resolveConnectorDataDir(), HOPLINE_CONNECTOR_SETTINGS_FILE_NAME);
 }
 
 export function resolveDbDataDir(): string {
-	const explicitDir = process.env.CLINE_DB_DATA_DIR?.trim();
+	const explicitDir = process.env.HOPLINE_DB_DATA_DIR?.trim();
 	if (explicitDir) {
 		return explicitDir;
 	}
-	return join(resolveClineDataDir(), "db");
+	return join(resolveHoplineDataDir(), "db");
 }
 
 /**
@@ -258,7 +305,7 @@ export function resolveDbDataDir(): string {
  * credentials/config stay decoupled from session storage.
  */
 export function resolveConnectorsDbPath(): string {
-	const explicitPath = process.env.CLINE_CONNECTORS_DB_PATH?.trim();
+	const explicitPath = process.env.HOPLINE_CONNECTORS_DB_PATH?.trim();
 	if (explicitPath) {
 		return explicitPath;
 	}
@@ -271,7 +318,7 @@ export function resolveConnectorsDbPath(): string {
  * retention, and query patterns stay decoupled from session storage.
  */
 export function resolveCronDbPath(): string {
-	const explicitPath = process.env.CLINE_CRON_DB_PATH?.trim();
+	const explicitPath = process.env.HOPLINE_CRON_DB_PATH?.trim();
 	if (explicitPath) {
 		return explicitPath;
 	}
@@ -280,7 +327,7 @@ export function resolveCronDbPath(): string {
 
 /** Path to the dedicated agenda task queue database. */
 export function resolveTasksDbPath(): string {
-	const explicitPath = process.env.CLINE_TASKS_DB_PATH?.trim();
+	const explicitPath = process.env.HOPLINE_TASKS_DB_PATH?.trim();
 	if (explicitPath) {
 		return explicitPath;
 	}
@@ -298,27 +345,27 @@ export interface ResolveTaskSpecsDirOptions {
 }
 
 /**
- * Home workspace for agent-created schedules: `~/.cline/schedules/`.
+ * Home workspace for agent-created schedules: `~/.hopline/schedules/`.
  * Agent-created schedules are user-level routines, so they anchor here (and
  * their unattended sessions run here) instead of inheriting whichever chat
  * workspace happened to create them.
  */
 export function resolveAgentSchedulesDir(): string {
-	return join(resolveClineDir(), "schedules");
+	return join(resolveHoplineDir(), "schedules");
 }
 
-/** Global file-backed agenda tasks: `~/.cline/tasks/`. */
+/** Global file-backed agenda tasks: `~/.hopline/tasks/`. */
 export function resolveGlobalTaskSpecsDir(): string {
-	return join(resolveClineDir(), "tasks");
+	return join(resolveHoplineDir(), "tasks");
 }
 
-/** Workspace file-backed agenda tasks: `<workspace>/.cline/tasks/`. */
+/** Workspace file-backed agenda tasks: `<workspace>/.hopline/tasks/`. */
 export function resolveWorkspaceTaskSpecsDir(workspaceRoot: string): string {
 	const normalized = workspaceRoot.trim();
 	if (!normalized) {
 		throw new Error("workspaceRoot is required for workspace task scope");
 	}
-	return join(normalized, ".cline", "tasks");
+	return join(normalized, ".hopline", "tasks");
 }
 
 export function resolveTaskSpecsDir(
@@ -342,7 +389,7 @@ export interface ResolveCronSpecsDirOptions {
 	 * to provide their own merged/global/workspace cron source root.
 	 */
 	cronSpecsDir?: string;
-	/** Defaults to `global`, i.e. `~/.cline/cron`. */
+	/** Defaults to `global`, i.e. `~/.hopline/cron`. */
 	scope?: CronSpecsScope;
 	/** Required when `scope` is `workspace`. */
 	workspaceRoot?: string;
@@ -350,25 +397,25 @@ export interface ResolveCronSpecsDirOptions {
 
 /**
  * Global file-based cron spec authoring directory:
- *   `~/.cline/cron/`
+ *   `~/.hopline/cron/`
  */
 export function resolveGlobalCronSpecsDir(): string {
-	return join(resolveClineDir(), "cron");
+	return join(resolveHoplineDir(), "cron");
 }
 
 /**
  * Workspace file-based cron spec authoring directory reserved for future
  * workspace-scoped automation support:
- *   `${workspaceRoot}/.cline/cron/`
+ *   `${workspaceRoot}/.hopline/cron/`
  */
 export function resolveWorkspaceCronSpecsDir(workspaceRoot: string): string {
-	return join(workspaceRoot, ".cline", "cron");
+	return join(workspaceRoot, ".hopline", "cron");
 }
 
 /**
  * Directory containing file-based cron spec authoring.
  *
- * Default: global `~/.cline/cron/`.
+ * Default: global `~/.hopline/cron/`.
  * One-off: `*.md`
  * Recurring: `*.cron.md`
  * Event-driven: `events/*.event.md`
@@ -429,27 +476,27 @@ export function resolveCronEventsDir(
 }
 
 export function resolveProviderSettingsPath(): string {
-	const explicitPath = process.env.CLINE_PROVIDER_SETTINGS_PATH?.trim();
+	const explicitPath = process.env.HOPLINE_PROVIDER_SETTINGS_PATH?.trim();
 	if (explicitPath) {
 		return explicitPath;
 	}
-	return join(resolveClineDataDir(), "settings", "providers.json");
+	return join(resolveHoplineDataDir(), "settings", "providers.json");
 }
 
 export function resolveGlobalSettingsPath(): string {
-	const explicitPath = process.env.CLINE_GLOBAL_SETTINGS_PATH?.trim();
+	const explicitPath = process.env.HOPLINE_GLOBAL_SETTINGS_PATH?.trim();
 	if (explicitPath) {
 		return explicitPath;
 	}
-	return join(resolveClineDataDir(), "settings", "global-settings.json");
+	return join(resolveHoplineDataDir(), "settings", "global-settings.json");
 }
 
 export function resolveMcpSettingsPath(): string {
-	const explicitPath = process.env.CLINE_MCP_SETTINGS_PATH?.trim();
+	const explicitPath = process.env.HOPLINE_MCP_SETTINGS_PATH?.trim();
 	if (explicitPath) {
 		return explicitPath;
 	}
-	return join(resolveClineDataDir(), "settings", CLINE_MCP_SETTINGS_FILE_NAME);
+	return join(resolveHoplineDataDir(), "settings", HOPLINE_MCP_SETTINGS_FILE_NAME);
 }
 
 function dedupePaths(paths: ReadonlyArray<string>): string[] {
@@ -471,14 +518,14 @@ function getWorkspaceSkillDirectories(workspacePath?: string): string[] {
 	}
 	return [
 		DEPRECATED_CONFIG_DIR,
-		CLINE_CONFIG_DIR,
+		HOPLINE_CONFIG_DIR,
 		CLAUDE_CONFIG_DIR,
 		LEGACY_AGENT_SKILLS_CONFIG_DIR,
 	].map((dir) => join(workspacePath, dir, SKILLS_CONFIG_DIRECTORY_NAME));
 }
 
 export function resolveAgentsConfigDirPath(): string {
-	return join(resolveClineDir(), AGENT_CONFIG_DIRECTORY_NAME);
+	return join(resolveHoplineDir(), AGENT_CONFIG_DIRECTORY_NAME);
 }
 
 export function resolveAgentConfigSearchPaths(
@@ -486,7 +533,7 @@ export function resolveAgentConfigSearchPaths(
 ): string[] {
 	return dedupePaths([
 		workspacePath
-			? join(workspacePath, CLINE_CONFIG_DIR, AGENT_CONFIG_DIRECTORY_NAME)
+			? join(workspacePath, HOPLINE_CONFIG_DIR, AGENT_CONFIG_DIRECTORY_NAME)
 			: "",
 		resolveAgentsConfigDirPath(),
 	]);
@@ -497,12 +544,12 @@ export function resolveHooksConfigSearchPaths(
 ): string[] {
 	const hooks = [
 		resolveDocumentsExtensionPath("Hooks"),
-		join(resolveClineDir(), HOOKS_CONFIG_DIRECTORY_NAME),
+		join(resolveHoplineDir(), HOOKS_CONFIG_DIRECTORY_NAME),
 	];
 	if (workspacePath) {
 		hooks.push(
 			join(workspacePath, DEPRECATED_CONFIG_DIR, HOOKS_CONFIG_DIRECTORY_NAME),
-			join(workspacePath, CLINE_CONFIG_DIR, HOOKS_CONFIG_DIRECTORY_NAME),
+			join(workspacePath, HOPLINE_CONFIG_DIR, HOOKS_CONFIG_DIRECTORY_NAME),
 		);
 	}
 	return dedupePaths(hooks);
@@ -513,7 +560,7 @@ export function resolveSkillsConfigSearchPaths(
 ): string[] {
 	return dedupePaths([
 		...getWorkspaceSkillDirectories(workspacePath),
-		join(resolveClineDir(), SKILLS_CONFIG_DIRECTORY_NAME),
+		join(resolveHoplineDir(), SKILLS_CONFIG_DIRECTORY_NAME),
 		join(
 			HOME_DIR,
 			LEGACY_AGENT_SKILLS_CONFIG_DIR,
@@ -528,17 +575,17 @@ export function resolveGlobalAgentsRulesPath(): string {
 
 /**
  * The workspace-local directories rule files may live in: the legacy
- * `<workspace>/.clinerules` layout and the current
- * `<workspace>/.cline/rules` layout. Every Cline surface (CLI, VS Code
+ * `<workspace>/.hoplinerules` layout and the current
+ * `<workspace>/.hopline/rules` layout. Every Hopline surface (CLI, VS Code
  * extension, desktop app) must honor both — hosts that hardcode one of them
- * silently drop the other's rules (cline/cline#14186).
+ * silently drop the other's rules (hopline/hopline#14186).
  */
 export function resolveWorkspaceRulesConfigPaths(
 	workspacePath: string,
 ): string[] {
 	return [
 		join(workspacePath, DEPRECATED_CONFIG_DIR),
-		join(workspacePath, CLINE_CONFIG_DIR, RULES_CONFIG_DIRECTORY_NAME),
+		join(workspacePath, HOPLINE_CONFIG_DIR, RULES_CONFIG_DIRECTORY_NAME),
 	];
 }
 
@@ -548,7 +595,7 @@ export function resolveWorkspaceRulesConfigPaths(
  * extension resolves the real Documents folder through the OS (PowerShell
  * `[Environment]::GetFolderPath(MyDocuments)`) and creates global rules
  * there, so the plain `HOME/Documents` guess below never sees them on
- * redirected machines (cline/cline#14144). Add the OneDrive candidates so
+ * redirected machines (hopline/hopline#14144). Add the OneDrive candidates so
  * discovery covers both locations; missing directories are skipped by the
  * scanners.
  */
@@ -570,15 +617,15 @@ function resolveRedirectedDocumentsPaths(): string[] {
  */
 export function resolveGlobalRulesConfigPaths(): string[] {
 	return dedupePaths([
-		join(resolveClineDir(), RULES_CONFIG_DIRECTORY_NAME),
+		join(resolveHoplineDir(), RULES_CONFIG_DIRECTORY_NAME),
 		// The VS Code Rules tab resolves Documents via `xdg-user-dir DOCUMENTS`,
 		// which prints bare $HOME when unconfigured (WSL/headless), putting
-		// global rules at ~/Cline/Rules instead of ~/Documents/Cline/Rules
-		// (cline/cline#13542).
-		join(HOME_DIR, "Cline", "Rules"),
+		// global rules at ~/Hopline/Rules instead of ~/Documents/Hopline/Rules
+		// (hopline/hopline#13542).
+		join(HOME_DIR, "Hopline", "Rules"),
 		resolveDocumentsExtensionPath("Rules"),
 		...resolveRedirectedDocumentsPaths().map((documentsPath) =>
-			join(documentsPath, "Cline", "Rules"),
+			join(documentsPath, "Hopline", "Rules"),
 		),
 	]);
 }
@@ -605,12 +652,12 @@ export function resolveWorkflowsConfigSearchPaths(
 ): string[] {
 	return dedupePaths([
 		workspacePath
-			? join(workspacePath, ".clinerules", WORKFLOWS_CONFIG_DIRECTORY_NAME)
+			? join(workspacePath, ".hoplinerules", WORKFLOWS_CONFIG_DIRECTORY_NAME)
 			: "",
 		resolveDocumentsExtensionPath("Workflows"),
-		join(resolveClineDir(), WORKFLOWS_CONFIG_DIRECTORY_NAME),
+		join(resolveHoplineDir(), WORKFLOWS_CONFIG_DIRECTORY_NAME),
 		workspacePath
-			? join(workspacePath, ".cline", WORKFLOWS_CONFIG_DIRECTORY_NAME)
+			? join(workspacePath, ".hopline", WORKFLOWS_CONFIG_DIRECTORY_NAME)
 			: "",
 	]);
 }
@@ -619,8 +666,8 @@ export function resolvePluginConfigSearchPaths(
 	workspacePath?: string,
 ): string[] {
 	return dedupePaths([
-		workspacePath ? join(workspacePath, ".cline", PLUGINS_DIRECTORY_NAME) : "",
-		join(resolveClineDir(), PLUGINS_DIRECTORY_NAME),
+		workspacePath ? join(workspacePath, ".hopline", PLUGINS_DIRECTORY_NAME) : "",
+		join(resolveHoplineDir(), PLUGINS_DIRECTORY_NAME),
 		resolveDocumentsExtensionPath("Plugins"),
 	]);
 }
@@ -631,7 +678,7 @@ export function resolvePluginConfigSearchPaths(
  * directory: `.agents/plugins` is the vendor-neutral location, matching the
  * `.agents/skills` convention already honored by skill discovery.
  *
- * Discovery roots are explicitly client-defined by the specification. Cline
+ * Discovery roots are explicitly client-defined by the specification. Hopline
  * only auto-discovers user-installed packages from the Hub host's home so
  * opening a repository cannot activate repository-controlled MCP servers.
  */
@@ -643,7 +690,7 @@ const PLUGIN_MODULE_EXTENSIONS = new Set([".js", ".ts"]);
 const PLUGIN_PACKAGE_JSON_FILE_NAME = "package.json";
 const PLUGIN_DIRECTORY_INDEX_CANDIDATES = ["index.ts", "index.js"];
 /**
- * Never descended during Cline plugin discovery. A dependency tree is never a
+ * Never descended during Hopline plugin discovery. A dependency tree is never a
  * set of plugin entries: importing its files individually bypasses each
  * package's own entry point, and for a plugin with real dependencies it means
  * thousands of imports at session startup.
@@ -656,7 +703,7 @@ const PLUGIN_SCAN_EXCLUDED_DIRECTORY_NAMES = new Set(["node_modules"]);
  * Only the manifest's presence is checked here. Validating its contents
  * (`$schema`, `name`, the closed field set) belongs to the Agent Plugin loader;
  * discovery only needs to know that this directory belongs to the other lane
- * and must not be scanned for Cline plugin modules.
+ * and must not be scanned for Hopline plugin modules.
  */
 export function isAgentPluginDirectory(directoryPath: string): boolean {
 	try {
@@ -685,12 +732,12 @@ function readPluginPackageManifest(
 ): PluginPackageManifest | null {
 	try {
 		const packageJson = JSON.parse(readFileSync(packageJsonPath, "utf8")) as {
-			cline?: PluginPackageManifest;
+			hopline?: PluginPackageManifest;
 		};
-		if (!packageJson.cline || typeof packageJson.cline !== "object") {
+		if (!packageJson.hopline || typeof packageJson.hopline !== "object") {
 			return null;
 		}
-		return packageJson.cline;
+		return packageJson.hopline;
 	} catch {
 		return null;
 	}
@@ -714,7 +761,7 @@ export function resolvePluginModuleEntries(
 		return null;
 	}
 
-	// An Agent Plugin is not a Cline plugin. Claim nothing from it here so an
+	// An Agent Plugin is not a Hopline plugin. Claim nothing from it here so an
 	// explicitly configured path pointing at one resolves to zero modules
 	// instead of importing whatever JS/TS happens to live inside.
 	if (isAgentPluginDirectory(root)) {
@@ -770,7 +817,7 @@ function isPathWithin(parentPath: string, childPath: string): boolean {
 
 /**
  * Human-readable name for a plugin module entry. Package-backed plugins
- * (e.g. `~/.cline/plugins/_installed/<id>/package/index.ts`) are named after
+ * (e.g. `~/.hopline/plugins/_installed/<id>/package/index.ts`) are named after
  * the `name` in the nearest ancestor `package.json` within `searchRoot`, so
  * every install doesn't surface as "index". Bare module files fall back to
  * the file basename.
@@ -827,7 +874,7 @@ export function discoverPluginModulePaths(directoryPath: string): string[] {
 			if (entry.isDirectory()) {
 				// Agent Plugins own their whole subtree. Descending would import a
 				// plugin's skill scripts, another vendor's extension directory, and
-				// its vendored dependencies as though each were a Cline plugin —
+				// its vendored dependencies as though each were a Hopline plugin —
 				// and the loader imports a module before validating it, so that
 				// execution cannot be taken back.
 				if (isAgentPluginDirectory(candidate)) {
@@ -920,7 +967,7 @@ export function ensureHookLogDir(filePath?: string): string {
 		ensureParentDir(filePath);
 		return dirname(filePath);
 	}
-	const dir = join(resolveClineDataDir(), "logs");
+	const dir = join(resolveHoplineDataDir(), "logs");
 	if (!existsSync(dir)) {
 		mkdirSync(dir, { recursive: true });
 	}

@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 
-// Publishes cline and all platform-specific binary packages to npm.
+// Publishes hopline and all platform-specific binary packages to npm.
 //
 // Usage:
 //   bun script/publish-npm.ts                 # publish with "latest" tag
@@ -30,23 +30,23 @@ const { values } = parseArgs({
 
 const dryRun = values["dry-run"] ?? false;
 const npmTag = values.tag ?? "latest";
-const wrapperPackageName = "cline";
+const wrapperPackageName = "hopline";
 
 const expectedPlatformPackages = [
-	"@cline/cli-darwin-arm64",
-	"@cline/cli-darwin-x64",
-	"@cline/cli-linux-arm64",
-	"@cline/cli-linux-x64",
-	"@cline/cli-windows-arm64",
-	"@cline/cli-windows-x64",
+	"@hopline/cli-darwin-arm64",
+	"@hopline/cli-darwin-x64",
+	"@hopline/cli-linux-arm64",
+	"@hopline/cli-linux-x64",
+	"@hopline/cli-windows-arm64",
+	"@hopline/cli-windows-x64",
 ] as const;
 
 const hostSdkPackages = [
-	{ name: "@cline/sdk", directory: "sdk" },
-	{ name: "@cline/core", directory: "core" },
-	{ name: "@cline/agents", directory: "agents" },
-	{ name: "@cline/llms", directory: "llms" },
-	{ name: "@cline/shared", directory: "shared" },
+	{ name: "@hopline/sdk", directory: "sdk" },
+	{ name: "@hopline/core", directory: "core" },
+	{ name: "@hopline/agents", directory: "agents" },
+	{ name: "@hopline/llms", directory: "llms" },
+	{ name: "@hopline/shared", directory: "shared" },
 ] as const;
 
 interface PlatformPackageManifest {
@@ -244,7 +244,7 @@ for (const name of Object.keys(binaries)) {
 	const notices = join(
 		cliDir,
 		"dist",
-		name.replace("@cline/", ""),
+		name.replace("@hopline/", ""),
 		"THIRD_PARTY_NOTICES.txt",
 	);
 	if (!existsSync(notices)) {
@@ -268,7 +268,7 @@ console.log("\nPublishing platform packages...");
 const platformTasks = Object.keys(binaries)
 	.sort()
 	.map(async (name) => {
-		const dirName = name.replace("@cline/", "");
+		const dirName = name.replace("@hopline/", "");
 		const pkgDir = join(cliDir, "dist", dirName);
 
 		await publishPackage({
@@ -296,7 +296,7 @@ if (existsSync(licenseFrom)) {
 	await $`cp ${licenseFrom} ${join(mainPkgDir, "LICENSE")}`;
 }
 
-// One notices file for every platform binary, including the copy postinstall caches in bin/.cline.
+// One notices file for every platform binary, including the copy postinstall caches in bin/.hopline.
 await $`cp ${wrapperNotices} ${join(mainPkgDir, "THIRD_PARTY_NOTICES.txt")}`;
 
 // Copy README.md so the npm registry listing has the same landing page
@@ -339,7 +339,7 @@ const bugs = "bugs" in mainPkgRecord ? mainPkgRecord.bugs : undefined;
 const wrapperPackageJson = {
 	name: wrapperPackageName,
 	version,
-	description: description || "Cline CLI",
+	description: description || "Hopline CLI",
 	license: license || "Apache-2.0",
 	...(keywords ? { keywords } : {}),
 	...(author ? { author } : {}),
@@ -347,7 +347,7 @@ const wrapperPackageJson = {
 	...(bugs ? { bugs } : {}),
 	...(sourceRepository ? { repository: sourceRepository } : {}),
 	bin: {
-		cline: "./bin/cline",
+		hopline: "./bin/hopline",
 	},
 	scripts: {
 		postinstall: "node ./postinstall.mjs || true",

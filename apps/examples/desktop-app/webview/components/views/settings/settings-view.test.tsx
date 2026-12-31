@@ -38,7 +38,7 @@ beforeEach(() => {
 	}
 	window.localStorage.clear();
 	document.documentElement.style.removeProperty("font-size");
-	delete document.documentElement.dataset.clineFontSize;
+	delete document.documentElement.dataset.hoplineFontSize;
 	invoke.mockReset();
 	invoke.mockImplementation(async (command: string) => {
 		if (command === "get_hub_status") {
@@ -116,7 +116,7 @@ describe("SettingsView font size", () => {
 });
 
 describe("SettingsView providers in the removed stage", () => {
-	it("hides Cline providers without changing saved settings", async () => {
+	it("hides Hopline providers without changing saved settings", async () => {
 		const provider = {
 			models: 1,
 			color: "#000",
@@ -125,13 +125,13 @@ describe("SettingsView providers in the removed stage", () => {
 		};
 		invoke.mockImplementation(async (command: string) => {
 			if (command === "get_feature_flags") {
-				return { flags: {}, clineProviderStage: { stage: "removed" } };
+				return { flags: {}, hoplineProviderStage: { stage: "removed" } };
 			}
 			if (command === "list_provider_catalog") {
 				return {
 					providers: [
 						{ ...provider, id: "anthropic", name: "Anthropic" },
-						{ ...provider, id: "cline", name: "Cline Usage-Billing" },
+						{ ...provider, id: "cline", name: "Hopline Usage-Billing" },
 						{ ...provider, id: "cline-pass", name: "ClinePass" },
 					],
 					settingsPath: "/tmp/providers.json",
@@ -150,7 +150,7 @@ describe("SettingsView providers in the removed stage", () => {
 		});
 		await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
 		expect(container.textContent).toContain("Anthropic");
-		expect(container.textContent).not.toContain("Cline Usage-Billing");
+		expect(container.textContent).not.toContain("Hopline Usage-Billing");
 		expect(container.textContent).not.toContain("ClinePass");
 		expect(
 			invoke.mock.calls.some(

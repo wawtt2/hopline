@@ -2,7 +2,7 @@ import {
 	isProviderSettingsUsable,
 	Llms,
 	ProviderSettingsManager,
-} from "@cline/core";
+} from "@hopline/core";
 import type { TuiProps } from "../types";
 
 /**

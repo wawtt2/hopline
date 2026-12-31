@@ -7,10 +7,10 @@ import {
 	type McpUninstallOptions as CoreMcpUninstallOptions,
 	type McpUninstallResult as CoreMcpUninstallResult,
 	uninstallMcpServer,
-} from "@cline/core";
+} from "@hopline/core";
 import type { McpAddDefaults } from "../wizards/mcp";
 
-export { buildMcpInstallTransport, uninstallMcpServer } from "@cline/core";
+export { buildMcpInstallTransport, uninstallMcpServer } from "@hopline/core";
 
 export interface McpCommandIo {
 	writeln?: (text: string) => void;
@@ -104,7 +104,7 @@ export async function runMcpInstallCommand(
 			options.isTty ?? (process.stdin.isTTY && process.stdout.isTTY);
 		if (!isTty) {
 			throw new Error(
-				"cline mcp install opens the MCP wizard and requires a TTY. Pass --yes to install noninteractively.",
+				"hopline mcp install opens the MCP wizard and requires a TTY. Pass --yes to install noninteractively.",
 			);
 		}
 		const defaults = buildMcpInstallDefaults(options);

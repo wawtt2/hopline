@@ -1,10 +1,10 @@
-import { AgentRuntimeAbortError } from "@cline/agents";
+import { AgentRuntimeAbortError } from "@hopline/agents";
 import {
 	captureSdkError,
 	ensureLoopbackProxyBypass,
 	initVcr,
-	resolveClineBuildEnv,
-} from "@cline/shared";
+	resolveHoplineBuildEnv,
+} from "@hopline/shared";
 import {
 	resolveAgentPluginPathsWithDiagnostics,
 	resolvePluginExecutionMode,
@@ -34,7 +34,7 @@ import {
 } from "./shutdown-coordinator";
 import { createHubDaemonTelemetry } from "./telemetry";
 
-initVcr(process.env.CLINE_VCR);
+initVcr(process.env.HOPLINE_VCR);
 
 let resolveHubDaemonReady!: () => void;
 let rejectHubDaemonReady!: (error: unknown) => void;
@@ -277,7 +277,7 @@ async function main(): Promise<void> {
 			port: endpoint.port,
 			pathname: endpoint.pathname,
 			owner:
-				resolveClineBuildEnv() === "production"
+				resolveHoplineBuildEnv() === "production"
 					? resolveProductionHubOwnerContext()
 					: resolveSharedHubOwnerContext(),
 			telemetry: daemonTelemetry.telemetry,

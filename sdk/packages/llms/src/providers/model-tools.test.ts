@@ -1,4 +1,4 @@
-import type { GatewayProviderManifest } from "@cline/shared";
+import type { GatewayProviderManifest } from "@hopline/shared";
 import { describe, expect, it } from "vitest";
 import { BUILTIN_PROVIDER_MANIFESTS_BY_ID } from "./builtins";
 import {
@@ -9,7 +9,7 @@ import {
 
 describe("supportsModelTool", () => {
 	it.each([
-		["cline", undefined],
+		["hopline", undefined],
 		["cline-pass", undefined],
 		["anthropic", undefined],
 		["openai-native", undefined],

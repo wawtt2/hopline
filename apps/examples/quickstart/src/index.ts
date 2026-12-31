@@ -1,9 +1,9 @@
-import { Agent, Llms } from "@cline/sdk";
+import { Agent, Llms } from "@hopline/sdk";
 
 const agent = new Agent({
 	providerId: "cline",
-	modelId: Llms.CLINE_DEFAULT_MODEL_ID,
-	apiKey: process.env.CLINE_API_KEY,
+	modelId: Llms.HOPLINE_DEFAULT_MODEL_ID,
+	apiKey: process.env.HOPLINE_API_KEY,
 	maxIterations: 1,
 });
 

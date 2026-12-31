@@ -159,7 +159,7 @@ export interface EnterpriseStatusRequest {
 
 export type EnterpriseStatusResponse = EnterpriseSyncResponse;
 
-/** Which tier of the Cline recommended-models feed featured a model. */
+/** Which tier of the Hopline recommended-models feed featured a model. */
 export type ProviderModelFeaturedTier = "recommended" | "free" | "subscribed";
 
 export interface ProviderModelFeatured {
@@ -175,8 +175,8 @@ export interface ProviderModel {
 	name: string;
 	description?: string;
 	/**
-	 * Present when the Cline recommended-models feed features this model
-	 * (cline / cline-pass providers only), so pickers can lead with the
+	 * Present when the Hopline recommended-models feed features this model
+	 * (hopline / cline-pass providers only), so pickers can lead with the
 	 * feed's tiers without fetching and joining the feed themselves.
 	 */
 	featured?: ProviderModelFeatured;
@@ -229,7 +229,7 @@ export interface ProviderListItem {
 	enabled: boolean;
 	/**
 	 * True when the persisted settings hold real credentials or a usable
-	 * keyless endpoint (see @cline/core's isProviderSettingsUsable), unlike
+	 * keyless endpoint (see @hopline/core's isProviderSettingsUsable), unlike
 	 * `enabled` which is set by any persisted entry.
 	 */
 	configured?: boolean;
@@ -433,58 +433,58 @@ export type ProviderSettingsActionRequest =
 	| SaveProviderSettingsActionRequest
 	| AddProviderActionRequest;
 
-export type ClineAccountActionRequest =
+export type HoplineAccountActionRequest =
 	| {
-			action: "clineAccount";
+			action: "hoplineAccount";
 			operation: "fetchMe";
 	  }
 	| {
-			action: "clineAccount";
+			action: "hoplineAccount";
 			operation: "fetchBalance";
 			userId?: string;
 	  }
 	| {
-			action: "clineAccount";
+			action: "hoplineAccount";
 			operation: "fetchUsageTransactions";
 			userId?: string;
 	  }
 	| {
-			action: "clineAccount";
+			action: "hoplineAccount";
 			operation: "fetchPaymentTransactions";
 			userId?: string;
 	  }
 	| {
-			action: "clineAccount";
+			action: "hoplineAccount";
 			operation: "fetchUserOrganizations";
 	  }
 	| {
-			action: "clineAccount";
+			action: "hoplineAccount";
 			operation: "fetchOrganizationBalance";
 			organizationId: string;
 	  }
 	| {
-			action: "clineAccount";
+			action: "hoplineAccount";
 			operation: "fetchOrganizationUsageTransactions";
 			organizationId: string;
 			memberId?: string;
 	  }
 	| {
-			action: "clineAccount";
+			action: "hoplineAccount";
 			operation: "switchAccount";
 			organizationId?: string | null;
 	  }
 	| {
-			action: "clineAccount";
+			action: "hoplineAccount";
 			operation: "fetchFeaturebaseToken";
 	  }
 	| {
-			action: "clineAccount";
+			action: "hoplineAccount";
 			operation: "fetchCurrentUserPlan";
 	  };
 
 export type ProviderActionRequest =
 	| ProviderSettingsActionRequest
-	| ClineAccountActionRequest;
+	| HoplineAccountActionRequest;
 
 export interface ProviderOAuthLoginResponse {
 	provider: string;

@@ -1,6 +1,6 @@
 @layer components {
-	.cline-ui-detail-list-item {
-		--cline-ui-detail-list-item-icon-gap: 0.75rem;
+	.hopline-ui-detail-list-item {
+		--hopline-ui-detail-list-item-icon-gap: 0.75rem;
 		display: grid;
 		min-width: 0;
 		grid-template-columns: minmax(0, 1fr);
@@ -8,11 +8,11 @@
 		column-gap: 1.5rem;
 		padding-block: 0.75rem;
 	}
-	.cline-ui-detail-list-item[data-has-primary-action="true"] {
+	.hopline-ui-detail-list-item[data-has-primary-action="true"] {
 		position: relative;
 		isolation: isolate;
 	}
-	.cline-ui-detail-list-item__primary {
+	.hopline-ui-detail-list-item__primary {
 		display: block;
 		width: 100%;
 		min-width: 0;
@@ -25,40 +25,40 @@
 		text-align: start;
 		cursor: pointer;
 	}
-	.cline-ui-detail-list-item__primary::after {
+	.hopline-ui-detail-list-item__primary::after {
 		position: absolute;
 		z-index: 1;
-		inset: 0 calc(-1 * var(--cline-ui-detail-list-padding, 0.75rem));
+		inset: 0 calc(-1 * var(--hopline-ui-detail-list-padding, 0.75rem));
 		content: "";
 	}
-	.cline-ui-detail-list-item__primary:hover:enabled::after {
+	.hopline-ui-detail-list-item__primary:hover:enabled::after {
 		background: var(--neutral-a2);
 	}
-	.cline-ui-detail-list-item__primary:focus-visible {
+	.hopline-ui-detail-list-item__primary:focus-visible {
 		outline: none;
 	}
-	.cline-ui-detail-list-item__primary:focus-visible::after {
+	.hopline-ui-detail-list-item__primary:focus-visible::after {
 		outline: 2px solid var(--ring);
 		outline-offset: -2px;
 	}
-	.cline-ui-detail-list-item__primary:disabled {
+	.hopline-ui-detail-list-item__primary:disabled {
 		opacity: 0.5;
 		cursor: default;
 	}
-	.cline-ui-detail-list-item[data-has-leading-icon="true"]
-		> .cline-ui-detail-list-item__title
-		> .cline-ui-detail-list-item__primary {
+	.hopline-ui-detail-list-item[data-has-leading-icon="true"]
+		> .hopline-ui-detail-list-item__title
+		> .hopline-ui-detail-list-item__primary {
 		display: flex;
 		align-items: flex-start;
-		gap: var(--cline-ui-detail-list-item-icon-gap);
+		gap: var(--hopline-ui-detail-list-item-icon-gap);
 	}
 	/* Controls remain above the row target, including links supplied as values. */
-	.cline-ui-detail-list-item[data-has-primary-action="true"] > dd {
+	.hopline-ui-detail-list-item[data-has-primary-action="true"] > dd {
 		position: relative;
 		z-index: 2;
 		pointer-events: none;
 	}
-	.cline-ui-detail-list-item[data-has-primary-action="true"]
+	.hopline-ui-detail-list-item[data-has-primary-action="true"]
 		> dd
 		:is(
 			a[href],
@@ -77,67 +77,67 @@
 		) {
 		pointer-events: auto;
 	}
-	.cline-ui-detail-list-item[data-layout="columns"] {
-		grid-template-columns: var(--cline-ui-detail-list-columns);
-		column-gap: var(--cline-ui-detail-list-gap);
+	.hopline-ui-detail-list-item[data-layout="columns"] {
+		grid-template-columns: var(--hopline-ui-detail-list-columns);
+		column-gap: var(--hopline-ui-detail-list-gap);
 	}
-	.cline-ui-detail-list-item[data-layout="columns"]
+	.hopline-ui-detail-list-item[data-layout="columns"]
 		> :is(
-			.cline-ui-detail-list-item__title,
-			.cline-ui-detail-list-item__description,
-			.cline-ui-detail-list-item__supplement
+			.hopline-ui-detail-list-item__title,
+			.hopline-ui-detail-list-item__description,
+			.hopline-ui-detail-list-item__supplement
 		),
-	.cline-ui-detail-list-item[data-layout="columns"]
-		> .cline-ui-detail-list-item__title
-		> .cline-ui-detail-list-item__primary,
-	.cline-ui-detail-list-item[data-layout="columns"]
-		> .cline-ui-detail-list-item__title
-		> .cline-ui-detail-list-item__title-content,
-	.cline-ui-detail-list-item[data-layout="columns"]
-		> .cline-ui-detail-list-item__title
-		> .cline-ui-detail-list-item__primary
-		> .cline-ui-detail-list-item__title-content {
+	.hopline-ui-detail-list-item[data-layout="columns"]
+		> .hopline-ui-detail-list-item__title
+		> .hopline-ui-detail-list-item__primary,
+	.hopline-ui-detail-list-item[data-layout="columns"]
+		> .hopline-ui-detail-list-item__title
+		> .hopline-ui-detail-list-item__title-content,
+	.hopline-ui-detail-list-item[data-layout="columns"]
+		> .hopline-ui-detail-list-item__title
+		> .hopline-ui-detail-list-item__primary
+		> .hopline-ui-detail-list-item__title-content {
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
-	.cline-ui-detail-list-item__supplement {
+	.hopline-ui-detail-list-item__supplement {
 		min-width: 0;
 		grid-column: 1;
 		margin: 0.125rem 0 0;
 		color: var(--muted-foreground);
 	}
-	.cline-ui-detail-list-item[data-has-leading-icon="true"]
-		> .cline-ui-detail-list-item__supplement {
-		margin-inline-start: calc(1rem + var(--cline-ui-detail-list-item-icon-gap));
+	.hopline-ui-detail-list-item[data-has-leading-icon="true"]
+		> .hopline-ui-detail-list-item__supplement {
+		margin-inline-start: calc(1rem + var(--hopline-ui-detail-list-item-icon-gap));
 	}
-	.cline-ui-detail-list-item__values,
-	.cline-ui-detail-list-item__column-actions {
+	.hopline-ui-detail-list-item__values,
+	.hopline-ui-detail-list-item__column-actions {
 		min-width: 0;
-		grid-row: 1 / span var(--cline-ui-detail-list-item-row-span);
+		grid-row: 1 / span var(--hopline-ui-detail-list-item-row-span);
 		margin: 0;
 	}
-	.cline-ui-detail-list-item__values {
+	.hopline-ui-detail-list-item__values {
 		display: grid;
 		grid-column: 2 / -2;
 		grid-template-columns: subgrid;
-		column-gap: var(--cline-ui-detail-list-gap);
+		column-gap: var(--hopline-ui-detail-list-gap);
 		font-size: var(--text-xs);
 		line-height: var(--text-xs--line-height);
 	}
-	.cline-ui-detail-list-item__fields {
+	.hopline-ui-detail-list-item__fields {
 		display: grid;
 		grid-column: 1 / -1;
 		grid-template-columns: subgrid;
 		align-items: center;
-		gap: var(--cline-ui-detail-list-gap);
+		gap: var(--hopline-ui-detail-list-gap);
 		margin: 0;
 	}
-	.cline-ui-detail-list-item__fields > div {
+	.hopline-ui-detail-list-item__fields > div {
 		min-width: 0;
 		overflow-wrap: anywhere;
 	}
-	.cline-ui-detail-list-item__value-label {
+	.hopline-ui-detail-list-item__value-label {
 		position: absolute;
 		width: 1px;
 		height: 1px;
@@ -145,36 +145,36 @@
 		clip-path: inset(50%);
 		white-space: nowrap;
 	}
-	.cline-ui-detail-list-item__value-content {
+	.hopline-ui-detail-list-item__value-content {
 		margin: 0;
 	}
-	.cline-ui-detail-list-item__column-actions {
+	.hopline-ui-detail-list-item__column-actions {
 		grid-column: -2;
 	}
-	.cline-ui-detail-list-item__column-actions
-		.cline-ui-detail-list-item__actions {
-		gap: var(--cline-ui-detail-list-gap);
+	.hopline-ui-detail-list-item__column-actions
+		.hopline-ui-detail-list-item__actions {
+		gap: var(--hopline-ui-detail-list-gap);
 	}
-	@container cline-ui-detail-list (width <= 48rem) {
-		.cline-ui-detail-list-item[data-layout="columns"] {
+	@container hopline-ui-detail-list (width <= 48rem) {
+		.hopline-ui-detail-list-item[data-layout="columns"] {
 			grid-template-columns: minmax(0, 1fr) var(
-					--cline-ui-detail-list-actions-width
+					--hopline-ui-detail-list-actions-width
 				);
 		}
-		.cline-ui-detail-list-item__values {
+		.hopline-ui-detail-list-item__values {
 			grid-column: 1 / -1;
-			grid-row: calc(var(--cline-ui-detail-list-item-row-span) + 1);
+			grid-row: calc(var(--hopline-ui-detail-list-item-row-span) + 1);
 			grid-template-columns: minmax(0, 1fr);
 			margin-top: 0.5rem;
 		}
-		.cline-ui-detail-list-item__fields {
+		.hopline-ui-detail-list-item__fields {
 			grid-template-columns: repeat(
-					var(--cline-ui-detail-list-column-count),
+					var(--hopline-ui-detail-list-column-count),
 					minmax(0, 1fr)
 				);
 			align-items: start;
 		}
-		.cline-ui-detail-list-item__value-label {
+		.hopline-ui-detail-list-item__value-label {
 			position: static;
 			width: auto;
 			height: auto;
@@ -185,45 +185,45 @@
 			white-space: normal;
 		}
 	}
-	@container cline-ui-detail-list (width <= 24rem) {
-		.cline-ui-detail-list-item__fields {
+	@container hopline-ui-detail-list (width <= 24rem) {
+		.hopline-ui-detail-list-item__fields {
 			grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
 		}
 	}
-	.cline-ui-detail-list-item:where([data-has-actions="true"]) {
+	.hopline-ui-detail-list-item:where([data-has-actions="true"]) {
 		grid-template-columns: minmax(0, 1fr) auto;
 	}
-	.cline-ui-detail-list-item:where([data-has-trailing-text="true"]) {
+	.hopline-ui-detail-list-item:where([data-has-trailing-text="true"]) {
 		grid-template-columns: minmax(0, auto) minmax(0, auto);
 	}
-	.cline-ui-detail-list-item__title {
+	.hopline-ui-detail-list-item__title {
 		min-width: 0;
 		grid-area: 1 / 1;
 		overflow-wrap: anywhere;
 		font-weight: var(--font-weight-medium);
 	}
-	.cline-ui-detail-list-item:where([data-has-leading-icon="true"])
-		> .cline-ui-detail-list-item__title {
+	.hopline-ui-detail-list-item:where([data-has-leading-icon="true"])
+		> .hopline-ui-detail-list-item__title {
 		display: flex;
 		align-items: flex-start;
-		gap: var(--cline-ui-detail-list-item-icon-gap);
+		gap: var(--hopline-ui-detail-list-item-icon-gap);
 	}
-	.cline-ui-detail-list-item__icon {
+	.hopline-ui-detail-list-item__icon {
 		width: 1rem;
 		height: 1rem;
 		flex-shrink: 0;
 		margin-block-start: calc((1lh - 1rem) / 2);
 		color: var(--muted-foreground);
 	}
-	.cline-ui-detail-list-item__title-content {
+	.hopline-ui-detail-list-item__title-content {
 		min-width: 0;
 	}
-	.cline-ui-detail-list-item__title > [data-slot="badge"],
-	.cline-ui-detail-list-item__primary > [data-slot="badge"],
-	.cline-ui-detail-list-item__title-content > [data-slot="badge"] {
+	.hopline-ui-detail-list-item__title > [data-slot="badge"],
+	.hopline-ui-detail-list-item__primary > [data-slot="badge"],
+	.hopline-ui-detail-list-item__title-content > [data-slot="badge"] {
 		margin-inline-start: 0.5rem;
 	}
-	.cline-ui-detail-list-item__count {
+	.hopline-ui-detail-list-item__count {
 		display: inline-block;
 		margin-inline-start: 0.6rem;
 		vertical-align: baseline;
@@ -234,18 +234,18 @@
 		letter-spacing: var(--text-xs--letter-spacing);
 		font-variant-numeric: tabular-nums;
 	}
-	.cline-ui-detail-list-item__description {
+	.hopline-ui-detail-list-item__description {
 		min-width: 0;
 		grid-area: 2 / 1;
 		margin: 0.125rem 0 0;
 		overflow-wrap: anywhere;
 		color: var(--muted-foreground);
 	}
-	.cline-ui-detail-list-item:where([data-has-leading-icon="true"])
-		> .cline-ui-detail-list-item__description {
-		margin-inline-start: calc(1rem + var(--cline-ui-detail-list-item-icon-gap));
+	.hopline-ui-detail-list-item:where([data-has-leading-icon="true"])
+		> .hopline-ui-detail-list-item__description {
+		margin-inline-start: calc(1rem + var(--hopline-ui-detail-list-item-icon-gap));
 	}
-	.cline-ui-detail-list-item__trailing {
+	.hopline-ui-detail-list-item__trailing {
 		display: flex;
 		width: max-content;
 		min-width: 0;
@@ -259,15 +259,15 @@
 		color: var(--muted-foreground);
 		text-align: end;
 	}
-	.cline-ui-detail-list-item:where([data-has-description="true"])
-		> .cline-ui-detail-list-item__trailing {
+	.hopline-ui-detail-list-item:where([data-has-description="true"])
+		> .hopline-ui-detail-list-item__trailing {
 		grid-row: 1 / 3;
 	}
-	.cline-ui-detail-list-item__trailing-text {
+	.hopline-ui-detail-list-item__trailing-text {
 		min-width: 0;
 		overflow-wrap: anywhere;
 	}
-	.cline-ui-detail-list-item__actions {
+	.hopline-ui-detail-list-item__actions {
 		display: flex;
 		min-width: 0;
 		max-width: 100%;
@@ -276,23 +276,23 @@
 		align-items: center;
 		gap: 0.5rem;
 	}
-	.cline-ui-detail-list-item__actions > * {
+	.hopline-ui-detail-list-item__actions > * {
 		min-width: 0;
 		max-width: 100%;
 		white-space: normal;
 		overflow-wrap: anywhere;
 	}
-	.cline-ui-detail-list-item__actions
-		> .cline-ui-button:not(.cline-ui-icon-button) {
+	.hopline-ui-detail-list-item__actions
+		> .hopline-ui-button:not(.hopline-ui-icon-button) {
 		/* Preserve the size variant's height until a wrapped label needs more room. */
 		min-height: min-content;
 		padding-block: calc(var(--spacing, 0.25rem) * 1.5);
 	}
-	.cline-ui-detail-list-item[data-stacked="true"] {
+	.hopline-ui-detail-list-item[data-stacked="true"] {
 		grid-template-columns: minmax(0, 1fr);
 	}
-	.cline-ui-detail-list-item[data-stacked="true"]
-		> .cline-ui-detail-list-item__trailing {
+	.hopline-ui-detail-list-item[data-stacked="true"]
+		> .hopline-ui-detail-list-item__trailing {
 		grid-area: auto / 1;
 		flex-wrap: wrap;
 		justify-content: start;
@@ -300,16 +300,16 @@
 		margin-top: 0.25rem;
 		text-align: start;
 	}
-	.cline-ui-detail-list-item[data-stacked="true"][data-has-leading-icon="true"]
-		> .cline-ui-detail-list-item__trailing {
-		max-width: calc(100% - 1rem - var(--cline-ui-detail-list-item-icon-gap));
-		margin-inline-start: calc(1rem + var(--cline-ui-detail-list-item-icon-gap));
+	.hopline-ui-detail-list-item[data-stacked="true"][data-has-leading-icon="true"]
+		> .hopline-ui-detail-list-item__trailing {
+		max-width: calc(100% - 1rem - var(--hopline-ui-detail-list-item-icon-gap));
+		margin-inline-start: calc(1rem + var(--hopline-ui-detail-list-item-icon-gap));
 	}
-	@container cline-ui-detail-list (width <= 30rem) {
-		.cline-ui-detail-list-item {
+	@container hopline-ui-detail-list (width <= 30rem) {
+		.hopline-ui-detail-list-item {
 			grid-template-columns: minmax(0, 1fr);
 		}
-		.cline-ui-detail-list-item > .cline-ui-detail-list-item__trailing {
+		.hopline-ui-detail-list-item > .hopline-ui-detail-list-item__trailing {
 			grid-area: auto / 1;
 			flex-wrap: wrap;
 			justify-content: start;
@@ -317,20 +317,20 @@
 			margin-top: 0.25rem;
 			text-align: start;
 		}
-		.cline-ui-detail-list-item:where([data-has-leading-icon="true"])
-			> .cline-ui-detail-list-item__trailing {
-			max-width: calc(100% - 1rem - var(--cline-ui-detail-list-item-icon-gap));
+		.hopline-ui-detail-list-item:where([data-has-leading-icon="true"])
+			> .hopline-ui-detail-list-item__trailing {
+			max-width: calc(100% - 1rem - var(--hopline-ui-detail-list-item-icon-gap));
 			margin-inline-start: calc(
 				1rem +
-				var(--cline-ui-detail-list-item-icon-gap)
+				var(--hopline-ui-detail-list-item-icon-gap)
 			);
 		}
 	}
-	.cline-ui-detail-list-item__trailing:empty {
+	.hopline-ui-detail-list-item__trailing:empty {
 		display: none;
 	}
 }
 
-.cline-ui-detail-list-item[hidden]:not([hidden="until-found"]) {
+.hopline-ui-detail-list-item[hidden]:not([hidden="until-found"]) {
 	display: none;
 }

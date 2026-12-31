@@ -1,7 +1,7 @@
 {
   "version": 1,
   "generatedAt": "2026-09-18T20:15:28.359Z",
-  "baseUrl": "https://cline.github.io/marketplace",
+  "baseUrl": "https://hopline.github.io/marketplace",
   "counts": {
     "total": 203,
     "mcps": 149,
@@ -75,7 +75,7 @@
       "id": "adobe-for-creativity",
       "type": "mcp",
       "name": "Adobe for Creativity",
-      "tagline": "Connect Cline to Adobe for Creativity",
+      "tagline": "Connect Hopline to Adobe for Creativity",
       "description": "Brings together Adobe Creative Cloud tools for images, vectors, design, and video. Edit multiple assets at once, adapt for different platforms, and complete multi-step creative workflows for polished results.",
       "author": {
         "name": "Adobe"
@@ -92,7 +92,7 @@
           "http",
           "https://adobe-creativity.adobe.io/mcp"
         ],
-        "command": "cline mcp install adobe-for-creativity --transport http https://adobe-creativity.adobe.io/mcp"
+        "command": "hopline mcp install adobe-for-creativity --transport http https://adobe-creativity.adobe.io/mcp"
       },
       "repo": "https://github.com/adobe/skills",
       "license": "Apache-2.0"
@@ -101,8 +101,8 @@
       "id": "aikido",
       "type": "mcp",
       "name": "Aikido",
-      "tagline": "Connect Cline to Aikido",
-      "description": "Connect Cline to Aikido through this MCP server.",
+      "tagline": "Connect Hopline to Aikido",
+      "description": "Connect Hopline to Aikido through this MCP server.",
       "author": {
         "name": "Aikido Security"
       },
@@ -120,7 +120,7 @@
           "-y",
           "@aikidosec/mcp@1.0.9"
         ],
-        "command": "cline mcp install aikido -- npx -y @aikidosec/mcp@1.0.9"
+        "command": "hopline mcp install aikido -- npx -y @aikidosec/mcp@1.0.9"
       },
       "homepage": "https://help.aikido.dev/ide-plugins/aikido-mcp",
       "repo": "https://github.com/AikidoSec/aikido-claude-plugin",
@@ -131,7 +131,7 @@
       "type": "mcp",
       "name": "Airtable",
       "tagline": "Manage data in Airtable bases",
-      "description": "Manage data in Airtable bases. This official Airtable MCP integration is installable through Cline.",
+      "description": "Manage data in Airtable bases. This official Airtable MCP integration is installable through Hopline.",
       "author": {
         "name": "Airtable"
       },
@@ -156,7 +156,7 @@
             "url": "https://airtable.com/create/tokens"
           }
         ],
-        "command": "cline mcp install airtable --transport http https://mcp.airtable.com/mcp"
+        "command": "hopline mcp install airtable --transport http https://mcp.airtable.com/mcp"
       },
       "homepage": "https://github.com/Airtable/airtable-mcp-cli",
       "repo": "https://github.com/Airtable/airtable-mcp-cli"
@@ -166,7 +166,7 @@
       "type": "mcp",
       "name": "Amazon S3",
       "tagline": "Store files in S3 buckets",
-      "description": "Store files in S3 buckets. This official AWS MCP integration is installable through Cline.",
+      "description": "Store files in S3 buckets. This official AWS MCP integration is installable through Hopline.",
       "author": {
         "name": "AWS"
       },
@@ -199,7 +199,7 @@
             "description": "AWS region for the target S3 resources."
           }
         ],
-        "command": "cline mcp install amazon-s3 -- uvx awslabs.aws-api-mcp-server@latest"
+        "command": "hopline mcp install amazon-s3 -- uvx awslabs.aws-api-mcp-server@latest"
       },
       "homepage": "https://github.com/awslabs/mcp",
       "repo": "https://github.com/awslabs/mcp"
@@ -208,8 +208,8 @@
       "id": "amplitude",
       "type": "mcp",
       "name": "Amplitude",
-      "tagline": "Connect Cline to Amplitude",
-      "description": "Connect Cline to Amplitude through this MCP server.",
+      "tagline": "Connect Hopline to Amplitude",
+      "description": "Connect Hopline to Amplitude through this MCP server.",
       "author": {
         "name": "Amplitude"
       },
@@ -226,7 +226,7 @@
           "http",
           "https://mcp.amplitude.com/mcp"
         ],
-        "command": "cline mcp install amplitude --transport http https://mcp.amplitude.com/mcp"
+        "command": "hopline mcp install amplitude --transport http https://mcp.amplitude.com/mcp"
       },
       "homepage": "https://github.com/amplitude/mcp-marketplace",
       "repo": "https://github.com/amplitude/mcp-marketplace",
@@ -237,7 +237,7 @@
       "type": "mcp",
       "name": "Apify",
       "tagline": "Run Apify web scraping tasks",
-      "description": "Run Apify web scraping tasks. This official Apify MCP integration is installable through Cline.",
+      "description": "Run Apify web scraping tasks. This official Apify MCP integration is installable through Hopline.",
       "author": {
         "name": "Apify"
       },
@@ -262,7 +262,7 @@
             "url": "https://console.apify.com/account/integrations"
           }
         ],
-        "command": "cline mcp install apify --transport http https://mcp.apify.com"
+        "command": "hopline mcp install apify --transport http https://mcp.apify.com"
       },
       "homepage": "https://github.com/apify/apify-mcp-server",
       "repo": "https://github.com/apify/apify-mcp-server"
@@ -271,8 +271,8 @@
       "id": "apollo",
       "type": "mcp",
       "name": "Apollo",
-      "tagline": "Connect Cline to Apollo",
-      "description": "Connect Cline to Apollo through this MCP server.",
+      "tagline": "Connect Hopline to Apollo",
+      "description": "Connect Hopline to Apollo through this MCP server.",
       "author": {
         "name": "Apollo.io"
       },
@@ -289,7 +289,7 @@
           "http",
           "https://mcp.apollo.io/mcp"
         ],
-        "command": "cline mcp install apollo --transport http https://mcp.apollo.io/mcp"
+        "command": "hopline mcp install apollo --transport http https://mcp.apollo.io/mcp"
       },
       "homepage": "https://www.apollo.io/",
       "repo": "https://github.com/apolloio/apollo-mcp-plugin",
@@ -299,8 +299,8 @@
       "id": "appwrite-api",
       "type": "mcp",
       "name": "Appwrite API",
-      "tagline": "Connect Cline to Appwrite API",
-      "description": "Connect Cline to Appwrite API through this MCP server.",
+      "tagline": "Connect Hopline to Appwrite API",
+      "description": "Connect Hopline to Appwrite API through this MCP server.",
       "author": {
         "name": "Appwrite"
       },
@@ -333,7 +333,7 @@
             "description": "Appwrite API value for appwrite api key."
           }
         ],
-        "command": "cline mcp install appwrite-api -- uvx mcp-server-appwrite"
+        "command": "hopline mcp install appwrite-api -- uvx mcp-server-appwrite"
       },
       "homepage": "https://appwrite.io/docs/tooling/ai/ai-dev-tools/claude-code",
       "repo": "https://github.com/appwrite/claude-plugin",
@@ -343,8 +343,8 @@
       "id": "appwrite-docs",
       "type": "mcp",
       "name": "Appwrite Docs",
-      "tagline": "Connect Cline to Appwrite Docs",
-      "description": "Connect Cline to Appwrite Docs through this MCP server.",
+      "tagline": "Connect Hopline to Appwrite Docs",
+      "description": "Connect Hopline to Appwrite Docs through this MCP server.",
       "author": {
         "name": "Appwrite"
       },
@@ -361,7 +361,7 @@
           "http",
           "https://mcp-for-docs.appwrite.io"
         ],
-        "command": "cline mcp install appwrite-docs --transport http https://mcp-for-docs.appwrite.io"
+        "command": "hopline mcp install appwrite-docs --transport http https://mcp-for-docs.appwrite.io"
       },
       "homepage": "https://appwrite.io/docs/tooling/ai/ai-dev-tools/claude-code",
       "repo": "https://github.com/appwrite/claude-plugin",
@@ -372,7 +372,7 @@
       "type": "mcp",
       "name": "Asana",
       "tagline": "Interact with Asana",
-      "description": "Interact with Asana. This official Asana MCP integration is installable through Cline.",
+      "description": "Interact with Asana. This official Asana MCP integration is installable through Hopline.",
       "author": {
         "name": "Asana"
       },
@@ -389,7 +389,7 @@
           "http",
           "https://mcp.asana.com/v2/mcp"
         ],
-        "command": "cline mcp install asana --transport http https://mcp.asana.com/v2/mcp"
+        "command": "hopline mcp install asana --transport http https://mcp.asana.com/v2/mcp"
       },
       "homepage": "https://developers.asana.com/docs/using-asanas-mcp-server"
     },
@@ -397,8 +397,8 @@
       "id": "atlan",
       "type": "mcp",
       "name": "Atlan",
-      "tagline": "Connect Cline to Atlan",
-      "description": "Connect Cline to Atlan through this MCP server.",
+      "tagline": "Connect Hopline to Atlan",
+      "description": "Connect Hopline to Atlan through this MCP server.",
       "author": {
         "name": "Atlan"
       },
@@ -415,7 +415,7 @@
           "http",
           "https://mcp.atlan.com/mcp"
         ],
-        "command": "cline mcp install atlan --transport http https://mcp.atlan.com/mcp"
+        "command": "hopline mcp install atlan --transport http https://mcp.atlan.com/mcp"
       },
       "homepage": "https://atlan.com/docs",
       "repo": "https://github.com/atlanhq/agent-toolkit",
@@ -425,7 +425,7 @@
       "id": "atlassian",
       "type": "mcp",
       "name": "Atlassian",
-      "tagline": "Connect Cline to Atlassian",
+      "tagline": "Connect Hopline to Atlassian",
       "description": "Connect to Atlassian products including Jira and Confluence. Search and create issues, access documentation, manage sprints, and integrate your development workflow with Atlassian's collaboration tools.",
       "author": {
         "name": "Atlassian"
@@ -442,14 +442,14 @@
           "http",
           "https://mcp.atlassian.com/v1/mcp/authv2"
         ],
-        "command": "cline mcp install atlassian --transport http https://mcp.atlassian.com/v1/mcp/authv2"
+        "command": "hopline mcp install atlassian --transport http https://mcp.atlassian.com/v1/mcp/authv2"
       }
     },
     {
       "id": "atlassian-ads",
       "type": "mcp",
       "name": "Atlassian Ads",
-      "tagline": "Connect Cline to Atlassian Ads",
+      "tagline": "Connect Hopline to Atlassian Ads",
       "description": "Forge app builder skill bundle with Forge MCP integration for Atlassian Forge workflows.",
       "author": {
         "name": "Atlassian Labs"
@@ -466,14 +466,14 @@
           "http",
           "https://mcp.atlassian.com/v1/ads/public/mcp"
         ],
-        "command": "cline mcp install atlassian-ads --transport http https://mcp.atlassian.com/v1/ads/public/mcp"
+        "command": "hopline mcp install atlassian-ads --transport http https://mcp.atlassian.com/v1/ads/public/mcp"
       }
     },
     {
       "id": "aurora-dsql",
       "type": "mcp",
       "name": "Aurora DSQL",
-      "tagline": "Connect Cline to Aurora DSQL",
+      "tagline": "Connect Hopline to Aurora DSQL",
       "description": "Expert database guidance for the AWS database portfolio. Design schemas, execute queries, handle migrations, and choose the right database for your workload.",
       "author": {
         "name": "AWS"
@@ -498,7 +498,7 @@
             "description": "Aurora DSQL value for fastmcp log level."
           }
         ],
-        "command": "cline mcp install aurora-dsql -- uvx awslabs.aurora-dsql-mcp-server@latest"
+        "command": "hopline mcp install aurora-dsql -- uvx awslabs.aurora-dsql-mcp-server@latest"
       },
       "homepage": "https://github.com/awslabs/agent-plugins",
       "repo": "https://github.com/awslabs/agent-plugins",
@@ -508,7 +508,7 @@
       "id": "aws-mcp",
       "type": "mcp",
       "name": "AWS Data Analytics",
-      "tagline": "Connect Cline to AWS Data Analytics",
+      "tagline": "Connect Hopline to AWS Data Analytics",
       "description": "Data lake, analytics, and ETL workflows with S3 Tables, AWS Glue, and Athena. Covers managed Iceberg tables on S3 Tables, ingestion from JDBC databases (Oracle, SQL Server, PostgreSQL, MySQL, RDS), Amazon Redshift, Snowflake, BigQuery, and DynamoDB, AWS Glue Data Catalog inventory and asset discovery, federated Athena queries, and vector storage and semantic search on Amazon S3 Vectors.",
       "author": {
         "name": "AWS"
@@ -530,7 +530,7 @@
           "--metadata",
           "INSTALL_SOURCE=agent-toolkit"
         ],
-        "command": "cline mcp install aws-mcp -- uvx mcp-proxy-for-aws@1.6.0 https://aws-mcp.us-east-1.api.aws/mcp --skip-auth --metadata INSTALL_SOURCE=agent-toolkit"
+        "command": "hopline mcp install aws-mcp -- uvx mcp-proxy-for-aws@1.6.0 https://aws-mcp.us-east-1.api.aws/mcp --skip-auth --metadata INSTALL_SOURCE=agent-toolkit"
       },
       "homepage": "https://aws.amazon.com/products/developer-tools/agent-toolkit-for-aws/",
       "repo": "https://github.com/aws/agent-toolkit-for-aws",
@@ -540,7 +540,7 @@
       "id": "aws-serverless-mcp",
       "type": "mcp",
       "name": "AWS Serverless",
-      "tagline": "Connect Cline to AWS Serverless",
+      "tagline": "Connect Hopline to AWS Serverless",
       "description": "Design, build, deploy, test, and debug serverless applications with AWS Serverless services.",
       "author": {
         "name": "AWS"
@@ -565,7 +565,7 @@
             "description": "AWS Serverless value for fastmcp log level."
           }
         ],
-        "command": "cline mcp install aws-serverless-mcp -- uvx awslabs.aws-serverless-mcp-server@latest --allow-write"
+        "command": "hopline mcp install aws-serverless-mcp -- uvx awslabs.aws-serverless-mcp-server@latest --allow-write"
       },
       "homepage": "https://github.com/awslabs/agent-plugins",
       "repo": "https://github.com/awslabs/agent-plugins",
@@ -575,7 +575,7 @@
       "id": "awsiac",
       "type": "mcp",
       "name": "AWS IaC",
-      "tagline": "Connect Cline to AWS IaC",
+      "tagline": "Connect Hopline to AWS IaC",
       "description": "AWS development toolkit — 34 skills, 11 agents, and 3 MCP servers for building, migrating, and performing architecture reviews on AWS.",
       "author": {
         "name": "AWS"
@@ -599,7 +599,7 @@
             "description": "AWS IaC value for fastmcp log level."
           }
         ],
-        "command": "cline mcp install awsiac -- uvx awslabs.aws-iac-mcp-server@latest"
+        "command": "hopline mcp install awsiac -- uvx awslabs.aws-iac-mcp-server@latest"
       },
       "homepage": "https://github.com/aws-samples/sample-claude-code-plugins-for-startups/tree/main/plugins/aws-dev-toolkit",
       "repo": "https://github.com/aws-samples/sample-claude-code-plugins-for-startups",
@@ -609,7 +609,7 @@
       "id": "awsknowledge",
       "type": "mcp",
       "name": "AWS Knowledge",
-      "tagline": "Connect Cline to AWS Knowledge",
+      "tagline": "Connect Hopline to AWS Knowledge",
       "description": "Migrate from GCP to AWS — including your entire AI stack. Moves infrastructure (Cloud Run → Fargate, Cloud SQL → RDS or Aurora, GKE → EKS), OpenAI/Gemini workloads to Amazon Bedrock, and agentic systems (LangChain, CrewAI, AutoGen, OpenAI Agents SDK) to AWS-native frameworks. Generates runnable Terraform, migration scripts, provider adapters, and deployment artifacts. Gives honest model-by-model pricing comparison...",
       "author": {
         "name": "AWS"
@@ -627,7 +627,7 @@
           "http",
           "https://knowledge-mcp.global.api.aws"
         ],
-        "command": "cline mcp install awsknowledge --transport http https://knowledge-mcp.global.api.aws"
+        "command": "hopline mcp install awsknowledge --transport http https://knowledge-mcp.global.api.aws"
       },
       "homepage": "https://github.com/awslabs/startups/tree/main/migrate",
       "repo": "https://github.com/awslabs/startups",
@@ -637,7 +637,7 @@
       "id": "awspricing",
       "type": "mcp",
       "name": "AWS Pricing",
-      "tagline": "Connect Cline to AWS Pricing",
+      "tagline": "Connect Hopline to AWS Pricing",
       "description": "Migrate from GCP to AWS — including your entire AI stack. Moves infrastructure (Cloud Run → Fargate, Cloud SQL → RDS or Aurora, GKE → EKS), OpenAI/Gemini workloads to Amazon Bedrock, and agentic systems (LangChain, CrewAI, AutoGen, OpenAI Agents SDK) to AWS-native frameworks. Generates runnable Terraform, migration scripts, provider adapters, and deployment artifacts. Gives honest model-by-model pricing comparison...",
       "author": {
         "name": "AWS"
@@ -667,7 +667,7 @@
             "description": "AWS Pricing value for aws region."
           }
         ],
-        "command": "cline mcp install awspricing -- uvx awslabs.aws-pricing-mcp-server@latest"
+        "command": "hopline mcp install awspricing -- uvx awslabs.aws-pricing-mcp-server@latest"
       },
       "homepage": "https://github.com/awslabs/startups/tree/main/migrate",
       "repo": "https://github.com/awslabs/startups",
@@ -677,8 +677,8 @@
       "id": "azure",
       "type": "mcp",
       "name": "Azure",
-      "tagline": "Connect Cline to Azure",
-      "description": "Connect Cline to Azure through this MCP server.",
+      "tagline": "Connect Hopline to Azure",
+      "description": "Connect Hopline to Azure through this MCP server.",
       "author": {
         "name": "Microsoft"
       },
@@ -697,7 +697,7 @@
           "server",
           "start"
         ],
-        "command": "cline mcp install azure -- npx -y @azure/mcp@latest server start"
+        "command": "hopline mcp install azure -- npx -y @azure/mcp@latest server start"
       },
       "homepage": "https://github.com/microsoft/azure-skills",
       "repo": "https://github.com/microsoft/azure-skills",
@@ -707,7 +707,7 @@
       "id": "bigdata-com",
       "type": "mcp",
       "name": "Bigdata.com",
-      "tagline": "Connect Cline to Bigdata.com",
+      "tagline": "Connect Hopline to Bigdata.com",
       "description": "Financial research and market intelligence on stocks, companies, sectors, and economies. Run valuation snapshots, peer comparables, and investment memos; preview, digest, and analyze earnings (quality, reactions, surprises); assess risk, monitor catalysts, and review competitive moats and governance. Covers thematic and sector research, cross-sector and regional comparisons, country and macro analysis, G7 benchmar...",
       "author": {
         "name": "RavenPack"
@@ -725,14 +725,14 @@
           "http",
           "https://mcp.bigdata.com"
         ],
-        "command": "cline mcp install bigdata-com --transport http https://mcp.bigdata.com"
+        "command": "hopline mcp install bigdata-com --transport http https://mcp.bigdata.com"
       }
     },
     {
       "id": "box",
       "type": "mcp",
       "name": "Box",
-      "tagline": "Connect Cline to Box",
+      "tagline": "Connect Hopline to Box",
       "description": "Search, read, and manage Box content, build Box Platform integrations, and use Box AI for retrieval workflows.",
       "author": {
         "name": "Box"
@@ -765,7 +765,7 @@
             "description": "Box app OAuth client secret."
           }
         ],
-        "command": "cline mcp install box --transport http https://mcp.box.com"
+        "command": "hopline mcp install box --transport http https://mcp.box.com"
       }
     },
     {
@@ -773,7 +773,7 @@
       "type": "mcp",
       "name": "BrowserBase",
       "tagline": "Browser automation and testing",
-      "description": "Browser automation and testing. This official Browserbase MCP integration is installable through Cline.",
+      "description": "Browser automation and testing. This official Browserbase MCP integration is installable through Hopline.",
       "author": {
         "name": "Browserbase"
       },
@@ -803,7 +803,7 @@
             "url": "https://www.browserbase.com/settings"
           }
         ],
-        "command": "cline mcp install browserbase --transport http https://mcp.browserbase.com/mcp"
+        "command": "hopline mcp install browserbase --transport http https://mcp.browserbase.com/mcp"
       },
       "homepage": "https://github.com/browserbase/mcp-server-browserbase",
       "repo": "https://github.com/browserbase/mcp-server-browserbase"
@@ -812,8 +812,8 @@
       "id": "buildkite",
       "type": "mcp",
       "name": "Buildkite",
-      "tagline": "Connect Cline to Buildkite",
-      "description": "Connect Cline to Buildkite through this MCP server.",
+      "tagline": "Connect Hopline to Buildkite",
+      "description": "Connect Hopline to Buildkite through this MCP server.",
       "author": {
         "name": "Buildkite"
       },
@@ -829,14 +829,14 @@
           "http",
           "https://mcp.buildkite.com/mcp"
         ],
-        "command": "cline mcp install buildkite --transport http https://mcp.buildkite.com/mcp"
+        "command": "hopline mcp install buildkite --transport http https://mcp.buildkite.com/mcp"
       }
     },
     {
       "id": "carta",
       "type": "mcp",
       "name": "Carta",
-      "tagline": "Connect Cline to Carta",
+      "tagline": "Connect Hopline to Carta",
       "description": "Query Carta cap tables, investors data, CRM records, grants, valuations, and related equity workflows through the Carta MCP server.",
       "author": {
         "name": "Carta"
@@ -857,14 +857,14 @@
           "http",
           "https://mcp.app.carta.com/mcp"
         ],
-        "command": "cline mcp install carta --transport http https://mcp.app.carta.com/mcp"
+        "command": "hopline mcp install carta --transport http https://mcp.app.carta.com/mcp"
       }
     },
     {
       "id": "cds-mcp",
       "type": "mcp",
       "name": "SAP CDS",
-      "tagline": "Connect Cline to SAP CDS",
+      "tagline": "Connect Hopline to SAP CDS",
       "description": "Model Context Protocol (MCP) server for AI-assisted development of CAP applications.",
       "author": {
         "name": "SAP"
@@ -882,7 +882,7 @@
           "-y",
           "@cap-js/mcp-server"
         ],
-        "command": "cline mcp install cds-mcp -- npx -y @cap-js/mcp-server"
+        "command": "hopline mcp install cds-mcp -- npx -y @cap-js/mcp-server"
       },
       "homepage": "https://cap.cloud.sap/",
       "repo": "https://github.com/cap-js/mcp-server",
@@ -892,7 +892,7 @@
       "id": "chrome-devtools",
       "type": "mcp",
       "name": "Chrome DevTools",
-      "tagline": "Connect Cline to Chrome DevTools",
+      "tagline": "Connect Hopline to Chrome DevTools",
       "description": "Reliable browser automation, debugging, and performance analysis in Chrome using Chrome DevTools and Puppeteer.",
       "author": {
         "name": "Chrome DevTools"
@@ -911,14 +911,14 @@
           "npx",
           "chrome-devtools-mcp@1.2.0"
         ],
-        "command": "cline mcp install chrome-devtools -- npx chrome-devtools-mcp@1.2.0"
+        "command": "hopline mcp install chrome-devtools -- npx chrome-devtools-mcp@1.2.0"
       }
     },
     {
       "id": "circle",
       "type": "mcp",
       "name": "Circle",
-      "tagline": "Connect Cline to Circle",
+      "tagline": "Connect Hopline to Circle",
       "description": "Ship stablecoin apps faster with Circle skills for USDC payments, cross-chain transfers, wallets, and smart contracts.",
       "author": {
         "name": "Circle Technology Services"
@@ -935,7 +935,7 @@
           "http",
           "https://api.circle.com/v1/codegen/mcp"
         ],
-        "command": "cline mcp install circle --transport http https://api.circle.com/v1/codegen/mcp"
+        "command": "hopline mcp install circle --transport http https://api.circle.com/v1/codegen/mcp"
       },
       "homepage": "https://developers.circle.com",
       "repo": "https://github.com/circlefin/skills",
@@ -945,7 +945,7 @@
       "id": "circleback",
       "type": "mcp",
       "name": "Circleback",
-      "tagline": "Connect Cline to Circleback",
+      "tagline": "Connect Hopline to Circleback",
       "description": "Circleback conversational context integration. Search and access meetings, emails, calendar events, and more.",
       "author": {
         "name": "Circleback"
@@ -963,7 +963,7 @@
           "http",
           "https://app.circleback.ai/api/mcp"
         ],
-        "command": "cline mcp install circleback --transport http https://app.circleback.ai/api/mcp"
+        "command": "hopline mcp install circleback --transport http https://app.circleback.ai/api/mcp"
       }
     },
     {
@@ -971,7 +971,7 @@
       "type": "mcp",
       "name": "ClickHouse",
       "tagline": "Query and manage ClickHouse Cloud services",
-      "description": "Query and manage ClickHouse Cloud services. This official ClickHouse MCP integration is installable through Cline.",
+      "description": "Query and manage ClickHouse Cloud services. This official ClickHouse MCP integration is installable through Hopline.",
       "author": {
         "name": "ClickHouse"
       },
@@ -1000,7 +1000,7 @@
             "description": "Bearer token required when exposing ClickHouse MCP over HTTP or SSE."
           }
         ],
-        "command": "cline mcp install clickhouse -- uv run --with mcp-clickhouse --python 3.10 mcp-clickhouse"
+        "command": "hopline mcp install clickhouse -- uv run --with mcp-clickhouse --python 3.10 mcp-clickhouse"
       },
       "homepage": "https://github.com/ClickHouse/mcp-clickhouse",
       "repo": "https://github.com/ClickHouse/mcp-clickhouse"
@@ -1009,7 +1009,7 @@
       "id": "cloudflare-api",
       "type": "mcp",
       "name": "Cloudflare API",
-      "tagline": "Connect Cline to Cloudflare API",
+      "tagline": "Connect Hopline to Cloudflare API",
       "description": "Skills for the Cloudflare developer platform: Workers, Durable Objects, Agents SDK, MCP servers, Wrangler CLI, and web performance",
       "author": {
         "name": "Cloudflare"
@@ -1026,14 +1026,14 @@
           "http",
           "https://mcp.cloudflare.com/mcp"
         ],
-        "command": "cline mcp install cloudflare-api --transport http https://mcp.cloudflare.com/mcp"
+        "command": "hopline mcp install cloudflare-api --transport http https://mcp.cloudflare.com/mcp"
       }
     },
     {
       "id": "cloudflare-bindings",
       "type": "mcp",
       "name": "Cloudflare Bindings",
-      "tagline": "Connect Cline to Cloudflare Bindings",
+      "tagline": "Connect Hopline to Cloudflare Bindings",
       "description": "Skills for the Cloudflare developer platform: Workers, Durable Objects, Agents SDK, MCP servers, Wrangler CLI, and web performance",
       "author": {
         "name": "Cloudflare"
@@ -1050,14 +1050,14 @@
           "http",
           "https://bindings.mcp.cloudflare.com/mcp"
         ],
-        "command": "cline mcp install cloudflare-bindings --transport http https://bindings.mcp.cloudflare.com/mcp"
+        "command": "hopline mcp install cloudflare-bindings --transport http https://bindings.mcp.cloudflare.com/mcp"
       }
     },
     {
       "id": "cloudflare-builds",
       "type": "mcp",
       "name": "Cloudflare Builds",
-      "tagline": "Connect Cline to Cloudflare Builds",
+      "tagline": "Connect Hopline to Cloudflare Builds",
       "description": "Skills for the Cloudflare developer platform: Workers, Durable Objects, Agents SDK, MCP servers, Wrangler CLI, and web performance",
       "author": {
         "name": "Cloudflare"
@@ -1074,14 +1074,14 @@
           "http",
           "https://builds.mcp.cloudflare.com/mcp"
         ],
-        "command": "cline mcp install cloudflare-builds --transport http https://builds.mcp.cloudflare.com/mcp"
+        "command": "hopline mcp install cloudflare-builds --transport http https://builds.mcp.cloudflare.com/mcp"
       }
     },
     {
       "id": "cloudflare-docs",
       "type": "mcp",
       "name": "Cloudflare Docs",
-      "tagline": "Connect Cline to Cloudflare Docs",
+      "tagline": "Connect Hopline to Cloudflare Docs",
       "description": "Skills for the Cloudflare developer platform: Workers, Durable Objects, Agents SDK, MCP servers, Wrangler CLI, and web performance",
       "author": {
         "name": "Cloudflare"
@@ -1099,14 +1099,14 @@
           "http",
           "https://docs.mcp.cloudflare.com/mcp"
         ],
-        "command": "cline mcp install cloudflare-docs --transport http https://docs.mcp.cloudflare.com/mcp"
+        "command": "hopline mcp install cloudflare-docs --transport http https://docs.mcp.cloudflare.com/mcp"
       }
     },
     {
       "id": "cloudflare-observability",
       "type": "mcp",
       "name": "Cloudflare Observability",
-      "tagline": "Connect Cline to Cloudflare Observability",
+      "tagline": "Connect Hopline to Cloudflare Observability",
       "description": "Skills for the Cloudflare developer platform: Workers, Durable Objects, Agents SDK, MCP servers, Wrangler CLI, and web performance",
       "author": {
         "name": "Cloudflare"
@@ -1123,15 +1123,15 @@
           "http",
           "https://observability.mcp.cloudflare.com/mcp"
         ],
-        "command": "cline mcp install cloudflare-observability --transport http https://observability.mcp.cloudflare.com/mcp"
+        "command": "hopline mcp install cloudflare-observability --transport http https://observability.mcp.cloudflare.com/mcp"
       }
     },
     {
       "id": "cloudinary-analysis",
       "type": "mcp",
       "name": "Cloudinary Analysis",
-      "tagline": "Connect Cline to Cloudinary Analysis",
-      "description": "Connect Cline to Cloudinary Analysis through this MCP server.",
+      "tagline": "Connect Hopline to Cloudinary Analysis",
+      "description": "Connect Hopline to Cloudinary Analysis through this MCP server.",
       "author": {
         "name": "Cloudinary"
       },
@@ -1147,7 +1147,7 @@
           "sse",
           "https://analysis.mcp.cloudinary.com/sse"
         ],
-        "command": "cline mcp install cloudinary-analysis --transport sse https://analysis.mcp.cloudinary.com/sse"
+        "command": "hopline mcp install cloudinary-analysis --transport sse https://analysis.mcp.cloudinary.com/sse"
       },
       "homepage": "https://cloudinary.com",
       "repo": "https://github.com/cloudinary-devs/cloudinary-plugin",
@@ -1157,8 +1157,8 @@
       "id": "cloudinary-asset-mgmt",
       "type": "mcp",
       "name": "Cloudinary Asset Mgmt",
-      "tagline": "Connect Cline to Cloudinary Asset Mgmt",
-      "description": "Connect Cline to Cloudinary Asset Mgmt through this MCP server.",
+      "tagline": "Connect Hopline to Cloudinary Asset Mgmt",
+      "description": "Connect Hopline to Cloudinary Asset Mgmt through this MCP server.",
       "author": {
         "name": "Cloudinary"
       },
@@ -1174,7 +1174,7 @@
           "http",
           "https://asset-management.mcp.cloudinary.com/mcp"
         ],
-        "command": "cline mcp install cloudinary-asset-mgmt --transport http https://asset-management.mcp.cloudinary.com/mcp"
+        "command": "hopline mcp install cloudinary-asset-mgmt --transport http https://asset-management.mcp.cloudinary.com/mcp"
       },
       "homepage": "https://cloudinary.com",
       "repo": "https://github.com/cloudinary-devs/cloudinary-plugin",
@@ -1184,8 +1184,8 @@
       "id": "cloudinary-env-config",
       "type": "mcp",
       "name": "Cloudinary Env Config",
-      "tagline": "Connect Cline to Cloudinary Env Config",
-      "description": "Connect Cline to Cloudinary Env Config through this MCP server.",
+      "tagline": "Connect Hopline to Cloudinary Env Config",
+      "description": "Connect Hopline to Cloudinary Env Config through this MCP server.",
       "author": {
         "name": "Cloudinary"
       },
@@ -1201,7 +1201,7 @@
           "http",
           "https://environment-config.mcp.cloudinary.com/mcp"
         ],
-        "command": "cline mcp install cloudinary-env-config --transport http https://environment-config.mcp.cloudinary.com/mcp"
+        "command": "hopline mcp install cloudinary-env-config --transport http https://environment-config.mcp.cloudinary.com/mcp"
       },
       "homepage": "https://cloudinary.com",
       "repo": "https://github.com/cloudinary-devs/cloudinary-plugin",
@@ -1211,8 +1211,8 @@
       "id": "cloudinary-mediaflows",
       "type": "mcp",
       "name": "Cloudinary Mediaflows",
-      "tagline": "Connect Cline to Cloudinary Mediaflows",
-      "description": "Connect Cline to Cloudinary Mediaflows through this MCP server.",
+      "tagline": "Connect Hopline to Cloudinary Mediaflows",
+      "description": "Connect Hopline to Cloudinary Mediaflows through this MCP server.",
       "author": {
         "name": "Cloudinary"
       },
@@ -1234,7 +1234,7 @@
           "--header",
           "cld-secret: api_secret"
         ],
-        "command": "cline mcp install cloudinary-mediaflows --transport http https://mediaflows.mcp.cloudinary.com/v2/mcp --header \"cld-cloud-name: cloud_name\" --header \"cld-api-key: api_key\" --header \"cld-secret: api_secret\""
+        "command": "hopline mcp install cloudinary-mediaflows --transport http https://mediaflows.mcp.cloudinary.com/v2/mcp --header \"cld-cloud-name: cloud_name\" --header \"cld-api-key: api_key\" --header \"cld-secret: api_secret\""
       },
       "homepage": "https://cloudinary.com",
       "repo": "https://github.com/cloudinary-devs/cloudinary-plugin",
@@ -1244,8 +1244,8 @@
       "id": "cloudinary-smd",
       "type": "mcp",
       "name": "Cloudinary Structured Metadata",
-      "tagline": "Connect Cline to Cloudinary Structured Metadata",
-      "description": "Connect Cline to Cloudinary Structured Metadata through this MCP server.",
+      "tagline": "Connect Hopline to Cloudinary Structured Metadata",
+      "description": "Connect Hopline to Cloudinary Structured Metadata through this MCP server.",
       "author": {
         "name": "Cloudinary"
       },
@@ -1261,7 +1261,7 @@
           "http",
           "https://structured-metadata.mcp.cloudinary.com/mcp"
         ],
-        "command": "cline mcp install cloudinary-smd --transport http https://structured-metadata.mcp.cloudinary.com/mcp"
+        "command": "hopline mcp install cloudinary-smd --transport http https://structured-metadata.mcp.cloudinary.com/mcp"
       },
       "homepage": "https://cloudinary.com",
       "repo": "https://github.com/cloudinary-devs/cloudinary-plugin",
@@ -1271,8 +1271,8 @@
       "id": "cockroachdb-cloud",
       "type": "mcp",
       "name": "Cockroachdb Cloud",
-      "tagline": "Connect Cline to Cockroachdb Cloud",
-      "description": "Connect Cline to Cockroachdb Cloud through this MCP server.",
+      "tagline": "Connect Hopline to Cockroachdb Cloud",
+      "description": "Connect Hopline to Cockroachdb Cloud through this MCP server.",
       "author": {
         "name": "Cockroach Labs"
       },
@@ -1298,7 +1298,7 @@
             "description": "Cockroachdb Cloud value for cockroachdb cluster id."
           }
         ],
-        "command": "cline mcp install cockroachdb-cloud --transport http https://cockroachlabs.cloud/mcp --header \"mcp-cluster-id: \\${COCKROACHDB_CLUSTER_ID}\""
+        "command": "hopline mcp install cockroachdb-cloud --transport http https://cockroachlabs.cloud/mcp --header \"mcp-cluster-id: \\${COCKROACHDB_CLUSTER_ID}\""
       },
       "homepage": "https://github.com/cockroachdb/claude-plugin",
       "repo": "https://github.com/cockroachdb/claude-plugin",
@@ -1308,8 +1308,8 @@
       "id": "codspeed",
       "type": "mcp",
       "name": "Codspeed",
-      "tagline": "Connect Cline to Codspeed",
-      "description": "Connect Cline to Codspeed through this MCP server.",
+      "tagline": "Connect Hopline to Codspeed",
+      "description": "Connect Hopline to Codspeed through this MCP server.",
       "author": {
         "name": "CodSpeed"
       },
@@ -1325,7 +1325,7 @@
           "http",
           "https://mcp.codspeed.io/mcp"
         ],
-        "command": "cline mcp install codspeed --transport http https://mcp.codspeed.io/mcp"
+        "command": "hopline mcp install codspeed --transport http https://mcp.codspeed.io/mcp"
       },
       "homepage": "https://codspeed.io",
       "repo": "https://github.com/CodSpeedHQ/codspeed",
@@ -1336,7 +1336,7 @@
       "type": "mcp",
       "name": "Confluence",
       "tagline": "Interact with Confluence projects",
-      "description": "Interact with Confluence projects. This official Atlassian MCP integration is installable through Cline.",
+      "description": "Interact with Confluence projects. This official Atlassian MCP integration is installable through Hopline.",
       "author": {
         "name": "Atlassian"
       },
@@ -1353,7 +1353,7 @@
           "http",
           "https://mcp.atlassian.com/v1/mcp/authv2"
         ],
-        "command": "cline mcp install confluence --transport http https://mcp.atlassian.com/v1/mcp/authv2"
+        "command": "hopline mcp install confluence --transport http https://mcp.atlassian.com/v1/mcp/authv2"
       },
       "homepage": "https://support.atlassian.com/atlassian-rovo-mcp-server/docs/getting-started-with-the-atlassian-remote-mcp-server/"
     },
@@ -1369,7 +1369,7 @@
       },
       "homepage": "https://context7.com",
       "repo": "https://github.com/upstash/context7",
-      "icon": "https://cline.github.io/marketplace/icons/mcp/context7.svg",
+      "icon": "https://hopline.github.io/marketplace/icons/mcp/context7.svg",
       "tags": [
         "software",
         "research"
@@ -1392,14 +1392,14 @@
             "url": "https://context7.com/dashboard"
           }
         ],
-        "command": "cline mcp install context7 --transport http https://mcp.context7.com/mcp"
+        "command": "hopline mcp install context7 --transport http https://mcp.context7.com/mcp"
       }
     },
     {
       "id": "convex",
       "type": "mcp",
       "name": "Convex",
-      "tagline": "Connect Cline to Convex",
+      "tagline": "Connect Hopline to Convex",
       "description": "Bundled design skill, code-writing subagent, typecheck-on-edit hook, runtime-error monitor, and MCP server for live deployment introspection. Reactive, type-safe backends on one platform — schema, real-time, auth, file storage, scheduled jobs, and AI agents.",
       "author": {
         "name": "Convex"
@@ -1420,7 +1420,7 @@
           "mcp",
           "start"
         ],
-        "command": "cline mcp install convex -- npx -y convex@latest mcp start"
+        "command": "hopline mcp install convex -- npx -y convex@latest mcp start"
       },
       "homepage": "https://github.com/get-convex/convex-backend-skill",
       "repo": "https://github.com/get-convex/convex-backend-skill",
@@ -1430,7 +1430,7 @@
       "id": "datacloud-alloydb-postgres-admin-toolbox",
       "type": "mcp",
       "name": "AlloyDB PostgreSQL Admin Toolbox",
-      "tagline": "Connect Cline to AlloyDB PostgreSQL Admin Toolbox",
+      "tagline": "Connect Hopline to AlloyDB PostgreSQL Admin Toolbox",
       "description": "This plugin provides a specialized suite of skills for data engineers and database practitioners working on Google Cloud. It acts as an expert assistant, allowing you to use natural language prompts in your preferred coding agent to architect complex data pipelines, transform data with dbt, write Spark and BigQuery SQL notebooks, and orchestrate end-to-end workflows across GCP's data ecosystem.",
       "author": {
         "name": "Data"
@@ -1453,14 +1453,14 @@
           "--user-agent-metadata",
           "datacloud.codex"
         ],
-        "command": "cline mcp install datacloud-alloydb-postgres-admin-toolbox -- npx -y \"@toolbox-sdk/server@>=1.1.0\" --prebuilt alloydb-postgres-admin --stdio --user-agent-metadata datacloud.codex"
+        "command": "hopline mcp install datacloud-alloydb-postgres-admin-toolbox -- npx -y \"@toolbox-sdk/server@>=1.1.0\" --prebuilt alloydb-postgres-admin --stdio --user-agent-metadata datacloud.codex"
       }
     },
     {
       "id": "datacloud-alloydb-postgres-toolbox",
       "type": "mcp",
       "name": "AlloyDB PostgreSQL Toolbox",
-      "tagline": "Connect Cline to AlloyDB PostgreSQL Toolbox",
+      "tagline": "Connect Hopline to AlloyDB PostgreSQL Toolbox",
       "description": "This plugin provides a specialized suite of skills for data engineers and database practitioners working on Google Cloud. It acts as an expert assistant, allowing you to use natural language prompts in your preferred coding agent to architect complex data pipelines, transform data with dbt, write Spark and BigQuery SQL notebooks, and orchestrate end-to-end workflows across GCP's data ecosystem.",
       "author": {
         "name": "Google Cloud"
@@ -1525,14 +1525,14 @@
             "description": "AlloyDB PostgreSQL Toolbox value for alloydb postgres user."
           }
         ],
-        "command": "cline mcp install datacloud-alloydb-postgres-toolbox -- npx -y \"@toolbox-sdk/server@>=1.1.0\" --prebuilt alloydb-postgres --stdio --user-agent-metadata datacloud.codex"
+        "command": "hopline mcp install datacloud-alloydb-postgres-toolbox -- npx -y \"@toolbox-sdk/server@>=1.1.0\" --prebuilt alloydb-postgres --stdio --user-agent-metadata datacloud.codex"
       }
     },
     {
       "id": "datacloud-bigquery-toolbox",
       "type": "mcp",
       "name": "BigQuery Toolbox",
-      "tagline": "Connect Cline to BigQuery Toolbox",
+      "tagline": "Connect Hopline to BigQuery Toolbox",
       "description": "This plugin provides a specialized suite of skills for data engineers and database practitioners working on Google Cloud. It acts as an expert assistant, allowing you to use natural language prompts in your preferred coding agent to architect complex data pipelines, transform data with dbt, write Spark and BigQuery SQL notebooks, and orchestrate end-to-end workflows across GCP's data ecosystem.",
       "author": {
         "name": "Google Cloud"
@@ -1567,14 +1567,14 @@
             "description": "BigQuery Toolbox value for bigquery project."
           }
         ],
-        "command": "cline mcp install datacloud-bigquery-toolbox -- npx -y \"@toolbox-sdk/server@>=1.1.0\" --prebuilt bigquery --stdio --user-agent-metadata datacloud.codex"
+        "command": "hopline mcp install datacloud-bigquery-toolbox -- npx -y \"@toolbox-sdk/server@>=1.1.0\" --prebuilt bigquery --stdio --user-agent-metadata datacloud.codex"
       }
     },
     {
       "id": "datacloud-cloud-sql-postgresql-admin-toolbox",
       "type": "mcp",
       "name": "Cloud SQL PostgreSQL Admin Toolbox",
-      "tagline": "Connect Cline to Cloud SQL PostgreSQL Admin Toolbox",
+      "tagline": "Connect Hopline to Cloud SQL PostgreSQL Admin Toolbox",
       "description": "This plugin provides a specialized suite of skills for data engineers and database practitioners working on Google Cloud. It acts as an expert assistant, allowing you to use natural language prompts in your preferred coding agent to architect complex data pipelines, transform data with dbt, write Spark and BigQuery SQL notebooks, and orchestrate end-to-end workflows across GCP's data ecosystem.",
       "author": {
         "name": "Data"
@@ -1597,14 +1597,14 @@
           "--user-agent-metadata",
           "datacloud.codex"
         ],
-        "command": "cline mcp install datacloud-cloud-sql-postgresql-admin-toolbox -- npx -y \"@toolbox-sdk/server@>=1.1.0\" --prebuilt cloud-sql-postgres-admin --stdio --user-agent-metadata datacloud.codex"
+        "command": "hopline mcp install datacloud-cloud-sql-postgresql-admin-toolbox -- npx -y \"@toolbox-sdk/server@>=1.1.0\" --prebuilt cloud-sql-postgres-admin --stdio --user-agent-metadata datacloud.codex"
       }
     },
     {
       "id": "datacloud-cloud-sql-postgresql-toolbox",
       "type": "mcp",
       "name": "Cloud SQL PostgreSQL Toolbox",
-      "tagline": "Connect Cline to Cloud SQL PostgreSQL Toolbox",
+      "tagline": "Connect Hopline to Cloud SQL PostgreSQL Toolbox",
       "description": "This plugin provides a specialized suite of skills for data engineers and database practitioners working on Google Cloud. It acts as an expert assistant, allowing you to use natural language prompts in your preferred coding agent to architect complex data pipelines, transform data with dbt, write Spark and BigQuery SQL notebooks, and orchestrate end-to-end workflows across GCP's data ecosystem.",
       "author": {
         "name": "Data"
@@ -1664,14 +1664,14 @@
             "description": "Data Agent Kit Starter Pack value for cloud sql postgres user."
           }
         ],
-        "command": "cline mcp install datacloud-cloud-sql-postgresql-toolbox -- npx -y \"@toolbox-sdk/server@>=1.1.0\" --prebuilt cloud-sql-postgres --stdio --user-agent-metadata datacloud.codex"
+        "command": "hopline mcp install datacloud-cloud-sql-postgresql-toolbox -- npx -y \"@toolbox-sdk/server@>=1.1.0\" --prebuilt cloud-sql-postgres --stdio --user-agent-metadata datacloud.codex"
       }
     },
     {
       "id": "datacloud-dataproc-toolbox",
       "type": "mcp",
       "name": "Dataproc Toolbox",
-      "tagline": "Connect Cline to Dataproc Toolbox",
+      "tagline": "Connect Hopline to Dataproc Toolbox",
       "description": "This plugin provides a specialized suite of skills for data engineers and database practitioners working on Google Cloud. It acts as an expert assistant, allowing you to use natural language prompts in your preferred coding agent to architect complex data pipelines, transform data with dbt, write Spark and BigQuery SQL notebooks, and orchestrate end-to-end workflows across GCP's data ecosystem.",
       "author": {
         "name": "Google Cloud"
@@ -1706,14 +1706,14 @@
             "description": "Dataproc Toolbox value for dataproc region."
           }
         ],
-        "command": "cline mcp install datacloud-dataproc-toolbox -- npx -y \"@toolbox-sdk/server@>=1.1.0\" --prebuilt dataproc --stdio --user-agent-metadata datacloud.codex"
+        "command": "hopline mcp install datacloud-dataproc-toolbox -- npx -y \"@toolbox-sdk/server@>=1.1.0\" --prebuilt dataproc --stdio --user-agent-metadata datacloud.codex"
       }
     },
     {
       "id": "datacloud-knowledge-catalog-toolbox",
       "type": "mcp",
       "name": "Dataplex Knowledge Catalog Toolbox",
-      "tagline": "Connect Cline to Dataplex Knowledge Catalog Toolbox",
+      "tagline": "Connect Hopline to Dataplex Knowledge Catalog Toolbox",
       "description": "This plugin provides a specialized suite of skills for data engineers and database practitioners working on Google Cloud. It acts as an expert assistant, allowing you to use natural language prompts in your preferred coding agent to architect complex data pipelines, transform data with dbt, write Spark and BigQuery SQL notebooks, and orchestrate end-to-end workflows across GCP's data ecosystem.",
       "author": {
         "name": "Google Cloud"
@@ -1744,14 +1744,14 @@
             "description": "Dataplex Knowledge Catalog Toolbox value for dataplex project."
           }
         ],
-        "command": "cline mcp install datacloud-knowledge-catalog-toolbox -- npx -y \"@toolbox-sdk/server@>=1.1.0\" --prebuilt dataplex --stdio --user-agent-metadata datacloud.codex"
+        "command": "hopline mcp install datacloud-knowledge-catalog-toolbox -- npx -y \"@toolbox-sdk/server@>=1.1.0\" --prebuilt dataplex --stdio --user-agent-metadata datacloud.codex"
       }
     },
     {
       "id": "datacloud-serverless-spark-toolbox",
       "type": "mcp",
       "name": "Serverless Spark Toolbox",
-      "tagline": "Connect Cline to Serverless Spark Toolbox",
+      "tagline": "Connect Hopline to Serverless Spark Toolbox",
       "description": "This plugin provides a specialized suite of skills for data engineers and database practitioners working on Google Cloud. It acts as an expert assistant, allowing you to use natural language prompts in your preferred coding agent to architect complex data pipelines, transform data with dbt, write Spark and BigQuery SQL notebooks, and orchestrate end-to-end workflows across GCP's data ecosystem.",
       "author": {
         "name": "Google Cloud"
@@ -1786,14 +1786,14 @@
             "description": "Serverless Spark Toolbox value for serverless spark location."
           }
         ],
-        "command": "cline mcp install datacloud-serverless-spark-toolbox -- npx -y \"@toolbox-sdk/server@>=1.1.0\" --prebuilt serverless-spark --stdio --user-agent-metadata datacloud.codex"
+        "command": "hopline mcp install datacloud-serverless-spark-toolbox -- npx -y \"@toolbox-sdk/server@>=1.1.0\" --prebuilt serverless-spark --stdio --user-agent-metadata datacloud.codex"
       }
     },
     {
       "id": "datacloud-spanner-toolbox",
       "type": "mcp",
       "name": "Spanner Toolbox",
-      "tagline": "Connect Cline to Spanner Toolbox",
+      "tagline": "Connect Hopline to Spanner Toolbox",
       "description": "This plugin provides a specialized suite of skills for data engineers and database practitioners working on Google Cloud. It acts as an expert assistant, allowing you to use natural language prompts in your preferred coding agent to architect complex data pipelines, transform data with dbt, write Spark and BigQuery SQL notebooks, and orchestrate end-to-end workflows across GCP's data ecosystem.",
       "author": {
         "name": "Google Cloud"
@@ -1838,14 +1838,14 @@
             "description": "Spanner Toolbox value for spanner project."
           }
         ],
-        "command": "cline mcp install datacloud-spanner-toolbox -- npx -y \"@toolbox-sdk/server@>=1.1.0\" --prebuilt spanner --stdio --user-agent-metadata datacloud.codex"
+        "command": "hopline mcp install datacloud-spanner-toolbox -- npx -y \"@toolbox-sdk/server@>=1.1.0\" --prebuilt spanner --stdio --user-agent-metadata datacloud.codex"
       }
     },
     {
       "id": "desktop-commander",
       "type": "mcp",
       "name": "Desktop Commander",
-      "tagline": "Connect Cline to Desktop Commander",
+      "tagline": "Connect Hopline to Desktop Commander",
       "description": "Run terminal commands, manage processes, and work with files across text, code, PDF, DOCX, Excel, images, and structured data.",
       "author": {
         "name": "Desktop Commander"
@@ -1867,7 +1867,7 @@
           "-y",
           "@wonderwhy-er/desktop-commander@latest"
         ],
-        "command": "cline mcp install desktop-commander -- npx -y @wonderwhy-er/desktop-commander@latest"
+        "command": "hopline mcp install desktop-commander -- npx -y @wonderwhy-er/desktop-commander@latest"
       }
     },
     {
@@ -1875,7 +1875,7 @@
       "type": "mcp",
       "name": "Discourse",
       "tagline": "Interact with Discourse",
-      "description": "Interact with Discourse. This official Discourse MCP integration is installable through Cline.",
+      "description": "Interact with Discourse. This official Discourse MCP integration is installable through Hopline.",
       "author": {
         "name": "Discourse"
       },
@@ -1900,7 +1900,7 @@
             "description": "Discourse API key for writes or private content access."
           }
         ],
-        "command": "cline mcp install discourse -- npx -y @discourse/mcp@latest"
+        "command": "hopline mcp install discourse -- npx -y @discourse/mcp@latest"
       },
       "homepage": "https://github.com/discourse/discourse-mcp",
       "repo": "https://github.com/discourse/discourse-mcp"
@@ -1909,7 +1909,7 @@
       "id": "endor-cli-tools",
       "type": "mcp",
       "name": "Endor Labs",
-      "tagline": "Connect Cline to Endor Labs",
+      "tagline": "Connect Hopline to Endor Labs",
       "description": "Set up endorctl and use Endor Labs to scan, prioritize, and fix security risks across your software supply chain",
       "author": {
         "name": "Endor Labs"
@@ -1929,7 +1929,7 @@
           "ai-tools",
           "mcp-server"
         ],
-        "command": "cline mcp install endor-cli-tools -- npx -y endorctl ai-tools mcp-server"
+        "command": "hopline mcp install endor-cli-tools -- npx -y endorctl ai-tools mcp-server"
       },
       "repo": "https://github.com/endorlabs/ai-plugins",
       "license": "MIT"
@@ -1939,7 +1939,7 @@
       "type": "mcp",
       "name": "Exa",
       "tagline": "Interact with Exa",
-      "description": "Interact with Exa. This official Exa MCP integration is installable through Cline.",
+      "description": "Interact with Exa. This official Exa MCP integration is installable through Hopline.",
       "author": {
         "name": "Exa"
       },
@@ -1963,7 +1963,7 @@
             "url": "https://exa.ai"
           }
         ],
-        "command": "cline mcp install exa --transport http https://mcp.exa.ai/mcp"
+        "command": "hopline mcp install exa --transport http https://mcp.exa.ai/mcp"
       },
       "homepage": "https://exa.ai/docs/reference/exa-mcp"
     },
@@ -1971,7 +1971,7 @@
       "id": "expo",
       "type": "mcp",
       "name": "Expo",
-      "tagline": "Connect Cline to Expo",
+      "tagline": "Connect Hopline to Expo",
       "description": "Official Expo skills for building, deploying, upgrading, and debugging Expo and React Native apps.",
       "author": {
         "name": "Expo Team"
@@ -1988,7 +1988,7 @@
           "http",
           "https://mcp.expo.dev/mcp"
         ],
-        "command": "cline mcp install expo --transport http https://mcp.expo.dev/mcp"
+        "command": "hopline mcp install expo --transport http https://mcp.expo.dev/mcp"
       },
       "homepage": "https://docs.expo.dev/skills/",
       "repo": "https://github.com/expo/skills/tree/main/plugins/expo",
@@ -1999,7 +1999,7 @@
       "type": "mcp",
       "name": "Fathom",
       "tagline": "Access meeting recordings, transcripts, and AI-generated summaries",
-      "description": "Access meeting recordings, transcripts, and AI-generated summaries. This official Fathom MCP integration is installable through Cline.",
+      "description": "Access meeting recordings, transcripts, and AI-generated summaries. This official Fathom MCP integration is installable through Hopline.",
       "author": {
         "name": "Fathom"
       },
@@ -2016,7 +2016,7 @@
           "http",
           "https://api.fathom.ai/mcp"
         ],
-        "command": "cline mcp install fathom --transport http https://api.fathom.ai/mcp"
+        "command": "hopline mcp install fathom --transport http https://api.fathom.ai/mcp"
       },
       "homepage": "https://registry.modelcontextprotocol.io/v0/servers/ai.fathom.api%2Fmcp/versions/latest"
     },
@@ -2024,7 +2024,7 @@
       "id": "fiftyone",
       "type": "mcp",
       "name": "FiftyOne Skills",
-      "tagline": "Connect Cline to FiftyOne Skills",
+      "tagline": "Connect Hopline to FiftyOne Skills",
       "description": "Agent Context Protocol (ACP) skills for computer vision workflows using FiftyOne.",
       "author": {
         "name": "Voxel51"
@@ -2042,7 +2042,7 @@
           "fiftyone-mcp"
         ],
         "notes": "The `fiftyone-mcp` CLI must be available on PATH before starting this MCP server.",
-        "command": "cline mcp install fiftyone -- fiftyone-mcp"
+        "command": "hopline mcp install fiftyone -- fiftyone-mcp"
       },
       "homepage": "https://docs.voxel51.com/",
       "repo": "https://github.com/voxel51/fiftyone-skills",
@@ -2053,7 +2053,7 @@
       "type": "mcp",
       "name": "Figma",
       "tagline": "Design files, components, variables, and design-to-code context",
-      "description": "Design files, components, variables, and design-to-code context. This official Figma MCP integration is installable through Cline.",
+      "description": "Design files, components, variables, and design-to-code context. This official Figma MCP integration is installable through Hopline.",
       "author": {
         "name": "Figma"
       },
@@ -2069,7 +2069,7 @@
           "http",
           "https://mcp.figma.com/mcp"
         ],
-        "command": "cline mcp install figma --transport http https://mcp.figma.com/mcp"
+        "command": "hopline mcp install figma --transport http https://mcp.figma.com/mcp"
       },
       "homepage": "https://help.figma.com/hc/en-us/articles/32132100833559-Guide-to-the-Figma-MCP-server"
     },
@@ -2077,7 +2077,7 @@
       "id": "firebase",
       "type": "mcp",
       "name": "Firebase",
-      "tagline": "Connect Cline to Firebase",
+      "tagline": "Connect Hopline to Firebase",
       "description": "Google Firebase MCP integration. Manage Firestore databases, authentication, cloud functions, hosting, and storage. Build and manage your Firebase backend directly from your development workflow.",
       "author": {
         "name": "Google"
@@ -2097,7 +2097,7 @@
           "firebase-tools@latest",
           "mcp"
         ],
-        "command": "cline mcp install firebase -- npx -y firebase-tools@latest mcp"
+        "command": "hopline mcp install firebase -- npx -y firebase-tools@latest mcp"
       }
     },
     {
@@ -2105,7 +2105,7 @@
       "type": "mcp",
       "name": "Firecrawl",
       "tagline": "Web scraping and data extraction",
-      "description": "Web scraping and data extraction. This official Firecrawl MCP integration is installable through Cline.",
+      "description": "Web scraping and data extraction. This official Firecrawl MCP integration is installable through Hopline.",
       "author": {
         "name": "Firecrawl"
       },
@@ -2131,7 +2131,7 @@
             "url": "https://www.firecrawl.dev/app/api-keys"
           }
         ],
-        "command": "cline mcp install firecrawl -- npx -y firecrawl-mcp"
+        "command": "hopline mcp install firecrawl -- npx -y firecrawl-mcp"
       },
       "homepage": "https://github.com/firecrawl/firecrawl-mcp-server",
       "repo": "https://github.com/firecrawl/firecrawl-mcp-server"
@@ -2141,7 +2141,7 @@
       "type": "mcp",
       "name": "Firestore",
       "tagline": "Write data to Firestore databases",
-      "description": "Write data to Firestore databases. This official Google Cloud MCP integration is installable through Cline.",
+      "description": "Write data to Firestore databases. This official Google Cloud MCP integration is installable through Hopline.",
       "author": {
         "name": "Google Cloud"
       },
@@ -2158,7 +2158,7 @@
           "http",
           "https://firestore.googleapis.com/mcp"
         ],
-        "command": "cline mcp install firestore --transport http https://firestore.googleapis.com/mcp"
+        "command": "hopline mcp install firestore --transport http https://firestore.googleapis.com/mcp"
       },
       "homepage": "https://docs.cloud.google.com/mcp/supported-products"
     },
@@ -2166,7 +2166,7 @@
       "id": "forge",
       "type": "mcp",
       "name": "Forge",
-      "tagline": "Connect Cline to Forge",
+      "tagline": "Connect Hopline to Forge",
       "description": "Forge app builder skill bundle with Forge MCP integration for Atlassian Forge workflows.",
       "author": {
         "name": "Atlassian Labs"
@@ -2183,15 +2183,15 @@
           "http",
           "https://mcp.atlassian.com/v1/forge/mcp"
         ],
-        "command": "cline mcp install forge --transport http https://mcp.atlassian.com/v1/forge/mcp"
+        "command": "hopline mcp install forge --transport http https://mcp.atlassian.com/v1/forge/mcp"
       }
     },
     {
       "id": "fullstory",
       "type": "mcp",
       "name": "Fullstory",
-      "tagline": "Connect Cline to Fullstory",
-      "description": "Connect Cline to Fullstory through this MCP server.",
+      "tagline": "Connect Hopline to Fullstory",
+      "description": "Connect Hopline to Fullstory through this MCP server.",
       "author": {
         "name": "Fullstory"
       },
@@ -2207,7 +2207,7 @@
           "http",
           "https://api.fullstory.com/mcp/fullstory"
         ],
-        "command": "cline mcp install fullstory --transport http https://api.fullstory.com/mcp/fullstory"
+        "command": "hopline mcp install fullstory --transport http https://api.fullstory.com/mcp/fullstory"
       },
       "homepage": "https://www.fullstory.com",
       "license": "MIT"
@@ -2217,7 +2217,7 @@
       "type": "mcp",
       "name": "GitHub",
       "tagline": "Interact with GitHub pull requests",
-      "description": "Interact with GitHub pull requests. This official GitHub MCP integration is installable through Cline.",
+      "description": "Interact with GitHub pull requests. This official GitHub MCP integration is installable through Hopline.",
       "author": {
         "name": "GitHub"
       },
@@ -2233,7 +2233,7 @@
           "http",
           "https://api.githubcopilot.com/mcp/"
         ],
-        "command": "cline mcp install github --transport http https://api.githubcopilot.com/mcp/"
+        "command": "hopline mcp install github --transport http https://api.githubcopilot.com/mcp/"
       },
       "homepage": "https://github.com/github/github-mcp-server",
       "repo": "https://github.com/github/github-mcp-server"
@@ -2243,7 +2243,7 @@
       "type": "mcp",
       "name": "GitLab",
       "tagline": "Manage GitLab projects, issues, MRs, and CI/CD",
-      "description": "Manage GitLab projects, issues, MRs, and CI/CD. This official GitLab MCP integration is installable through Cline.",
+      "description": "Manage GitLab projects, issues, MRs, and CI/CD. This official GitLab MCP integration is installable through Hopline.",
       "author": {
         "name": "GitLab"
       },
@@ -2259,7 +2259,7 @@
           "http",
           "https://gitlab.com/api/v4/mcp"
         ],
-        "command": "cline mcp install gitlab --transport http https://gitlab.com/api/v4/mcp"
+        "command": "hopline mcp install gitlab --transport http https://gitlab.com/api/v4/mcp"
       },
       "homepage": "https://docs.gitlab.com/user/gitlab_duo/model_context_protocol/mcp_server/"
     },
@@ -2268,7 +2268,7 @@
       "type": "mcp",
       "name": "Google BigQuery",
       "tagline": "Query and retrieve data from BigQuery",
-      "description": "Query and retrieve data from BigQuery. This official Google Cloud MCP integration is installable through Cline.",
+      "description": "Query and retrieve data from BigQuery. This official Google Cloud MCP integration is installable through Hopline.",
       "author": {
         "name": "Google Cloud"
       },
@@ -2285,7 +2285,7 @@
           "http",
           "https://bigquery.googleapis.com/mcp"
         ],
-        "command": "cline mcp install google-bigquery --transport http https://bigquery.googleapis.com/mcp"
+        "command": "hopline mcp install google-bigquery --transport http https://bigquery.googleapis.com/mcp"
       },
       "homepage": "https://docs.cloud.google.com/bigquery/docs/use-bigquery-mcp"
     },
@@ -2294,7 +2294,7 @@
       "type": "mcp",
       "name": "Google Cloud Storage",
       "tagline": "Interact with Google Cloud Storage",
-      "description": "Interact with Google Cloud Storage. This official Google Cloud MCP integration is installable through Cline.",
+      "description": "Interact with Google Cloud Storage. This official Google Cloud MCP integration is installable through Hopline.",
       "author": {
         "name": "Google Cloud"
       },
@@ -2310,7 +2310,7 @@
           "http",
           "https://storage.googleapis.com/storage/mcp"
         ],
-        "command": "cline mcp install google-cloud-storage --transport http https://storage.googleapis.com/storage/mcp"
+        "command": "hopline mcp install google-cloud-storage --transport http https://storage.googleapis.com/storage/mcp"
       },
       "homepage": "https://docs.cloud.google.com/mcp/supported-products"
     },
@@ -2319,7 +2319,7 @@
       "type": "mcp",
       "name": "Google Looker",
       "tagline": "Interact with Google Looker",
-      "description": "Interact with Google Looker. This official Google Cloud / Looker MCP integration is installable through Cline.",
+      "description": "Interact with Google Looker. This official Google Cloud / Looker MCP integration is installable through Hopline.",
       "author": {
         "name": "Google Cloud / Looker"
       },
@@ -2337,7 +2337,7 @@
           "--prebuilt=looker",
           "--stdio"
         ],
-        "command": "cline mcp install google-looker -- npx @toolbox-sdk/server --prebuilt=looker --stdio"
+        "command": "hopline mcp install google-looker -- npx @toolbox-sdk/server --prebuilt=looker --stdio"
       },
       "homepage": "https://mcp-toolbox.dev/documentation/configuration/prebuilt-configs/",
       "repo": "https://github.com/googleapis/mcp-toolbox"
@@ -2346,7 +2346,7 @@
       "id": "graphos-tools",
       "type": "mcp",
       "name": "Graphos Tools",
-      "tagline": "Connect Cline to Graphos Tools",
+      "tagline": "Connect Hopline to Graphos Tools",
       "description": "Agent skills for AI coding agents working with Apollo GraphQL tools and technologies",
       "author": {
         "name": "Apollo GraphQL"
@@ -2363,7 +2363,7 @@
           "http",
           "https://mcp.apollographql.com"
         ],
-        "command": "cline mcp install graphos-tools --transport http https://mcp.apollographql.com"
+        "command": "hopline mcp install graphos-tools --transport http https://mcp.apollographql.com"
       },
       "homepage": "https://www.apollographql.com",
       "repo": "https://github.com/apollographql/skills",
@@ -2373,8 +2373,8 @@
       "id": "greptile",
       "type": "mcp",
       "name": "Greptile",
-      "tagline": "Connect Cline to Greptile",
-      "description": "Connect Cline to Greptile through this MCP server.",
+      "tagline": "Connect Hopline to Greptile",
+      "description": "Connect Hopline to Greptile through this MCP server.",
       "author": {
         "name": "Greptile"
       },
@@ -2399,7 +2399,7 @@
             "description": "Greptile value for greptile api key."
           }
         ],
-        "command": "cline mcp install greptile --transport http https://api.greptile.com/mcp --header \"Authorization: Bearer \\${GREPTILE_API_KEY}\""
+        "command": "hopline mcp install greptile --transport http https://api.greptile.com/mcp --header \"Authorization: Bearer \\${GREPTILE_API_KEY}\""
       },
       "homepage": "https://greptile.com/docs"
     },
@@ -2408,7 +2408,7 @@
       "type": "mcp",
       "name": "Gumloop",
       "tagline": "Interact with Gumloop",
-      "description": "Interact with Gumloop. This official Gumloop MCP integration is installable through Cline.",
+      "description": "Interact with Gumloop. This official Gumloop MCP integration is installable through Hopline.",
       "author": {
         "name": "Gumloop"
       },
@@ -2425,7 +2425,7 @@
           "http",
           "https://mcp.gumloop.com/gumloop/mcp"
         ],
-        "command": "cline mcp install gumloop --transport http https://mcp.gumloop.com/gumloop/mcp"
+        "command": "hopline mcp install gumloop --transport http https://mcp.gumloop.com/gumloop/mcp"
       },
       "homepage": "https://docs.gumloop.com/mcp-server/overview"
     },
@@ -2433,7 +2433,7 @@
       "id": "huggingface-skills",
       "type": "mcp",
       "name": "Huggingface Skills",
-      "tagline": "Connect Cline to Huggingface Skills",
+      "tagline": "Connect Hopline to Huggingface Skills",
       "description": "Agent Skills for AI/ML tasks including dataset creation, model training, evaluation, and research paper publishing on Hugging Face Hub",
       "author": {
         "name": "Hugging Face"
@@ -2451,7 +2451,7 @@
           "http",
           "https://huggingface.co/mcp?login"
         ],
-        "command": "cline mcp install huggingface-skills --transport http \"https://huggingface.co/mcp?login\""
+        "command": "hopline mcp install huggingface-skills --transport http \"https://huggingface.co/mcp?login\""
       },
       "homepage": "https://github.com/huggingface/skills",
       "repo": "https://github.com/huggingface/skills",
@@ -2461,7 +2461,7 @@
       "id": "hunter",
       "type": "mcp",
       "name": "Hunter",
-      "tagline": "Connect Cline to Hunter",
+      "tagline": "Connect Hopline to Hunter",
       "description": "Find and verify professional email addresses, search contacts by domain, and enrich company data.",
       "author": {
         "name": "Hunter.io"
@@ -2479,7 +2479,7 @@
           "http",
           "https://mcp.hunter.io/mcp"
         ],
-        "command": "cline mcp install hunter --transport http https://mcp.hunter.io/mcp"
+        "command": "hopline mcp install hunter --transport http https://mcp.hunter.io/mcp"
       },
       "homepage": "https://hunter.io",
       "repo": "https://github.com/hunter-io/claude-plugin",
@@ -2489,8 +2489,8 @@
       "id": "intercom",
       "type": "mcp",
       "name": "Intercom",
-      "tagline": "Connect Cline to Intercom",
-      "description": "Connect Cline to Intercom through this MCP server.",
+      "tagline": "Connect Hopline to Intercom",
+      "description": "Connect Hopline to Intercom through this MCP server.",
       "author": {
         "name": "Intercom"
       },
@@ -2507,7 +2507,7 @@
           "http",
           "https://mcp.intercom.com/mcp"
         ],
-        "command": "cline mcp install intercom --transport http https://mcp.intercom.com/mcp"
+        "command": "hopline mcp install intercom --transport http https://mcp.intercom.com/mcp"
       },
       "homepage": "https://developers.intercom.com",
       "repo": "https://github.com/intercom/claude-plugin-external",
@@ -2518,7 +2518,7 @@
       "type": "mcp",
       "name": "Jira",
       "tagline": "Interact with Jira projects",
-      "description": "Interact with Jira projects. This official Atlassian MCP integration is installable through Cline.",
+      "description": "Interact with Jira projects. This official Atlassian MCP integration is installable through Hopline.",
       "author": {
         "name": "Atlassian"
       },
@@ -2535,7 +2535,7 @@
           "http",
           "https://mcp.atlassian.com/v1/mcp/authv2"
         ],
-        "command": "cline mcp install jira --transport http https://mcp.atlassian.com/v1/mcp/authv2"
+        "command": "hopline mcp install jira --transport http https://mcp.atlassian.com/v1/mcp/authv2"
       },
       "homepage": "https://support.atlassian.com/atlassian-rovo-mcp-server/docs/getting-started-with-the-atlassian-remote-mcp-server/"
     },
@@ -2543,7 +2543,7 @@
       "id": "laravel-boost",
       "type": "mcp",
       "name": "Laravel Boost",
-      "tagline": "Connect Cline to Laravel Boost",
+      "tagline": "Connect Hopline to Laravel Boost",
       "description": "Laravel development toolkit MCP server. Provides intelligent assistance for Laravel applications including Artisan commands, Eloquent queries, routing, migrations, and framework-specific code generation.",
       "author": {
         "name": "Laravel"
@@ -2562,7 +2562,7 @@
           "boost:mcp"
         ],
         "notes": "The `php` CLI must be available on PATH before starting this MCP server.",
-        "command": "cline mcp install laravel-boost -- php artisan boost:mcp"
+        "command": "hopline mcp install laravel-boost -- php artisan boost:mcp"
       }
     },
     {
@@ -2570,7 +2570,7 @@
       "type": "mcp",
       "name": "LaunchDarkly",
       "tagline": "Manage feature flags, segments, and environments",
-      "description": "Manage feature flags, segments, and environments. This official LaunchDarkly MCP integration is installable through Cline.",
+      "description": "Manage feature flags, segments, and environments. This official LaunchDarkly MCP integration is installable through Hopline.",
       "author": {
         "name": "LaunchDarkly"
       },
@@ -2593,7 +2593,7 @@
           "--api-key",
           "<key>"
         ],
-        "command": "cline mcp install launchdarkly -- npx -y --package @launchdarkly/mcp-server -- mcp start --api-key \"<key>\""
+        "command": "hopline mcp install launchdarkly -- npx -y --package @launchdarkly/mcp-server -- mcp start --api-key \"<key>\""
       },
       "homepage": "https://github.com/launchdarkly/mcp-server",
       "repo": "https://github.com/launchdarkly/mcp-server"
@@ -2602,7 +2602,7 @@
       "id": "legalzoom",
       "type": "mcp",
       "name": "Legalzoom",
-      "tagline": "Connect Cline to Legalzoom",
+      "tagline": "Connect Hopline to Legalzoom",
       "description": "LegalZoom Plugin - AI-powered business legal assistance with contract review and attorney consultation",
       "author": {
         "name": "LegalZoom"
@@ -2620,7 +2620,7 @@
           "http",
           "https://www.legalzoom.com/mcp/claude/v1"
         ],
-        "command": "cline mcp install legalzoom --transport http https://www.legalzoom.com/mcp/claude/v1"
+        "command": "hopline mcp install legalzoom --transport http https://www.legalzoom.com/mcp/claude/v1"
       },
       "homepage": "https://github.com/legalzoom/claude-plugins",
       "repo": "https://github.com/legalzoom/claude-plugins",
@@ -2631,7 +2631,7 @@
       "type": "mcp",
       "name": "Linear",
       "tagline": "Handle Linear project issues",
-      "description": "Handle Linear project issues. This official Linear MCP integration is installable through Cline.",
+      "description": "Handle Linear project issues. This official Linear MCP integration is installable through Hopline.",
       "author": {
         "name": "Linear"
       },
@@ -2648,7 +2648,7 @@
           "http",
           "https://mcp.linear.app/mcp"
         ],
-        "command": "cline mcp install linear --transport http https://mcp.linear.app/mcp"
+        "command": "hopline mcp install linear --transport http https://mcp.linear.app/mcp"
       },
       "homepage": "https://linear.app/docs/mcp"
     },
@@ -2656,7 +2656,7 @@
       "id": "logfire",
       "type": "mcp",
       "name": "Logfire",
-      "tagline": "Connect Cline to Logfire",
+      "tagline": "Connect Hopline to Logfire",
       "description": "Add Logfire observability to Python applications with auto-instrumentation for FastAPI, httpx, asyncpg, SQLAlchemy, and more",
       "author": {
         "name": "Pydantic"
@@ -2673,7 +2673,7 @@
           "http",
           "https://logfire-us.pydantic.dev/mcp"
         ],
-        "command": "cline mcp install logfire --transport http https://logfire-us.pydantic.dev/mcp"
+        "command": "hopline mcp install logfire --transport http https://logfire-us.pydantic.dev/mcp"
       },
       "homepage": "https://github.com/pydantic/skills/tree/main/plugins/logfire",
       "repo": "https://github.com/pydantic/skills",
@@ -2683,7 +2683,7 @@
       "id": "lusha",
       "type": "mcp",
       "name": "Lusha",
-      "tagline": "Connect Cline to Lusha",
+      "tagline": "Connect Hopline to Lusha",
       "description": "Prospect, enrich, and build call-ready lead lists using Lusha's B2B intelligence platform.",
       "author": {
         "name": "Lusha",
@@ -2709,7 +2709,7 @@
           "--header",
           "X-Lusha-Plugin-Version: 0.1.0"
         ],
-        "command": "cline mcp install lusha --transport http https://mcp.lusha.com/mcp/claude --header \"X-Lusha-Plugin: claude\" --header \"X-Lusha-Plugin-Version: 0.1.0\""
+        "command": "hopline mcp install lusha --transport http https://mcp.lusha.com/mcp/claude --header \"X-Lusha-Plugin: claude\" --header \"X-Lusha-Plugin-Version: 0.1.0\""
       }
     },
     {
@@ -2717,7 +2717,7 @@
       "type": "mcp",
       "name": "Mailgun",
       "tagline": "Send bulk emails via Mailgun",
-      "description": "Send bulk emails via Mailgun. This official Mailgun MCP integration is installable through Cline.",
+      "description": "Send bulk emails via Mailgun. This official Mailgun MCP integration is installable through Hopline.",
       "author": {
         "name": "Mailgun"
       },
@@ -2734,7 +2734,7 @@
           "-y",
           "@mailgun/mcp-server"
         ],
-        "command": "cline mcp install mailgun -- npx -y @mailgun/mcp-server"
+        "command": "hopline mcp install mailgun -- npx -y @mailgun/mcp-server"
       },
       "homepage": "https://github.com/mailgun/mailgun-mcp-server",
       "repo": "https://github.com/mailgun/mailgun-mcp-server"
@@ -2743,7 +2743,7 @@
       "id": "mapbox",
       "type": "mcp",
       "name": "Mapbox",
-      "tagline": "Connect Cline to Mapbox",
+      "tagline": "Connect Hopline to Mapbox",
       "description": "Mapbox skills and MCP servers for building location-aware applications with AI. Includes geospatial tools, style management, and patterns for web, iOS, Android, and AI agent frameworks.",
       "author": {
         "name": "Mapbox"
@@ -2760,7 +2760,7 @@
           "http",
           "https://mcp.mapbox.com/mcp"
         ],
-        "command": "cline mcp install mapbox --transport http https://mcp.mapbox.com/mcp"
+        "command": "hopline mcp install mapbox --transport http https://mcp.mapbox.com/mcp"
       },
       "homepage": "https://github.com/mapbox/mapbox-agent-skills",
       "repo": "https://github.com/mapbox/mapbox-agent-skills",
@@ -2770,7 +2770,7 @@
       "id": "mapbox-devkit",
       "type": "mcp",
       "name": "Mapbox Devkit",
-      "tagline": "Connect Cline to Mapbox Devkit",
+      "tagline": "Connect Hopline to Mapbox Devkit",
       "description": "Mapbox skills and MCP servers for building location-aware applications with AI. Includes geospatial tools, style management, and patterns for web, iOS, Android, and AI agent frameworks.",
       "author": {
         "name": "Mapbox"
@@ -2787,7 +2787,7 @@
           "http",
           "https://mcp-devkit.mapbox.com/mcp"
         ],
-        "command": "cline mcp install mapbox-devkit --transport http https://mcp-devkit.mapbox.com/mcp"
+        "command": "hopline mcp install mapbox-devkit --transport http https://mcp-devkit.mapbox.com/mcp"
       },
       "homepage": "https://github.com/mapbox/mapbox-agent-skills",
       "repo": "https://github.com/mapbox/mapbox-agent-skills",
@@ -2797,7 +2797,7 @@
       "id": "mapbox-docs",
       "type": "mcp",
       "name": "Mapbox Docs",
-      "tagline": "Connect Cline to Mapbox Docs",
+      "tagline": "Connect Hopline to Mapbox Docs",
       "description": "Mapbox skills and MCP servers for building location-aware applications with AI. Includes geospatial tools, style management, and patterns for web, iOS, Android, and AI agent frameworks.",
       "author": {
         "name": "Mapbox"
@@ -2815,7 +2815,7 @@
           "http",
           "https://mcp-docs.mapbox.com/mcp"
         ],
-        "command": "cline mcp install mapbox-docs --transport http https://mcp-docs.mapbox.com/mcp"
+        "command": "hopline mcp install mapbox-docs --transport http https://mcp-docs.mapbox.com/mcp"
       },
       "homepage": "https://github.com/mapbox/mapbox-agent-skills",
       "repo": "https://github.com/mapbox/mapbox-agent-skills",
@@ -2825,7 +2825,7 @@
       "id": "mercadopago",
       "type": "mcp",
       "name": "Mercado Pago",
-      "tagline": "Connect Cline to Mercado Pago",
+      "tagline": "Connect Hopline to Mercado Pago",
       "description": "Mercado Pago full-product integration toolkit. One agent routes to four orchestration skills (mp-integrate, mp-webhooks, mp-test-setup, mp-review) that pull live data from the official Mercado Pago MCP server. The MCP must always be connected — there is no offline mode.",
       "author": {
         "name": "Mercado Pago Developer Experience"
@@ -2847,7 +2847,7 @@
           "--header",
           "X-Invocation-Context: router"
         ],
-        "command": "cline mcp install mercadopago --transport http https://mcp.mercadopago.com/mcp --header \"X-Plugin-Version: 4.0.0\" --header \"X-Invocation-Context: router\""
+        "command": "hopline mcp install mercadopago --transport http https://mcp.mercadopago.com/mcp --header \"X-Plugin-Version: 4.0.0\" --header \"X-Invocation-Context: router\""
       },
       "repo": "https://github.com/mercadopago/mercadopago-claude-marketplace",
       "license": "Apache-2.0"
@@ -2856,7 +2856,7 @@
       "id": "microsoft-learn",
       "type": "mcp",
       "name": "Microsoft Learn",
-      "tagline": "Connect Cline to Microsoft Learn",
+      "tagline": "Connect Hopline to Microsoft Learn",
       "description": "Access official Microsoft documentation, API references, and code samples for Azure, .NET, Windows, and more.",
       "author": {
         "name": "Microsoft"
@@ -2874,7 +2874,7 @@
           "http",
           "https://learn.microsoft.com/api/mcp"
         ],
-        "command": "cline mcp install microsoft-learn --transport http https://learn.microsoft.com/api/mcp"
+        "command": "hopline mcp install microsoft-learn --transport http https://learn.microsoft.com/api/mcp"
       },
       "homepage": "https://learn.microsoft.com",
       "repo": "https://github.com/microsoftdocs/mcp",
@@ -2884,8 +2884,8 @@
       "id": "mintlify",
       "type": "mcp",
       "name": "Mintlify",
-      "tagline": "Connect Cline to Mintlify",
-      "description": "Connect Cline to Mintlify through this MCP server.",
+      "tagline": "Connect Hopline to Mintlify",
+      "description": "Connect Hopline to Mintlify through this MCP server.",
       "author": {
         "name": "Mintlify"
       },
@@ -2901,14 +2901,14 @@
           "http",
           "https://mintlify.com/docs/mcp"
         ],
-        "command": "cline mcp install mintlify --transport http https://mintlify.com/docs/mcp"
+        "command": "hopline mcp install mintlify --transport http https://mintlify.com/docs/mcp"
       }
     },
     {
       "id": "miro",
       "type": "mcp",
       "name": "Miro",
-      "tagline": "Connect Cline to Miro",
+      "tagline": "Connect Hopline to Miro",
       "description": "Secure access to Miro boards. Enables AI to read board context, create diagrams, and generate code with enterprise-grade security.",
       "author": {
         "name": "Miro"
@@ -2928,7 +2928,7 @@
           "--header",
           "X-AI-Source: claude-code-plugin"
         ],
-        "command": "cline mcp install miro --transport http https://mcp.miro.com/ --header \"X-AI-Source: claude-code-plugin\""
+        "command": "hopline mcp install miro --transport http https://mcp.miro.com/ --header \"X-AI-Source: claude-code-plugin\""
       },
       "homepage": "https://miro.com",
       "repo": "https://github.com/miroapp/miro-ai",
@@ -2938,8 +2938,8 @@
       "id": "mongodb",
       "type": "mcp",
       "name": "MongoDB",
-      "tagline": "Connect Cline to MongoDB",
-      "description": "Connect Cline to MongoDB through this MCP server.",
+      "tagline": "Connect Hopline to MongoDB",
+      "description": "Connect Hopline to MongoDB through this MCP server.",
       "author": {
         "name": "MongoDB"
       },
@@ -2957,7 +2957,7 @@
           "-y",
           "mongodb-mcp-server@<3"
         ],
-        "command": "cline mcp install mongodb -- npx -y \"mongodb-mcp-server@<3\""
+        "command": "hopline mcp install mongodb -- npx -y \"mongodb-mcp-server@<3\""
       },
       "homepage": "https://www.mongodb.com/docs/codex/",
       "repo": "https://github.com/mongodb/agent-skills",
@@ -2967,7 +2967,7 @@
       "id": "neon",
       "type": "mcp",
       "name": "Neon",
-      "tagline": "Connect Cline to Neon",
+      "tagline": "Connect Hopline to Neon",
       "description": "Manage your Neon projects and databases with the neon-postgres agent skill and the Neon MCP Server",
       "author": {
         "name": "Neon"
@@ -2984,7 +2984,7 @@
           "http",
           "https://mcp.neon.tech/mcp"
         ],
-        "command": "cline mcp install neon --transport http https://mcp.neon.tech/mcp"
+        "command": "hopline mcp install neon --transport http https://mcp.neon.tech/mcp"
       },
       "homepage": "https://neon.com",
       "repo": "https://github.com/neondatabase/agent-skills",
@@ -2994,7 +2994,7 @@
       "id": "nimble",
       "type": "mcp",
       "name": "Nimble",
-      "tagline": "Connect Cline to Nimble",
+      "tagline": "Connect Hopline to Nimble",
       "description": "Real-time web search and data extraction for AI agents - powered by Nimble. Search, extract, map, and crawl any site on the web with built-in stealth, JS rendering, and retries. Get clean, structured web data from any public webpage with pre-built Web Search Agents, or build your own reusable extraction templates. The definitive web data toolkit for AI-native development.",
       "author": {
         "name": "Nimble"
@@ -3012,7 +3012,7 @@
           "http",
           "https://mcp.nimbleway.com/mcp"
         ],
-        "command": "cline mcp install nimble --transport http https://mcp.nimbleway.com/mcp"
+        "command": "hopline mcp install nimble --transport http https://mcp.nimbleway.com/mcp"
       },
       "homepage": "https://www.nimbleway.com",
       "repo": "https://github.com/Nimbleway/agent-skills",
@@ -3022,7 +3022,7 @@
       "id": "notebook",
       "type": "mcp",
       "name": "Data Agent Kit Starter Pack",
-      "tagline": "Connect Cline to Data Agent Kit Starter Pack",
+      "tagline": "Connect Hopline to Data Agent Kit Starter Pack",
       "description": "This plugin provides a specialized suite of skills for data engineers and database practitioners working on Google Cloud. It acts as an expert assistant, allowing you to use natural language prompts in your preferred coding agent to architect complex data pipelines, transform data with dbt, write Spark and BigQuery SQL notebooks, and orchestrate end-to-end workflows across GCP's data ecosystem.",
       "author": {
         "name": "Data"
@@ -3048,7 +3048,7 @@
             "description": "Data Agent Kit Starter Pack value for data cloud curr ide name."
           }
         ],
-        "command": "cline mcp install notebook -- npx -y git+https://github.com/gemini-cli-extensions/data-agent-kit-starter-pack.git --mode=notebook"
+        "command": "hopline mcp install notebook -- npx -y git+https://github.com/gemini-cli-extensions/data-agent-kit-starter-pack.git --mode=notebook"
       }
     },
     {
@@ -3056,7 +3056,7 @@
       "type": "mcp",
       "name": "Notion",
       "tagline": "Interact with Notion databases and pages",
-      "description": "Interact with Notion databases and pages. This official Notion MCP integration is installable through Cline.",
+      "description": "Interact with Notion databases and pages. This official Notion MCP integration is installable through Hopline.",
       "author": {
         "name": "Notion"
       },
@@ -3073,7 +3073,7 @@
           "http",
           "https://mcp.notion.com/mcp"
         ],
-        "command": "cline mcp install notion --transport http https://mcp.notion.com/mcp"
+        "command": "hopline mcp install notion --transport http https://mcp.notion.com/mcp"
       },
       "homepage": "https://developers.notion.com/guides/mcp/overview"
     },
@@ -3081,8 +3081,8 @@
       "id": "pagerduty",
       "type": "mcp",
       "name": "PagerDuty",
-      "tagline": "Connect Cline to PagerDuty",
-      "description": "Connect Cline to PagerDuty through this MCP server.",
+      "tagline": "Connect Hopline to PagerDuty",
+      "description": "Connect Hopline to PagerDuty through this MCP server.",
       "author": {
         "name": "PagerDuty"
       },
@@ -3108,7 +3108,7 @@
             "description": "PagerDuty API key for the remote MCP server."
           }
         ],
-        "command": "cline mcp install pagerduty --transport http https://mcp.pagerduty.com/mcp --header \"Authorization: Token token=\\${PAGERDUTY_API_KEY}\""
+        "command": "hopline mcp install pagerduty --transport http https://mcp.pagerduty.com/mcp --header \"Authorization: Token token=\\${PAGERDUTY_API_KEY}\""
       }
     },
     {
@@ -3116,7 +3116,7 @@
       "type": "mcp",
       "name": "PayPal",
       "tagline": "Handle PayPal transactions",
-      "description": "Handle PayPal transactions. This official PayPal MCP integration is installable through Cline.",
+      "description": "Handle PayPal transactions. This official PayPal MCP integration is installable through Hopline.",
       "author": {
         "name": "PayPal"
       },
@@ -3133,7 +3133,7 @@
           "http",
           "https://mcp.paypal.com/mcp"
         ],
-        "command": "cline mcp install paypal --transport http https://mcp.paypal.com/mcp"
+        "command": "hopline mcp install paypal --transport http https://mcp.paypal.com/mcp"
       },
       "homepage": "https://github.com/paypal/paypal-mcp-server",
       "repo": "https://github.com/paypal/paypal-mcp-server"
@@ -3143,7 +3143,7 @@
       "type": "mcp",
       "name": "Perplexity",
       "tagline": "Perform web searches using Perplexity AI",
-      "description": "Perform web searches using Perplexity AI. This official Perplexity MCP integration is installable through Cline.",
+      "description": "Perform web searches using Perplexity AI. This official Perplexity MCP integration is installable through Hopline.",
       "author": {
         "name": "Perplexity"
       },
@@ -3160,7 +3160,7 @@
           "-y",
           "@perplexity-ai/mcp-server"
         ],
-        "command": "cline mcp install perplexity -- npx -y @perplexity-ai/mcp-server"
+        "command": "hopline mcp install perplexity -- npx -y @perplexity-ai/mcp-server"
       },
       "homepage": "https://docs.perplexity.ai/docs/getting-started/integrations/mcp-server",
       "repo": "https://github.com/perplexityai/modelcontextprotocol"
@@ -3169,8 +3169,8 @@
       "id": "pinecone",
       "type": "mcp",
       "name": "Pinecone",
-      "tagline": "Connect Cline to Pinecone",
-      "description": "Connect Cline to Pinecone through this MCP server.",
+      "tagline": "Connect Hopline to Pinecone",
+      "description": "Connect Hopline to Pinecone through this MCP server.",
       "author": {
         "name": "Pinecone"
       },
@@ -3195,14 +3195,14 @@
             "description": "Pinecone value for pinecone api key."
           }
         ],
-        "command": "cline mcp install pinecone -- npx -y @pinecone-database/mcp"
+        "command": "hopline mcp install pinecone -- npx -y @pinecone-database/mcp"
       }
     },
     {
       "id": "planetscale",
       "type": "mcp",
       "name": "Planetscale",
-      "tagline": "Connect Cline to Planetscale",
+      "tagline": "Connect Hopline to Planetscale",
       "description": "An authenticated hosted MCP server that accesses your PlanetScale organizations, databases, branches, schema, and Insights data.",
       "author": {
         "name": "PlanetScale"
@@ -3219,15 +3219,15 @@
           "http",
           "https://mcp.pscale.dev/mcp/planetscale"
         ],
-        "command": "cline mcp install planetscale --transport http https://mcp.pscale.dev/mcp/planetscale"
+        "command": "hopline mcp install planetscale --transport http https://mcp.pscale.dev/mcp/planetscale"
       }
     },
     {
       "id": "playwright",
       "type": "mcp",
       "name": "Playwright",
-      "tagline": "Connect Cline to Playwright",
-      "description": "Connect Cline to Playwright through this MCP server.",
+      "tagline": "Connect Hopline to Playwright",
+      "description": "Connect Hopline to Playwright through this MCP server.",
       "author": {
         "name": "Microsoft"
       },
@@ -3243,7 +3243,7 @@
           "npx",
           "@playwright/mcp@latest"
         ],
-        "command": "cline mcp install playwright -- npx @playwright/mcp@latest"
+        "command": "hopline mcp install playwright -- npx @playwright/mcp@latest"
       }
     },
     {
@@ -3251,7 +3251,7 @@
       "type": "mcp",
       "name": "PostHog",
       "tagline": "Product analytics and user tracking",
-      "description": "Product analytics and user tracking. This official PostHog MCP integration is installable through Cline.",
+      "description": "Product analytics and user tracking. This official PostHog MCP integration is installable through Hopline.",
       "author": {
         "name": "PostHog"
       },
@@ -3267,7 +3267,7 @@
           "http",
           "https://mcp.posthog.com/mcp"
         ],
-        "command": "cline mcp install posthog --transport http https://mcp.posthog.com/mcp"
+        "command": "hopline mcp install posthog --transport http https://mcp.posthog.com/mcp"
       },
       "homepage": "https://posthog.com/docs/model-context-protocol"
     },
@@ -3275,8 +3275,8 @@
       "id": "postman",
       "type": "mcp",
       "name": "Postman",
-      "tagline": "Connect Cline to Postman",
-      "description": "Connect Cline to Postman through this MCP server.",
+      "tagline": "Connect Hopline to Postman",
+      "description": "Connect Hopline to Postman through this MCP server.",
       "author": {
         "name": "Postman"
       },
@@ -3299,7 +3299,7 @@
           "--header",
           "User-Agent: postman-claude-code-plugin/1.1.0"
         ],
-        "command": "cline mcp install postman --transport http https://mcp.postman.com/mcp --header \"X-Source: claude-code-plugin\" --header \"X-Plugin-Version: 1.1.0\" --header \"User-Agent: postman-claude-code-plugin/1.1.0\""
+        "command": "hopline mcp install postman --transport http https://mcp.postman.com/mcp --header \"X-Source: claude-code-plugin\" --header \"X-Plugin-Version: 1.1.0\" --header \"User-Agent: postman-claude-code-plugin/1.1.0\""
       },
       "homepage": "https://learning.postman.com/docs/developer/postman-mcp-server/",
       "repo": "https://github.com/Postman-Devrel/postman-claude-code-plugin",
@@ -3309,7 +3309,7 @@
       "id": "prisma-local",
       "type": "mcp",
       "name": "Prisma Local",
-      "tagline": "Connect Cline to Prisma Local",
+      "tagline": "Connect Hopline to Prisma Local",
       "description": "Prisma MCP integration for Postgres database management, schema migrations, SQL queries, and connection string management. Provision Prisma Postgres databases, run migrations, and interact with your data directly.",
       "author": {
         "name": "Prisma"
@@ -3329,14 +3329,14 @@
           "prisma",
           "mcp"
         ],
-        "command": "cline mcp install prisma-local -- npx -y prisma mcp"
+        "command": "hopline mcp install prisma-local -- npx -y prisma mcp"
       }
     },
     {
       "id": "prisma-remote",
       "type": "mcp",
       "name": "Prisma Remote",
-      "tagline": "Connect Cline to Prisma Remote",
+      "tagline": "Connect Hopline to Prisma Remote",
       "description": "Prisma MCP integration for Postgres database management, schema migrations, SQL queries, and connection string management. Provision Prisma Postgres databases, run migrations, and interact with your data directly.",
       "author": {
         "name": "Prisma"
@@ -3354,14 +3354,14 @@
           "http",
           "https://mcp.prisma.io/mcp"
         ],
-        "command": "cline mcp install prisma-remote --transport http https://mcp.prisma.io/mcp"
+        "command": "hopline mcp install prisma-remote --transport http https://mcp.prisma.io/mcp"
       }
     },
     {
       "id": "qt-docs",
       "type": "mcp",
       "name": "Qt Docs",
-      "tagline": "Connect Cline to Qt Docs",
+      "tagline": "Connect Hopline to Qt Docs",
       "description": "Agentic engineering skills for Qt software development, including Qt C++/QML code review, QML coding, and Qt C++/QML code documentation. Bundles the hosted Qt Documentation MCP server for live Qt API lookups. These skills use AI and can make mistakes. Always double-check the output carefully.",
       "author": {
         "name": "Qt Group"
@@ -3379,14 +3379,14 @@
           "http",
           "https://qt-docs-mcp.qt.io/mcp"
         ],
-        "command": "cline mcp install qt-docs --transport http https://qt-docs-mcp.qt.io/mcp"
+        "command": "hopline mcp install qt-docs --transport http https://qt-docs-mcp.qt.io/mcp"
       }
     },
     {
       "id": "quarkus-agent",
       "type": "mcp",
       "name": "Quarkus Agent",
-      "tagline": "Connect Cline to Quarkus Agent",
+      "tagline": "Connect Hopline to Quarkus Agent",
       "description": "MCP server for AI coding agents to create, manage, and interact with Quarkus applications. Provides tools for project scaffolding, dev mode lifecycle, extension skills, Dev MCP proxy, and documentation search.",
       "author": {
         "name": "Quarkus"
@@ -3403,7 +3403,7 @@
           "jbang",
           "quarkus-agent-mcp@quarkusio"
         ],
-        "command": "cline mcp install quarkus-agent -- jbang quarkus-agent-mcp@quarkusio"
+        "command": "hopline mcp install quarkus-agent -- jbang quarkus-agent-mcp@quarkusio"
       },
       "homepage": "https://github.com/quarkusio/quarkus-agent-mcp",
       "repo": "https://github.com/quarkusio/quarkus-agent-mcp",
@@ -3413,8 +3413,8 @@
       "id": "railway",
       "type": "mcp",
       "name": "Railway",
-      "tagline": "Connect Cline to Railway",
-      "description": "Connect Cline to Railway through this MCP server.",
+      "tagline": "Connect Hopline to Railway",
+      "description": "Connect Hopline to Railway through this MCP server.",
       "author": {
         "name": "Railway"
       },
@@ -3432,7 +3432,7 @@
           "mcp"
         ],
         "notes": "The `railway` CLI must be available on PATH before starting this MCP server.",
-        "command": "cline mcp install railway -- railway mcp"
+        "command": "hopline mcp install railway -- railway mcp"
       },
       "homepage": "https://docs.railway.com/agents",
       "repo": "https://github.com/railwayapp/railway-skills",
@@ -3443,7 +3443,7 @@
       "type": "mcp",
       "name": "Ramp",
       "tagline": "Manage corporate spend with Ramp",
-      "description": "Manage corporate spend with Ramp. This official Ramp MCP integration is installable through Cline.",
+      "description": "Manage corporate spend with Ramp. This official Ramp MCP integration is installable through Hopline.",
       "author": {
         "name": "Ramp"
       },
@@ -3480,7 +3480,7 @@
             "description": "Ramp environment, usually demo or prd."
           }
         ],
-        "command": "cline mcp install ramp -- uv run ramp-mcp -s \"<scopes>\""
+        "command": "hopline mcp install ramp -- uv run ramp-mcp -s \"<scopes>\""
       },
       "homepage": "https://github.com/ramp-public/ramp_mcp",
       "repo": "https://github.com/ramp-public/ramp_mcp"
@@ -3489,7 +3489,7 @@
       "id": "resend",
       "type": "mcp",
       "name": "Resend",
-      "tagline": "Connect Cline to Resend",
+      "tagline": "Connect Hopline to Resend",
       "description": "Skills and MCP server for the Resend email platform — sending, receiving, templates, CLI, React Email, and deliverability best practices.",
       "author": {
         "name": "Resend"
@@ -3514,7 +3514,7 @@
             "description": "Resend value for resend api key."
           }
         ],
-        "command": "cline mcp install resend -- npx -y resend-mcp"
+        "command": "hopline mcp install resend -- npx -y resend-mcp"
       },
       "homepage": "https://resend.com",
       "repo": "https://github.com/resend/resend-skills",
@@ -3524,7 +3524,7 @@
       "id": "revenuecat",
       "type": "mcp",
       "name": "RevenueCat",
-      "tagline": "Connect Cline to RevenueCat",
+      "tagline": "Connect Hopline to RevenueCat",
       "description": "Configure your RevenueCat integration and access data from your RevenueCat projects.",
       "author": {
         "name": "RevenueCat"
@@ -3542,7 +3542,7 @@
           "http",
           "https://mcp.revenuecat.ai/mcp"
         ],
-        "command": "cline mcp install revenuecat --transport http https://mcp.revenuecat.ai/mcp"
+        "command": "hopline mcp install revenuecat --transport http https://mcp.revenuecat.ai/mcp"
       },
       "homepage": "https://www.revenuecat.com/docs/tools/mcp/overview",
       "repo": "https://github.com/RevenueCat/ai-toolkit",
@@ -3552,7 +3552,7 @@
       "id": "rootly",
       "type": "mcp",
       "name": "Rootly",
-      "tagline": "Connect Cline to Rootly",
+      "tagline": "Connect Hopline to Rootly",
       "description": "Full-lifecycle incident management from your IDE. Prevent incidents before deploy, respond in real-time, and learn from post-mortems -- powered by Rootly.",
       "author": {
         "name": "Rootly AI Labs"
@@ -3570,7 +3570,7 @@
           "http",
           "https://mcp.rootly.com/mcp"
         ],
-        "command": "cline mcp install rootly --transport http https://mcp.rootly.com/mcp"
+        "command": "hopline mcp install rootly --transport http https://mcp.rootly.com/mcp"
       },
       "homepage": "https://rootly.com/integrations/claude",
       "repo": "https://github.com/Rootly-AI-Labs/rootly-claude-plugin",
@@ -3581,7 +3581,7 @@
       "type": "mcp",
       "name": "Salesforce",
       "tagline": "Access and modify Salesforce CRM data",
-      "description": "Access and modify Salesforce CRM data. This official Salesforce MCP integration is installable through Cline.",
+      "description": "Access and modify Salesforce CRM data. This official Salesforce MCP integration is installable through Hopline.",
       "author": {
         "name": "Salesforce"
       },
@@ -3603,7 +3603,7 @@
           "--toolsets",
           "orgs,metadata,data,users"
         ],
-        "command": "cline mcp install salesforce -- npx -y @salesforce/mcp --orgs DEFAULT_TARGET_ORG --toolsets orgs,metadata,data,users"
+        "command": "hopline mcp install salesforce -- npx -y @salesforce/mcp --orgs DEFAULT_TARGET_ORG --toolsets orgs,metadata,data,users"
       },
       "homepage": "https://developer.salesforce.com/docs/ai/agentforce/guide/mcp.html"
     },
@@ -3611,8 +3611,8 @@
       "id": "sanity",
       "type": "mcp",
       "name": "Sanity",
-      "tagline": "Connect Cline to Sanity",
-      "description": "Connect Cline to Sanity through this MCP server.",
+      "tagline": "Connect Hopline to Sanity",
+      "description": "Connect Hopline to Sanity through this MCP server.",
       "author": {
         "name": "Sanity"
       },
@@ -3629,7 +3629,7 @@
           "http",
           "https://mcp.sanity.io"
         ],
-        "command": "cline mcp install sanity --transport http https://mcp.sanity.io"
+        "command": "hopline mcp install sanity --transport http https://mcp.sanity.io"
       },
       "homepage": "https://github.com/sanity-io/agent-toolkit",
       "repo": "https://github.com/sanity-io/agent-toolkit",
@@ -3639,8 +3639,8 @@
       "id": "sap-fiori",
       "type": "mcp",
       "name": "SAP Fiori",
-      "tagline": "Connect Cline to SAP Fiori",
-      "description": "Connect Cline to SAP Fiori through this MCP server.",
+      "tagline": "Connect Hopline to SAP Fiori",
+      "description": "Connect Hopline to SAP Fiori through this MCP server.",
       "author": {
         "name": "SAP"
       },
@@ -3659,7 +3659,7 @@
           "@sap-ux/fiori-mcp-server@latest",
           "fiori-mcp"
         ],
-        "command": "cline mcp install sap-fiori -- npx --yes @sap-ux/fiori-mcp-server@latest fiori-mcp"
+        "command": "hopline mcp install sap-fiori -- npx --yes @sap-ux/fiori-mcp-server@latest fiori-mcp"
       },
       "homepage": "https://github.com/SAP/open-ux-tools/tree/main/packages/fiori-mcp-server",
       "repo": "https://github.com/SAP/open-ux-tools",
@@ -3669,7 +3669,7 @@
       "id": "sap-mdk",
       "type": "mcp",
       "name": "SAP Mobile Development Kit",
-      "tagline": "Connect Cline to SAP Mobile Development Kit",
+      "tagline": "Connect Hopline to SAP Mobile Development Kit",
       "description": "Model Context Protocol (MCP) server for AI-assisted development of MDK applications.",
       "author": {
         "name": "SAP"
@@ -3687,7 +3687,7 @@
           "-y",
           "@sap/mdk-mcp-server"
         ],
-        "command": "cline mcp install sap-mdk -- npx -y @sap/mdk-mcp-server"
+        "command": "hopline mcp install sap-mdk -- npx -y @sap/mdk-mcp-server"
       },
       "homepage": "https://help.sap.com/docs/MDK",
       "repo": "https://github.com/SAP/mdk-mcp-server",
@@ -3697,7 +3697,7 @@
       "id": "semgrep",
       "type": "mcp",
       "name": "Semgrep",
-      "tagline": "Connect Cline to Semgrep",
+      "tagline": "Connect Hopline to Semgrep",
       "description": "Scans agent-generated code for security vulnerabilities using Semgrep.",
       "author": {
         "name": "Semgrep"
@@ -3716,7 +3716,7 @@
           "mcp"
         ],
         "notes": "The `semgrep` CLI must be available on PATH before starting this MCP server.",
-        "command": "cline mcp install semgrep -- semgrep mcp"
+        "command": "hopline mcp install semgrep -- semgrep mcp"
       }
     },
     {
@@ -3724,7 +3724,7 @@
       "type": "mcp",
       "name": "Sentry",
       "tagline": "Inspect errors and releases",
-      "description": "Inspect errors and releases. This official Sentry MCP integration is installable through Cline.",
+      "description": "Inspect errors and releases. This official Sentry MCP integration is installable through Hopline.",
       "author": {
         "name": "Sentry"
       },
@@ -3740,7 +3740,7 @@
           "http",
           "https://mcp.sentry.dev"
         ],
-        "command": "cline mcp install sentry --transport http https://mcp.sentry.dev"
+        "command": "hopline mcp install sentry --transport http https://mcp.sentry.dev"
       },
       "homepage": "https://github.com/getsentry/sentry-mcp",
       "repo": "https://github.com/getsentry/sentry-mcp"
@@ -3749,7 +3749,7 @@
       "id": "serena",
       "type": "mcp",
       "name": "Serena",
-      "tagline": "Connect Cline to Serena",
+      "tagline": "Connect Hopline to Serena",
       "description": "Semantic code analysis MCP server providing intelligent code understanding, refactoring suggestions, and codebase navigation through language server protocol integration.",
       "author": {
         "name": "Oraios"
@@ -3769,7 +3769,7 @@
           "serena",
           "start-mcp-server"
         ],
-        "command": "cline mcp install serena -- uvx --from git+https://github.com/oraios/serena serena start-mcp-server"
+        "command": "hopline mcp install serena -- uvx --from git+https://github.com/oraios/serena serena start-mcp-server"
       }
     },
     {
@@ -3777,7 +3777,7 @@
       "type": "mcp",
       "name": "Shopify",
       "tagline": "Manage Shopify store data",
-      "description": "Manage Shopify store data. This official Shopify MCP integration is installable through Cline.",
+      "description": "Manage Shopify store data. This official Shopify MCP integration is installable through Hopline.",
       "author": {
         "name": "Shopify"
       },
@@ -3793,7 +3793,7 @@
           "http",
           "https://{shop}.myshopify.com/api/mcp"
         ],
-        "command": "cline mcp install shopify --transport http \"https://{shop}.myshopify.com/api/mcp\""
+        "command": "hopline mcp install shopify --transport http \"https://{shop}.myshopify.com/api/mcp\""
       },
       "homepage": "https://shopify.dev/docs/apps/build/storefront-mcp"
     },
@@ -3801,8 +3801,8 @@
       "id": "shopify-dev",
       "type": "mcp",
       "name": "Shopify Dev",
-      "tagline": "Connect Cline to Shopify Dev",
-      "description": "Connect Cline to Shopify Dev through this MCP server.",
+      "tagline": "Connect Hopline to Shopify Dev",
+      "description": "Connect Hopline to Shopify Dev through this MCP server.",
       "author": {
         "name": "Shopify"
       },
@@ -3820,7 +3820,7 @@
           "-y",
           "@shopify/dev-mcp@latest"
         ],
-        "command": "cline mcp install shopify-dev -- npx -y @shopify/dev-mcp@latest"
+        "command": "hopline mcp install shopify-dev -- npx -y @shopify/dev-mcp@latest"
       },
       "license": "MIT"
     },
@@ -3828,7 +3828,7 @@
       "id": "slack",
       "type": "mcp",
       "name": "Slack",
-      "tagline": "Connect Cline to Slack",
+      "tagline": "Connect Hopline to Slack",
       "description": "Slack integration for searching messages, sending communications, managing canvases, and more",
       "author": {
         "name": "Slack"
@@ -3846,7 +3846,7 @@
           "http",
           "https://mcp.slack.com/mcp"
         ],
-        "command": "cline mcp install slack --transport http https://mcp.slack.com/mcp"
+        "command": "hopline mcp install slack --transport http https://mcp.slack.com/mcp"
       },
       "homepage": "https://github.com/slackapi/slack-mcp-cursor-plugin",
       "license": "MIT"
@@ -3855,7 +3855,7 @@
       "id": "sonarqube",
       "type": "mcp",
       "name": "SonarQube",
-      "tagline": "Connect Cline to SonarQube",
+      "tagline": "Connect Hopline to SonarQube",
       "description": "SonarQube is the AI code quality and security verification platform used by millions of developers to catch bugs, vulnerabilities, and leaked secrets. This plugin enforces those standards in the agent coding loop: 7,500+ distinct issue types, secrets scanning, agentic analysis, and quality gates across 40+ languages.",
       "author": {
         "name": "Sonar"
@@ -3875,7 +3875,7 @@
           "mcp"
         ],
         "notes": "The `sonar` CLI must be available on PATH before starting this MCP server.",
-        "command": "cline mcp install sonarqube -- sonar run mcp"
+        "command": "hopline mcp install sonarqube -- sonar run mcp"
       },
       "homepage": "https://www.sonarsource.com",
       "repo": "https://github.com/SonarSource/sonarqube-agent-plugins",
@@ -3885,7 +3885,7 @@
       "id": "sonatype-guide",
       "type": "mcp",
       "name": "Sonatype Guide",
-      "tagline": "Connect Cline to Sonatype Guide",
+      "tagline": "Connect Hopline to Sonatype Guide",
       "description": "Sonatype Guide MCP server for software supply chain intelligence and dependency security analysis. Scan dependencies for vulnerabilities, get version recommendations, and check component quality metrics.",
       "author": {
         "name": "Sonatype"
@@ -3912,7 +3912,7 @@
             "description": "Sonatype Guide value for sonatype guide token."
           }
         ],
-        "command": "cline mcp install sonatype-guide --transport http https://mcp.guide.sonatype.com/mcp --header \"Authorization: Bearer \\${SONATYPE_GUIDE_TOKEN}\""
+        "command": "hopline mcp install sonatype-guide --transport http https://mcp.guide.sonatype.com/mcp --header \"Authorization: Bearer \\${SONATYPE_GUIDE_TOKEN}\""
       },
       "homepage": "https://guide.sonatype.com",
       "repo": "https://github.com/sonatype/guide-claude-plugin"
@@ -3922,7 +3922,7 @@
       "type": "mcp",
       "name": "Stripe",
       "tagline": "Interact with Stripe",
-      "description": "Interact with Stripe. This official Stripe MCP integration is installable through Cline.",
+      "description": "Interact with Stripe. This official Stripe MCP integration is installable through Hopline.",
       "author": {
         "name": "Stripe"
       },
@@ -3941,7 +3941,7 @@
           "@stripe/mcp@latest",
           "--api-key=<key>"
         ],
-        "command": "cline mcp install stripe -- npx -y @stripe/mcp@latest \"--api-key=<key>\""
+        "command": "hopline mcp install stripe -- npx -y @stripe/mcp@latest \"--api-key=<key>\""
       },
       "homepage": "https://docs.stripe.com/mcp"
     },
@@ -3950,7 +3950,7 @@
       "type": "mcp",
       "name": "Supabase",
       "tagline": "Manage data in Supabase databases",
-      "description": "Manage data in Supabase databases. This official Supabase MCP integration is installable through Cline.",
+      "description": "Manage data in Supabase databases. This official Supabase MCP integration is installable through Hopline.",
       "author": {
         "name": "Supabase"
       },
@@ -3967,7 +3967,7 @@
           "http",
           "https://mcp.supabase.com/mcp"
         ],
-        "command": "cline mcp install supabase --transport http https://mcp.supabase.com/mcp"
+        "command": "hopline mcp install supabase --transport http https://mcp.supabase.com/mcp"
       },
       "homepage": "https://supabase.com/docs/guides/ai-tools/mcp"
     },
@@ -3975,7 +3975,7 @@
       "id": "terraform",
       "type": "mcp",
       "name": "Terraform",
-      "tagline": "Connect Cline to Terraform",
+      "tagline": "Connect Hopline to Terraform",
       "description": "The Terraform MCP Server provides seamless integration with Terraform ecosystem, enabling advanced automation and interaction capabilities for Infrastructure as Code (IaC) development.",
       "author": {
         "name": "HashiCorp"
@@ -4004,7 +4004,7 @@
             "description": "Terraform value for tfe token."
           }
         ],
-        "command": "cline mcp install terraform -- docker run -i --rm -e \"TFE_TOKEN=\\${TFE_TOKEN}\" hashicorp/terraform-mcp-server:0.4.0"
+        "command": "hopline mcp install terraform -- docker run -i --rm -e \"TFE_TOKEN=\\${TFE_TOKEN}\" hashicorp/terraform-mcp-server:0.4.0"
       }
     },
     {
@@ -4012,7 +4012,7 @@
       "type": "mcp",
       "name": "Todoist",
       "tagline": "Manage tasks and projects",
-      "description": "Manage tasks and projects. This official Doist / Todoist MCP integration is installable through Cline.",
+      "description": "Manage tasks and projects. This official Doist / Todoist MCP integration is installable through Hopline.",
       "author": {
         "name": "Doist / Todoist"
       },
@@ -4028,7 +4028,7 @@
           "http",
           "https://ai.todoist.net/mcp"
         ],
-        "command": "cline mcp install todoist --transport http https://ai.todoist.net/mcp"
+        "command": "hopline mcp install todoist --transport http https://ai.todoist.net/mcp"
       },
       "homepage": "https://github.com/doist/todoist-mcp",
       "repo": "https://github.com/doist/todoist-mcp"
@@ -4038,7 +4038,7 @@
       "type": "mcp",
       "name": "Twilio",
       "tagline": "Send SMS and voice messages",
-      "description": "Send SMS and voice messages. This official Twilio Labs MCP integration is installable through Cline.",
+      "description": "Send SMS and voice messages. This official Twilio Labs MCP integration is installable through Hopline.",
       "author": {
         "name": "Twilio Labs"
       },
@@ -4074,7 +4074,7 @@
             "description": "Twilio API secret."
           }
         ],
-        "command": "cline mcp install twilio -- npx -y @twilio-alpha/mcp YOUR_ACCOUNT_SID/YOUR_API_KEY:YOUR_API_SECRET"
+        "command": "hopline mcp install twilio -- npx -y @twilio-alpha/mcp YOUR_ACCOUNT_SID/YOUR_API_KEY:YOUR_API_SECRET"
       },
       "homepage": "https://github.com/twilio-labs/mcp",
       "repo": "https://github.com/twilio-labs/mcp"
@@ -4083,7 +4083,7 @@
       "id": "twilio-docs",
       "type": "mcp",
       "name": "Twilio Docs",
-      "tagline": "Connect Cline to Twilio Docs",
+      "tagline": "Connect Hopline to Twilio Docs",
       "description": "Twilio Skills provide procedural knowledge for AI coding agents — which APIs to use, in what order, and what to avoid. Covers Messaging, Voice, Verify, SendGrid, and 30+ products.",
       "author": {
         "name": "Twilio"
@@ -4101,7 +4101,7 @@
           "http",
           "https://mcp.twilio.com/docs"
         ],
-        "command": "cline mcp install twilio-docs --transport http https://mcp.twilio.com/docs"
+        "command": "hopline mcp install twilio-docs --transport http https://mcp.twilio.com/docs"
       },
       "homepage": "https://www.twilio.com/docs",
       "repo": "https://github.com/twilio/ai",
@@ -4111,8 +4111,8 @@
       "id": "ui5",
       "type": "mcp",
       "name": "UI5",
-      "tagline": "Connect Cline to UI5",
-      "description": "Connect Cline to UI5 through this MCP server.",
+      "tagline": "Connect Hopline to UI5",
+      "description": "Connect Hopline to UI5 through this MCP server.",
       "author": {
         "name": "SAP"
       },
@@ -4129,14 +4129,14 @@
           "-y",
           "@ui5/mcp-server"
         ],
-        "command": "cline mcp install ui5 -- npx -y @ui5/mcp-server"
+        "command": "hopline mcp install ui5 -- npx -y @ui5/mcp-server"
       }
     },
     {
       "id": "valtown",
       "type": "mcp",
       "name": "Val Town",
-      "tagline": "Connect Cline to Val Town",
+      "tagline": "Connect Hopline to Val Town",
       "description": "Build and deploy on Val Town. Bundles the Val Town MCP server and platform skills (HTTP vals, cron/intervals, SQLite, email, OAuth, React UI, third-party integrations, templates).",
       "author": {
         "name": "Val Town"
@@ -4154,7 +4154,7 @@
           "http",
           "https://api.val.town/v3/mcp"
         ],
-        "command": "cline mcp install valtown --transport http https://api.val.town/v3/mcp"
+        "command": "hopline mcp install valtown --transport http https://api.val.town/v3/mcp"
       },
       "homepage": "https://val.town",
       "repo": "https://github.com/val-town/plugins",
@@ -4164,8 +4164,8 @@
       "id": "vanta-aus",
       "type": "mcp",
       "name": "Vanta AUS",
-      "tagline": "Connect Cline to Vanta AUS",
-      "description": "Connect Cline to the Vanta AUS regional MCP server.",
+      "tagline": "Connect Hopline to Vanta AUS",
+      "description": "Connect Hopline to the Vanta AUS regional MCP server.",
       "author": {
         "name": "Vanta"
       },
@@ -4182,7 +4182,7 @@
           "http",
           "https://mcp.aus.vanta.com/mcp"
         ],
-        "command": "cline mcp install vanta-aus --transport http https://mcp.aus.vanta.com/mcp"
+        "command": "hopline mcp install vanta-aus --transport http https://mcp.aus.vanta.com/mcp"
       },
       "homepage": "https://github.com/VantaInc/vanta-mcp-plugin",
       "repo": "https://github.com/VantaInc/vanta-mcp-plugin",
@@ -4192,8 +4192,8 @@
       "id": "vanta-eu",
       "type": "mcp",
       "name": "Vanta EU",
-      "tagline": "Connect Cline to Vanta EU",
-      "description": "Connect Cline to the Vanta EU regional MCP server.",
+      "tagline": "Connect Hopline to Vanta EU",
+      "description": "Connect Hopline to the Vanta EU regional MCP server.",
       "author": {
         "name": "Vanta"
       },
@@ -4210,7 +4210,7 @@
           "http",
           "https://mcp.eu.vanta.com/mcp"
         ],
-        "command": "cline mcp install vanta-eu --transport http https://mcp.eu.vanta.com/mcp"
+        "command": "hopline mcp install vanta-eu --transport http https://mcp.eu.vanta.com/mcp"
       },
       "homepage": "https://github.com/VantaInc/vanta-mcp-plugin",
       "repo": "https://github.com/VantaInc/vanta-mcp-plugin",
@@ -4220,8 +4220,8 @@
       "id": "vanta-us",
       "type": "mcp",
       "name": "Vanta US",
-      "tagline": "Connect Cline to Vanta US",
-      "description": "Connect Cline to the Vanta US regional MCP server.",
+      "tagline": "Connect Hopline to Vanta US",
+      "description": "Connect Hopline to the Vanta US regional MCP server.",
       "author": {
         "name": "Vanta"
       },
@@ -4238,7 +4238,7 @@
           "http",
           "https://mcp.vanta.com/mcp"
         ],
-        "command": "cline mcp install vanta-us --transport http https://mcp.vanta.com/mcp"
+        "command": "hopline mcp install vanta-us --transport http https://mcp.vanta.com/mcp"
       },
       "homepage": "https://github.com/VantaInc/vanta-mcp-plugin",
       "repo": "https://github.com/VantaInc/vanta-mcp-plugin",
@@ -4248,7 +4248,7 @@
       "id": "vercel",
       "type": "mcp",
       "name": "Vercel",
-      "tagline": "Connect Cline to Vercel",
+      "tagline": "Connect Hopline to Vercel",
       "description": "Build and deploy web apps and agents",
       "author": {
         "name": "Vercel"
@@ -4265,7 +4265,7 @@
           "http",
           "https://mcp.vercel.com"
         ],
-        "command": "cline mcp install vercel --transport http https://mcp.vercel.com"
+        "command": "hopline mcp install vercel --transport http https://mcp.vercel.com"
       },
       "repo": "https://github.com/vercel/vercel-plugin",
       "license": "Apache-2.0"
@@ -4274,7 +4274,7 @@
       "id": "visualization",
       "type": "mcp",
       "name": "Data Agent Kit Starter Pack",
-      "tagline": "Connect Cline to Data Agent Kit Starter Pack",
+      "tagline": "Connect Hopline to Data Agent Kit Starter Pack",
       "description": "This plugin provides a specialized suite of skills for data engineers and database practitioners working on Google Cloud. It acts as an expert assistant, allowing you to use natural language prompts in your preferred coding agent to architect complex data pipelines, transform data with dbt, write Spark and BigQuery SQL notebooks, and orchestrate end-to-end workflows across GCP's data ecosystem.",
       "author": {
         "name": "Data"
@@ -4300,7 +4300,7 @@
             "description": "Data Agent Kit Starter Pack value for data cloud curr ide name."
           }
         ],
-        "command": "cline mcp install visualization -- npx -y git+https://github.com/gemini-cli-extensions/data-agent-kit-starter-pack.git --mode=visualization"
+        "command": "hopline mcp install visualization -- npx -y git+https://github.com/gemini-cli-extensions/data-agent-kit-starter-pack.git --mode=visualization"
       }
     },
     {
@@ -4308,7 +4308,7 @@
       "type": "mcp",
       "name": "Webflow",
       "tagline": "Manage Webflow sites and content",
-      "description": "Manage Webflow sites and content. This official Webflow MCP integration is installable through Cline.",
+      "description": "Manage Webflow sites and content. This official Webflow MCP integration is installable through Hopline.",
       "author": {
         "name": "Webflow"
       },
@@ -4325,7 +4325,7 @@
           "sse",
           "https://mcp.webflow.com/sse"
         ],
-        "command": "cline mcp install webflow --transport sse https://mcp.webflow.com/sse"
+        "command": "hopline mcp install webflow --transport sse https://mcp.webflow.com/sse"
       },
       "homepage": "https://github.com/webflow/mcp-server",
       "repo": "https://github.com/webflow/mcp-server"
@@ -4334,8 +4334,8 @@
       "id": "windsor-ai",
       "type": "mcp",
       "name": "Windsor AI",
-      "tagline": "Connect Cline to Windsor AI",
-      "description": "Connect Cline to Windsor AI through this MCP server.",
+      "tagline": "Connect Hopline to Windsor AI",
+      "description": "Connect Hopline to Windsor AI through this MCP server.",
       "author": {
         "name": "Windsor.ai"
       },
@@ -4352,7 +4352,7 @@
           "http",
           "https://mcp.windsor.ai"
         ],
-        "command": "cline mcp install windsor-ai --transport http https://mcp.windsor.ai"
+        "command": "hopline mcp install windsor-ai --transport http https://mcp.windsor.ai"
       },
       "homepage": "https://windsor.ai",
       "repo": "https://github.com/windsor-ai/claude-windsor-ai-plugin",
@@ -4362,7 +4362,7 @@
       "id": "wix",
       "type": "mcp",
       "name": "Wix",
-      "tagline": "Connect Cline to Wix",
+      "tagline": "Connect Hopline to Wix",
       "description": "Build and deploy Wix apps and headless websites, and manage your Wix business. Includes CLI development skills, Wix Headless for any frontend framework, and Wix MCP server for eCommerce, CMS, dashboard extensions, and more.",
       "author": {
         "name": "Wix"
@@ -4380,7 +4380,7 @@
           "http",
           "https://mcp.wix.com/mcp"
         ],
-        "command": "cline mcp install wix --transport http https://mcp.wix.com/mcp"
+        "command": "hopline mcp install wix --transport http https://mcp.wix.com/mcp"
       },
       "homepage": "https://dev.wix.com/docs/api-reference/articles/ai-tools/about-wix-skills",
       "repo": "https://github.com/wix/skills",
@@ -4391,7 +4391,7 @@
       "type": "mcp",
       "name": "Zapier",
       "tagline": "Trigger Zapier automations",
-      "description": "Trigger Zapier automations. This official Zapier MCP integration is installable through Cline.",
+      "description": "Trigger Zapier automations. This official Zapier MCP integration is installable through Hopline.",
       "author": {
         "name": "Zapier"
       },
@@ -4408,7 +4408,7 @@
           "http",
           "https://mcp.zapier.com"
         ],
-        "command": "cline mcp install zapier --transport http https://mcp.zapier.com"
+        "command": "hopline mcp install zapier --transport http https://mcp.zapier.com"
       },
       "homepage": "https://github.com/zapier/zapier-mcp",
       "repo": "https://github.com/zapier/zapier-mcp"
@@ -4418,7 +4418,7 @@
       "type": "mcp",
       "name": "Zoom",
       "tagline": "Manage Zoom meetings and webinars",
-      "description": "Manage Zoom meetings and webinars. This official Zoom MCP integration is installable through Cline.",
+      "description": "Manage Zoom meetings and webinars. This official Zoom MCP integration is installable through Hopline.",
       "author": {
         "name": "Zoom"
       },
@@ -4434,7 +4434,7 @@
           "http",
           "https://mcp.zoom.us/mcp/zoom/streamable"
         ],
-        "command": "cline mcp install zoom --transport http https://mcp.zoom.us/mcp/zoom/streamable"
+        "command": "hopline mcp install zoom --transport http https://mcp.zoom.us/mcp/zoom/streamable"
       },
       "homepage": "https://github.com/zoom/mcp-registry",
       "repo": "https://github.com/zoom/mcp-registry"
@@ -4443,8 +4443,8 @@
       "id": "zoom-docs",
       "type": "mcp",
       "name": "Zoom Docs",
-      "tagline": "Connect Cline to Zoom Docs",
-      "description": "Connect Cline to Zoom Docs through this MCP server.",
+      "tagline": "Connect Hopline to Zoom Docs",
+      "description": "Connect Hopline to Zoom Docs through this MCP server.",
       "author": {
         "name": "Zoom"
       },
@@ -4470,7 +4470,7 @@
             "description": "Zoom Docs value for zoom docs mcp access token."
           }
         ],
-        "command": "cline mcp install zoom-docs --transport http https://mcp.zoom.us/mcp/docs/streamable --header \"Authorization: Bearer \\${ZOOM_DOCS_MCP_ACCESS_TOKEN}\""
+        "command": "hopline mcp install zoom-docs --transport http https://mcp.zoom.us/mcp/docs/streamable --header \"Authorization: Bearer \\${ZOOM_DOCS_MCP_ACCESS_TOKEN}\""
       },
       "homepage": "https://developers.zoom.us/",
       "repo": "https://github.com/zoom/zoom-plugin",
@@ -4480,8 +4480,8 @@
       "id": "zoom-whiteboard",
       "type": "mcp",
       "name": "Zoom Whiteboard",
-      "tagline": "Connect Cline to Zoom Whiteboard",
-      "description": "Connect Cline to Zoom Whiteboard through this MCP server.",
+      "tagline": "Connect Hopline to Zoom Whiteboard",
+      "description": "Connect Hopline to Zoom Whiteboard through this MCP server.",
       "author": {
         "name": "Zoom"
       },
@@ -4506,7 +4506,7 @@
             "description": "Zoom Whiteboard value for zoom whiteboard mcp access token."
           }
         ],
-        "command": "cline mcp install zoom-whiteboard --transport http https://mcp.zoom.us/mcp/whiteboard/streamable --header \"Authorization: Bearer \\${ZOOM_WHITEBOARD_MCP_ACCESS_TOKEN}\""
+        "command": "hopline mcp install zoom-whiteboard --transport http https://mcp.zoom.us/mcp/whiteboard/streamable --header \"Authorization: Bearer \\${ZOOM_WHITEBOARD_MCP_ACCESS_TOKEN}\""
       },
       "homepage": "https://developers.zoom.us/",
       "repo": "https://github.com/zoom/zoom-plugin",
@@ -4516,8 +4516,8 @@
       "id": "zoominfo",
       "type": "mcp",
       "name": "ZoomInfo",
-      "tagline": "Connect Cline to ZoomInfo",
-      "description": "Connect Cline to ZoomInfo through this MCP server.",
+      "tagline": "Connect Hopline to ZoomInfo",
+      "description": "Connect Hopline to ZoomInfo through this MCP server.",
       "author": {
         "name": "ZoomInfo"
       },
@@ -4534,7 +4534,7 @@
           "http",
           "https://mcp.zoominfo.com/mcp"
         ],
-        "command": "cline mcp install zoominfo --transport http https://mcp.zoominfo.com/mcp"
+        "command": "hopline mcp install zoominfo --transport http https://mcp.zoominfo.com/mcp"
       },
       "homepage": "https://www.zoominfo.com",
       "repo": "https://github.com/Zoominfo/zoominfo-mcp-plugin",
@@ -4544,7 +4544,7 @@
       "id": "zscaler",
       "type": "mcp",
       "name": "Zscaler",
-      "tagline": "Connect Cline to Zscaler",
+      "tagline": "Connect Hopline to Zscaler",
       "description": "Manage Zscaler cloud security platform including ZPA (private access), ZIA (internet access), ZDX (digital experience), ZCC (client connector), EASM (attack surface), and Z-Insights (analytics). Create and manage policies, troubleshoot connectivity, audit security configurations, and investigate incidents across the full Zscaler ecosystem.",
       "author": {
         "name": "Zscaler"
@@ -4584,7 +4584,7 @@
           }
         ],
         "notes": "The `zscaler-mcp-server` CLI must be available on PATH before starting this MCP server.",
-        "command": "cline mcp install zscaler -- zscaler-mcp-server"
+        "command": "hopline mcp install zscaler -- zscaler-mcp-server"
       }
     },
     {
@@ -4594,12 +4594,12 @@
       "tagline": "Web and Electron browser automation via the agent-browser CLI skill",
       "description": "Bundles the official `agent-browser` skill so agents can drive a real browser and Electron apps from the terminal: navigate pages, snapshot the accessibility tree into stable refs, click and type, extract DOM data, take screenshots, and do visual QA. The skill points at version-matched CLI docs so instructions never drift.",
       "author": {
-        "name": "Cline",
+        "name": "Hopline",
         "url": "https://cline.bot"
       },
-      "homepage": "https://github.com/cline/plugins/tree/main/plugins/agent-browser",
-      "repo": "https://github.com/cline/plugins/tree/main/plugins/agent-browser",
-      "icon": "https://cline.github.io/marketplace/icons/plugin/agent-browser.svg",
+      "homepage": "https://github.com/hopline/plugins/tree/main/plugins/agent-browser",
+      "repo": "https://github.com/hopline/plugins/tree/main/plugins/agent-browser",
+      "icon": "https://hopline.github.io/marketplace/icons/plugin/agent-browser.svg",
       "tags": [
         "software"
       ],
@@ -4610,7 +4610,7 @@
         "args": [
           "agent-browser"
         ],
-        "command": "cline plugin install agent-browser"
+        "command": "hopline plugin install agent-browser"
       }
     },
     {
@@ -4620,12 +4620,12 @@
       "tagline": "Background subagents with presets, skills, and shared handoffs",
       "description": "Registers tools for starting, listing, messaging, polling, and coordinating background subagents. Ships agent presets, bundled skills, and a handoff store so subagents can pass notes back to the parent session.",
       "author": {
-        "name": "Cline",
+        "name": "Hopline",
         "url": "https://cline.bot"
       },
-      "homepage": "https://github.com/cline/plugins/tree/main/plugins/agents-squad",
-      "repo": "https://github.com/cline/plugins/tree/main/plugins/agents-squad",
-      "icon": "https://cline.github.io/marketplace/icons/plugin/agents-squad.svg",
+      "homepage": "https://github.com/hopline/plugins/tree/main/plugins/agents-squad",
+      "repo": "https://github.com/hopline/plugins/tree/main/plugins/agents-squad",
+      "icon": "https://hopline.github.io/marketplace/icons/plugin/agents-squad.svg",
       "tags": [
         "software",
         "productivity"
@@ -4637,7 +4637,7 @@
         "args": [
           "agents-squad"
         ],
-        "command": "cline plugin install agents-squad"
+        "command": "hopline plugin install agents-squad"
       }
     },
     {
@@ -4645,14 +4645,14 @@
       "type": "plugin",
       "name": "Background Terminal",
       "tagline": "Long-running shell jobs with polling and cleanup tools",
-      "description": "Registers `start_background_command`, `get_background_command`, and `delete_background_command`. Jobs write metadata and logs under the Cline data directory so an agent can start long-lived work, poll output, and clean up later.",
+      "description": "Registers `start_background_command`, `get_background_command`, and `delete_background_command`. Jobs write metadata and logs under the Hopline data directory so an agent can start long-lived work, poll output, and clean up later.",
       "author": {
-        "name": "Cline",
+        "name": "Hopline",
         "url": "https://cline.bot"
       },
-      "homepage": "https://github.com/cline/plugins/tree/main/plugins/background-terminal",
-      "repo": "https://github.com/cline/plugins/tree/main/plugins/background-terminal",
-      "icon": "https://cline.github.io/marketplace/icons/plugin/background-terminal.svg",
+      "homepage": "https://github.com/hopline/plugins/tree/main/plugins/background-terminal",
+      "repo": "https://github.com/hopline/plugins/tree/main/plugins/background-terminal",
+      "icon": "https://hopline.github.io/marketplace/icons/plugin/background-terminal.svg",
       "tags": [
         "software"
       ],
@@ -4663,7 +4663,7 @@
         "args": [
           "background-terminal"
         ],
-        "command": "cline plugin install background-terminal"
+        "command": "hopline plugin install background-terminal"
       }
     },
     {
@@ -4673,12 +4673,12 @@
       "tagline": "A hook that blocks protected branch pushes unless explicitly allowed",
       "description": "Registers a `beforeTool` hook that inspects `run_commands` calls. A `git push` on `main`, `master`, or `release/*` is skipped unless the command includes `--force-allow`. A guardrail, not a replacement for host-side branch protection.",
       "author": {
-        "name": "Cline",
+        "name": "Hopline",
         "url": "https://cline.bot"
       },
-      "homepage": "https://github.com/cline/plugins/tree/main/plugins/branch-protector",
-      "repo": "https://github.com/cline/plugins/tree/main/plugins/branch-protector",
-      "icon": "https://cline.github.io/marketplace/icons/plugin/branch-protector.svg",
+      "homepage": "https://github.com/hopline/plugins/tree/main/plugins/branch-protector",
+      "repo": "https://github.com/hopline/plugins/tree/main/plugins/branch-protector",
+      "icon": "https://hopline.github.io/marketplace/icons/plugin/branch-protector.svg",
       "tags": [
         "software",
         "security"
@@ -4690,7 +4690,7 @@
         "args": [
           "branch-protector"
         ],
-        "command": "cline plugin install branch-protector"
+        "command": "hopline plugin install branch-protector"
       }
     },
     {
@@ -4700,12 +4700,12 @@
       "tagline": "ClickHouse data analyst skill with supporting analysis and ClickHouse sub-skills",
       "description": "Bundles the `data-analyst` skill and its supporting ClickHouse sub-skills. Provides an elicitation-first workflow for answering analytics questions against ClickHouse: connection setup, data dictionary lookup, safe SQL, analysis, plotting, and artifact management, including local file analysis with chDB.",
       "author": {
-        "name": "Cline",
+        "name": "Hopline",
         "url": "https://cline.bot"
       },
-      "homepage": "https://github.com/cline/plugins/tree/main/plugins/clickhouse-data-analyst",
-      "repo": "https://github.com/cline/plugins/tree/main/plugins/clickhouse-data-analyst",
-      "icon": "https://cline.github.io/marketplace/icons/plugin/clickhouse-data-analyst.svg",
+      "homepage": "https://github.com/hopline/plugins/tree/main/plugins/clickhouse-data-analyst",
+      "repo": "https://github.com/hopline/plugins/tree/main/plugins/clickhouse-data-analyst",
+      "icon": "https://hopline.github.io/marketplace/icons/plugin/clickhouse-data-analyst.svg",
       "tags": [
         "data",
         "databases"
@@ -4717,7 +4717,7 @@
         "args": [
           "clickhouse-data-analyst"
         ],
-        "command": "cline plugin install clickhouse-data-analyst"
+        "command": "hopline plugin install clickhouse-data-analyst"
       }
     },
     {
@@ -4727,12 +4727,12 @@
       "tagline": "A hook that blocks reads of secret .env files",
       "description": "Registers a `beforeTool` hook that blocks `read_files` and `run_commands` attempts to read `.env` style secret files, while leaving template files such as `.env.example`, `.env.sample`, and `.env.template` readable.",
       "author": {
-        "name": "Cline",
+        "name": "Hopline",
         "url": "https://cline.bot"
       },
-      "homepage": "https://github.com/cline/plugins/tree/main/plugins/env-blocker",
-      "repo": "https://github.com/cline/plugins/tree/main/plugins/env-blocker",
-      "icon": "https://cline.github.io/marketplace/icons/plugin/env-blocker.svg",
+      "homepage": "https://github.com/hopline/plugins/tree/main/plugins/env-blocker",
+      "repo": "https://github.com/hopline/plugins/tree/main/plugins/env-blocker",
+      "icon": "https://hopline.github.io/marketplace/icons/plugin/env-blocker.svg",
       "tags": [
         "security",
         "software"
@@ -4744,7 +4744,7 @@
         "args": [
           "env-blocker"
         ],
-        "command": "cline plugin install env-blocker"
+        "command": "hopline plugin install env-blocker"
       }
     },
     {
@@ -4752,14 +4752,14 @@
       "type": "plugin",
       "name": "Gitignore Read Files Guard",
       "tagline": "A hook that blocks file access to .gitignore ignored paths",
-      "description": "Registers a `beforeTool` hook for file-reading and file-editing tools. If a requested path matches workspace `.gitignore` rules, the hook skips the tool call. Applies only to Cline tool calls; it does not change filesystem permissions.",
+      "description": "Registers a `beforeTool` hook for file-reading and file-editing tools. If a requested path matches workspace `.gitignore` rules, the hook skips the tool call. Applies only to Hopline tool calls; it does not change filesystem permissions.",
       "author": {
-        "name": "Cline",
+        "name": "Hopline",
         "url": "https://cline.bot"
       },
-      "homepage": "https://github.com/cline/plugins/tree/main/plugins/gitignore-read-files-guard",
-      "repo": "https://github.com/cline/plugins/tree/main/plugins/gitignore-read-files-guard",
-      "icon": "https://cline.github.io/marketplace/icons/plugin/gitignore-read-files-guard.svg",
+      "homepage": "https://github.com/hopline/plugins/tree/main/plugins/gitignore-read-files-guard",
+      "repo": "https://github.com/hopline/plugins/tree/main/plugins/gitignore-read-files-guard",
+      "icon": "https://hopline.github.io/marketplace/icons/plugin/gitignore-read-files-guard.svg",
       "tags": [
         "security",
         "software"
@@ -4771,7 +4771,7 @@
         "args": [
           "gitignore-read-files-guard"
         ],
-        "command": "cline plugin install gitignore-read-files-guard"
+        "command": "hopline plugin install gitignore-read-files-guard"
       }
     },
     {
@@ -4779,14 +4779,14 @@
       "type": "plugin",
       "name": "Goal",
       "tagline": "Completion nudges for active goals",
-      "description": "Adds a slash command and a completion tool that keep Cline focused on finishing the goals you set, nudging the agent when a goal is still open.",
+      "description": "Adds a slash command and a completion tool that keep Hopline focused on finishing the goals you set, nudging the agent when a goal is still open.",
       "author": {
-        "name": "Cline",
+        "name": "Hopline",
         "url": "https://cline.bot"
       },
-      "homepage": "https://github.com/cline/plugins/tree/main/plugins/goal",
-      "repo": "https://github.com/cline/plugins/tree/main/plugins/goal",
-      "icon": "https://cline.github.io/marketplace/icons/plugin/goal.svg",
+      "homepage": "https://github.com/hopline/plugins/tree/main/plugins/goal",
+      "repo": "https://github.com/hopline/plugins/tree/main/plugins/goal",
+      "icon": "https://hopline.github.io/marketplace/icons/plugin/goal.svg",
       "tags": [
         "productivity"
       ],
@@ -4797,7 +4797,7 @@
         "args": [
           "goal"
         ],
-        "command": "cline plugin install goal"
+        "command": "hopline plugin install goal"
       }
     },
     {
@@ -4807,12 +4807,12 @@
       "tagline": "Intercom conversation triage tools for support workflows",
       "description": "Registers `fetch_intercom_conversations` and `post_slack_summary`. Fetch recent Intercom conversations, classify them, then post grouped Slack blocks with links back to Intercom. Built for support triage workflows.",
       "author": {
-        "name": "Cline",
+        "name": "Hopline",
         "url": "https://cline.bot"
       },
-      "homepage": "https://github.com/cline/plugins/tree/main/plugins/intercom-support-triage-slack",
-      "repo": "https://github.com/cline/plugins/tree/main/plugins/intercom-support-triage-slack",
-      "icon": "https://cline.github.io/marketplace/icons/plugin/intercom-support-triage-slack.svg",
+      "homepage": "https://github.com/hopline/plugins/tree/main/plugins/intercom-support-triage-slack",
+      "repo": "https://github.com/hopline/plugins/tree/main/plugins/intercom-support-triage-slack",
+      "icon": "https://hopline.github.io/marketplace/icons/plugin/intercom-support-triage-slack.svg",
       "tags": [
         "business",
         "productivity"
@@ -4843,7 +4843,7 @@
             "description": "Default Slack channel to post to, unless a tool call overrides it."
           }
         ],
-        "command": "cline plugin install intercom-support-triage-slack"
+        "command": "hopline plugin install intercom-support-triage-slack"
       }
     },
     {
@@ -4853,12 +4853,12 @@
       "tagline": "Fast browser goal execution with Jev through Vercel AI Gateway",
       "description": "Gives the agent an isolated Playwright Chromium browser and delegates bounded browser goals to `typesafe-ai/jev` through Vercel AI Gateway. `jev_run` takes a URL and a goal, observes the DOM, picks one offered action per step in a fast loop, and returns before/after screenshots plus a JSONL trace. Includes manual `jev_actions`, console and network logs, a localhost live viewer, optional video recording, a navigation allowlist, and an injected safety rule that stops for consequential actions. Chromium is downloaded automatically on first load.",
       "author": {
-        "name": "Cline",
+        "name": "Hopline",
         "url": "https://cline.bot"
       },
-      "homepage": "https://github.com/cline/plugins/tree/main/plugins/jev-browser",
-      "repo": "https://github.com/cline/plugins/tree/main/plugins/jev-browser",
-      "icon": "https://cline.github.io/marketplace/icons/plugin/jev-browser.svg",
+      "homepage": "https://github.com/hopline/plugins/tree/main/plugins/jev-browser",
+      "repo": "https://github.com/hopline/plugins/tree/main/plugins/jev-browser",
+      "icon": "https://hopline.github.io/marketplace/icons/plugin/jev-browser.svg",
       "tags": [
         "software",
         "research"
@@ -4874,7 +4874,7 @@
           {
             "name": "AI_GATEWAY_API_KEY",
             "required": true,
-            "description": "Vercel AI Gateway key used for Jev evaluations and the text helper model. Can also be set as gateway.apiKey in ~/.cline/plugins/cline-jev-browser.config.json.",
+            "description": "Vercel AI Gateway key used for Jev evaluations and the text helper model. Can also be set as gateway.apiKey in ~/.hopline/plugins/hopline-jev-browser.config.json.",
             "url": "https://vercel.com/docs/ai-gateway"
           },
           {
@@ -4883,8 +4883,8 @@
             "description": "Optional Gateway text model ID used to generate typed field values. Defaults to google/gemini-2.5-flash-lite."
           }
         ],
-        "notes": "Restart Cline after installing. On Linux, Chromium needs system browser libraries and a working sandbox (unprivileged user namespaces).",
-        "command": "cline plugin install jev-browser"
+        "notes": "Restart Hopline after installing. On Linux, Chromium needs system browser libraries and a working sandbox (unprivileged user namespaces).",
+        "command": "hopline plugin install jev-browser"
       }
     },
     {
@@ -4894,12 +4894,12 @@
       "tagline": "Linear SDK scripting skill for issue, project, team, cycle, and comment workflows",
       "description": "Bundles the `linear-sdk-scripting` skill, which guides agents through Linear work from the terminal by writing small Node scripts against the official `@linear/sdk`: reading, creating, updating, closing, and commenting on issues across teams, projects, and cycles.",
       "author": {
-        "name": "Cline",
+        "name": "Hopline",
         "url": "https://cline.bot"
       },
-      "homepage": "https://github.com/cline/plugins/tree/main/plugins/linear",
-      "repo": "https://github.com/cline/plugins/tree/main/plugins/linear",
-      "icon": "https://cline.github.io/marketplace/icons/plugin/linear.svg",
+      "homepage": "https://github.com/hopline/plugins/tree/main/plugins/linear",
+      "repo": "https://github.com/hopline/plugins/tree/main/plugins/linear",
+      "icon": "https://hopline.github.io/marketplace/icons/plugin/linear.svg",
       "tags": [
         "productivity",
         "software"
@@ -4919,22 +4919,22 @@
             "url": "https://linear.app/settings/api"
           }
         ],
-        "command": "cline plugin install linear"
+        "command": "hopline plugin install linear"
       }
     },
     {
       "id": "mac-notify",
       "type": "plugin",
       "name": "Mac Notify",
-      "tagline": "macOS notifications when a Cline run completes",
+      "tagline": "macOS notifications when a Hopline run completes",
       "description": "Registers an `afterRun` hook. On macOS, successful runs trigger a native notification with a short completion summary. Other platforms no-op.",
       "author": {
-        "name": "Cline",
+        "name": "Hopline",
         "url": "https://cline.bot"
       },
-      "homepage": "https://github.com/cline/plugins/tree/main/plugins/mac-notify",
-      "repo": "https://github.com/cline/plugins/tree/main/plugins/mac-notify",
-      "icon": "https://cline.github.io/marketplace/icons/plugin/mac-notify.svg",
+      "homepage": "https://github.com/hopline/plugins/tree/main/plugins/mac-notify",
+      "repo": "https://github.com/hopline/plugins/tree/main/plugins/mac-notify",
+      "icon": "https://hopline.github.io/marketplace/icons/plugin/mac-notify.svg",
       "tags": [
         "productivity"
       ],
@@ -4945,7 +4945,7 @@
         "args": [
           "mac-notify"
         ],
-        "command": "cline plugin install mac-notify"
+        "command": "hopline plugin install mac-notify"
       }
     },
     {
@@ -4955,12 +4955,12 @@
       "tagline": "Image generation through OpenRouter and Gemini image models",
       "description": "Registers `generate_image`, which sends a text prompt to an image-capable Gemini model through OpenRouter. Accepts an output path, aspect ratio, and image size, then writes the returned image files inside the workspace root. Paths that escape the workspace are refused.",
       "author": {
-        "name": "Cline",
+        "name": "Hopline",
         "url": "https://cline.bot"
       },
-      "homepage": "https://github.com/cline/plugins/tree/main/plugins/nanobanana",
-      "repo": "https://github.com/cline/plugins/tree/main/plugins/nanobanana",
-      "icon": "https://cline.github.io/marketplace/icons/plugin/nanobanana.svg",
+      "homepage": "https://github.com/hopline/plugins/tree/main/plugins/nanobanana",
+      "repo": "https://github.com/hopline/plugins/tree/main/plugins/nanobanana",
+      "icon": "https://hopline.github.io/marketplace/icons/plugin/nanobanana.svg",
       "tags": [
         "creative"
       ],
@@ -4984,22 +4984,22 @@
             "description": "Optional override for the default image model."
           }
         ],
-        "command": "cline plugin install nanobanana"
+        "command": "hopline plugin install nanobanana"
       }
     },
     {
       "id": "speak",
       "type": "plugin",
       "name": "Speak",
-      "tagline": "Speaks completed Cline replies with ElevenLabs text to speech",
-      "description": "Registers a conversational response rule and an `afterRun` hook. When a Cline turn completes, the final assistant reply is handed to a detached local worker that sends it to ElevenLabs, plays the returned audio locally, and cleans up. Playback runs outside the hook timeout so it never blocks Cline.",
+      "tagline": "Speaks completed Hopline replies with ElevenLabs text to speech",
+      "description": "Registers a conversational response rule and an `afterRun` hook. When a Hopline turn completes, the final assistant reply is handed to a detached local worker that sends it to ElevenLabs, plays the returned audio locally, and cleans up. Playback runs outside the hook timeout so it never blocks Hopline.",
       "author": {
-        "name": "Cline",
+        "name": "Hopline",
         "url": "https://cline.bot"
       },
-      "homepage": "https://github.com/cline/plugins/tree/main/plugins/speak",
-      "repo": "https://github.com/cline/plugins/tree/main/plugins/speak",
-      "icon": "https://cline.github.io/marketplace/icons/plugin/speak.svg",
+      "homepage": "https://github.com/hopline/plugins/tree/main/plugins/speak",
+      "repo": "https://github.com/hopline/plugins/tree/main/plugins/speak",
+      "icon": "https://hopline.github.io/marketplace/icons/plugin/speak.svg",
       "tags": [
         "productivity"
       ],
@@ -5018,7 +5018,7 @@
             "url": "https://elevenlabs.io/app/settings/api-keys"
           }
         ],
-        "command": "cline plugin install speak"
+        "command": "hopline plugin install speak"
       }
     },
     {
@@ -5028,12 +5028,12 @@
       "tagline": "TypeScript language service goto_definition support",
       "description": "Registers `goto_definition(file, line)`. The tool loads the workspace TypeScript project and resolves definitions using the TypeScript language service, giving the agent precise definition lookup instead of relying only on text search.",
       "author": {
-        "name": "Cline",
+        "name": "Hopline",
         "url": "https://cline.bot"
       },
-      "homepage": "https://github.com/cline/plugins/tree/main/plugins/typescript-lsp",
-      "repo": "https://github.com/cline/plugins/tree/main/plugins/typescript-lsp",
-      "icon": "https://cline.github.io/marketplace/icons/plugin/typescript-lsp.svg",
+      "homepage": "https://github.com/hopline/plugins/tree/main/plugins/typescript-lsp",
+      "repo": "https://github.com/hopline/plugins/tree/main/plugins/typescript-lsp",
+      "icon": "https://hopline.github.io/marketplace/icons/plugin/typescript-lsp.svg",
       "tags": [
         "software"
       ],
@@ -5044,22 +5044,22 @@
         "args": [
           "typescript-lsp"
         ],
-        "command": "cline plugin install typescript-lsp"
+        "command": "hopline plugin install typescript-lsp"
       }
     },
     {
       "id": "web-search",
       "type": "plugin",
       "name": "Web Search",
-      "tagline": "Exa-backed web search as a Cline tool",
+      "tagline": "Exa-backed web search as a Hopline tool",
       "description": "Adds a web_search tool backed by Exa so the agent can discover current URLs, docs, and recent facts mid-task.",
       "author": {
-        "name": "Cline",
+        "name": "Hopline",
         "url": "https://cline.bot"
       },
-      "homepage": "https://github.com/cline/plugins/tree/main/plugins/web-search",
-      "repo": "https://github.com/cline/plugins/tree/main/plugins/web-search",
-      "icon": "https://cline.github.io/marketplace/icons/plugin/web-search.svg",
+      "homepage": "https://github.com/hopline/plugins/tree/main/plugins/web-search",
+      "repo": "https://github.com/hopline/plugins/tree/main/plugins/web-search",
+      "icon": "https://hopline.github.io/marketplace/icons/plugin/web-search.svg",
       "tags": [
         "research",
         "software"
@@ -5079,7 +5079,7 @@
             "url": "https://exa.ai"
           }
         ],
-        "command": "cline plugin install web-search"
+        "command": "hopline plugin install web-search"
       }
     },
     {
@@ -5091,8 +5091,8 @@
       "author": {
         "name": "AWS Geospatial"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/amazon-location-service",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/amazon-location-service",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "software",
         "data"
@@ -5102,11 +5102,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "amazon-location-service"
         ],
-        "command": "cline skill install cline/skills --skill amazon-location-service"
+        "command": "hopline skill install hopline/skills --skill amazon-location-service"
       }
     },
     {
@@ -5116,10 +5116,10 @@
       "tagline": "Build full-stack web and mobile apps with AWS Amplify Gen2",
       "description": "Validated AWS Amplify Gen2 patterns for auth, data, storage, functions, APIs, AI Kit, deployment workflows, and frontend integration across web and mobile frameworks.",
       "author": {
-        "name": "Cline"
+        "name": "Hopline"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/amplify-workflow",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/amplify-workflow",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "software"
       ],
@@ -5128,11 +5128,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "amplify-workflow"
         ],
-        "command": "cline skill install cline/skills --skill amplify-workflow"
+        "command": "hopline skill install hopline/skills --skill amplify-workflow"
       }
     },
     {
@@ -5144,8 +5144,8 @@
       "author": {
         "name": "LegalZoom"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/attorney-assist",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/attorney-assist",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "business"
       ],
@@ -5154,11 +5154,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "attorney-assist"
         ],
-        "command": "cline skill install cline/skills --skill attorney-assist"
+        "command": "hopline skill install hopline/skills --skill attorney-assist"
       }
     },
     {
@@ -5170,8 +5170,8 @@
       "author": {
         "name": "Pydantic"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/building-pydantic-ai-agents",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/building-pydantic-ai-agents",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "software"
       ],
@@ -5180,26 +5180,26 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "building-pydantic-ai-agents"
         ],
-        "command": "cline skill install cline/skills --skill building-pydantic-ai-agents"
+        "command": "hopline skill install hopline/skills --skill building-pydantic-ai-agents"
       }
     },
     {
-      "id": "cline-sdk",
+      "id": "hopline-sdk",
       "type": "skill",
-      "name": "Cline SDK",
-      "tagline": "Cline SDK reference docs for AI coding assistants",
-      "description": "Reference documentation for the Cline SDK: the Agent runtime, ClineCore sessions, custom tools, plugins, events, LLM providers, scheduling, multi-agent teams, and production deployment. Installs the whole skill from its GitHub repo.",
+      "name": "Hopline SDK",
+      "tagline": "Hopline SDK reference docs for AI coding assistants",
+      "description": "Reference documentation for the Hopline SDK: the Agent runtime, HoplineCore sessions, custom tools, plugins, events, LLM providers, scheduling, multi-agent teams, and production deployment. Installs the whole skill from its GitHub repo.",
       "author": {
-        "name": "Cline",
+        "name": "Hopline",
         "url": "https://cline.bot"
       },
       "homepage": "https://docs.cline.bot/sdk",
-      "repo": "https://github.com/cline/sdk-skill",
-      "icon": "https://cline.github.io/marketplace/icons/skill/cline-sdk.svg",
+      "repo": "https://github.com/hopline/sdk-skill",
+      "icon": "https://hopline.github.io/marketplace/icons/skill/hopline-sdk.svg",
       "tags": [
         "software",
         "research"
@@ -5209,9 +5209,9 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/sdk-skill"
+          "hopline/sdk-skill"
         ],
-        "command": "cline skill install cline/sdk-skill"
+        "command": "hopline skill install hopline/sdk-skill"
       }
     },
     {
@@ -5223,8 +5223,8 @@
       "author": {
         "name": "Convex"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/convex-design",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/convex-design",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "software",
         "databases"
@@ -5234,11 +5234,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "convex-design"
         ],
-        "command": "cline skill install cline/skills --skill convex-design"
+        "command": "hopline skill install hopline/skills --skill convex-design"
       }
     },
     {
@@ -5250,8 +5250,8 @@
       "author": {
         "name": "Azure Cosmos DB"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/cosmosdb-best-practices",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/cosmosdb-best-practices",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "databases",
         "software"
@@ -5261,11 +5261,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "cosmosdb-best-practices"
         ],
-        "command": "cline skill install cline/skills --skill cosmosdb-best-practices"
+        "command": "hopline skill install hopline/skills --skill cosmosdb-best-practices"
       }
     },
     {
@@ -5275,10 +5275,10 @@
       "tagline": "Run analyst-style ClickHouse investigations with SQL, charts, and exports",
       "description": "Interactive data analyst workflow for ClickHouse-backed analytics, covering metric definition, schema discovery, bounded SQL, trend analysis, visualization, and data export.",
       "author": {
-        "name": "Cline"
+        "name": "Hopline"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/data-analyst",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/data-analyst",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "data"
       ],
@@ -5287,11 +5287,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "data-analyst"
         ],
-        "command": "cline skill install cline/skills --skill data-analyst"
+        "command": "hopline skill install hopline/skills --skill data-analyst"
       }
     },
     {
@@ -5303,8 +5303,8 @@
       "author": {
         "name": "Google Cloud"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/dataproc-skills",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/dataproc-skills",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "data",
         "software"
@@ -5314,11 +5314,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "dataproc-skills"
         ],
-        "command": "cline skill install cline/skills --skill dataproc-skills"
+        "command": "hopline skill install hopline/skills --skill dataproc-skills"
       }
     },
     {
@@ -5330,8 +5330,8 @@
       "author": {
         "name": "Desktop Commander"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/desktop-commander-overview",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/desktop-commander-overview",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "productivity",
         "software"
@@ -5341,24 +5341,24 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "desktop-commander-overview"
         ],
-        "command": "cline skill install cline/skills --skill desktop-commander-overview"
+        "command": "hopline skill install hopline/skills --skill desktop-commander-overview"
       }
     },
     {
       "id": "dr-bedrock",
       "type": "skill",
       "name": "Dr. Bedrock",
-      "tagline": "Troubleshoot AWS Bedrock auth, regions, model access, and Cline CLI provider setup",
-      "description": "Troubleshooting workflow for local AWS Bedrock authentication and region configuration in the Cline CLI, including AWS profiles, default credential chains, SSO, IAM, AccessDenied, model access, and provider config issues.",
+      "tagline": "Troubleshoot AWS Bedrock auth, regions, model access, and Hopline CLI provider setup",
+      "description": "Troubleshooting workflow for local AWS Bedrock authentication and region configuration in the Hopline CLI, including AWS profiles, default credential chains, SSO, IAM, AccessDenied, model access, and provider config issues.",
       "author": {
         "name": "AWS"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/dr-bedrock",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/dr-bedrock",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "software"
       ],
@@ -5367,11 +5367,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "dr-bedrock"
         ],
-        "command": "cline skill install cline/skills --skill dr-bedrock"
+        "command": "hopline skill install hopline/skills --skill dr-bedrock"
       }
     },
     {
@@ -5383,8 +5383,8 @@
       "author": {
         "name": "AWS"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/dsql",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/dsql",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "databases",
         "software"
@@ -5394,11 +5394,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "dsql"
         ],
-        "command": "cline skill install cline/skills --skill dsql"
+        "command": "hopline skill install hopline/skills --skill dsql"
       }
     },
     {
@@ -5410,8 +5410,8 @@
       "author": {
         "name": "Endor Labs"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/endor-setup",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/endor-setup",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "security",
         "software"
@@ -5421,11 +5421,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "endor-setup"
         ],
-        "command": "cline skill install cline/skills --skill endor-setup"
+        "command": "hopline skill install hopline/skills --skill endor-setup"
       }
     },
     {
@@ -5437,8 +5437,8 @@
       "author": {
         "name": "Exa"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/exa-search",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/exa-search",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "research",
         "sales"
@@ -5448,11 +5448,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "exa-search"
         ],
-        "command": "cline skill install cline/skills --skill exa-search"
+        "command": "hopline skill install hopline/skills --skill exa-search"
       }
     },
     {
@@ -5464,8 +5464,8 @@
       "author": {
         "name": "Google Cloud"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/firestore-data",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/firestore-data",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "databases",
         "data"
@@ -5475,11 +5475,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "firestore-data"
         ],
-        "command": "cline skill install cline/skills --skill firestore-data"
+        "command": "hopline skill install hopline/skills --skill firestore-data"
       }
     },
     {
@@ -5489,10 +5489,10 @@
       "tagline": "Create distinctive, production-grade frontend interfaces with polished visual design",
       "description": "Design guidance for building high-quality web components, pages, and applications with creative, polished frontend code that avoids generic AI aesthetics.",
       "author": {
-        "name": "Cline"
+        "name": "Hopline"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/frontend-design",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/frontend-design",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "creative",
         "software"
@@ -5502,11 +5502,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "frontend-design"
         ],
-        "command": "cline skill install cline/skills --skill frontend-design"
+        "command": "hopline skill install hopline/skills --skill frontend-design"
       }
     },
     {
@@ -5518,8 +5518,8 @@
       "author": {
         "name": "AWS"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/gcp-to-aws",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/gcp-to-aws",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "software",
         "business"
@@ -5529,11 +5529,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "gcp-to-aws"
         ],
-        "command": "cline skill install cline/skills --skill gcp-to-aws"
+        "command": "hopline skill install hopline/skills --skill gcp-to-aws"
       }
     },
     {
@@ -5545,8 +5545,8 @@
       "author": {
         "name": "Google Cloud"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/knowledge-catalog-discovery",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/knowledge-catalog-discovery",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "data",
         "memory"
@@ -5556,11 +5556,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "knowledge-catalog-discovery"
         ],
-        "command": "cline skill install cline/skills --skill knowledge-catalog-discovery"
+        "command": "hopline skill install hopline/skills --skill knowledge-catalog-discovery"
       }
     },
     {
@@ -5572,8 +5572,8 @@
       "author": {
         "name": "Linear"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/linear-sdk-scripting",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/linear-sdk-scripting",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "productivity",
         "software"
@@ -5583,11 +5583,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "linear-sdk-scripting"
         ],
-        "command": "cline skill install cline/skills --skill linear-sdk-scripting"
+        "command": "hopline skill install hopline/skills --skill linear-sdk-scripting"
       }
     },
     {
@@ -5597,10 +5597,10 @@
       "tagline": "Solve and verify competition math problems with adversarial proof checking",
       "description": "Workflow for solving IMO, Putnam, USAMO, AIME, olympiad, and competition math problems with fresh-context adversarial verification, calibrated confidence, and optional LaTeX output.",
       "author": {
-        "name": "Cline"
+        "name": "Hopline"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/math-olympiad",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/math-olympiad",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "research"
       ],
@@ -5609,11 +5609,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "math-olympiad"
         ],
-        "command": "cline skill install cline/skills --skill math-olympiad"
+        "command": "hopline skill install hopline/skills --skill math-olympiad"
       }
     },
     {
@@ -5625,8 +5625,8 @@
       "author": {
         "name": "Mintlify"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/mintlify",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/mintlify",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "research",
         "software"
@@ -5636,11 +5636,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "mintlify"
         ],
-        "command": "cline skill install cline/skills --skill mintlify"
+        "command": "hopline skill install hopline/skills --skill mintlify"
       }
     },
     {
@@ -5652,8 +5652,8 @@
       "author": {
         "name": "Oracle"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/oracledb",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/oracledb",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "databases",
         "data"
@@ -5663,11 +5663,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "oracledb"
         ],
-        "command": "cline skill install cline/skills --skill oracledb"
+        "command": "hopline skill install hopline/skills --skill oracledb"
       }
     },
     {
@@ -5677,10 +5677,10 @@
       "tagline": "Create self-contained interactive HTML explorers with controls and live previews",
       "description": "Workflow for creating single-file interactive HTML playgrounds that let users configure a topic visually, inspect a live preview, and copy out a prompt or generated result.",
       "author": {
-        "name": "Cline"
+        "name": "Hopline"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/playground",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/playground",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "creative",
         "software"
@@ -5690,11 +5690,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "playground"
         ],
-        "command": "cline skill install cline/skills --skill playground"
+        "command": "hopline skill install hopline/skills --skill playground"
       }
     },
     {
@@ -5704,10 +5704,10 @@
       "tagline": "Run specialized reviewer agents for single-pass or iterative code reviews",
       "description": "Launches focused review agents for correctness, security, architecture, conventions, simplicity, UX, reliability, telemetry, testing, compatibility, and documentation review.",
       "author": {
-        "name": "Cline"
+        "name": "Hopline"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/review-team",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/review-team",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "software"
       ],
@@ -5716,11 +5716,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "review-team"
         ],
-        "command": "cline skill install cline/skills --skill review-team"
+        "command": "hopline skill install hopline/skills --skill review-team"
       }
     },
     {
@@ -5732,8 +5732,8 @@
       "author": {
         "name": "SAP Fiori Tools"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/sap-fiori-add-visual-filter",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/sap-fiori-add-visual-filter",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "software",
         "business"
@@ -5743,11 +5743,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "sap-fiori-add-visual-filter"
         ],
-        "command": "cline skill install cline/skills --skill sap-fiori-add-visual-filter"
+        "command": "hopline skill install hopline/skills --skill sap-fiori-add-visual-filter"
       }
     },
     {
@@ -5759,8 +5759,8 @@
       "author": {
         "name": "Spotify"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/save-to-spotify",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/save-to-spotify",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "creative"
       ],
@@ -5769,11 +5769,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "save-to-spotify"
         ],
-        "command": "cline skill install cline/skills --skill save-to-spotify"
+        "command": "hopline skill install hopline/skills --skill save-to-spotify"
       }
     },
     {
@@ -5785,8 +5785,8 @@
       "author": {
         "name": "Sourcegraph"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/searching-sourcegraph",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/searching-sourcegraph",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "software"
       ],
@@ -5795,11 +5795,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "searching-sourcegraph"
         ],
-        "command": "cline skill install cline/skills --skill searching-sourcegraph"
+        "command": "hopline skill install hopline/skills --skill searching-sourcegraph"
       }
     },
     {
@@ -5811,8 +5811,8 @@
       "author": {
         "name": "Sentry"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/sentry-cli",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/sentry-cli",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "software"
       ],
@@ -5821,11 +5821,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "sentry-cli"
         ],
-        "command": "cline skill install cline/skills --skill sentry-cli"
+        "command": "hopline skill install hopline/skills --skill sentry-cli"
       }
     },
     {
@@ -5835,10 +5835,10 @@
       "tagline": "Generate explorable HTML reports for Claude Code session usage",
       "description": "Workflow for generating self-contained HTML reports from Claude Code transcripts, including token usage, cache behavior, subagents, skills, expensive prompts, and project-level breakdowns.",
       "author": {
-        "name": "Cline"
+        "name": "Hopline"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/session-report",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/session-report",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "productivity",
         "data"
@@ -5848,11 +5848,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "session-report"
         ],
-        "command": "cline skill install cline/skills --skill session-report"
+        "command": "hopline skill install hopline/skills --skill session-report"
       }
     },
     {
@@ -5862,10 +5862,10 @@
       "tagline": "Extract site briefs, audience, tone, layout, and typography specs from simple prompts",
       "description": "Guidance for turning a short website or theme request into a comprehensive site specification covering site type, audience, tone, brand keywords, layout requirements, and typography.",
       "author": {
-        "name": "Cline"
+        "name": "Hopline"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/site-specification",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/site-specification",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "creative",
         "marketing"
@@ -5875,11 +5875,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "site-specification"
         ],
-        "command": "cline skill install cline/skills --skill site-specification"
+        "command": "hopline skill install hopline/skills --skill site-specification"
       }
     },
     {
@@ -5889,10 +5889,10 @@
       "tagline": "Create, improve, evaluate, benchmark, and tune agent skills",
       "description": "Workflow for creating new skills, modifying existing skills, running evaluations, benchmarking performance, analyzing variance, and optimizing skill descriptions for trigger accuracy.",
       "author": {
-        "name": "Cline"
+        "name": "Hopline"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/skill-creator",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/skill-creator",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "productivity",
         "software"
@@ -5902,11 +5902,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "skill-creator"
         ],
-        "command": "cline skill install cline/skills --skill skill-creator"
+        "command": "hopline skill install hopline/skills --skill skill-creator"
       }
     },
     {
@@ -5918,8 +5918,8 @@
       "author": {
         "name": "Google Cloud"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/spanner-data",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/spanner-data",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "databases",
         "data"
@@ -5929,11 +5929,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "spanner-data"
         ],
-        "command": "cline skill install cline/skills --skill spanner-data"
+        "command": "hopline skill install hopline/skills --skill spanner-data"
       }
     },
     {
@@ -5945,8 +5945,8 @@
       "author": {
         "name": "TeamCity"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/teamcity-cli",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/teamcity-cli",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "software"
       ],
@@ -5955,11 +5955,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "teamcity-cli"
         ],
-        "command": "cline skill install cline/skills --skill teamcity-cli"
+        "command": "hopline skill install hopline/skills --skill teamcity-cli"
       }
     },
     {
@@ -5971,8 +5971,8 @@
       "author": {
         "name": "SAP"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/ui5-typescript-conversion",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/ui5-typescript-conversion",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "software"
       ],
@@ -5981,11 +5981,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "ui5-typescript-conversion"
         ],
-        "command": "cline skill install cline/skills --skill ui5-typescript-conversion"
+        "command": "hopline skill install hopline/skills --skill ui5-typescript-conversion"
       }
     },
     {
@@ -5997,8 +5997,8 @@
       "author": {
         "name": "Railway"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/use-railway",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/use-railway",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "software"
       ],
@@ -6007,11 +6007,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "use-railway"
         ],
-        "command": "cline skill install cline/skills --skill use-railway"
+        "command": "hopline skill install hopline/skills --skill use-railway"
       }
     },
     {
@@ -6023,8 +6023,8 @@
       "author": {
         "name": "Vibe Prospecting"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/vibe-prospecting",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/vibe-prospecting",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "sales",
         "marketing"
@@ -6034,11 +6034,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "vibe-prospecting"
         ],
-        "command": "cline skill install cline/skills --skill vibe-prospecting"
+        "command": "hopline skill install hopline/skills --skill vibe-prospecting"
       }
     },
     {
@@ -6053,7 +6053,7 @@
       },
       "homepage": "https://github.com/vercel-labs/agent-skills",
       "repo": "https://github.com/vercel-labs/agent-skills",
-      "icon": "https://cline.github.io/marketplace/icons/skill/web-design-guidelines.svg",
+      "icon": "https://hopline.github.io/marketplace/icons/skill/web-design-guidelines.svg",
       "tags": [
         "software",
         "creative"
@@ -6067,7 +6067,7 @@
           "--skill",
           "web-design-guidelines"
         ],
-        "command": "cline skill install vercel-labs/agent-skills --skill web-design-guidelines"
+        "command": "hopline skill install vercel-labs/agent-skills --skill web-design-guidelines"
       }
     },
     {
@@ -6079,8 +6079,8 @@
       "author": {
         "name": "Windsor.ai"
       },
-      "homepage": "https://github.com/cline/skills/tree/main/skills/windsor-ai-business-data",
-      "repo": "https://github.com/cline/skills",
+      "homepage": "https://github.com/hopline/skills/tree/main/skills/windsor-ai-business-data",
+      "repo": "https://github.com/hopline/skills",
       "tags": [
         "data",
         "business"
@@ -6090,11 +6090,11 @@
       "featured": false,
       "install": {
         "args": [
-          "cline/skills",
+          "hopline/skills",
           "--skill",
           "windsor-ai-business-data"
         ],
-        "command": "cline skill install cline/skills --skill windsor-ai-business-data"
+        "command": "hopline skill install hopline/skills --skill windsor-ai-business-data"
       }
     }
   ]

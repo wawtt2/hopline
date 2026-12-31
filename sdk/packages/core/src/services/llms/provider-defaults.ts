@@ -1,6 +1,6 @@
 /** biome-ignore-all lint/style/noNonNullAssertion: static */
 
-import * as Llms from "@cline/llms";
+import * as Llms from "@hopline/llms";
 import {
 	fetchModelIdsFromSource,
 	type ModelSourceAuth,
@@ -204,11 +204,11 @@ async function mergeKnownModels(
 		...publicModels,
 	});
 
-	if (providerId === "cline") {
-		// Cline recommendations can use Vercel-style ids while the broader
+	if (providerId === "hopline") {
+		// Hopline recommendations can use Vercel-style ids while the broader
 		// catalog includes OpenRouter aliases for the same models. Image-output
-		// models are temporarily unavailable through Cline's inference backend,
-		// so filter them only at the Cline catalog boundary. buildClineModels
+		// models are temporarily unavailable through Hopline's inference backend,
+		// so filter them only at the Hopline catalog boundary. buildHoplineModels
 		// applies the same restriction to the bundled catalog. User overrides are
 		// also subject to this filter — the backend rejects image output
 		// regardless of where the model was configured. Remove both filter call
@@ -235,7 +235,7 @@ function resolveCatalogModels(
 	modelsByProviderId: Record<string, Record<string, ModelInfo>>,
 ): Record<string, ModelInfo> {
 	// Runtime provider ids do not always match catalog keys. For example,
-	// Cline uses OpenRouter-backed catalog models, so live catalog lookups must
+	// Hopline uses OpenRouter-backed catalog models, so live catalog lookups must
 	// apply the same key mapping as generated catalog lookups.
 	const catalogKeys = Llms.resolveProviderModelCatalogKeys(providerId);
 	return Object.assign(
@@ -916,7 +916,7 @@ async function getPrivateProviderModels(
 
 async function fetchLiveModelsCatalog(
 	url: string,
-	includeClineCloudModels: boolean,
+	includeHoplineCloudModels: boolean,
 ): Promise<Record<string, Record<string, ModelInfo>>> {
 	// Bound both catalog sources, including response-body reads, while keeping
 	// any cancellation supplied by the source fetcher.
@@ -934,20 +934,20 @@ async function fetchLiveModelsCatalog(
 		globalThis.fetch,
 	);
 	return Llms.fetchLiveProviderModels(url, fetchWithTimeout, {
-		includeClineCloudModels,
+		includeHoplineCloudModels,
 	});
 }
 
 export async function getLiveModelsCatalog(
 	options: Pick<
 		ModelCatalogConfig,
-		"url" | "cacheTtlMs" | "includeClineCloudModels"
+		"url" | "cacheTtlMs" | "includeHoplineCloudModels"
 	> = {},
 ): Promise<Record<string, Record<string, ModelInfo>>> {
 	const url = options.url ?? DEFAULT_MODELS_CATALOG_URL;
 	const cacheTtlMs = options.cacheTtlMs ?? DEFAULT_MODELS_CATALOG_CACHE_TTL_MS;
-	const includeClineCloudModels = options.includeClineCloudModels === true;
-	const cacheKey = `${url}\0cloud=${includeClineCloudModels}`;
+	const includeHoplineCloudModels = options.includeHoplineCloudModels === true;
+	const cacheKey = `${url}\0cloud=${includeHoplineCloudModels}`;
 	const now = Date.now();
 
 	const cached = MODELS_CATALOG_CACHE.get(cacheKey);
@@ -960,7 +960,7 @@ export async function getLiveModelsCatalog(
 		return inFlight;
 	}
 
-	const request = fetchLiveModelsCatalog(url, includeClineCloudModels)
+	const request = fetchLiveModelsCatalog(url, includeHoplineCloudModels)
 		.then((data) => {
 			MODELS_CATALOG_CACHE.set(cacheKey, {
 				data,
@@ -978,8 +978,8 @@ export async function getLiveModelsCatalog(
 
 export function clearLiveModelsCatalogCache(url?: string): void {
 	if (url) {
-		for (const includeClineCloudModels of [false, true]) {
-			const cacheKey = `${url}\0cloud=${includeClineCloudModels}`;
+		for (const includeHoplineCloudModels of [false, true]) {
+			const cacheKey = `${url}\0cloud=${includeHoplineCloudModels}`;
 			MODELS_CATALOG_CACHE.delete(cacheKey);
 			MODELS_CATALOG_IN_FLIGHT.delete(cacheKey);
 		}

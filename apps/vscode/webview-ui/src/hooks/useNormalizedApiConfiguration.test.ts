@@ -1,4 +1,4 @@
-import { ApiFormat, ResolveModelInfoResponse } from "@shared/proto/cline/models"
+import { ApiFormat, ResolveModelInfoResponse } from "@shared/proto/hopline/models"
 import { act, renderHook, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { useExtensionState } from "@/context/ExtensionStateContext"
@@ -85,14 +85,14 @@ describe("useNormalizedApiConfiguration", () => {
 		expect(mockResolveProviderModels).not.toHaveBeenCalled()
 	})
 
-	it("uses Cline-specific model fields instead of stale generic or OpenRouter fields", async () => {
+	it("uses Hopline-specific model fields instead of stale generic or OpenRouter fields", async () => {
 		setApiConfiguration({
 			actModeApiProvider: "cline",
 			actModeApiModelId: "openai/gpt-5.4",
 			actModeOpenRouterModelId: "anthropic/claude-sonnet-4.5",
-			actModeClineModelId: "anthropic/claude-sonnet-4.6",
+			actModeHoplineModelId: "anthropic/claude-sonnet-4.6",
 		})
-		mockResolveModelInfo.mockResolvedValue(modelInfoResponse("cline", "anthropic/claude-sonnet-4.6"))
+		mockResolveModelInfo.mockResolvedValue(modelInfoResponse("hopline", "anthropic/claude-sonnet-4.6"))
 
 		const { result } = renderHook(() => useNormalizedApiConfiguration("act"))
 
@@ -100,13 +100,13 @@ describe("useNormalizedApiConfiguration", () => {
 		expect(mockResolveModelInfo).toHaveBeenCalledWith({ providerId: "cline", modelId: "anthropic/claude-sonnet-4.6" })
 	})
 
-	it("asks the backend for the Cline default when no Cline-specific model is selected", async () => {
+	it("asks the backend for the Hopline default when no Hopline-specific model is selected", async () => {
 		setApiConfiguration({
 			actModeApiProvider: "cline",
 			actModeApiModelId: "openai/gpt-5.4",
 			actModeOpenRouterModelId: "anthropic/claude-sonnet-4.5",
 		})
-		mockResolveModelInfo.mockResolvedValue(modelInfoResponse("cline", "anthropic/claude-sonnet-4.6"))
+		mockResolveModelInfo.mockResolvedValue(modelInfoResponse("hopline", "anthropic/claude-sonnet-4.6"))
 
 		const { result } = renderHook(() => useNormalizedApiConfiguration("act"))
 

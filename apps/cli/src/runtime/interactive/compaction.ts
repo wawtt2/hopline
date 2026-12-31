@@ -7,8 +7,8 @@ import {
 	type ReasoningSettings,
 	type SessionCompactionState,
 	toProviderConfig,
-} from "@cline/core";
-import type { MessageWithMetadata } from "@cline/shared";
+} from "@hopline/core";
+import type { MessageWithMetadata } from "@hopline/shared";
 import type { Config } from "../../utils/types";
 
 const FALLBACK_MANUAL_COMPACTION_MAX_INPUT_TOKENS = 64_000;

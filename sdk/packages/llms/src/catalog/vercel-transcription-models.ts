@@ -1,4 +1,4 @@
-import { isTranscriptionModel } from "@cline/shared";
+import { isTranscriptionModel } from "@hopline/shared";
 import { z } from "zod";
 import type { ProviderConfig } from "../providers/config";
 import { resolveVercelAiGatewayBaseUrl } from "../providers/url";

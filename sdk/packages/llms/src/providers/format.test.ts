@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
-	ClineNotSubscribedError,
-	ClineOrgIndividualInferenceSubscriptionError,
+	HoplineNotSubscribedError,
+	HoplineOrgIndividualInferenceSubscriptionError,
 	ClinePassLimitError,
-	getClineNotSubscribedMessage,
-	getClineOrgIndividualInferenceSubscriptionMessage,
-	isClineNotSubscribedMessage,
-	isClineOrgIndividualInferenceSubscriptionMessage,
+	getHoplineNotSubscribedMessage,
+	getHoplineOrgIndividualInferenceSubscriptionMessage,
+	isHoplineNotSubscribedMessage,
+	isHoplineOrgIndividualInferenceSubscriptionMessage,
 	isClinePassLimitMessage,
 } from "./errors";
 import { extractErrorMessage } from "./format";
@@ -108,16 +108,16 @@ describe("extractErrorMessage", () => {
 	});
 });
 
-describe("ClineNotSubscribedError", () => {
+describe("HoplineNotSubscribedError", () => {
 	it("uses the user-facing subscription message", () => {
-		expect(new ClineNotSubscribedError("cline-pass").message).toBe(
-			getClineNotSubscribedMessage(),
+		expect(new HoplineNotSubscribedError("cline-pass").message).toBe(
+			getHoplineNotSubscribedMessage(),
 		);
 	});
 
 	it("detects the ClinePass required-plan message", () => {
 		expect(
-			isClineNotSubscribedMessage(
+			isHoplineNotSubscribedMessage(
 				JSON.stringify({
 					error: {
 						message: "the user is not subscribed to required model plan",
@@ -125,30 +125,30 @@ describe("ClineNotSubscribedError", () => {
 				}),
 			),
 		).toBe(true);
-		expect(isClineNotSubscribedMessage("different forbidden error")).toBe(
+		expect(isHoplineNotSubscribedMessage("different forbidden error")).toBe(
 			false,
 		);
 	});
 
 	it("detects the formatted ClinePass subscription message regardless of URL", () => {
 		expect(
-			isClineNotSubscribedMessage(
+			isHoplineNotSubscribedMessage(
 				"No access to ClinePass subscription models yet. Subscribe to ClinePass, the low cost open weights model coding plan:",
 			),
 		).toBe(true);
 	});
 });
 
-describe("ClineOrgIndividualInferenceSubscriptionError", () => {
+describe("HoplineOrgIndividualInferenceSubscriptionError", () => {
 	it("uses the user-facing organization account message", () => {
 		expect(
-			new ClineOrgIndividualInferenceSubscriptionError("cline").message,
-		).toBe(getClineOrgIndividualInferenceSubscriptionMessage());
+			new HoplineOrgIndividualInferenceSubscriptionError("hopline").message,
+		).toBe(getHoplineOrgIndividualInferenceSubscriptionMessage());
 	});
 
 	it("detects the organization individual-subscription entitlement message", () => {
 		expect(
-			isClineOrgIndividualInferenceSubscriptionMessage(
+			isHoplineOrgIndividualInferenceSubscriptionMessage(
 				JSON.stringify({
 					error: {
 						code: "ENTITLEMENT_ERROR",
@@ -159,7 +159,7 @@ describe("ClineOrgIndividualInferenceSubscriptionError", () => {
 			),
 		).toBe(true);
 		expect(
-			isClineOrgIndividualInferenceSubscriptionMessage(
+			isHoplineOrgIndividualInferenceSubscriptionMessage(
 				"the user is not subscribed to required model plan",
 			),
 		).toBe(false);
@@ -169,7 +169,7 @@ describe("ClineOrgIndividualInferenceSubscriptionError", () => {
 describe("ClinePassLimitError", () => {
 	it("preserves the dynamic backend limit message", () => {
 		const message =
-			"You have reached your weekly Clinepass limit. The limit resets in 7d, please try again later.";
+			"You have reached your weekly ClinePass limit. The limit resets in 7d, please try again later.";
 		expect(new ClinePassLimitError(message, "cline-pass").message).toBe(
 			message,
 		);
@@ -178,17 +178,17 @@ describe("ClinePassLimitError", () => {
 	it("detects ClinePass period limit messages with variable period and reset", () => {
 		expect(
 			isClinePassLimitMessage(
-				"You have reached your weekly Clinepass limit. The limit resets in 7d, please try again later.",
+				"You have reached your weekly ClinePass limit. The limit resets in 7d, please try again later.",
 			),
 		).toBe(true);
 		expect(
 			isClinePassLimitMessage(
-				"You have reached your monthly Clinepass limit. The limit resets in 12h, please try again later.",
+				"You have reached your monthly ClinePass limit. The limit resets in 12h, please try again later.",
 			),
 		).toBe(true);
 		expect(
 			isClinePassLimitMessage(
-				`You have reached your\t-\tClinepass limit.The limit resets in\t${"\t".repeat(10_000)}`,
+				`You have reached your\t-\tClinePass limit.The limit resets in\t${"\t".repeat(10_000)}`,
 			),
 		).toBe(false);
 		expect(

@@ -1,10 +1,10 @@
 {
-	"name": "@cline/sdk",
-	"description": "Cline SDK - user-facing alias for @cline/core",
+	"name": "@hopline/sdk",
+	"description": "Hopline SDK - user-facing alias for @hopline/core",
 	"version": "0.2.3",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/cline/cline",
+		"url": "https://github.com/wawtt2/hopline",
 		"directory": "sdk/packages/sdk"
 	},
 	"type": "module",
@@ -25,7 +25,7 @@
 		"typecheck": "bun tsc -p tsconfig.json --noEmit"
 	},
 	"dependencies": {
-		"@cline/core": "workspace:*"
+		"@hopline/core": "workspace:*"
 	},
 	"engines": {
 		"node": ">=22"

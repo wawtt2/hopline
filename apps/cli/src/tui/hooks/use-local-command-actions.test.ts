@@ -22,7 +22,7 @@ function makeActions(
 		clearConversation: vi.fn(async () => {}),
 		openHelp: vi.fn(),
 		openHistory: vi.fn(),
-		exitCline: vi.fn(),
+		exitHopline: vi.fn(),
 		...overrides,
 	};
 }
@@ -148,10 +148,10 @@ describe("runLocalSlashCommandAction", () => {
 		expect(settled).toBe(true);
 	});
 
-	it("exits Cline with quit", () => {
+	it("exits Hopline with quit", () => {
 		vi.useFakeTimers();
-		const exitCline = vi.fn();
-		const actions = makeActions({ exitCline });
+		const exitHopline = vi.fn();
+		const actions = makeActions({ exitHopline });
 
 		try {
 			const handled = runLocalSlashCommandAction({
@@ -160,11 +160,11 @@ describe("runLocalSlashCommandAction", () => {
 			});
 
 			expect(handled).toBe(true);
-			expect(exitCline).not.toHaveBeenCalled();
+			expect(exitHopline).not.toHaveBeenCalled();
 
 			vi.runAllTimers();
 
-			expect(exitCline).toHaveBeenCalledOnce();
+			expect(exitHopline).toHaveBeenCalledOnce();
 		} finally {
 			vi.useRealTimers();
 		}

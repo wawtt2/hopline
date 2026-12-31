@@ -60,9 +60,9 @@ describe("AgentContextUsage", () => {
 	});
 
 	it.each([
-		[499, "stroke-cline-ui-primary"],
-		[500, "stroke-cline-ui-warning-text"],
-		[750, "stroke-cline-ui-error-text"],
+		[499, "stroke-hopline-ui-primary"],
+		[500, "stroke-hopline-ui-warning-text"],
+		[750, "stroke-hopline-ui-error-text"],
 	])("preserves the desktop warning thresholds at %i tokens", (tokensIn, tone) => {
 		expect(
 			render({ ...usage, tokensIn, tokensOut: 0, contextWindow: 1_000 }),

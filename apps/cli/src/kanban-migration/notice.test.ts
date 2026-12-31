@@ -9,17 +9,17 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
-	getClineCliMigrationNotice,
-	isClineCliNoticeShown,
-	markClineCliMigrationNoticeShown,
+	getHoplineCliMigrationNotice,
+	isHoplineCliNoticeShown,
+	markHoplineCliMigrationNoticeShown,
 	resolveCliNoticeStatePath,
-	shouldSuppressClineCliMigrationNoticeForActiveProvider,
+	shouldSuppressHoplineCliMigrationNoticeForActiveProvider,
 } from "./notice";
 
 const tempDirs: string[] = [];
 
 function createTempDataDir(): string {
-	const dir = mkdtempSync(join(tmpdir(), "cline-cli-notice-"));
+	const dir = mkdtempSync(join(tmpdir(), "hopline-cli-notice-"));
 	tempDirs.push(dir);
 	return dir;
 }
@@ -33,21 +33,21 @@ describe("migration notice", () => {
 
 	it("remembers a provider stage notice per stage", () => {
 		const dataDir = createTempDataDir();
-		const warning = "cline-cli-cline-provider-warning";
-		expect(isClineCliNoticeShown(warning, dataDir)).toBe(false);
+		const warning = "hopline-cli-hopline-provider-warning";
+		expect(isHoplineCliNoticeShown(warning, dataDir)).toBe(false);
 
-		markClineCliMigrationNoticeShown(dataDir, warning);
+		markHoplineCliMigrationNoticeShown(dataDir, warning);
 
-		expect(isClineCliNoticeShown(warning, dataDir)).toBe(true);
+		expect(isHoplineCliNoticeShown(warning, dataDir)).toBe(true);
 		expect(
-			isClineCliNoticeShown("cline-cli-cline-provider-removed", dataDir),
+			isHoplineCliNoticeShown("hopline-cli-hopline-provider-removed", dataDir),
 		).toBe(false);
 	});
 
 	it("returns the notice for a fresh data dir", () => {
 		const dataDir = createTempDataDir();
 
-		expect(getClineCliMigrationNotice(dataDir)?.title).toBe("Try ClinePass");
+		expect(getHoplineCliMigrationNotice(dataDir)?.title).toBe("Try ClinePass");
 	});
 
 	it("shows when only the old Kanban notice was marked as shown", () => {
@@ -57,65 +57,65 @@ describe("migration notice", () => {
 		writeFileSync(
 			noticePath,
 			`${JSON.stringify(
-				{ shown: { "cline-cli-tui-default": true } },
+				{ shown: { "hopline-cli-tui-default": true } },
 				null,
 				2,
 			)}\n`,
 			"utf8",
 		);
 
-		expect(getClineCliMigrationNotice(dataDir)?.id).toBe(
-			"cline-cli-cline-pass-intro",
+		expect(getHoplineCliMigrationNotice(dataDir)?.id).toBe(
+			"hopline-cli-cline-pass-intro",
 		);
 	});
 
 	it("does not show after every notice is marked as shown", () => {
 		const dataDir = createTempDataDir();
 
-		markClineCliMigrationNoticeShown(dataDir);
-		markClineCliMigrationNoticeShown(dataDir, "cline-cli-desktop-launch");
+		markHoplineCliMigrationNoticeShown(dataDir);
+		markHoplineCliMigrationNoticeShown(dataDir, "hopline-cli-desktop-launch");
 
-		expect(getClineCliMigrationNotice(dataDir)).toBeUndefined();
+		expect(getHoplineCliMigrationNotice(dataDir)).toBeUndefined();
 	});
 
 	it("shows the desktop launch notice once the ClinePass intro was shown", () => {
 		const dataDir = createTempDataDir();
 
-		markClineCliMigrationNoticeShown(dataDir);
+		markHoplineCliMigrationNoticeShown(dataDir);
 
-		const notice = getClineCliMigrationNotice(dataDir);
-		expect(notice?.id).toBe("cline-cli-desktop-launch");
+		const notice = getHoplineCliMigrationNotice(dataDir);
+		expect(notice?.id).toBe("hopline-cli-desktop-launch");
 		expect(notice?.url).toBe("https://cline.bot/desktop");
 	});
 
 	it("shows only one notice per launch", () => {
 		const dataDir = createTempDataDir();
 
-		expect(getClineCliMigrationNotice(dataDir)?.id).toBe(
-			"cline-cli-cline-pass-intro",
+		expect(getHoplineCliMigrationNotice(dataDir)?.id).toBe(
+			"hopline-cli-cline-pass-intro",
 		);
 	});
 
 	it("marks the desktop launch notice as shown by id", () => {
 		const dataDir = createTempDataDir();
 
-		markClineCliMigrationNoticeShown(dataDir);
-		markClineCliMigrationNoticeShown(dataDir, "cline-cli-desktop-launch");
+		markHoplineCliMigrationNoticeShown(dataDir);
+		markHoplineCliMigrationNoticeShown(dataDir, "hopline-cli-desktop-launch");
 
 		const rawState = readFileSync(resolveCliNoticeStatePath(dataDir), "utf8");
-		expect(rawState).toContain('"cline-cli-cline-pass-intro": true');
-		expect(rawState).toContain('"cline-cli-desktop-launch": true');
-		expect(getClineCliMigrationNotice(dataDir)).toBeUndefined();
+		expect(rawState).toContain('"hopline-cli-cline-pass-intro": true');
+		expect(rawState).toContain('"hopline-cli-desktop-launch": true');
+		expect(getHoplineCliMigrationNotice(dataDir)).toBeUndefined();
 	});
 
 	it("shows after the notice is marked as shown when forced", () => {
 		const dataDir = createTempDataDir();
 
-		markClineCliMigrationNoticeShown(dataDir);
+		markHoplineCliMigrationNoticeShown(dataDir);
 
 		expect(
-			getClineCliMigrationNotice(dataDir, {
-				CLINE_FORCE_CLINE_PASS_NOTICE: "1",
+			getHoplineCliMigrationNotice(dataDir, {
+				HOPLINE_FORCE_CLINE_PASS_NOTICE: "1",
 			}),
 		).toBeDefined();
 	});
@@ -124,8 +124,8 @@ describe("migration notice", () => {
 		const dataDir = createTempDataDir();
 
 		expect(
-			getClineCliMigrationNotice(dataDir, {
-				CLINE_DISABLE_CLINE_PASS_NOTICE: "1",
+			getHoplineCliMigrationNotice(dataDir, {
+				HOPLINE_DISABLE_CLINE_PASS_NOTICE: "1",
 			}),
 		).toBeUndefined();
 	});
@@ -134,32 +134,32 @@ describe("migration notice", () => {
 		const dataDir = createTempDataDir();
 
 		expect(
-			getClineCliMigrationNotice(
+			getHoplineCliMigrationNotice(
 				dataDir,
 				{},
 				{ activeProviderId: "cline-pass" },
 			)?.id,
-		).toBe("cline-cli-desktop-launch");
+		).toBe("hopline-cli-desktop-launch");
 	});
 
 	it("skips the ClinePass intro when hidden", () => {
 		const dataDir = createTempDataDir();
 
 		expect(
-			getClineCliMigrationNotice(dataDir, {}, { hideClinePass: true })?.id,
-		).toBe("cline-cli-desktop-launch");
+			getHoplineCliMigrationNotice(dataDir, {}, { hideClinePass: true })?.id,
+		).toBe("hopline-cli-desktop-launch");
 	});
 
 	it("suppresses the active ClinePass provider even when the provider id has surrounding whitespace", () => {
 		expect(
-			shouldSuppressClineCliMigrationNoticeForActiveProvider(" cline-pass "),
+			shouldSuppressHoplineCliMigrationNoticeForActiveProvider(" cline-pass "),
 		).toBe(true);
 	});
 
 	it("does not suppress the active ClinePass provider when forced", () => {
 		expect(
-			shouldSuppressClineCliMigrationNoticeForActiveProvider("cline-pass", {
-				CLINE_FORCE_CLINE_PASS_NOTICE: "1",
+			shouldSuppressHoplineCliMigrationNoticeForActiveProvider("cline-pass", {
+				HOPLINE_FORCE_CLINE_PASS_NOTICE: "1",
 			}),
 		).toBe(false);
 	});
@@ -168,9 +168,9 @@ describe("migration notice", () => {
 		const dataDir = createTempDataDir();
 
 		expect(
-			getClineCliMigrationNotice(
+			getHoplineCliMigrationNotice(
 				dataDir,
-				{ CLINE_FORCE_CLINE_PASS_NOTICE: "1" },
+				{ HOPLINE_FORCE_CLINE_PASS_NOTICE: "1" },
 				{ activeProviderId: "cline-pass" },
 			),
 		).toBeDefined();
@@ -180,9 +180,9 @@ describe("migration notice", () => {
 		const dataDir = createTempDataDir();
 
 		expect(
-			getClineCliMigrationNotice(dataDir, {
-				CLINE_DISABLE_CLINE_PASS_NOTICE: "1",
-				CLINE_FORCE_CLINE_PASS_NOTICE: "1",
+			getHoplineCliMigrationNotice(dataDir, {
+				HOPLINE_DISABLE_CLINE_PASS_NOTICE: "1",
+				HOPLINE_FORCE_CLINE_PASS_NOTICE: "1",
 			}),
 		).toBeDefined();
 	});
@@ -190,12 +190,12 @@ describe("migration notice", () => {
 	it("marks the notice as shown", () => {
 		const dataDir = createTempDataDir();
 
-		markClineCliMigrationNoticeShown(dataDir);
+		markHoplineCliMigrationNoticeShown(dataDir);
 
 		const rawState = readFileSync(resolveCliNoticeStatePath(dataDir), "utf8");
-		expect(rawState).toContain("cline-cli-cline-pass-intro");
-		expect(getClineCliMigrationNotice(dataDir)?.id).not.toBe(
-			"cline-cli-cline-pass-intro",
+		expect(rawState).toContain("hopline-cli-cline-pass-intro");
+		expect(getHoplineCliMigrationNotice(dataDir)?.id).not.toBe(
+			"hopline-cli-cline-pass-intro",
 		);
 	});
 });

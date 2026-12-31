@@ -3,7 +3,7 @@ import {
 	getGeneratedModelsForProvider,
 	getGeneratedProviderModels,
 } from "./catalog.generated-access";
-import { normalizeClineRecommendedProviderModels } from "./catalog-cline-recommended";
+import { normalizeHoplineRecommendedProviderModels } from "./catalog-hopline-recommended";
 import {
 	fetchLiveProviderModels,
 	fetchModelsDevProviderModels,
@@ -74,14 +74,14 @@ describe("models-dev-catalog", () => {
 		).toBeUndefined();
 	});
 
-	it("overlays Cline routing facts and lets upstream data win", () => {
+	it("overlays Hopline routing facts and lets upstream data win", () => {
 		const beam = { id: "reflection/beam-free" };
 		expect(
-			withInterleavedReasoningOverlay("cline", beam.id, beam).metadata
+			withInterleavedReasoningOverlay("hopline", beam.id, beam).metadata
 				?.interleavedReasoningField,
 		).toBe("reasoning_content");
 		expect(
-			withInterleavedReasoningOverlay("cline", beam.id, {
+			withInterleavedReasoningOverlay("hopline", beam.id, {
 				...beam,
 				metadata: { interleavedReasoningField: "reasoning_details" },
 			}).metadata?.interleavedReasoningField,
@@ -91,7 +91,7 @@ describe("models-dev-catalog", () => {
 		).toBe(beam);
 	});
 
-	it("bundles zero prices for every Cline Pass model without a live refresh", () => {
+	it("bundles zero prices for every Hopline Pass model without a live refresh", () => {
 		const models = Object.values(getGeneratedModelsForProvider("cline-pass"));
 		expect(models.length).toBeGreaterThan(0);
 		for (const model of models) {
@@ -534,8 +534,8 @@ describe("models-dev-catalog", () => {
 		expect(providerModels.greenpt).not.toHaveProperty("green-s");
 	});
 
-	it("normalizes Cline recommended clinePass models as a generated provider source", () => {
-		const result = normalizeClineRecommendedProviderModels(
+	it("normalizes Hopline recommended hoplinePass models as a generated provider source", () => {
+		const result = normalizeHoplineRecommendedProviderModels(
 			{
 				clinePass: [
 					{
@@ -599,8 +599,8 @@ describe("models-dev-catalog", () => {
 		});
 	});
 
-	it("matches Cline recommended clinePass models against OpenRouter model slugs", () => {
-		const result = normalizeClineRecommendedProviderModels(
+	it("matches Hopline recommended hoplinePass models against OpenRouter model slugs", () => {
+		const result = normalizeHoplineRecommendedProviderModels(
 			{
 				clinePass: [
 					{
@@ -633,21 +633,21 @@ describe("models-dev-catalog", () => {
 		});
 	});
 
-	it("returns no ClinePass models when clinePass is empty or missing", () => {
-		expect(normalizeClineRecommendedProviderModels({}, {})).toEqual({});
+	it("returns no ClinePass models when hoplinePass is empty or missing", () => {
+		expect(normalizeHoplineRecommendedProviderModels({}, {})).toEqual({});
 		expect(
-			normalizeClineRecommendedProviderModels({ clinePass: [] }, {}),
+			normalizeHoplineRecommendedProviderModels({ clinePass: [] }, {}),
 		).toEqual({});
 	});
 
-	it("falls back to Vercel only for Cline recommended models OpenRouter doesn't list", () => {
-		const result = normalizeClineRecommendedProviderModels(
+	it("falls back to Vercel only for Hopline recommended models OpenRouter doesn't list", () => {
+		const result = normalizeHoplineRecommendedProviderModels(
 			{
 				clinePass: [
 					{ id: "cline-pass/vercel-only" },
 					{ id: "cline-pass/glm-5.2" },
 				],
-				free: [{ id: "cline-free/vercel-only" }, { id: "cline-free/glm-5.2" }],
+				free: [{ id: "hopline-free/vercel-only" }, { id: "hopline-free/glm-5.2" }],
 			},
 			{
 				openrouter: {
@@ -680,7 +680,7 @@ describe("models-dev-catalog", () => {
 			},
 		);
 
-		for (const id of ["cline-free/vercel-only", "cline-pass/vercel-only"]) {
+		for (const id of ["hopline-free/vercel-only", "cline-pass/vercel-only"]) {
 			expect(result["cline-pass"]?.[id]).toMatchObject({
 				contextWindow: 1_000_000,
 				maxTokens: 64_000,
@@ -688,27 +688,27 @@ describe("models-dev-catalog", () => {
 				pricing: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
 			});
 		}
-		expect(result.cline?.["cline-free/vercel-only"]).toMatchObject({
+		expect(result.hopline?.["hopline-free/vercel-only"]).toMatchObject({
 			name: "Acme Vercel Only (free)",
 			contextWindow: 1_000_000,
 		});
 		// Any OpenRouter match wins over every Vercel alias
-		for (const id of ["cline-free/glm-5.2", "cline-pass/glm-5.2"]) {
+		for (const id of ["hopline-free/glm-5.2", "cline-pass/glm-5.2"]) {
 			expect(result["cline-pass"]?.[id]).toMatchObject({
 				contextWindow: 200_000,
 			});
 		}
-		expect(result.cline?.["cline-free/glm-5.2"]).toMatchObject({
+		expect(result.hopline?.["hopline-free/glm-5.2"]).toMatchObject({
 			name: "GLM 5.2 (free)",
 			contextWindow: 200_000,
 		});
 	});
 
-	it("includes Cline free models alongside ClinePass models", () => {
-		const result = normalizeClineRecommendedProviderModels(
+	it("includes Hopline free models alongside ClinePass models", () => {
+		const result = normalizeHoplineRecommendedProviderModels(
 			{
 				clinePass: [{ id: "cline-pass/glm-5.1", name: "glm-5.1" }],
-				free: [{ id: "cline-free/kat-coder-pro", name: "kat-coder-pro" }],
+				free: [{ id: "hopline-free/kat-coder-pro", name: "kat-coder-pro" }],
 			},
 			{
 				openrouter: {
@@ -729,63 +729,63 @@ describe("models-dev-catalog", () => {
 		// ClinePass models stay first so the provider default remains a pass model
 		expect(Object.keys(models)).toEqual([
 			"cline-pass/glm-5.1",
-			"cline-free/kat-coder-pro",
+			"hopline-free/kat-coder-pro",
 		]);
-		expect(models["cline-free/kat-coder-pro"]).toMatchObject({
-			id: "cline-free/kat-coder-pro",
+		expect(models["hopline-free/kat-coder-pro"]).toMatchObject({
+			id: "hopline-free/kat-coder-pro",
 			name: "KAT Coder Pro (free)",
 			contextWindow: 256_000,
 			maxInputTokens: 200_000,
 			// free models are billed at $0 regardless of catalog pricing
 			pricing: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
 		});
-		expect(result.cline?.["cline-free/kat-coder-pro"]).toMatchObject({
-			id: "cline-free/kat-coder-pro",
+		expect(result.hopline?.["hopline-free/kat-coder-pro"]).toMatchObject({
+			id: "hopline-free/kat-coder-pro",
 			name: "KAT Coder Pro (free)",
 			pricing: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
 		});
-		expect(models["cline-free/kat-coder-pro"]).not.toBe(
-			result.cline?.["cline-free/kat-coder-pro"],
+		expect(models["hopline-free/kat-coder-pro"]).not.toBe(
+			result.hopline?.["hopline-free/kat-coder-pro"],
 		);
 	});
 
-	it("includes Cline Cloud models only when explicitly requested", () => {
+	it("includes Hopline Cloud models only when explicitly requested", () => {
 		const payload = {
 			clinePass: [{ id: "cline-pass/glm-5.2", name: "glm-5.2" }],
 			clineCloud: [
 				{
-					id: "cline-cloud/claude-sonnet-4.6",
+					id: "hopline-cloud/claude-sonnet-4.6",
 					name: "Claude Sonnet 4.6",
 				},
 			],
 		};
 		expect(
-			normalizeClineRecommendedProviderModels(payload, {}).cline ?? {},
-		).not.toHaveProperty("cline-cloud/claude-sonnet-4.6");
+			normalizeHoplineRecommendedProviderModels(payload, {}).hopline ?? {},
+		).not.toHaveProperty("hopline-cloud/claude-sonnet-4.6");
 
-		const result = normalizeClineRecommendedProviderModels(
+		const result = normalizeHoplineRecommendedProviderModels(
 			payload,
 			{},
 			{
-				includeClineCloudModels: true,
+				includeHoplineCloudModels: true,
 			},
 		);
 
-		expect(result.cline?.["cline-cloud/claude-sonnet-4.6"]).toMatchObject({
-			id: "cline-cloud/claude-sonnet-4.6",
+		expect(result.hopline?.["hopline-cloud/claude-sonnet-4.6"]).toMatchObject({
+			id: "hopline-cloud/claude-sonnet-4.6",
 			name: "Claude Sonnet 4.6",
 			pricing: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
 		});
 		expect(result["cline-pass"]).not.toHaveProperty(
-			"cline-cloud/claude-sonnet-4.6",
+			"hopline-cloud/claude-sonnet-4.6",
 		);
 	});
 
 	it.each([
-		"cline-free/deepseek-v4-flash",
+		"hopline-free/deepseek-v4-flash",
 		"deepseek/deepseek-v4-flash",
 	])("labels a free model with ID %s when its name matches a ClinePass model", (freeId) => {
-		const result = normalizeClineRecommendedProviderModels(
+		const result = normalizeHoplineRecommendedProviderModels(
 			{
 				clinePass: [
 					{
@@ -809,14 +809,14 @@ describe("models-dev-catalog", () => {
 		expect(result["cline-pass"]?.[freeId]?.name).toBe(
 			"DeepSeek V4 Flash (free)",
 		);
-		expect(result.cline?.[freeId]?.name).toBe("DeepSeek V4 Flash (free)");
+		expect(result.hopline?.[freeId]?.name).toBe("DeepSeek V4 Flash (free)");
 	});
 
-	it("resolves free-model capabilities by slug and preserves free-only Cline catalog payloads", () => {
-		const suffixed = normalizeClineRecommendedProviderModels(
+	it("resolves free-model capabilities by slug and preserves free-only Hopline catalog payloads", () => {
+		const suffixed = normalizeHoplineRecommendedProviderModels(
 			{
 				clinePass: [{ id: "cline-pass/glm-5.1" }],
-				free: [{ id: "cline-free/trinity-large-preview:free" }],
+				free: [{ id: "hopline-free/trinity-large-preview:free" }],
 			},
 			{
 				openrouter: {
@@ -833,31 +833,31 @@ describe("models-dev-catalog", () => {
 			},
 		);
 		expect(
-			suffixed["cline-pass"]?.["cline-free/trinity-large-preview:free"],
+			suffixed["cline-pass"]?.["hopline-free/trinity-large-preview:free"],
 		).toMatchObject({
 			name: "Trinity Large Preview (free)",
 			contextWindow: 512_000,
 		});
 		expect(
-			suffixed.cline?.["cline-free/trinity-large-preview:free"],
+			suffixed.hopline?.["hopline-free/trinity-large-preview:free"],
 		).toMatchObject({
 			name: "Trinity Large Preview (free)",
 			contextWindow: 512_000,
 		});
 
-		// free bucket alone updates the Cline provider catalog but does not rotate
+		// free bucket alone updates the Hopline provider catalog but does not rotate
 		// ClinePass away from its bundled subscription list/default.
-		const freeOnly = normalizeClineRecommendedProviderModels(
-			{ free: [{ id: "cline-free/kat-coder-pro" }] },
+		const freeOnly = normalizeHoplineRecommendedProviderModels(
+			{ free: [{ id: "hopline-free/kat-coder-pro" }] },
 			{},
 		);
-		expect(freeOnly.cline?.["cline-free/kat-coder-pro"]).toBeDefined();
+		expect(freeOnly.hopline?.["hopline-free/kat-coder-pro"]).toBeDefined();
 		expect(freeOnly["cline-pass"]).toBeUndefined();
 	});
 
-	it("normalizes cline-free ids from the free endpoint bucket", () => {
-		const result = normalizeClineRecommendedProviderModels(
-			{ free: [{ id: "cline-free/k2-think" }] },
+	it("normalizes hopline-free ids from the free endpoint bucket", () => {
+		const result = normalizeHoplineRecommendedProviderModels(
+			{ free: [{ id: "hopline-free/k2-think" }] },
 			{
 				openrouter: {
 					"moonshotai/k2-think": {
@@ -874,9 +874,9 @@ describe("models-dev-catalog", () => {
 		);
 
 		expect(result).toEqual({
-			cline: {
-				"cline-free/k2-think": expect.objectContaining({
-					id: "cline-free/k2-think",
+			hopline: {
+				"hopline-free/k2-think": expect.objectContaining({
+					id: "hopline-free/k2-think",
 					name: "K2 Think (free)",
 					contextWindow: 1_000_000,
 					pricing: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
@@ -888,8 +888,8 @@ describe("models-dev-catalog", () => {
 	it("resolves OpenRouter display names for free models with full catalog ids", () => {
 		// The recommended-models endpoint sends slug-like names (e.g.
 		// "deepseek-v4-flash"); the overlay must keep the OpenRouter display
-		// name so merged cline/cline-pass catalogs don't show raw ids.
-		const result = normalizeClineRecommendedProviderModels(
+		// name so merged hopline/cline-pass catalogs don't show raw ids.
+		const result = normalizeHoplineRecommendedProviderModels(
 			{
 				free: [
 					{ id: "deepseek/deepseek-v4-flash", name: "deepseek-v4-flash" },
@@ -921,16 +921,16 @@ describe("models-dev-catalog", () => {
 			},
 		);
 
-		expect(result.cline?.["deepseek/deepseek-v4-flash"]).toMatchObject({
+		expect(result.hopline?.["deepseek/deepseek-v4-flash"]).toMatchObject({
 			id: "deepseek/deepseek-v4-flash",
 			name: "DeepSeek V4 Flash (free)",
 			pricing: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
 		});
-		expect(result.cline?.["poolside/laguna-s-2.1:free"]?.name).toBe(
+		expect(result.hopline?.["poolside/laguna-s-2.1:free"]?.name).toBe(
 			"Laguna S 2.1 (free)",
 		);
 		// Without a catalog match, fall back to the endpoint-provided name.
-		expect(result.cline?.["unknown/mystery-model"]?.name).toBe(
+		expect(result.hopline?.["unknown/mystery-model"]?.name).toBe(
 			"mystery-model (free)",
 		);
 	});
@@ -1214,7 +1214,7 @@ describe("models-dev-catalog", () => {
 		expect(result["openai-native"]).toHaveProperty("gpt-live");
 	});
 
-	it("fetches live models from models.dev and Cline recommended clinePass models", async () => {
+	it("fetches live models from models.dev and Hopline recommended hoplinePass models", async () => {
 		const fetcher = vi.fn(async (url: string) => {
 			if (url === "https://models.dev/api.json") {
 				return {
@@ -1258,7 +1258,7 @@ describe("models-dev-catalog", () => {
 		expect(fetcher).toHaveBeenCalledWith(
 			"https://api.cline.bot/api/v1/ai/cline/recommended-models",
 			expect.objectContaining({
-				headers: expect.objectContaining({ "X-CLIENT-TYPE": "cline-sdk" }),
+				headers: expect.objectContaining({ "X-CLIENT-TYPE": "hopline-sdk" }),
 			}),
 		);
 		expect(result.openrouter).toHaveProperty("vendor/live-base-model");
@@ -1272,7 +1272,7 @@ describe("models-dev-catalog", () => {
 		});
 	});
 
-	it("marks live Cline Beam models as needing interleaved reasoning", async () => {
+	it("marks live Hopline Beam models as needing interleaved reasoning", async () => {
 		const fetcher = vi.fn(async (url: string) => ({
 			ok: true,
 			json: async () =>
@@ -1295,20 +1295,20 @@ describe("models-dev-catalog", () => {
 			fetcher as unknown as typeof fetch,
 		);
 
-		for (const providerId of ["cline", "cline-pass"]) {
+		for (const providerId of ["hopline", "cline-pass"]) {
 			expect(
 				result[providerId]?.["reflection/beam-1.0-501b-a23b"]?.metadata
 					?.interleavedReasoningField,
 				providerId,
 			).toBe("reasoning_content");
 		}
-		// The overlay is Cline routing data; OpenRouter itself is untouched.
+		// The overlay is Hopline routing data; OpenRouter itself is untouched.
 		expect(
 			result.openrouter?.["reflection/beam-1.0-501b-a23b"]?.metadata,
 		).toBeUndefined();
 	});
 
-	it("keeps models.dev live models when Cline recommended models fail", async () => {
+	it("keeps models.dev live models when Hopline recommended models fail", async () => {
 		const fetcher = vi.fn(async (url: string) => {
 			if (url === "https://models.dev/api.json") {
 				return {
@@ -1336,7 +1336,7 @@ describe("models-dev-catalog", () => {
 		expect(result["cline-pass"]).toBeUndefined();
 	});
 
-	it("keeps Cline recommended clinePass models when models.dev fails", async () => {
+	it("keeps Hopline recommended hoplinePass models when models.dev fails", async () => {
 		const fetcher = vi.fn(async (url: string) => {
 			if (url === "https://models.dev/api.json") {
 				return { ok: false, status: 503 };

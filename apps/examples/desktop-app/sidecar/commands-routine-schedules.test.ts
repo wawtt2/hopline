@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ClineProviderRemovedError } from "../webview/lib/cline-provider-stage";
+import { HoplineProviderRemovedError } from "../webview/lib/hopline-provider-stage";
 import type { SidecarContext } from "./types";
 
 const hubCommand = vi.hoisted(() => vi.fn());
@@ -39,7 +39,7 @@ beforeEach(() => {
 	}));
 	refreshFlags.mockResolvedValue({
 		flags: {},
-		clineProviderStage: { stage: "removed" },
+		hoplineProviderStage: { stage: "removed" },
 	});
 });
 
@@ -58,9 +58,9 @@ describe("routine schedules in the removed stage", () => {
 		],
 		["resume_routine_schedule", { schedule_id: "s1" }, "schedule.enable"],
 		["trigger_routine_schedule", { schedule_id: "s1" }, "schedule.trigger"],
-	])("rejects %s for a Cline provider", async (command, args, hubName) => {
+	])("rejects %s for a Hopline provider", async (command, args, hubName) => {
 		await expect(run(command, args)).rejects.toBeInstanceOf(
-			ClineProviderRemovedError,
+			HoplineProviderRemovedError,
 		);
 		expect(hubCommand.mock.calls.map(([name]) => name)).not.toContain(hubName);
 	});
@@ -91,7 +91,7 @@ describe("routine schedules in the removed stage", () => {
 	it("still triggers schedules in the warning stage", async () => {
 		refreshFlags.mockResolvedValue({
 			flags: {},
-			clineProviderStage: { stage: "warning" },
+			hoplineProviderStage: { stage: "warning" },
 		});
 		await run("trigger_routine_schedule", { schedule_id: "s1" });
 		expect(hubCommand).toHaveBeenCalledWith(

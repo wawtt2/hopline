@@ -1,5 +1,5 @@
-import { UserCreditsData } from "@shared/proto/cline/account"
-import type { EmptyRequest } from "@shared/proto/cline/common"
+import { UserCreditsData } from "@shared/proto/hopline/account"
+import type { EmptyRequest } from "@shared/proto/hopline/common"
 import { Logger } from "@/shared/services/Logger"
 import type { Controller } from "../index"
 

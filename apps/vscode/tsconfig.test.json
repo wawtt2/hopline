@@ -9,8 +9,8 @@
 		"module": "commonjs",
 		"moduleResolution": "node",
 		// Classic "node" moduleResolution (required for the CommonJS mocha test
-		// runner) does not read the `exports` subpath maps in @cline/* package
-		// manifests, so bare subpath imports like `@cline/shared/storage` fail to
+		// runner) does not read the `exports` subpath maps in @hopline/* package
+		// manifests, so bare subpath imports like `@hopline/shared/storage` fail to
 		// resolve (TS2307) even though the built declarations exist. The base
 		// tsconfig uses `Bundler` resolution and is unaffected. We re-declare the
 		// inherited `paths` (TS replaces, not merges, `paths`) and add explicit
@@ -47,14 +47,14 @@
 			"@utils/*": [
 				"./src/utils/*"
 			],
-			"@cline/shared/browser": [
-				"./node_modules/@cline/shared/dist/index.browser.d.ts"
+			"@hopline/shared/browser": [
+				"./node_modules/@hopline/shared/dist/index.browser.d.ts"
 			],
-			"@cline/shared/*": [
-				"./node_modules/@cline/shared/dist/*"
+			"@hopline/shared/*": [
+				"./node_modules/@hopline/shared/dist/*"
 			],
-			"@cline/core/cloud": [
-				"./node_modules/@cline/core/dist/cloud/index.d.ts"
+			"@hopline/core/cloud": [
+				"./node_modules/@hopline/core/dist/cloud/index.d.ts"
 			]
 		},
 		"types": [

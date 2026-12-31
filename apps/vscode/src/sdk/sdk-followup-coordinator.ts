@@ -1,10 +1,10 @@
-import { CLINE_ACCOUNT_AUTH_ERROR_MESSAGE } from "@shared/ClineAccount"
-import type { ClineMessage, TurnPhase } from "@shared/ExtensionMessage"
+import { HOPLINE_ACCOUNT_AUTH_ERROR_MESSAGE } from "@shared/HoplineAccount"
+import type { HoplineMessage, TurnPhase } from "@shared/ExtensionMessage"
 import type { Mode } from "@shared/storage/types"
-import type { ClineAskResponse } from "@shared/WebviewMessage"
+import type { HoplineAskResponse } from "@shared/WebviewMessage"
 import type { StateManager } from "@/core/storage/StateManager"
 import { Logger } from "@/shared/services/Logger"
-import { ClineProviderRemovedError, taskErrorText } from "./cline-provider-gate"
+import { HoplineProviderRemovedError, taskErrorText } from "./hopline-provider-gate"
 import type { SdkInteractionCoordinator } from "./sdk-interaction-coordinator"
 import type { SdkMessageCoordinator } from "./sdk-message-coordinator"
 import type { SdkSessionConfigBuilder } from "./sdk-session-config-builder"
@@ -40,8 +40,8 @@ export interface SdkFollowupCoordinatorOptions {
 	loadInitialMessages: (sessionHost: SdkSessionHost, taskId: string) => Promise<unknown[] | undefined>
 	buildStartSessionInput: (config: SessionConfig, input: { cwd: string; mode: Mode }) => StartInput
 	resolveContextMentions: (text: string) => Promise<string>
-	isClineManagedProviderActive: () => boolean
-	emitClineAuthError: () => void
+	isHoplineManagedProviderActive: () => boolean
+	emitHoplineAuthError: () => void
 	resetMessageTranslator: () => void
 	postStateToWebview: () => Promise<void>
 	/** Serializes transcript preparation and session start with rebuilds and displayed-task compaction. */
@@ -67,7 +67,7 @@ export class SdkFollowupCoordinator {
 		prompt?: string,
 		images?: string[],
 		files?: string[],
-		askResponse?: ClineAskResponse,
+		askResponse?: HoplineAskResponse,
 		turnPhaseAtSubmit?: TurnPhase,
 	): Promise<void> {
 		if (this.options.interactions.resolvePendingToolApproval(prompt, askResponse, images, files)) {
@@ -209,13 +209,13 @@ export class SdkFollowupCoordinator {
 			Logger.error("[SdkController] Failed to resume session from task:", error)
 
 			const errorMsg = error instanceof Error ? error.message : String(error)
-			const isClineAuth =
-				this.options.isClineManagedProviderActive() &&
-				(errorMsg.includes(CLINE_ACCOUNT_AUTH_ERROR_MESSAGE) ||
+			const isHoplineAuth =
+				this.options.isHoplineManagedProviderActive() &&
+				(errorMsg.includes(HOPLINE_ACCOUNT_AUTH_ERROR_MESSAGE) ||
 					errorMsg.toLowerCase().includes("missing api key") ||
 					errorMsg.toLowerCase().includes("unauthorized"))
 
-			if (error instanceof ClineProviderRemovedError) {
+			if (error instanceof HoplineProviderRemovedError) {
 				// Appended to the transcript (not only streamed): the state post below
 				// replaces the webview's rows wholesale and would drop a streamed-only row.
 				this.options.messages.appendAndEmit(
@@ -230,8 +230,8 @@ export class SdkFollowupCoordinator {
 					],
 					{ type: "status", payload: { sessionId: task.taskId, status: "error" } },
 				)
-			} else if (isClineAuth) {
-				this.options.emitClineAuthError()
+			} else if (isHoplineAuth) {
+				this.options.emitHoplineAuthError()
 			} else {
 				this.options.messages.emitSessionEvents(
 					[
@@ -352,7 +352,7 @@ export class SdkFollowupCoordinator {
 			return
 		}
 
-		const userMessage: ClineMessage = {
+		const userMessage: HoplineMessage = {
 			ts: Date.now(),
 			type: "say",
 			say: "user_feedback",

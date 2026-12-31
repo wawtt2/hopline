@@ -1,12 +1,12 @@
-import type { ChatStartSessionRequest, RuntimeLoggerConfig } from "@cline/core";
+import type { ChatStartSessionRequest, RuntimeLoggerConfig } from "@hopline/core";
 import {
 	CoreSessionService,
 	HubSessionClient,
 	Llms,
 	ProviderSettingsManager,
 	SqliteSessionStore,
-} from "@cline/core";
-import { CLINE_DEFAULT_MODEL_ID } from "@cline/shared";
+} from "@hopline/core";
+import { HOPLINE_DEFAULT_MODEL_ID } from "@hopline/shared";
 import type { Thread } from "chat";
 import {
 	ensureOAuthProviderApiKey,
@@ -16,7 +16,7 @@ import {
 } from "../commands/auth";
 import type { CliLoggerAdapter } from "../logging/adapter";
 import { resolveSystemPrompt } from "../runtime/prompt";
-import { assertClineProviderAvailable } from "../utils/cline-provider-stage";
+import { assertHoplineProviderAvailable } from "../utils/hopline-provider-stage";
 import { resolveCliSessionMetadata } from "../utils/enterprise";
 import { resolveWorkspaceRoot } from "../utils/helpers";
 import {
@@ -70,9 +70,9 @@ export async function buildConnectorStartRequest(input: {
 	const provider = normalizeProviderId(
 		input.options.provider?.trim() ||
 			lastUsedProviderSettings?.provider ||
-			"cline",
+			"hopline",
 	);
-	assertClineProviderAvailable(provider);
+	assertHoplineProviderAvailable(provider);
 	let selectedProviderSettings =
 		providerSettingsManager.getProviderSettings(provider);
 	const persistedApiKey = getPersistedProviderApiKey(
@@ -122,7 +122,7 @@ export async function buildConnectorStartRequest(input: {
 			selectedProviderSettings?.model ||
 			input.defaultModel ||
 			usableProviderDefault ||
-			CLINE_DEFAULT_MODEL_ID,
+			HOPLINE_DEFAULT_MODEL_ID,
 		mode: input.options.mode,
 		apiKey,
 		systemPrompt,

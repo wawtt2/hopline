@@ -7,7 +7,7 @@ import {
 	type LocalModelDetails,
 	type LocalModelsStatus,
 	type LocalRuntime,
-} from "@cline/shared/browser";
+} from "@hopline/shared/browser";
 import { ChevronRight, Loader2 } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -252,7 +252,7 @@ export function LocalModelDetailsDialog({
 							) : null}
 						</Section>
 
-						<Section title={te("settingsProviders.localDetails.sectionHowClineRuns")}>
+						<Section title={te("settingsProviders.localDetails.sectionHowHoplineRuns")}>
 							<div className="grid gap-3 sm:grid-cols-2">
 								<ReadOnlyField
 									hint={

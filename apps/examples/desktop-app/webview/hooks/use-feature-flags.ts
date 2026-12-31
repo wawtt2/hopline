@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
-	type ClineProviderStage,
-	clineProviderCapabilities,
-} from "@/lib/cline-provider-stage";
+	type HoplineProviderStage,
+	hoplineProviderCapabilities,
+} from "@/lib/hopline-provider-stage";
 import { desktopClient } from "@/lib/desktop-client";
 
 export type FeatureFlagValue =
@@ -17,13 +17,13 @@ export type FeatureFlagValue =
 
 type FeatureFlagsSnapshot = {
 	flags: Record<string, FeatureFlagValue>;
-	clineProviderStage?: ClineProviderStage;
+	hoplineProviderStage?: HoplineProviderStage;
 };
 
 export type FeatureFlagsState = {
-	clineProviderStage?: ClineProviderStage;
-	/** What the Cline provider stage allows; see clineProviderCapabilities. */
-	capabilities: ReturnType<typeof clineProviderCapabilities>;
+	hoplineProviderStage?: HoplineProviderStage;
+	/** What the Hopline provider stage allows; see hoplineProviderCapabilities. */
+	capabilities: ReturnType<typeof hoplineProviderCapabilities>;
 	flags: Record<string, FeatureFlagValue>;
 	loaded: boolean;
 	refresh: () => Promise<void>;
@@ -32,15 +32,15 @@ export type FeatureFlagsState = {
 export function useFeatureFlags(): FeatureFlagsState {
 	const [flags, setFlags] = useState<Record<string, FeatureFlagValue>>({});
 	const [loaded, setLoaded] = useState(false);
-	const [clineProviderStage, setClineProviderStage] =
-		useState<ClineProviderStage>();
+	const [hoplineProviderStage, setHoplineProviderStage] =
+		useState<HoplineProviderStage>();
 
 	const load = useCallback(async () => {
 		try {
 			const snapshot =
 				await desktopClient.invoke<FeatureFlagsSnapshot>("get_feature_flags");
 			setFlags(snapshot?.flags ?? {});
-			setClineProviderStage(snapshot?.clineProviderStage);
+			setHoplineProviderStage(snapshot?.hoplineProviderStage);
 		} catch {
 			// Sidecar down or still starting. Leave the previous values in place;
 			// every consumer falls back to `false`, matching the registry default
@@ -64,8 +64,8 @@ export function useFeatureFlags(): FeatureFlagsState {
 	return {
 		flags,
 		loaded,
-		clineProviderStage,
-		capabilities: clineProviderCapabilities(clineProviderStage),
+		hoplineProviderStage,
+		capabilities: hoplineProviderCapabilities(hoplineProviderStage),
 		refresh: load,
 	};
 }

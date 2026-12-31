@@ -1,14 +1,14 @@
 import {
-	completeClineDeviceAuth,
+	completeHoplineDeviceAuth,
 	type ITelemetryService,
 	isOAuthProvider,
 	loginLocalProvider,
 	type ProviderSettingsManager,
 	saveLocalProviderOAuthCredentials,
-	startClineDeviceAuth,
-} from "@cline/core";
-import { getClineEnvironmentConfig } from "@cline/shared";
-import { isClineProviderRemoved } from "../../../utils/cline-provider-stage";
+	startHoplineDeviceAuth,
+} from "@hopline/core";
+import { getHoplineEnvironmentConfig } from "@hopline/shared";
+import { isHoplineProviderRemoved } from "../../../utils/hopline-provider-stage";
 import { identifyFeatureFlagsAccount } from "../../../utils/feature-flags";
 import open from "../../../utils/open";
 
@@ -20,7 +20,7 @@ export function isOnboardingOAuthProviderId(
 	return isOAuthProvider(providerId);
 }
 
-function isClineAccountOAuthProvider(providerId: string): boolean {
+function isHoplineAccountOAuthProvider(providerId: string): boolean {
 	return providerId === "cline" || providerId === "cline-pass";
 }
 
@@ -61,10 +61,10 @@ export function runOAuthAuthFlow(input: {
 				input.providerId,
 				existing,
 				credentials,
-				// A removed Cline provider can sign in but must not become the active provider.
-				{ setLastUsed: !isClineProviderRemoved(input.providerId) },
+				// A removed Hopline provider can sign in but must not become the active provider.
+				{ setLastUsed: !isHoplineProviderRemoved(input.providerId) },
 			);
-			if (isClineAccountOAuthProvider(input.providerId)) {
+			if (isHoplineAccountOAuthProvider(input.providerId)) {
 				void identifyFeatureFlagsAccount({
 					id: credentials.accountId,
 					email: credentials.email,
@@ -94,13 +94,13 @@ export function runDeviceCodeAuthFlow(input: {
 		input.providerId,
 	);
 	const apiBaseUrl =
-		existing?.baseUrl?.trim() || getClineEnvironmentConfig().apiBaseUrl;
+		existing?.baseUrl?.trim() || getHoplineEnvironmentConfig().apiBaseUrl;
 
-	// `startClineDeviceAuth` only requests the user/device code pair; the
-	// `auth_started` telemetry event is emitted by `completeClineDeviceAuth`
+	// `startHoplineDeviceAuth` only requests the user/device code pair; the
+	// `auth_started` telemetry event is emitted by `completeHoplineDeviceAuth`
 	// (which owns the actual login lifecycle), so we intentionally do NOT
-	// pass telemetry into `startClineDeviceAuth` here.
-	startClineDeviceAuth()
+	// pass telemetry into `startHoplineDeviceAuth` here.
+	startHoplineDeviceAuth()
 		.then((result) => {
 			if (input.isAborted()) return;
 			const verifyUrl =
@@ -116,7 +116,7 @@ export function runDeviceCodeAuthFlow(input: {
 				input.setStatus("Could not open browser. Visit the URL below.");
 			}
 
-			completeClineDeviceAuth({
+			completeHoplineDeviceAuth({
 				deviceCode: result.deviceCode,
 				expiresInSeconds: result.expiresInSeconds,
 				pollIntervalSeconds: result.pollIntervalSeconds,
@@ -131,9 +131,9 @@ export function runDeviceCodeAuthFlow(input: {
 						input.providerId,
 						existing,
 						credentials,
-						{ setLastUsed: !isClineProviderRemoved(input.providerId) },
+						{ setLastUsed: !isHoplineProviderRemoved(input.providerId) },
 					);
-					if (isClineAccountOAuthProvider(input.providerId)) {
+					if (isHoplineAccountOAuthProvider(input.providerId)) {
 						void identifyFeatureFlagsAccount({
 							id: credentials.accountId,
 							email: credentials.email,

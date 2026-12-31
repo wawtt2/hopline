@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { HubReplyEnvelope } from "@cline/shared";
+import type { HubReplyEnvelope } from "@hopline/shared";
 import WebSocket from "ws";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { updateMcpServerOAuthStateAsync } from "../../extensions/mcp/config-loader";
@@ -36,9 +36,9 @@ const runtime = () => ({
 });
 beforeEach(async () => {
 	root = await mkdtemp(join(tmpdir(), "hub-mcp-management-"));
-	path = join(root, "settings", "cline_mcp_settings.json");
-	vi.stubEnv("CLINE_DATA_DIR", root);
-	vi.stubEnv("CLINE_MCP_SETTINGS_PATH", path);
+	path = join(root, "settings", "hopline_mcp_settings.json");
+	vi.stubEnv("HOPLINE_DATA_DIR", root);
+	vi.stubEnv("HOPLINE_MCP_SETTINGS_PATH", path);
 	stopped = false;
 	transport = new HubServerTransport({ ...runtime(), workspaceRoot: root });
 	send.mockReset();

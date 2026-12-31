@@ -1,6 +1,6 @@
 "use client";
 
-import { AgentContextUsage, type AgentContextUsageData } from "@cline/ui";
+import { AgentContextUsage, type AgentContextUsageData } from "@hopline/ui";
 import { Check, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -89,12 +89,12 @@ function ManualContextWindowEditor({
 	return (
 		<div className="border-t border-border/60 px-3 py-3">
 			<label
-				className="flex items-center gap-2 text-cline-ui-sm text-cline-ui-muted-foreground"
+				className="flex items-center gap-2 text-hopline-ui-sm text-hopline-ui-muted-foreground"
 				htmlFor="manual-context-window"
 			>
 				{te("chatSessions.contextWindow.manualLabel")}
 				{manualContextWindow ? (
-					<span className="rounded bg-cline-ui-muted px-1 text-[10px] leading-4 text-cline-ui-muted-foreground">
+					<span className="rounded bg-hopline-ui-muted px-1 text-[10px] leading-4 text-hopline-ui-muted-foreground">
 						{te("chatSessions.contextWindow.manualBadge")}
 					</span>
 				) : null}
@@ -221,7 +221,7 @@ function ManualContextWindowEditor({
 					</Button>
 				) : null}
 			</div>
-			<p className="mt-2 text-xs leading-4 text-cline-ui-muted-foreground">
+			<p className="mt-2 text-xs leading-4 text-hopline-ui-muted-foreground">
 				{te("chatSessions.contextWindow.manualHint")}
 			</p>
 		</div>
@@ -282,10 +282,10 @@ export function TokenUsageRing({
 					sideOffset={8}
 				>
 					<div className="px-3 py-3">
-						<p className="text-cline-ui-sm font-medium text-cline-ui-foreground">
+						<p className="text-hopline-ui-sm font-medium text-hopline-ui-foreground">
 							{te("chatSessions.contextWindow.unknownTitle")}
 						</p>
-						<p className="mt-1 text-xs leading-4 text-cline-ui-muted-foreground">
+						<p className="mt-1 text-xs leading-4 text-hopline-ui-muted-foreground">
 							{te("chatSessions.contextWindow.unknownDescription")}
 						</p>
 					</div>
@@ -348,7 +348,7 @@ export function TokenUsageRing({
 								onChange={onManualContextWindowChange}
 							/>
 						) : hasAuthoritativeContextWindow ? (
-							<p className="border-t border-border/60 px-3 py-2 text-xs text-cline-ui-muted-foreground">
+							<p className="border-t border-border/60 px-3 py-2 text-xs text-hopline-ui-muted-foreground">
 								{te("chatSessions.contextWindow.authoritativeNote")}
 							</p>
 						) : null}

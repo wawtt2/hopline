@@ -5,7 +5,7 @@ import {
 	FEATURE_FLAGS,
 	type FeatureFlagsAndPayloads,
 	type IFeatureFlagsProvider,
-} from "@cline/shared";
+} from "@hopline/shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FeatureFlagsService } from "./FeatureFlagsService";
 
@@ -263,7 +263,7 @@ describe("FeatureFlagsService", () => {
 		vi.useFakeTimers();
 		vi.setSystemTime(new Date("2026-06-10T10:00:00Z"));
 		const cacheFilePath = join(
-			mkdtempSync(join(tmpdir(), "cline-feature-flags-")),
+			mkdtempSync(join(tmpdir(), "hopline-feature-flags-")),
 			"feature-flags.json",
 		);
 		writeFileSync(
@@ -294,7 +294,7 @@ describe("FeatureFlagsService", () => {
 		vi.useFakeTimers();
 		vi.setSystemTime(new Date("2026-06-10T10:00:00Z"));
 		const cacheFilePath = join(
-			mkdtempSync(join(tmpdir(), "cline-feature-flags-")),
+			mkdtempSync(join(tmpdir(), "hopline-feature-flags-")),
 			"nested",
 			"feature-flags.json",
 		);

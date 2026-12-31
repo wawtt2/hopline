@@ -2,11 +2,11 @@
 
 ## Project status
 
-As of 2026-12-16, Cline is in maintenance mode following Cline Bot Inc.'s [acquisition by Replit](https://cline.bot/announcement). The repository remains public and available, but it is no longer under active development, and security fixes are no longer guaranteed.
+As of 2026-12-16, Hopline is in maintenance mode following Hopline Bot Inc.'s [acquisition by Replit](https://cline.bot/announcement). The repository remains public and available, but it is no longer under active development, and security fixes are no longer guaranteed.
 
 ## Supported Versions
 
-No version of Cline is actively supported. We may release fixes for serious issues at our discretion, but we make no commitment to patch, respond within any timeframe, or backport to older releases.
+No version of Hopline is actively supported. We may release fixes for serious issues at our discretion, but we make no commitment to patch, respond within any timeframe, or backport to older releases.
 
 ## Reporting a Vulnerability
 
@@ -18,5 +18,5 @@ Reports submitted through Bugcrowd before 2026-12-15 will be communicated with i
 
 ## Thank you
 
-To everyone who reported issues, wrote patches, and helped keep Cline users safe over the life of this project: thank you.
+To everyone who reported issues, wrote patches, and helped keep Hopline users safe over the life of this project: thank you.
 

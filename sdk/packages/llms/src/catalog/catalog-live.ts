@@ -9,9 +9,9 @@ import {
 	resolveGeneratedProviderIdForModelsDevKey,
 } from "../providers/provider-keys";
 import {
-	fetchClineRecommendedModelsPayload,
-	normalizeClineRecommendedProviderModels,
-} from "./catalog-cline-recommended";
+	fetchHoplineRecommendedModelsPayload,
+	normalizeHoplineRecommendedProviderModels,
+} from "./catalog-hopline-recommended";
 import {
 	resolveCatalogModelOperation,
 	resolveCatalogModelOperationModes,
@@ -378,16 +378,16 @@ function isDeprecatedModel(model: ModelsDevModel): boolean {
 	return model.status === "deprecated";
 }
 
-// Cline routing facts models.dev cannot express. Without `interleaved`,
+// Hopline routing facts models.dev cannot express. Without `interleaved`,
 // history that lost reasoning (compaction, a model switch) is sent without
 // `reasoning_content` and Beam rejects the whole request. Upstream data wins.
 const INTERLEAVED_REASONING_OVERLAYS: Record<
 	string,
 	Record<string, "reasoning_content">
 > = {
-	// The Cline API routes both Beam ids through Vercel, including the
+	// The Hopline API routes both Beam ids through Vercel, including the
 	// OpenRouter-style id its catalog borrows from OpenRouter.
-	cline: {
+	hopline: {
 		"reflection/beam-free": "reasoning_content",
 		"reflection/beam-1.0-501b-a23b": "reasoning_content",
 	},
@@ -592,20 +592,20 @@ export async function fetchModelsDevCatalog(
 export async function fetchLiveProviderModels(
 	modelsDevUrl: string,
 	fetcher: typeof fetch = fetch,
-	options: { includeClineCloudModels?: boolean } = {},
+	options: { includeHoplineCloudModels?: boolean } = {},
 ): Promise<Record<string, Record<string, ModelInfo>>> {
 	const emptyProviderModels: Record<string, Record<string, ModelInfo>> = {};
-	const [providerModels, clineRecommendedPayload] = await Promise.all([
+	const [providerModels, hoplineRecommendedPayload] = await Promise.all([
 		fetchModelsDevProviderModels(modelsDevUrl, fetcher).catch(
 			() => emptyProviderModels,
 		),
-		fetchClineRecommendedModelsPayload(fetcher).catch(() => undefined),
+		fetchHoplineRecommendedModelsPayload(fetcher).catch(() => undefined),
 	]);
-	const clineRecommended = Object.fromEntries(
+	const hoplineRecommended = Object.fromEntries(
 		Object.entries(
-			clineRecommendedPayload
-				? normalizeClineRecommendedProviderModels(
-						clineRecommendedPayload,
+			hoplineRecommendedPayload
+				? normalizeHoplineRecommendedProviderModels(
+						hoplineRecommendedPayload,
 						providerModels,
 						options,
 					)
@@ -623,6 +623,6 @@ export async function fetchLiveProviderModels(
 
 	return {
 		...providerModels,
-		...clineRecommended,
+		...hoplineRecommended,
 	};
 }

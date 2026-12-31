@@ -2,7 +2,7 @@ import type {
 	GatewayProviderContext,
 	GatewayStreamRequest,
 	ModelReasoningOption,
-} from "@cline/shared";
+} from "@hopline/shared";
 import { describe, expect, it } from "vitest";
 import { buildAiSdkStreamConfig } from "./ai-sdk";
 import {
@@ -154,7 +154,7 @@ describe("resolvePortableReasoning", () => {
 });
 
 function wire(
-	adapter: "cline" | "openai-compatible" | "openai" | "anthropic",
+	adapter: "hopline" | "openai-compatible" | "openai" | "anthropic",
 	reasoningOptions: readonly ModelReasoningOption[] | undefined,
 ) {
 	return {
@@ -189,11 +189,11 @@ describe("resolvePortableReasoning against an advertised effort ladder", () => {
 		).toBe(expected);
 	});
 
-	it("snaps for the Cline gateway adapter too", () => {
+	it("snaps for the Hopline gateway adapter too", () => {
 		expect(
 			resolvePortableReasoning(
-				{ ...request({ effort: "minimal" }), providerId: "cline" },
-				wire("cline", throughXhigh),
+				{ ...request({ effort: "minimal" }), providerId: "hopline" },
+				wire("hopline", throughXhigh),
 			),
 		).toBe("low");
 	});
@@ -201,8 +201,8 @@ describe("resolvePortableReasoning against an advertised effort ladder", () => {
 	it("sends a model without max its top advertised level for max", () => {
 		expect(
 			resolvePortableReasoning(
-				{ ...request({ effort: "max" }), providerId: "cline" },
-				wire("cline", throughXhigh),
+				{ ...request({ effort: "max" }), providerId: "hopline" },
+				wire("hopline", throughXhigh),
 			),
 		).toBe("xhigh");
 	});

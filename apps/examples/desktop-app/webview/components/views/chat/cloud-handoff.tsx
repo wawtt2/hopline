@@ -1,6 +1,6 @@
 "use client";
 
-import type { HandoffGitPreview } from "@cline/core/cloud";
+import type { HandoffGitPreview } from "@hopline/core/cloud";
 import { Cloud, ExternalLink, Loader2, X } from "lucide-react";
 import {
 	AlertDialog,
@@ -39,7 +39,7 @@ export function CloudHandoffGitConfirmation({
 				<AlertDialogHeader>
 					<AlertDialogTitle>Continue in cloud?</AlertDialogTitle>
 					<AlertDialogDescription>
-						Cline will push a snapshot to a new GitHub branch and start a cloud
+						Hopline will push a snapshot to a new GitHub branch and start a cloud
 						task with a summary of this conversation. You can keep working
 						locally. Later messages and edits stay local.
 						{plan.commits.length > 0 && (
@@ -227,7 +227,7 @@ export function CloudHandoffStatus({
 								</PopoverTrigger>
 								<PopoverContent
 									aria-label="Cloud handoff details"
-									className="cline-chat-selectable max-h-64 max-w-[calc(100vw-2rem)] overflow-y-auto whitespace-pre-wrap break-words text-xs"
+									className="hopline-chat-selectable max-h-64 max-w-[calc(100vw-2rem)] overflow-y-auto whitespace-pre-wrap break-words text-xs"
 									side="top"
 								>
 									{failureMessage}

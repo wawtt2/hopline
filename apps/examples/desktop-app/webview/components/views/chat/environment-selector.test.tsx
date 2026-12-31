@@ -5,7 +5,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getInitialChatConfig } from "@/hooks/chat-session/constants";
 import { useFeatureFlags } from "@/hooks/use-feature-flags";
-import { clineProviderCapabilities as realCapabilities } from "@/lib/cline-provider-stage";
+import { hoplineProviderCapabilities as realCapabilities } from "@/lib/hopline-provider-stage";
 import {
 	EXECUTION_TARGET_STORAGE_KEY,
 	writeExecutionTargetToWindow,
@@ -198,9 +198,9 @@ describe("EnvironmentSelector", () => {
 	it.each([
 		false,
 		true,
-	])("hides Cloud in any Cline provider stage (cloudEnabled: %s)", async (cloudEnabled) => {
+	])("hides Cloud in any Hopline provider stage (cloudEnabled: %s)", async (cloudEnabled) => {
 		vi.mocked(useFeatureFlags).mockReturnValue({
-			clineProviderStage: { stage: "paused" },
+			hoplineProviderStage: { stage: "paused" },
 			capabilities: realCapabilities({ stage: "paused" }),
 		} as ReturnType<typeof useFeatureFlags>);
 		await act(async () =>

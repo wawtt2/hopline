@@ -1,4 +1,4 @@
-import { Switch } from "@cline/ui";
+import { Switch } from "@hopline/ui";
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -31,7 +31,7 @@ import {
 	readStoredAppIcon,
 	setStoredAppIcon,
 } from "@/lib/app-icon";
-import { isClineManagedProvider } from "@/lib/cline-provider-stage";
+import { isHoplineManagedProvider } from "@/lib/hopline-provider-stage";
 import { desktopClient } from "@/lib/desktop-client";
 import { createExtTranslate } from "@/lib/i18n-ext/shared";
 import { en, zhCN } from "@/lib/i18n-ext/settings-core";
@@ -364,8 +364,8 @@ export function SettingsView({
 
 	const updateProvider = useCallback(
 		(id: string, updates: ProviderSettingsUpdate) => {
-			const clineKeyChanged =
-				(id === "cline" || id === "cline-pass") &&
+			const hoplineKeyChanged =
+				(id === "hopline" || id === "cline-pass") &&
 				Boolean(updates.apiKey) &&
 				updates.apiKey !== providers.find((p) => p.id === id)?.apiKey;
 			// Saving settings creates the provider's persisted entry, which is
@@ -393,10 +393,10 @@ export function SettingsView({
 				baseUrl: updates.baseUrl,
 				configValues: updates.configValues,
 			}).then((saved) => {
-				// A new Cline key may belong to a different account than the
+				// A new Hopline key may belong to a different account than the
 				// stored identity; fetchMe writes the key's own account back
 				// (mirrors onboarding's save-then-verify).
-				if (saved && clineKeyChanged) {
+				if (saved && hoplineKeyChanged) {
 					void refreshAccount();
 				}
 			});
@@ -459,9 +459,9 @@ export function SettingsView({
 
 	// Hidden only from the list; saved settings and credentials stay untouched.
 	const { capabilities } = useFeatureFlags();
-	const visibleProviders = capabilities.canUseClineProvider
+	const visibleProviders = capabilities.canUseHoplineProvider
 		? providers
-		: providers.filter((provider) => !isClineManagedProvider(provider.id));
+		: providers.filter((provider) => !isHoplineManagedProvider(provider.id));
 	// The detail panel is always open: with no explicit selection, default to
 	// the provider the chat uses, then the first connected one, then the first.
 	const effectiveSelectedProviderId =
@@ -697,7 +697,7 @@ export function SettingsView({
 		);
 
 	return (
-		<div className="cline-settings-content h-full overflow-hidden bg-background">
+		<div className="hopline-settings-content h-full overflow-hidden bg-background">
 			<div className="h-full min-h-0 overflow-hidden">{content}</div>
 		</div>
 	);
@@ -705,7 +705,7 @@ export function SettingsView({
 
 /**
  * Swatches shown in the accent picker. The swatch color is the accent's
- * light-mode primary (see the [data-cline-accent] blocks in globals.css);
+ * light-mode primary (see the [data-hopline-accent] blocks in globals.css);
  * violet reads the live brand token so it always matches the default theme.
  */
 const ACCENT_OPTIONS: {

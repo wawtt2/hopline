@@ -119,12 +119,12 @@ export function Dialog({
 		>
 			<DialogPrimitive.Portal container={portalContainer}>
 				<DialogPrimitive.Overlay
-					className="cline-dialog__overlay"
+					className="hopline-dialog__overlay"
 					data-slot="dialog-overlay"
 				/>
 				<DialogPrimitive.Content
 					{...(!hasDescription ? { "aria-describedby": undefined } : {})}
-					className={clsx("cline-dialog__content", className)}
+					className={clsx("hopline-dialog__content", className)}
 					data-has-close={showCloseButton}
 					data-size={size}
 					data-slot="dialog-content"
@@ -145,7 +145,7 @@ export function Dialog({
 					ref={focus.contentRef}
 				>
 					<div
-						className={clsx("cline-dialog__header", headerClassName)}
+						className={clsx("hopline-dialog__header", headerClassName)}
 						data-slot="dialog-header"
 						ref={setHeader}
 						style={headerStyle}
@@ -154,7 +154,7 @@ export function Dialog({
 					>
 						{eyebrow}
 						<DialogPrimitive.Title
-							className="cline-dialog__title"
+							className="hopline-dialog__title"
 							data-slot="dialog-title"
 						>
 							{title}
@@ -162,7 +162,7 @@ export function Dialog({
 						{hasDescription ? (
 							<DialogPrimitive.Description asChild>
 								<div
-									className="cline-dialog__description"
+									className="hopline-dialog__description"
 									data-slot="dialog-description"
 								>
 									{description}
@@ -172,7 +172,7 @@ export function Dialog({
 					</div>
 					{hasContent(children) ? (
 						<div
-							className={clsx("cline-dialog__body", bodyClassName)}
+							className={clsx("hopline-dialog__body", bodyClassName)}
 							data-slot="dialog-body"
 							data-layout={bodyLayout}
 							role="document"
@@ -183,7 +183,7 @@ export function Dialog({
 						</div>
 					) : null}
 					{hasContent(footer) ? (
-						<div className="cline-dialog__footer" data-slot="dialog-footer">
+						<div className="hopline-dialog__footer" data-slot="dialog-footer">
 							{footer}
 						</div>
 					) : null}
@@ -193,7 +193,7 @@ export function Dialog({
 							aria-label="Close"
 							icon={X}
 							disabled={!dismissible}
-							className="cline-dialog__close"
+							className="hopline-dialog__close"
 							size="sm"
 							tone="neutral"
 							variant="ghost"

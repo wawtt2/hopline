@@ -1,9 +1,9 @@
 import {
 	CloudSessionController,
 	type CloudSessionControllerOptions,
-} from "@cline/core/cloud";
-import { HubCloudSessionService, HubCommandError } from "@cline/core/hub";
-import type { HubEventEnvelope } from "@cline/shared";
+} from "@hopline/core/cloud";
+import { HubCloudSessionService, HubCommandError } from "@hopline/core/hub";
+import type { HubEventEnvelope } from "@hopline/shared";
 import { afterEach } from "vitest";
 import { CloudSessionManager } from "./cloud-sessions";
 import type { SidecarContext } from "./types";
@@ -33,7 +33,7 @@ export class TestCloudSessionController extends CloudSessionController {
 			clientIdentity: options.clientIdentity ?? {
 				prefix: "hub-cloud",
 				type: "hub-cloud",
-				displayName: "Cline Hub cloud session",
+				displayName: "Hopline Hub cloud session",
 				source: "desktop",
 			},
 		});

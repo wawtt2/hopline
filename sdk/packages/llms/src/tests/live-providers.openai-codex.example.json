@@ -6,9 +6,9 @@
 				"provider": "openai-codex",
 				"model": "gpt-5.6-terra",
 				"headers": {
-					"originator": "cline-live-test",
+					"originator": "hopline-live-test",
 					"session_id": "llms-live-openai-codex",
-					"User-Agent": "Cline/live-test"
+					"User-Agent": "Hopline/live-test"
 				}
 			},
 			"expectations": {

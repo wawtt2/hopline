@@ -14,9 +14,9 @@ const {
 	mockGetBooleanFlagEnabled: vi.fn(),
 }));
 
-vi.mock("@cline/core", async () => {
+vi.mock("@hopline/core", async () => {
 	const actual =
-		await vi.importActual<typeof import("@cline/core")>("@cline/core");
+		await vi.importActual<typeof import("@hopline/core")>("@hopline/core");
 	return {
 		...actual,
 		ProviderSettingsManager: class {
@@ -49,12 +49,12 @@ const mockStage = vi.hoisted(() => ({
 	value: undefined as string | undefined,
 }));
 vi.mock("../utils/feature-flags", () => ({
-	CLINE_PROVIDER_STAGE_FLAG: "cli-cline-provider-stage",
+	HOPLINE_PROVIDER_STAGE_FLAG: "cli-hopline-provider-stage",
 	getCliFeatureFlagsService: () => ({
 		getBooleanFlagEnabled: mockGetBooleanFlagEnabled,
 		getCacheSnapshot: () => ({
 			flagsPayload: {
-				featureFlags: { "cli-cline-provider-stage": mockStage.value },
+				featureFlags: { "cli-hopline-provider-stage": mockStage.value },
 			},
 		}),
 	}),
@@ -124,7 +124,7 @@ describe("buildConnectorStartRequest", () => {
 			auth: { accessToken: "workos:resolved-token" },
 		});
 		mockGetProviderCollection.mockReturnValue({
-			provider: { env: ["CLINE_API_KEY"] },
+			provider: { env: ["HOPLINE_API_KEY"] },
 		});
 		mockResolveSystemPrompt.mockResolvedValue("system");
 
@@ -145,7 +145,7 @@ describe("buildConnectorStartRequest", () => {
 		expect(request.model).toBe("cline-pass/glm-5.2");
 	});
 
-	it("refuses to start a connector on a removed Cline provider", async () => {
+	it("refuses to start a connector on a removed Hopline provider", async () => {
 		mockGetLastUsedProviderSettings.mockReturnValue({ provider: "cline-pass" });
 		mockStage.value = "removed";
 		try {
@@ -160,7 +160,7 @@ describe("buildConnectorStartRequest", () => {
 					},
 					systemRules: "Rules",
 				}),
-			).rejects.toThrow("Cline credits and ClinePass ended on");
+			).rejects.toThrow("Hopline credits and ClinePass ended on");
 		} finally {
 			mockStage.value = undefined;
 		}
@@ -200,7 +200,7 @@ describe("buildConnectorStartRequest", () => {
 			auth: { accessToken: "workos:resolved-token" },
 		});
 		mockGetProviderCollection.mockReturnValue({
-			provider: { env: ["CLINE_API_KEY"] },
+			provider: { env: ["HOPLINE_API_KEY"] },
 		});
 		mockResolveSystemPrompt.mockResolvedValue("system");
 

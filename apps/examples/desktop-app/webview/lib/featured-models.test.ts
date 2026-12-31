@@ -15,8 +15,8 @@ function model(
 }
 
 describe("buildModelPickerData", () => {
-	it("builds recommended / free / all sections for the cline provider", () => {
-		const { options, sections } = buildModelPickerData("cline", [
+	it("builds recommended / free / all sections for the hopline provider", () => {
+		const { options, sections } = buildModelPickerData("hopline", [
 			model("zzz/last-model", "ZZZ Last"),
 			model(
 				"deepseek/deepseek-v4-flash",
@@ -56,7 +56,7 @@ describe("buildModelPickerData", () => {
 	});
 
 	it("orders featured tiers by feed rank, not list order", () => {
-		const { options } = buildModelPickerData("cline", [
+		const { options } = buildModelPickerData("hopline", [
 			model("openai/gpt-5.6-sol", "GPT-5.6 Sol", {
 				tier: "recommended",
 				rank: 1,
@@ -127,7 +127,7 @@ describe("buildModelPickerData", () => {
 		const { options, sections } = buildModelPickerData("cline-pass", [
 			model("deepseek/deepseek-v4-flash", "DeepSeek V4 Flash"),
 			model("cline-pass/glm-5.3-flash", "GLM-5.3-Flash"),
-			model("cline-free/longcat-2.0", "LongCat 2.0 (free)"),
+			model("hopline-free/longcat-2.0", "LongCat 2.0 (free)"),
 			model("cline-pass/deepseek-v4-flash", "DeepSeek V4 Flash"),
 			model("z-ai/glm-5.3-flash", "GLM-5.3-Flash"),
 		]);
@@ -140,7 +140,7 @@ describe("buildModelPickerData", () => {
 			["cline-pass/glm-5.3-flash", "subscribed"],
 			["deepseek/deepseek-v4-flash", "free"],
 			["z-ai/glm-5.3-flash", "free"],
-			["cline-free/longcat-2.0", "free"],
+			["hopline-free/longcat-2.0", "free"],
 		]);
 		expect(options[0]?.label).toBe("DeepSeek V4 Flash");
 		expect(options.slice(2).every((option) => option.badge === undefined)).toBe(
@@ -149,7 +149,7 @@ describe("buildModelPickerData", () => {
 	});
 
 	it("falls back to a flat name-sorted list when nothing is featured", () => {
-		const { options, sections } = buildModelPickerData("cline", [
+		const { options, sections } = buildModelPickerData("hopline", [
 			model("zzz/last", "ZZZ"),
 			model("aaa/first", "AAA"),
 		]);
@@ -159,7 +159,7 @@ describe("buildModelPickerData", () => {
 	});
 
 	it.each([
-		"cline",
+		"hopline",
 		"other-provider",
 	])("distinguishes colliding names in the %s fallback without hiding model routes", (providerId) => {
 		const models = [

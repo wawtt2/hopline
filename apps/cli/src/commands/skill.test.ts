@@ -1,4 +1,4 @@
-import { SKILLS_CLI_PACKAGE } from "@cline/core";
+import { SKILLS_CLI_PACKAGE } from "@hopline/core";
 import { describe, expect, it } from "vitest";
 import { buildSkillsArgs } from "./skill";
 
@@ -11,18 +11,18 @@ describe("buildSkillsArgs", () => {
 		]);
 	});
 
-	it("injects --agent cline for install-style subcommands", () => {
+	it("injects --agent hopline for install-style subcommands", () => {
 		expect(buildSkillsArgs(["install", "owner/repo"])).toEqual([
 			"-y",
 			SKILLS_CLI_PACKAGE,
 			"add",
 			"owner/repo",
 			"--agent",
-			"cline",
+			"hopline",
 		]);
-		expect(buildSkillsArgs(["add", "owner/repo"])).toContain("cline");
-		expect(buildSkillsArgs(["i", "owner/repo"])).toContain("cline");
-		expect(buildSkillsArgs(["update", "owner/repo"])).toContain("cline");
+		expect(buildSkillsArgs(["add", "owner/repo"])).toContain("hopline");
+		expect(buildSkillsArgs(["i", "owner/repo"])).toContain("hopline");
+		expect(buildSkillsArgs(["update", "owner/repo"])).toContain("hopline");
 	});
 
 	it("aliases uninstall to the skills remove subcommand", () => {
@@ -32,20 +32,20 @@ describe("buildSkillsArgs", () => {
 			"remove",
 			"my-skill",
 			"--agent",
-			"cline",
+			"hopline",
 		]);
 	});
 
 	it("does not inject when the user already targeted an agent", () => {
 		expect(
 			buildSkillsArgs(["install", "owner/repo", "--agent", "cursor"]),
-		).not.toContain("cline");
+		).not.toContain("hopline");
 		expect(
 			buildSkillsArgs(["install", "owner/repo", "-a", "cursor"]),
-		).not.toContain("cline");
+		).not.toContain("hopline");
 		expect(
 			buildSkillsArgs(["install", "owner/repo", "--agent=cursor"]),
-		).not.toContain("cline");
+		).not.toContain("hopline");
 	});
 
 	it("aliases install and uninstall when agent options come before the subcommand", () => {
@@ -70,26 +70,26 @@ describe("buildSkillsArgs", () => {
 		]);
 	});
 
-	it("does not scope non-install subcommands to cline", () => {
+	it("does not scope non-install subcommands to hopline", () => {
 		expect(buildSkillsArgs(["use", "owner/repo"])).not.toContain("--agent");
 		expect(buildSkillsArgs(["list"])).not.toContain("--agent");
 	});
 
-	it("scopes remove-style subcommands to cline", () => {
+	it("scopes remove-style subcommands to hopline", () => {
 		expect(buildSkillsArgs(["remove"])).toEqual([
 			"-y",
 			SKILLS_CLI_PACKAGE,
 			"remove",
 			"--agent",
-			"cline",
+			"hopline",
 		]);
-		expect(buildSkillsArgs(["rm", "my-skill"])).toContain("cline");
-		expect(buildSkillsArgs(["r", "my-skill"])).toContain("cline");
+		expect(buildSkillsArgs(["rm", "my-skill"])).toContain("hopline");
+		expect(buildSkillsArgs(["r", "my-skill"])).toContain("hopline");
 	});
 
 	it("ignores leading flags when detecting the subcommand", () => {
 		expect(buildSkillsArgs(["--global", "install", "owner/repo"])).toContain(
-			"cline",
+			"hopline",
 		);
 	});
 

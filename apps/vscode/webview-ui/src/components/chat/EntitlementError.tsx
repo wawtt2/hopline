@@ -1,10 +1,10 @@
-import { CLINE_PASS_CLOSED } from "@shared/cline-provider-stage"
+import { CLINE_PASS_CLOSED } from "@shared/hopline-provider-stage"
 import { VSCodeButton } from "@vscode/webview-ui-toolkit/react"
 import React from "react"
 import VSCodeButtonLink from "@/components/common/VSCodeButtonLink"
-import { useClineAuth } from "@/context/ClineAuthContext"
+import { useHoplineAuth } from "@/context/HoplineAuthContext"
 import { useExtensionState } from "@/context/ExtensionStateContext"
-import { useClineProviderCapabilities } from "@/hooks/useClineProviderCapabilities"
+import { useHoplineProviderCapabilities } from "@/hooks/useHoplineProviderCapabilities"
 
 interface EntitlementErrorProps {
 	message?: string
@@ -32,10 +32,10 @@ function buildSubscribeUrl(appBaseUrl?: string): string | undefined {
 }
 
 const EntitlementError: React.FC<EntitlementErrorProps> = ({ message, retryFailedRequest }) => {
-	const { clineUser } = useClineAuth()
+	const { hoplineUser } = useHoplineAuth()
 	const { navigateToSettings } = useExtensionState()
-	const { canPurchase } = useClineProviderCapabilities()
-	const subscribeUrl = canPurchase ? buildSubscribeUrl(clineUser?.appBaseUrl) : undefined
+	const { canPurchase } = useHoplineProviderCapabilities()
+	const subscribeUrl = canPurchase ? buildSubscribeUrl(hoplineUser?.appBaseUrl) : undefined
 	// The SDK detail carries its own subscribe link, so drop it once purchases stop.
 	const backendDetail = canPurchase && message && message !== HEADLINE ? message : undefined
 

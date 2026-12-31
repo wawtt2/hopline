@@ -1,8 +1,8 @@
 {
 	"$schema": "https://schema.tauri.app/config/2",
-	"productName": "Cline",
+	"productName": "Hopline",
 	"version": "0.0.52",
-	"identifier": "bot.cline.app",
+	"identifier": "bot.hopline.app",
 	"build": {
 		"beforeDevCommand": "bun run build:runtime && bun run dev:web",
 		"devUrl": "http://localhost:3125",
@@ -13,7 +13,7 @@
 		"updater": {
 			"pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IENEMTJDNzk2RUExQUY3RDEKUldUUjl4cnFsc2NTelYxNzlFR1NkWnI0VTM1V0hvQXRyOW0xV2c0bFhkL3dhdkdpNGhNRW1MQXEK",
 			"endpoints": [
-				"https://github.com/cline/cline/releases/download/desktop-latest/latest.json"
+				"https://github.com/wawtt2/hopline/releases/download/desktop-latest/latest.json"
 			]
 		}
 	},
@@ -21,7 +21,7 @@
 		"windows": [
 			{
 				"label": "main",
-				"title": "Cline",
+				"title": "Hopline",
 				"width": 1500,
 				"height": 980,
 				"resizable": true,
@@ -38,10 +38,10 @@
 		"active": true,
 		"targets": "all",
 		"category": "DeveloperTool",
-		"shortDescription": "Cline AI coding agent",
-		"longDescription": "Cline is an AI coding agent. It reads your code, edits files, runs commands, and works through tasks with you in any project on your machine.",
+		"shortDescription": "Hopline AI coding agent",
+		"longDescription": "Hopline is an AI coding agent. It reads your code, edits files, runs commands, and works through tasks with you in any project on your machine.",
 		"homepage": "https://cline.bot",
-		"externalBin": ["bin/cline-cli"],
+		"externalBin": ["bin/hopline-cli"],
 		"resources": [
 			"icons/app/*.png",
 			"icons/app/macos/*.png",

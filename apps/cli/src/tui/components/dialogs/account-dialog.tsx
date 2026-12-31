@@ -1,15 +1,15 @@
 // @jsxImportSource @opentui/react
-import type { ClineAccountOrganization } from "@cline/core";
+import type { HoplineAccountOrganization } from "@hopline/core";
 import type { ChoiceContext } from "@opentui-ui/dialog";
 import { useDialogKeyboard } from "@opentui-ui/dialog/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { getClineProviderCapabilities } from "../../../utils/cline-provider-stage";
+import { getHoplineProviderCapabilities } from "../../../utils/hopline-provider-stage";
 import open from "../../../utils/open";
 import {
-	type ClineAccountSnapshot,
-	formatClineCredits,
-	isClineAccountAuthErrorMessage,
-} from "../../cline-account";
+	type HoplineAccountSnapshot,
+	formatHoplineCredits,
+	isHoplineAccountAuthErrorMessage,
+} from "../../hopline-account";
 import { useDialogPalette } from "../../hooks/use-theme";
 
 export type AccountDialogAction =
@@ -22,7 +22,7 @@ type AccountView = "overview" | "organizations";
 
 type AccountState =
 	| { status: "loading"; message: string }
-	| { status: "loaded"; snapshot: ClineAccountSnapshot }
+	| { status: "loaded"; snapshot: HoplineAccountSnapshot }
 	| { status: "unauthenticated"; message: string }
 	| { status: "error"; message: string };
 
@@ -51,7 +51,7 @@ const LOADED_ACTIONS: AccountAction[] = [
 	{
 		id: "change-model",
 		label: "Change model",
-		description: "Open the Cline model selector",
+		description: "Open the Hopline model selector",
 		enabled: true,
 	},
 	{
@@ -72,7 +72,7 @@ const UNAUTHENTICATED_ACTIONS: AccountAction[] = [
 	{
 		id: "login",
 		label: "Sign in or create account",
-		description: "Use Cline OAuth",
+		description: "Use Hopline OAuth",
 		enabled: true,
 	},
 	{
@@ -88,7 +88,7 @@ export function getUnauthenticatedActions(
 ): AccountAction[] {
 	return UNAUTHENTICATED_ACTIONS.map((action) =>
 		signInOnly && action.id === "login"
-			? { ...action, label: "Sign in to Cline" }
+			? { ...action, label: "Sign in to Hopline" }
 			: action,
 	);
 }
@@ -112,7 +112,7 @@ function formatDate(dateStr: string): string {
 	});
 }
 
-function userInitial(snapshot: ClineAccountSnapshot): string {
+function userInitial(snapshot: HoplineAccountSnapshot): string {
 	const candidate =
 		snapshot.user.displayName?.trim() || snapshot.user.email?.trim() || "?";
 	return candidate.charAt(0).toUpperCase();
@@ -215,14 +215,14 @@ function OrganizationRow(props: {
 	);
 }
 
-/** A retired Cline provider has no models to pick, so "Change model" goes. */
+/** A retired Hopline provider has no models to pick, so "Change model" goes. */
 function loadedActions(): AccountAction[] {
-	return getClineProviderCapabilities().canUseClineProvider
+	return getHoplineProviderCapabilities().canUseHoplineProvider
 		? LOADED_ACTIONS
 		: LOADED_ACTIONS.filter((action) => action.id !== "change-model");
 }
 
-function accountActions(snapshot: ClineAccountSnapshot): AccountAction[] {
+function accountActions(snapshot: HoplineAccountSnapshot): AccountAction[] {
 	const actions = loadedActions().map((action) => {
 		if (action.id !== "change-account") {
 			return action;
@@ -238,21 +238,21 @@ function accountActions(snapshot: ClineAccountSnapshot): AccountAction[] {
 		actions.push({
 			id: "privacy-settings",
 			label: "Privacy settings",
-			description: "Manage data sharing in the Cline web app",
+			description: "Manage data sharing in the Hopline web app",
 			enabled: true,
 		});
 	}
 	return actions;
 }
 
-function organizationDescription(org: ClineAccountOrganization): string {
+function organizationDescription(org: HoplineAccountOrganization): string {
 	const roles = org.roles.length > 0 ? org.roles.join(", ") : "member";
 	return roles;
 }
 
 export function AccountDialogContent(
 	props: ChoiceContext<AccountDialogAction> & {
-		loadAccount: () => Promise<ClineAccountSnapshot>;
+		loadAccount: () => Promise<HoplineAccountSnapshot>;
 		switchAccount: (organizationId?: string | null) => Promise<void>;
 		onAccountChange?: () => Promise<void>;
 	},
@@ -271,7 +271,7 @@ export function AccountDialogContent(
 		message: "Loading account details...",
 	});
 	const [signInOnly] = useState(
-		() => !getClineProviderCapabilities().canSignUp,
+		() => !getHoplineProviderCapabilities().canSignUp,
 	);
 	const [view, setView] = useState<AccountView>("overview");
 	const [selectedAction, setSelectedAction] = useState(0);
@@ -292,7 +292,7 @@ export function AccountDialogContent(
 			const message = error instanceof Error ? error.message : String(error);
 			if (generation.current === currentGeneration) {
 				setState({
-					status: isClineAccountAuthErrorMessage(message)
+					status: isHoplineAccountAuthErrorMessage(message)
 						? "unauthenticated"
 						: "error",
 					message,
@@ -463,7 +463,7 @@ export function AccountDialogContent(
 	if (state.status === "loading") {
 		return (
 			<box flexDirection="column" paddingX={1} gap={1}>
-				<text fg={palette.act}>Cline Account</text>
+				<text fg={palette.act}>Hopline Account</text>
 				<text fg="gray">{state.message}</text>
 				<text fg="gray">Esc to close</text>
 			</box>
@@ -473,7 +473,7 @@ export function AccountDialogContent(
 	if (state.status === "error") {
 		return (
 			<box flexDirection="column" paddingX={1} gap={1}>
-				<text fg={palette.act}>Cline Account</text>
+				<text fg={palette.act}>Hopline Account</text>
 				<text fg="red">{state.message}</text>
 				<text fg="gray">Esc to close</text>
 			</box>
@@ -483,11 +483,11 @@ export function AccountDialogContent(
 	if (state.status === "unauthenticated") {
 		return (
 			<box flexDirection="column" paddingX={1} gap={1}>
-				<text fg={palette.act}>Cline Account</text>
+				<text fg={palette.act}>Hopline Account</text>
 				<text>
 					{signInOnly
-						? "Sign in to your Cline account."
-						: "Sign in or create a Cline account."}
+						? "Sign in to your Hopline account."
+						: "Sign in or create a Hopline account."}
 				</text>
 				{!signInOnly && (
 					<text fg="gray">
@@ -543,12 +543,12 @@ export function AccountDialogContent(
 	const displayName =
 		loaded.user.displayName?.trim() ||
 		loaded.user.email?.trim() ||
-		"Cline user";
+		"Hopline user";
 	const activeAccount = loaded.activeOrganization?.name ?? "Personal account";
 
 	return (
 		<box flexDirection="column" paddingX={1} gap={1}>
-			<text fg={palette.act}>Cline Account</text>
+			<text fg={palette.act}>Hopline Account</text>
 
 			<box flexDirection="row" gap={2}>
 				<box
@@ -576,12 +576,12 @@ export function AccountDialogContent(
 				<AccountField label="Active account" value={activeAccount} />
 				<AccountField
 					label="Credits"
-					value={formatClineCredits(loaded.displayedBalance)}
+					value={formatHoplineCredits(loaded.displayedBalance)}
 				/>
 				{loaded.activeOrganization && (
 					<AccountField
 						label="Personal"
-						value={formatClineCredits(loaded.balance.balance)}
+						value={formatHoplineCredits(loaded.balance.balance)}
 					/>
 				)}
 				<AccountField

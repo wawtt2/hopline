@@ -11,17 +11,17 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
- * The sidecar reaches Composio only through the Cline API connectors proxy
- * (`./cline-connectors-api`). Tests mock that module and drive its behavior
+ * The sidecar reaches Composio only through the Hopline API connectors proxy
+ * (`./hopline-connectors-api`). Tests mock that module and drive its behavior
  * per test, so no network — and no Composio key — is involved. `ConnectorsApiError`
  * is kept real so status-code handling (401/403/404) is exercised faithfully.
  */
 const identity = vi.hoisted(() => ({
 	accountId: "account-a" as string | undefined,
 }));
-vi.mock("./cline-auth", async () => ({
-	...(await vi.importActual<typeof import("./cline-auth")>("./cline-auth")),
-	getClineAccountId: () => identity.accountId,
+vi.mock("./hopline-auth", async () => ({
+	...(await vi.importActual<typeof import("./hopline-auth")>("./hopline-auth")),
+	getHoplineAccountId: () => identity.accountId,
 }));
 
 const beta = vi.hoisted(() => ({
@@ -29,12 +29,12 @@ const beta = vi.hoisted(() => ({
 	removed: false,
 	unavailable: false,
 }));
-vi.mock("@cline/core", async () => ({
-	...(await vi.importActual<typeof import("@cline/core")>("@cline/core")),
-	isClineAccountFeatureEnabled: async () => beta.enabled,
-	isClineConnectorsEnabled: async () =>
+vi.mock("@hopline/core", async () => ({
+	...(await vi.importActual<typeof import("@hopline/core")>("@hopline/core")),
+	isHoplineAccountFeatureEnabled: async () => beta.enabled,
+	isHoplineConnectorsEnabled: async () =>
 		!beta.unavailable && beta.enabled && !beta.removed,
-	isClineConnectorsRemoved: async () => !beta.unavailable && beta.removed,
+	isHoplineConnectorsRemoved: async () => !beta.unavailable && beta.removed,
 }));
 
 const proxy = vi.hoisted(() => ({
@@ -45,9 +45,9 @@ const proxy = vi.hoisted(() => ({
 	waitForConnectionActive: vi.fn(),
 }));
 
-vi.mock("./cline-connectors-api", async () => {
-	const actual = await vi.importActual<typeof import("./cline-connectors-api")>(
-		"./cline-connectors-api",
+vi.mock("./hopline-connectors-api", async () => {
+	const actual = await vi.importActual<typeof import("./hopline-connectors-api")>(
+		"./hopline-connectors-api",
 	);
 	return {
 		ConnectorsApiError: actual.ConnectorsApiError,
@@ -59,7 +59,7 @@ vi.mock("./cline-connectors-api", async () => {
 	};
 });
 
-import { ConnectorsApiError } from "./cline-connectors-api";
+import { ConnectorsApiError } from "./hopline-connectors-api";
 import {
 	__resetComposioCachesForTesting,
 	cancelComposioConnect,
@@ -70,15 +70,15 @@ import {
 	parseComposioToolkitSlug,
 } from "./composio";
 
-const originalDataDir = process.env.CLINE_DATA_DIR;
-const originalClineDir = process.env.CLINE_DIR;
+const originalDataDir = process.env.HOPLINE_DATA_DIR;
+const originalHoplineDir = process.env.HOPLINE_DIR;
 const cleanupPaths: string[] = [];
 
 function useTempDataDir(): string {
 	const dir = mkdtempSync(join(tmpdir(), "composio-proxy-test-"));
 	cleanupPaths.push(dir);
-	process.env.CLINE_DATA_DIR = dir;
-	process.env.CLINE_DIR = dir;
+	process.env.HOPLINE_DATA_DIR = dir;
+	process.env.HOPLINE_DIR = dir;
 	return dir;
 }
 
@@ -131,10 +131,10 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-	if (originalDataDir === undefined) delete process.env.CLINE_DATA_DIR;
-	else process.env.CLINE_DATA_DIR = originalDataDir;
-	if (originalClineDir === undefined) delete process.env.CLINE_DIR;
-	else process.env.CLINE_DIR = originalClineDir;
+	if (originalDataDir === undefined) delete process.env.HOPLINE_DATA_DIR;
+	else process.env.HOPLINE_DATA_DIR = originalDataDir;
+	if (originalHoplineDir === undefined) delete process.env.HOPLINE_DIR;
+	else process.env.HOPLINE_DIR = originalHoplineDir;
 	for (const path of cleanupPaths.splice(0)) {
 		rmSync(path, { recursive: true, force: true });
 	}
@@ -262,7 +262,7 @@ describe("availability gating (proxy entitlement)", () => {
 			new ConnectorsApiError("sign in", 401),
 		);
 		await expect(connectComposioToolkit("gmail")).rejects.toThrow(
-			/Sign in to your Cline account/,
+			/Sign in to your Hopline account/,
 		);
 		expect(proxy.initiateConnection).not.toHaveBeenCalled();
 	});
@@ -429,7 +429,7 @@ describe("getComposioStatus", () => {
 		).toBe("not_connected");
 	});
 
-	it("uninstalls every connector in the removed Cline provider stage", async () => {
+	it("uninstalls every connector in the removed Hopline provider stage", async () => {
 		const dir = useTempDataDir();
 		writeState(dir, {
 			toolkits: {

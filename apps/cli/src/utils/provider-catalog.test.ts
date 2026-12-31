@@ -9,18 +9,18 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("./feature-flags", () => ({
-	CLINE_PROVIDER_STAGE_FLAG: "cli-cline-provider-stage",
+	HOPLINE_PROVIDER_STAGE_FLAG: "cli-hopline-provider-stage",
 	getCliFeatureFlagsService: () => ({
 		getCacheSnapshot: () => ({
 			flagsPayload: {
-				featureFlags: { "cli-cline-provider-stage": mocks.stage },
+				featureFlags: { "cli-hopline-provider-stage": mocks.stage },
 			},
 		}),
 	}),
 }));
 
-vi.mock("@cline/core", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@cline/core")>();
+vi.mock("@hopline/core", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@hopline/core")>();
 	return {
 		...actual,
 		listLocalProviders: mocks.listLocalProviders,
@@ -39,7 +39,7 @@ describe("listLocalProviders", () => {
 		});
 	});
 
-	it("hides Cline providers only once they are removed", async () => {
+	it("hides Hopline providers only once they are removed", async () => {
 		const { listLocalProviders } = await import("./provider-catalog");
 		const ids = async () =>
 			(await listLocalProviders({} as never)).providers.map((p) => p.id);

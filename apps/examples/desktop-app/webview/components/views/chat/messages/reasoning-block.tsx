@@ -1,6 +1,6 @@
 "use client";
 
-import { ThinkingBlock } from "@cline/ui/components/agent-chat";
+import { ThinkingBlock } from "@hopline/ui/components/agent-chat";
 import { useLocale } from "@/contexts/locale-context";
 import { en, zhCN } from "@/lib/i18n-ext/chat-sessions";
 import { createExtTranslate } from "@/lib/i18n-ext/shared";
@@ -24,7 +24,7 @@ export function ReasoningBlock({
 	if (!displayContent) {
 		return null;
 	}
-	// Mirrors formatThoughtLabel in @cline/ui, localized: "Thinking" while
+	// Mirrors formatThoughtLabel in @hopline/ui, localized: "Thinking" while
 	// streaming or the duration is unknown, "Thought for Ns" once finished.
 	const label = streaming || durationMilliseconds === undefined
 		? te("chatSessions.reasoning.thinking")

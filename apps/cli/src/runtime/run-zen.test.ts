@@ -22,7 +22,7 @@ const {
 	writeln: vi.fn(),
 }));
 
-vi.mock("@cline/core", () => ({
+vi.mock("@hopline/core", () => ({
 	HubSessionClient: class {
 		connect = connect;
 		close = close;
@@ -50,7 +50,7 @@ import { runZen } from "./run-zen";
 
 describe("runZen", () => {
 	afterEach(() => {
-		delete process.env.CLINE_SESSION_BACKEND_MODE;
+		delete process.env.HOPLINE_SESSION_BACKEND_MODE;
 		vi.clearAllMocks();
 	});
 

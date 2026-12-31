@@ -1,6 +1,6 @@
 "use client";
 
-import { AgentApprovalCard } from "@cline/ui";
+import { AgentApprovalCard } from "@hopline/ui";
 import { Clock3, ShieldAlert } from "lucide-react";
 import { useLocale } from "@/contexts/locale-context";
 import { en, zhCN } from "@/lib/i18n-ext/chat-sessions";

@@ -2,7 +2,7 @@ import type {
 	GatewayModelCapability,
 	ModelCapability,
 	ModelInfo,
-} from "@cline/shared";
+} from "@hopline/shared";
 
 /**
  * The one mapping from catalog capabilities to gateway capabilities.

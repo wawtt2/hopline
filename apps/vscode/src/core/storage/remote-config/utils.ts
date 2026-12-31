@@ -164,8 +164,8 @@ export function transformRemoteConfigToStateShape(remoteConfig: RemoteConfig): P
 		}
 	}
 
-	const clineSettings = remoteConfig.providerSettings?.Cline
-	if (clineSettings) {
+	const hoplineSettings = remoteConfig.providerSettings?.Hopline
+	if (hoplineSettings) {
 		transformed.planModeApiProvider = "cline"
 		transformed.actModeApiProvider = "cline"
 		providers.push("cline")
@@ -287,7 +287,7 @@ export async function clearRemoteConfig(organizationId?: string): Promise<void> 
 
 		stateManager.clearRemoteConfig()
 		await telemetryService.removeProvider(REMOTE_CONFIG_OTEL_PROVIDER_ID)
-		// the remote config cline rules toggle state is stored in global state
+		// the remote config hopline rules toggle state is stored in global state
 		stateManager.setGlobalState("remoteRulesToggles", {})
 		stateManager.setGlobalState("remoteWorkflowToggles", {})
 		stateManager.setGlobalState("remoteSkillsToggles", {})

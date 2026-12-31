@@ -1,9 +1,9 @@
-import { Empty } from "@shared/proto/cline/common"
-import { UpdateApiConfigurationPartialRequest } from "@shared/proto/cline/models"
+import { Empty } from "@shared/proto/hopline/common"
+import { UpdateApiConfigurationPartialRequest } from "@shared/proto/hopline/models"
 import { convertProtoToApiConfiguration } from "@shared/proto-conversions/models/api-configuration-conversion"
 import { Logger } from "@/shared/services/Logger"
 import type { Controller } from "../index"
-import { clearOrganizationForClinePassProviderSelection } from "./handleClinePassProviderSelection"
+import { clearOrganizationForClinePassProviderSelection } from "./handleHoplinePassProviderSelection"
 import { normalizeProviderSwitchModel } from "./providerSwitchNormalization"
 import { createTaskApiModelShim, resolveActiveModelIdFromApiConfiguration } from "./taskApiModel"
 

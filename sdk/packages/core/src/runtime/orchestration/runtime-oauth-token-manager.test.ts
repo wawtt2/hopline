@@ -10,11 +10,11 @@ import {
 
 const {
 	getValidOpenAICodexCredentials,
-	getValidClineCredentials,
+	getValidHoplineCredentials,
 	getValidOcaCredentials,
 } = vi.hoisted(() => ({
 	getValidOpenAICodexCredentials: vi.fn(),
-	getValidClineCredentials: vi.fn(),
+	getValidHoplineCredentials: vi.fn(),
 	getValidOcaCredentials: vi.fn(),
 }));
 
@@ -22,8 +22,8 @@ vi.mock("../../auth/codex", () => ({
 	getValidOpenAICodexCredentials,
 }));
 
-vi.mock("../../auth/cline", () => ({
-	getValidClineCredentials,
+vi.mock("../../auth/hopline", () => ({
+	getValidHoplineCredentials,
 }));
 
 vi.mock("../../auth/oca", () => ({
@@ -87,10 +87,10 @@ describe("RuntimeOAuthTokenManager", () => {
 		);
 	});
 
-	it("resolves ClinePass OAuth using Cline storage and WorkOS formatting", async () => {
+	it("resolves ClinePass OAuth using Hopline storage and WorkOS formatting", async () => {
 		const getProviderSettings = vi.fn().mockReturnValue({
-			provider: "cline",
-			baseUrl: "https://api.cline.test",
+			provider: "hopline",
+			baseUrl: "https://api.hopline.test",
 			auth: {
 				accessToken: "workos:access-old",
 				refreshToken: "refresh-old",
@@ -100,7 +100,7 @@ describe("RuntimeOAuthTokenManager", () => {
 		});
 		const saveProviderSettings = vi.fn();
 
-		getValidClineCredentials.mockResolvedValueOnce({
+		getValidHoplineCredentials.mockResolvedValueOnce({
 			access: "access-new",
 			refresh: "refresh-new",
 			expires: 4_000_000_000_000,
@@ -119,13 +119,13 @@ describe("RuntimeOAuthTokenManager", () => {
 			providerId: "cline-pass",
 		});
 
-		expect(getProviderSettings).toHaveBeenCalledWith("cline");
-		expect(getValidClineCredentials).toHaveBeenCalledWith(
+		expect(getProviderSettings).toHaveBeenCalledWith("hopline");
+		expect(getValidHoplineCredentials).toHaveBeenCalledWith(
 			expect.objectContaining({
 				access: "access-old",
 				refresh: "refresh-old",
 			}),
-			expect.objectContaining({ apiBaseUrl: "https://api.cline.test" }),
+			expect.objectContaining({ apiBaseUrl: "https://api.hopline.test" }),
 			{ forceRefresh: false },
 		);
 		expect(result).toMatchObject({
@@ -135,7 +135,7 @@ describe("RuntimeOAuthTokenManager", () => {
 		});
 		expect(saveProviderSettings).toHaveBeenCalledWith(
 			expect.objectContaining({
-				provider: "cline",
+				provider: "hopline",
 				auth: expect.objectContaining({
 					accessToken: "workos:access-new",
 					refreshToken: "refresh-new",
@@ -209,7 +209,7 @@ describe("RuntimeOAuthTokenManager", () => {
 			filePath: join(testDir, "providers.json"),
 		});
 		settings.saveProviderSettings({
-			provider: "cline",
+			provider: "hopline",
 			auth: {
 				accessToken: "old",
 				refreshToken: "single-use",
@@ -218,7 +218,7 @@ describe("RuntimeOAuthTokenManager", () => {
 			},
 		});
 		let finish!: () => void;
-		getValidClineCredentials.mockImplementation(
+		getValidHoplineCredentials.mockImplementation(
 			async (credentials, _options, { forceRefresh }) => {
 				if (!forceRefresh && credentials.access === "new") return credentials;
 				await new Promise<void>((resolve) => {
@@ -239,7 +239,7 @@ describe("RuntimeOAuthTokenManager", () => {
 			providerSettingsManager: settings,
 		});
 		const a = first.resolveProviderApiKey({
-			providerId: "cline",
+			providerId: "hopline",
 			forceRefresh: true,
 		});
 		await vi.waitFor(() => expect(finish).toBeTypeOf("function"));
@@ -251,7 +251,7 @@ describe("RuntimeOAuthTokenManager", () => {
 		expect((await Promise.all([a, b])).map((result) => result?.apiKey)).toEqual(
 			["workos:new", "workos:new"],
 		);
-		expect(getValidClineCredentials.mock.calls[1][2]).toEqual({
+		expect(getValidHoplineCredentials.mock.calls[1][2]).toEqual({
 			forceRefresh: false,
 		});
 	});
@@ -261,7 +261,7 @@ describe("RuntimeOAuthTokenManager", () => {
 			filePath: join(testDir, "providers.json"),
 		});
 		settings.saveProviderSettings({
-			provider: "cline",
+			provider: "hopline",
 			auth: {
 				accessToken: "old",
 				refreshToken: "single-use",
@@ -270,7 +270,7 @@ describe("RuntimeOAuthTokenManager", () => {
 			},
 		});
 		let finish!: () => void;
-		getValidClineCredentials.mockImplementation(async () => {
+		getValidHoplineCredentials.mockImplementation(async () => {
 			await new Promise<void>((resolve) => {
 				finish = resolve;
 			});
@@ -284,9 +284,9 @@ describe("RuntimeOAuthTokenManager", () => {
 		const manager = new RuntimeOAuthTokenManager({
 			providerSettingsManager: settings,
 		});
-		const result = manager.resolveProviderApiKey({ providerId: "cline" });
+		const result = manager.resolveProviderApiKey({ providerId: "hopline" });
 		await vi.waitFor(() => expect(finish).toBeTypeOf("function"));
-		settings.saveProviderSettings({ provider: "cline", auth: {} });
+		settings.saveProviderSettings({ provider: "hopline", auth: {} });
 		finish();
 		expect(await result).toBeNull();
 		expect(

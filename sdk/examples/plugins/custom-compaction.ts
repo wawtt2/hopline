@@ -11,12 +11,12 @@
  * so provider-safe normalization and hard truncation remain the final pass.
  *
  * CLI usage:
- *   cline plugin install https://github.com/cline/cline/blob/main/sdk/examples/plugins/custom-compaction.ts --cwd .
- *   cline -i "Search the codebase for dispatcher usage, then summarize it"
+ *   hopline plugin install https://github.com/wawtt2/hopline/blob/main/sdk/examples/plugins/custom-compaction.ts --cwd .
+ *   hopline -i "Search the codebase for dispatcher usage, then summarize it"
  */
 
-import type { AgentPlugin, Message, ToolResultContent } from "@cline/core";
-import { estimateTokens as estimateTokensFromChars } from "@cline/shared";
+import type { AgentPlugin, Message, ToolResultContent } from "@hopline/core";
+import { estimateTokens as estimateTokensFromChars } from "@hopline/shared";
 
 const MAX_INPUT_TOKENS = 120_000;
 const COMPACT_AT_RATIO = 0.75;

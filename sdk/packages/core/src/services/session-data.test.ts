@@ -1,10 +1,10 @@
-import type { MessageWithMetadata } from "@cline/llms";
-import type { AgentResult } from "@cline/shared";
+import type { MessageWithMetadata } from "@hopline/llms";
+import type { AgentResult } from "@hopline/shared";
 import {
 	formatModeSwitchNotice,
 	formatUserCommandBlock,
 	formatUserInputBlock,
-} from "@cline/shared";
+} from "@hopline/shared";
 import { describe, expect, it } from "vitest";
 import { formatSkillRoot } from "../extensions/config/skill-root";
 import { withSessionHistoryOriginMetadata } from "../session/history-origin";
@@ -105,7 +105,7 @@ describe("deriveTitleFromPrompt", () => {
 	});
 
 	it("skips the skill root of an expanded skill command", () => {
-		const prompt = `${formatSkillRoot("/home/me/.cline/skills/ship/SKILL.md")}\nShip the release. now`;
+		const prompt = `${formatSkillRoot("/home/me/.hopline/skills/ship/SKILL.md")}\nShip the release. now`;
 		expect(deriveTitleFromPrompt(prompt)).toBe("Ship the release. now");
 		expect(deriveTitleFromPrompt(formatUserCommandBlock(prompt, "ship"))).toBe(
 			"Ship the release. now",

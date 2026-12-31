@@ -9,9 +9,9 @@ import type { Provider } from "@/lib/provider-schema";
  * entries whose capability metadata is incomplete.
  */
 export const OAUTH_PROVIDER_IDS = new Set([
-	"cline",
-	// ClinePass shares the Cline account OAuth credentials (its auth handler
-	// stores under the "cline" provider), so it never has its own API key.
+	"hopline",
+	// ClinePass shares the Hopline account OAuth credentials (its auth handler
+	// stores under the "hopline" provider), so it never has its own API key.
 	"cline-pass",
 	"oca",
 	"openai-codex",
@@ -22,34 +22,34 @@ export type ProviderAuthKind = "oauth" | "local" | "api-key";
 /**
  * Client-side deadline for `run_provider_oauth_login` invokes. The browser
  * round-trip legitimately takes minutes — the user may still be choosing a
- * browser or confirming a device code, and Cline device codes stay valid for
+ * browser or confirming a device code, and Hopline device codes stay valid for
  * many minutes — so the transport's default 120s command deadline would fail
  * a sign-in that is still perfectly viable (observed while verifying
- * cline/cline#14201). The sidecar already bounds the flow by the device-code
+ * hopline/hopline#14201). The sidecar already bounds the flow by the device-code
  * expiry; this is only a backstop against a wedged command.
  */
 export const OAUTH_LOGIN_TIMEOUT_MS = 15 * 60_000;
 
 // Cancellation targets the provider, so it must finish before another screen signs in.
-let pendingClineCancellation: Promise<unknown> | null = null;
+let pendingHoplineCancellation: Promise<unknown> | null = null;
 
-export function cancelClineOAuthLogin(): Promise<unknown> {
-	if (!pendingClineCancellation) {
-		pendingClineCancellation = desktopClient
+export function cancelHoplineOAuthLogin(): Promise<unknown> {
+	if (!pendingHoplineCancellation) {
+		pendingHoplineCancellation = desktopClient
 			.invoke("cancel_provider_oauth_login", { provider: "cline" })
 			.finally(() => {
-				pendingClineCancellation = null;
+				pendingHoplineCancellation = null;
 			});
 	}
-	return pendingClineCancellation;
+	return pendingHoplineCancellation;
 }
 
 export async function runProviderOAuthLogin(
 	provider: string,
 	signal?: AbortSignal,
 ): Promise<{ provider: string; accessToken: string }> {
-	if (provider === "cline" && pendingClineCancellation) {
-		await pendingClineCancellation.catch(() => undefined);
+	if (provider === "cline" && pendingHoplineCancellation) {
+		await pendingHoplineCancellation.catch(() => undefined);
 	}
 	return desktopClient.invoke(
 		"run_provider_oauth_login",

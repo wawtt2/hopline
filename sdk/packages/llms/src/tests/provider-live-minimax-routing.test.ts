@@ -195,19 +195,19 @@ function buildCases(): LiveCase[] {
 		unexpectedBodyKeys: ["thinking"],
 	});
 	addCase({
-		label: "Cline Gateway MiniMax M3 reasoning enabled",
-		providerId: "cline",
+		label: "Hopline Gateway MiniMax M3 reasoning enabled",
+		providerId: "hopline",
 		modelId: "minimax/minimax-m3",
-		apiKeyEnv: "CLINE_API_KEY",
+		apiKeyEnv: "HOPLINE_API_KEY",
 		reasoning: { enabled: true },
 		expectedBody: { reasoning: { enabled: true } },
 		unexpectedBodyKeys: ["thinking"],
 	});
 	addCase({
-		label: "Cline Gateway MiniMax M3 reasoning disabled",
-		providerId: "cline",
+		label: "Hopline Gateway MiniMax M3 reasoning disabled",
+		providerId: "hopline",
 		modelId: "minimax/minimax-m3",
-		apiKeyEnv: "CLINE_API_KEY",
+		apiKeyEnv: "HOPLINE_API_KEY",
 		reasoning: { enabled: false },
 		expectedBody: { reasoning: { enabled: false } },
 		unexpectedBodyKeys: ["thinking"],

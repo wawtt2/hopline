@@ -3,7 +3,7 @@
 import {
 	formatDisplayUserInput,
 	type ProviderAuthInfo,
-} from "@cline/shared/browser";
+} from "@hopline/shared/browser";
 import {
 	createElement,
 	useCallback,
@@ -19,7 +19,7 @@ import {
 import {
 	getInitialChatConfig,
 	isUntouchedDefaultModel,
-	loadLiveClineDefaultModelId,
+	loadLiveHoplineDefaultModelId,
 } from "@/hooks/chat-session/constants";
 import {
 	buildToolPayloadString,
@@ -578,13 +578,13 @@ const LOG_DISPATCH: Record<string, typeof console.info> = {
 // Core streams a steady flow of info/debug log chunks during a session.
 // Serializing them through the console on the streaming hot path costs real
 // CPU (DevTools keeps every entry alive), so anything below warn is dropped
-// unless the user opts in via `localStorage.setItem("cline:debug-logs", "1")`.
+// unless the user opts in via `localStorage.setItem("hopline:debug-logs", "1")`.
 let verboseCoreLogs: boolean | undefined;
 
 function shouldLogVerboseCoreLogs(): boolean {
 	if (verboseCoreLogs === undefined) {
 		try {
-			verboseCoreLogs = window.localStorage.getItem("cline:debug-logs") === "1";
+			verboseCoreLogs = window.localStorage.getItem("hopline:debug-logs") === "1";
 		} catch {
 			verboseCoreLogs = false;
 		}
@@ -639,7 +639,7 @@ export function useChatSession(environmentId: string) {
 	hasSessionRef.current = sessionId !== null;
 	useEffect(() => {
 		let cancelled = false;
-		void loadLiveClineDefaultModelId().then((model) => {
+		void loadLiveHoplineDefaultModelId().then((model) => {
 			if (cancelled || !model || hasSessionRef.current) return;
 			setConfig((prev) =>
 				isUntouchedDefaultModel(prev) ? { ...prev, model } : prev,

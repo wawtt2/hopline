@@ -9,7 +9,7 @@ import {
 } from "node:fs";
 import { arch, homedir, platform, release } from "node:os";
 import { join } from "node:path";
-import { readGlobalSettings, resolveClineDataDir } from "@cline/core";
+import { readGlobalSettings, resolveHoplineDataDir } from "@hopline/core";
 import packageJson from "../package.json";
 import { readSessionManifest } from "./paths";
 
@@ -125,7 +125,7 @@ export function buildDiagnosticsReport(
 	sessionIds: string[],
 	now = new Date(),
 ): { text: string; sessionIds: string[] } {
-	const dataDir = resolveClineDataDir();
+	const dataDir = resolveHoplineDataDir();
 	const report = {
 		generatedAt: now.toISOString(),
 		app: { name: packageJson.name, version: packageJson.version },
@@ -141,7 +141,7 @@ export function buildDiagnosticsReport(
 	let text = `${JSON.stringify(report, null, 2)}\n`;
 
 	const codeLog =
-		process.env.CLINE_LOG_PATH?.trim() || join(dataDir, "logs", "code.log");
+		process.env.HOPLINE_LOG_PATH?.trim() || join(dataDir, "logs", "code.log");
 	const codeTail = readTail(codeLog, DIAGNOSTICS_LOG_TAIL_BYTES);
 	if (codeTail !== null) text += section(`tail of ${codeLog}`, codeTail);
 	const hubLog = join(dataDir, "logs", "hub-daemon.log");
@@ -183,7 +183,7 @@ export function resolveDiagnosticsOutputDir(): string {
 	const downloads = join(homedir(), "Downloads");
 	return existsSync(downloads)
 		? downloads
-		: join(resolveClineDataDir(), "diagnostics");
+		: join(resolveHoplineDataDir(), "diagnostics");
 }
 
 export function writeDiagnosticsReport(
@@ -197,7 +197,7 @@ export function writeDiagnosticsReport(
 	if (!existsSync(outputDir)) mkdirSync(outputDir, { recursive: true });
 	const path = join(
 		outputDir,
-		`cline-diagnostics-${packageJson.version}-${formatStamp(now)}.txt`,
+		`hopline-diagnostics-${packageJson.version}-${formatStamp(now)}.txt`,
 	);
 	writeFileSync(path, report.text);
 	return { path, sessionIds: report.sessionIds };

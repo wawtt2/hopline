@@ -8,7 +8,7 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { basename, dirname } from "node:path";
-import { resolveProviderSettingsPath } from "@cline/shared/storage";
+import { resolveProviderSettingsPath } from "@hopline/shared/storage";
 import { getProviderAuthHandler } from "../../auth/provider-auth-registry";
 import { hashSecret, sdkDebug } from "../../logging/early-logger";
 import {
@@ -49,13 +49,13 @@ export interface ResolveLastUsedProviderSettingsOptions {
 	isClinePassEnabled?: boolean;
 }
 
-const CLINE_PROVIDER_ID = "cline";
+const HOPLINE_PROVIDER_ID = "hopline";
 const CLINE_PASS_PROVIDER_ID = "cline-pass";
 
 /**
  * A pasted credential can carry invisible control or format characters (BOM,
  * zero-width spaces, bidirectional marks) that make the provider reject it
- * with a 401 indistinguishable from a genuinely wrong key â€” while masked
+ * with a 401 indistinguishable from a genuinely wrong key â€?while masked
  * rendering hides the corruption from the user. Strip those characters and
  * surrounding whitespace from every credential-bearing field before the
  * value is persisted.
@@ -150,7 +150,7 @@ export class ProviderSettingsManager {
 			try {
 				chmodSync(this.filePath, 0o600);
 			} catch {
-				// Ignore â€” Windows does not support POSIX chmod.
+				// Ignore â€?Windows does not support POSIX chmod.
 			}
 		}
 	}
@@ -170,9 +170,9 @@ export class ProviderSettingsManager {
 			const result = StoredProviderSettingsSchema.safeParse(parsed);
 			if (result.success) {
 				registerConfiguredProvidersFromSettings(result.data);
-				const clineAuth = result.data.providers["cline"]?.settings?.auth;
+				const hoplineAuth = result.data.providers["hopline"]?.settings?.auth;
 				sdkDebug(
-					`providers.read providers=[${Object.keys(result.data.providers).join(",")}] lastUsed=${result.data.lastUsedProvider ?? "none"} clineAuthPresent=${!!clineAuth?.accessToken} clineAccessTokenHash=${hashSecret(clineAuth?.accessToken)} clineRefreshTokenHash=${hashSecret(clineAuth?.refreshToken)}`,
+					`providers.read providers=[${Object.keys(result.data.providers).join(",")}] lastUsed=${result.data.lastUsedProvider ?? "none"} hoplineAuthPresent=${!!hoplineAuth?.accessToken} hoplineAccessTokenHash=${hashSecret(hoplineAuth?.accessToken)} hoplineRefreshTokenHash=${hashSecret(hoplineAuth?.refreshToken)}`,
 				);
 				return result.data;
 			}
@@ -190,9 +190,9 @@ export class ProviderSettingsManager {
 			mkdirSync(dir, { recursive: true, mode: 0o700 });
 		}
 		// Stage to a pid-unique temp file and rename into place. Concurrent
-		// Cline processes (CLI, extension, hub) share this file; a bare
+		// Hopline processes (CLI, extension, hub) share this file; a bare
 		// writeFileSync lets readers catch a partial file, which read() treats
-		// as empty settings â€” indistinguishable from being logged out.
+		// as empty settings â€?indistinguishable from being logged out.
 		const tempPath = `${this.filePath}.${process.pid}.tmp`;
 		try {
 			writeFileSync(tempPath, `${JSON.stringify(normalized, null, 2)}\n`, {
@@ -208,7 +208,7 @@ export class ProviderSettingsManager {
 		try {
 			chmodSync(this.filePath, 0o600);
 		} catch {
-			// Ignore â€” Windows does not support POSIX chmod.
+			// Ignore â€?Windows does not support POSIX chmod.
 		}
 		registerConfiguredProvidersFromSettings(normalized);
 	}
@@ -241,15 +241,15 @@ export class ProviderSettingsManager {
 				: previous.lastUsedProvider,
 		};
 		this.write(next);
-		const prevClineAuth = previous.providers["cline"]?.settings?.auth;
-		const nextClineAuth =
-			validatedSettings.provider === "cline"
+		const prevHoplineAuth = previous.providers["hopline"]?.settings?.auth;
+		const nextHoplineAuth =
+			validatedSettings.provider === "hopline"
 				? validatedSettings.auth
-				: next.providers["cline"]?.settings?.auth;
+				: next.providers["hopline"]?.settings?.auth;
 		const authDropped =
-			!!prevClineAuth?.accessToken && !nextClineAuth?.accessToken;
+			!!prevHoplineAuth?.accessToken && !nextHoplineAuth?.accessToken;
 		sdkDebug(
-			`providers.save providerId=${providerId} tokenSource=${tokenSource} clineAuthWasPresent=${!!prevClineAuth?.accessToken} clineAuthIsPresent=${!!nextClineAuth?.accessToken} authDropped=${authDropped}`,
+			`providers.save providerId=${providerId} tokenSource=${tokenSource} hoplineAuthWasPresent=${!!prevHoplineAuth?.accessToken} hoplineAuthIsPresent=${!!nextHoplineAuth?.accessToken} authDropped=${authDropped}`,
 		);
 		return next;
 	}
@@ -310,7 +310,7 @@ export class ProviderSettingsManager {
 			providerId === CLINE_PASS_PROVIDER_ID &&
 			options.isClinePassEnabled === false
 		) {
-			return CLINE_PROVIDER_ID;
+			return HOPLINE_PROVIDER_ID;
 		}
 
 		return providerId;

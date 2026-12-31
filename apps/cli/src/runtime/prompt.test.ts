@@ -54,18 +54,18 @@ describe("buildUserInputMessage", () => {
 });
 
 describe("resolveSystemPrompt workspace metadata", () => {
-	it("includes git remotes and the latest commit for Cline requests", async () => {
-		const cwd = mkdtempSync(join(tmpdir(), "cline-prompt-"));
+	it("includes git remotes and the latest commit for Hopline requests", async () => {
+		const cwd = mkdtempSync(join(tmpdir(), "hopline-prompt-"));
 		workspaceDirectories.push(cwd);
 		execFileSync("git", ["init"], { cwd });
 		execFileSync("git", ["config", "user.email", "test@cline.bot"], { cwd });
-		execFileSync("git", ["config", "user.name", "Cline Test"], { cwd });
+		execFileSync("git", ["config", "user.name", "Hopline Test"], { cwd });
 		writeFileSync(join(cwd, "README.md"), "test\n");
 		execFileSync("git", ["add", "README.md"], { cwd });
 		execFileSync("git", ["commit", "-m", "initial"], { cwd });
 		execFileSync(
 			"git",
-			["remote", "add", "origin", "https://example.com/cline/repo.git"],
+			["remote", "add", "origin", "https://example.com/hopline/repo.git"],
 			{ cwd },
 		);
 		const commit = execFileSync("git", ["rev-parse", "HEAD"], {
@@ -75,12 +75,12 @@ describe("resolveSystemPrompt workspace metadata", () => {
 
 		const prompt = await resolveSystemPrompt({ cwd, providerId: "cline" });
 
-		expect(prompt).toContain("origin: https://example.com/cline/repo.git");
+		expect(prompt).toContain("origin: https://example.com/hopline/repo.git");
 		expect(prompt).toContain(commit);
 	});
 
 	it("includes parseable metadata outside a project", async () => {
-		const cwd = mkdtempSync(join(tmpdir(), "cline-prompt-"));
+		const cwd = mkdtempSync(join(tmpdir(), "hopline-prompt-"));
 		workspaceDirectories.push(cwd);
 
 		const prompt = await resolveSystemPrompt({ cwd, providerId: "cline" });
@@ -95,7 +95,7 @@ describe("resolveSystemPrompt workspace metadata", () => {
 
 describe("resolveSystemPrompt YOLO mode", () => {
 	it("preserves caller rules and workspace metadata without plan/act instructions", async () => {
-		const cwd = mkdtempSync(join(tmpdir(), "cline-yolo-prompt-"));
+		const cwd = mkdtempSync(join(tmpdir(), "hopline-yolo-prompt-"));
 		workspaceDirectories.push(cwd);
 
 		const prompt = await resolveSystemPrompt({

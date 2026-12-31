@@ -1,4 +1,4 @@
-import type { HubCommandEnvelope, HubReplyEnvelope } from "@cline/shared";
+import type { HubCommandEnvelope, HubReplyEnvelope } from "@hopline/shared";
 import type {
 	PluginCommandCatalog,
 	PluginCommandResult,

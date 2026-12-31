@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
-	CLINE_PROVIDER_REMOVED_MESSAGE,
-	clineProviderRemovedMessage,
-} from "./cline-provider-stage";
+	HOPLINE_PROVIDER_REMOVED_MESSAGE,
+	hoplineProviderRemovedMessage,
+} from "./hopline-provider-stage";
 import {
-	CLINE_CREDIT_PURCHASES_ENDED_HINT,
+	HOPLINE_CREDIT_PURCHASES_ENDED_HINT,
 	CLINE_PASS_SUBSCRIBERS_ONLY_MESSAGE,
 	formatRunError,
 	needsAnotherProvider,
@@ -70,47 +70,47 @@ describe("ClinePass offer once purchases stop", () => {
 	});
 });
 
-describe("Cline provider stage errors", () => {
+describe("Hopline provider stage errors", () => {
 	it("shows the removed block as guidance, without the failure prefix", () => {
-		expect(CLINE_PROVIDER_REMOVED_MESSAGE).toBe(
-			"Cline credits and ClinePass ended on January 15, 2027. Choose another provider to continue. Your conversations and settings are not affected.",
+		expect(HOPLINE_PROVIDER_REMOVED_MESSAGE).toBe(
+			"Hopline credits and ClinePass ended on January 15, 2027. Choose another provider to continue. Your conversations and settings are not affected.",
 		);
 		for (const detail of [
-			CLINE_PROVIDER_REMOVED_MESSAGE,
-			`The run failed: ${CLINE_PROVIDER_REMOVED_MESSAGE}`,
+			HOPLINE_PROVIDER_REMOVED_MESSAGE,
+			`The run failed: ${HOPLINE_PROVIDER_REMOVED_MESSAGE}`,
 		]) {
-			expect(formatRunError(detail, "cline")).toBe(
-				CLINE_PROVIDER_REMOVED_MESSAGE,
+			expect(formatRunError(detail, "hopline")).toBe(
+				HOPLINE_PROVIDER_REMOVED_MESSAGE,
 			);
 		}
-		expect(needsAnotherProvider(CLINE_PROVIDER_REMOVED_MESSAGE)).toBe(true);
+		expect(needsAnotherProvider(HOPLINE_PROVIDER_REMOVED_MESSAGE)).toBe(true);
 	});
 
 	it("leads the removed block with the PostHog title", () => {
-		const message = clineProviderRemovedMessage({
+		const message = hoplineProviderRemovedMessage({
 			stage: "removed",
 			announcement: {
-				title: "Cline credits and ClinePass ended on May 1, 2027",
+				title: "Hopline credits and ClinePass ended on May 1, 2027",
 			},
 		});
 		expect(message).toBe(
-			"Cline credits and ClinePass ended on May 1, 2027. Choose another provider to continue. Your conversations and settings are not affected.",
+			"Hopline credits and ClinePass ended on May 1, 2027. Choose another provider to continue. Your conversations and settings are not affected.",
 		);
-		expect(formatRunError(`The run failed: ${message}`, "cline")).toBe(message);
+		expect(formatRunError(`The run failed: ${message}`, "hopline")).toBe(message);
 		expect(needsAnotherProvider(message)).toBe(true);
 	});
 
 	it("explains out-of-credits failures once purchases stop", () => {
 		const detail = "Not enough credits available";
-		expect(formatRunError(detail, "cline")).toBe(
+		expect(formatRunError(detail, "hopline")).toBe(
 			"The run failed: Not enough credits available",
 		);
-		const text = formatRunError(detail, "cline", undefined, false);
+		const text = formatRunError(detail, "hopline", undefined, false);
 		expect(text).toBe(
 			"The run failed: Not enough credits available. Credit purchases have ended. Choose another provider to continue.",
 		);
-		expect(text.endsWith(CLINE_CREDIT_PURCHASES_ENDED_HINT)).toBe(true);
-		expect(formatRunError(text, "cline", undefined, false)).toBe(text);
+		expect(text.endsWith(HOPLINE_CREDIT_PURCHASES_ENDED_HINT)).toBe(true);
+		expect(formatRunError(text, "hopline", undefined, false)).toBe(text);
 		expect(needsAnotherProvider(text)).toBe(true);
 		// Other providers' credit errors are theirs to fix.
 		expect(formatRunError(detail, "openrouter", undefined, false)).toBe(

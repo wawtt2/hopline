@@ -1,9 +1,9 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { HubEventEnvelope } from "@cline/shared";
+import type { HubEventEnvelope } from "@hopline/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ClineAccountService } from "../../account";
+import { HoplineAccountService } from "../../account";
 import { getProviderAuthHandler } from "../../auth/provider-auth-registry";
 import { CloudSessionError } from "../../cloud/api";
 import type { CloudSessionController } from "../../cloud/controller";
@@ -196,7 +196,7 @@ function localGitInput(root = tmpdir()) {
 		workspaceRelativePath: "",
 		repoUrl: "https://github.com/example/project",
 		remote: "origin",
-		branch: "cline/handoff-12345678-abc",
+		branch: "hopline/handoff-12345678-abc",
 		headSha: "a".repeat(40),
 		treeSha: "b".repeat(40),
 	};
@@ -695,7 +695,7 @@ describe("hub-owned cloud sessions", () => {
 
 describe("cloud RPC over a shared hub socket", () => {
 	async function startCloudHub(f: ReturnType<typeof fixture>) {
-		const root = mkdtempSync(join(tmpdir(), "cline-cloud-hub-"));
+		const root = mkdtempSync(join(tmpdir(), "hopline-cloud-hub-"));
 		const server = await startHubWebSocketServer({
 			owner: createInMemoryHubOwnerContext("cloud-wire"),
 			host: "127.0.0.1",
@@ -1042,10 +1042,10 @@ describe("hub cloud credentials", () => {
 		],
 		[undefined, "https://environment.example"],
 	])("discovers cloud sessions with provider base %s", async (baseUrl, apiBaseUrl) => {
-		vi.stubEnv("CLINE_API_BASE_URL", "https://environment.example");
+		vi.stubEnv("HOPLINE_API_BASE_URL", "https://environment.example");
 		const settings: NonNullable<
 			ReturnType<ProviderSettingsManager["getProviderSettings"]>
-		> = { provider: "cline", apiKey: "key", baseUrl };
+		> = { provider: "hopline", apiKey: "key", baseUrl };
 		vi.spyOn(
 			ProviderSettingsManager.prototype,
 			"getProviderSettings",
@@ -1081,13 +1081,13 @@ describe("hub cloud credentials", () => {
 		vi.spyOn(
 			ProviderSettingsManager.prototype,
 			"getProviderSettings",
-		).mockReturnValue({ provider: "cline", apiKey: "key" });
+		).mockReturnValue({ provider: "hopline", apiKey: "key" });
 		vi.spyOn(
 			RuntimeOAuthTokenManager.prototype,
 			"resolveProviderApiKey",
 		).mockResolvedValue(null);
 		const fetch = vi
-			.spyOn(ClineAccountService.prototype, "fetchUserOrganizations")
+			.spyOn(HoplineAccountService.prototype, "fetchUserOrganizations")
 			.mockResolvedValueOnce([
 				{ organizationId: "org-one", active: true },
 			] as never);
@@ -1114,13 +1114,13 @@ describe("hub cloud credentials", () => {
 		vi.spyOn(
 			ProviderSettingsManager.prototype,
 			"getProviderSettings",
-		).mockReturnValue({ provider: "cline", apiKey: "key" });
+		).mockReturnValue({ provider: "hopline", apiKey: "key" });
 		vi.spyOn(
 			RuntimeOAuthTokenManager.prototype,
 			"resolveProviderApiKey",
 		).mockResolvedValue(null);
 		const fetch = vi
-			.spyOn(ClineAccountService.prototype, "fetchUserOrganizations")
+			.spyOn(HoplineAccountService.prototype, "fetchUserOrganizations")
 			.mockResolvedValueOnce([
 				{ organizationId: "org-one", active: true },
 			] as never)
@@ -1145,7 +1145,7 @@ describe("hub cloud credentials", () => {
 		let settings: NonNullable<
 			ReturnType<ProviderSettingsManager["getProviderSettings"]>
 		> = {
-			provider: "cline",
+			provider: "hopline",
 			auth: {
 				accessToken: "old-access",
 				refreshToken: "old-refresh",
@@ -1163,8 +1163,8 @@ describe("hub cloud credentials", () => {
 			settings = ProviderSettingsSchemaTyped.parse(next);
 			return emptyStoredProviderSettings();
 		});
-		const handler = getProviderAuthHandler("cline");
-		if (!handler) throw new Error("Missing Cline auth handler");
+		const handler = getProviderAuthHandler("hopline");
+		if (!handler) throw new Error("Missing Hopline auth handler");
 		vi.spyOn(handler, "refresh").mockResolvedValue({
 			access: "new-access",
 			refresh: "new-refresh",
@@ -1183,7 +1183,7 @@ describe("hub cloud credentials", () => {
 	it("does not read provider settings for every streamed event", () => {
 		const reads = vi
 			.spyOn(ProviderSettingsManager.prototype, "getProviderSettings")
-			.mockReturnValue({ provider: "cline", apiKey: "key" });
+			.mockReturnValue({ provider: "hopline", apiKey: "key" });
 		let emit: (event: CloudSessionEvent) => void = () => {};
 		const publish = vi.fn();
 		const service = new HubCloudSessionService({
@@ -1219,7 +1219,7 @@ describe("hub cloud credentials", () => {
 		vi.spyOn(
 			ProviderSettingsManager.prototype,
 			"getProviderSettings",
-		).mockReturnValue({ provider: "cline", apiKey: "persisted-key" });
+		).mockReturnValue({ provider: "hopline", apiKey: "persisted-key" });
 		const resolve = vi.spyOn(
 			RuntimeOAuthTokenManager.prototype,
 			"resolveProviderApiKey",
@@ -1229,7 +1229,7 @@ describe("hub cloud credentials", () => {
 		else if (mode === "transient")
 			resolve.mockRejectedValue(new Error("temporarily unavailable"));
 		else if (mode === "reauth")
-			resolve.mockRejectedValue(new OAuthReauthRequiredError("cline"));
+			resolve.mockRejectedValue(new OAuthReauthRequiredError("hopline"));
 		else resolve.mockResolvedValue(null);
 		const service = new HubCloudSessionService({ publish: () => {} });
 		services.push(service);
@@ -1250,7 +1250,7 @@ describe("hub cloud credentials", () => {
 	// machine per 3h. A rejection must stick until the stored credentials change.
 	it("stops refreshing rejected credentials until they change", async () => {
 		let stored = {
-			provider: "cline",
+			provider: "hopline",
 			auth: { accessToken: "dead-access", refreshToken: "dead-refresh" },
 		};
 		vi.spyOn(
@@ -1259,7 +1259,7 @@ describe("hub cloud credentials", () => {
 		).mockImplementation(() => stored as never);
 		const resolve = vi
 			.spyOn(RuntimeOAuthTokenManager.prototype, "resolveProviderApiKey")
-			.mockRejectedValue(new OAuthReauthRequiredError("cline"));
+			.mockRejectedValue(new OAuthReauthRequiredError("hopline"));
 		const telemetry = { capture: vi.fn() };
 		const service = new HubCloudSessionService({
 			publish: () => {},
@@ -1281,7 +1281,7 @@ describe("hub cloud credentials", () => {
 
 		// Signing in again writes new credentials, so the next poll refreshes.
 		stored = {
-			provider: "cline",
+			provider: "hopline",
 			auth: { accessToken: "new-access", refreshToken: "new-refresh" },
 		};
 		resolve.mockResolvedValue({ apiKey: "new-key" } as never);
@@ -1293,7 +1293,7 @@ describe("hub cloud credentials", () => {
 		vi.spyOn(
 			ProviderSettingsManager.prototype,
 			"getProviderSettings",
-		).mockReturnValue({ provider: "cline" } as never);
+		).mockReturnValue({ provider: "hopline" } as never);
 		const resolve = vi
 			.spyOn(RuntimeOAuthTokenManager.prototype, "resolveProviderApiKey")
 			.mockRejectedValue(new Error("temporarily unavailable"));
@@ -1317,11 +1317,11 @@ describe("persisted cloud account scope", () => {
 	it("keeps the validated account pinned when persisted credentials change during controller creation", async () => {
 		vi.spyOn(ProviderSettingsManager.prototype, "getProviderSettings")
 			.mockReturnValue({
-				provider: "cline",
+				provider: "hopline",
 				auth: { accountId: "account-two", accessToken: "second-token" },
 			})
 			.mockReturnValueOnce({
-				provider: "cline",
+				provider: "hopline",
 				auth: { accountId: "account-one", accessToken: "first-token" },
 			});
 		const fetch = vi
@@ -1354,7 +1354,7 @@ describe("persisted cloud account scope", () => {
 			identity === "signed-out"
 				? undefined
 				: {
-						provider: "cline",
+						provider: "hopline",
 						auth: {
 							accessToken: "synthetic-token",
 							...(identity === "credential-only"
@@ -1430,7 +1430,7 @@ describe("persisted cloud account scope", () => {
 		"signout",
 	])("retires its controller after a %s change", (change) => {
 		let settings: ReturnType<ProviderSettingsManager["getProviderSettings"]> = {
-			provider: "cline",
+			provider: "hopline",
 			apiKey: "first-key",
 		};
 		if (change === "account")
@@ -1477,7 +1477,7 @@ describe("persisted cloud account scope", () => {
 			ProviderSettingsManager.prototype,
 			"getProviderSettings",
 		).mockImplementation(() => ({
-			provider: "cline",
+			provider: "hopline",
 			auth: { accountId: "same-account", accessToken },
 		}));
 		const controller = { subscribe: vi.fn(), dispose: vi.fn(async () => {}) };

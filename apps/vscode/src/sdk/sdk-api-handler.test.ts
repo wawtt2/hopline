@@ -1,4 +1,4 @@
-import { CORE_BUILD_VERSION } from "@cline/core"
+import { CORE_BUILD_VERSION } from "@hopline/core"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { version as extensionVersion } from "../../package.json"
 import { buildSdkProviderConfig } from "./sdk-api-handler"
@@ -28,7 +28,7 @@ describe("buildSdkProviderConfig", () => {
 		vi.clearAllMocks()
 	})
 
-	it("uses shared Cline OAuth credentials for ClinePass direct handlers", () => {
+	it("uses shared Hopline OAuth credentials for ClinePass direct handlers", () => {
 		mocks.providerSettingsManager.getProviderSettings.mockImplementation((providerId: string) => {
 			if (providerId !== "cline") {
 				return undefined
@@ -36,7 +36,7 @@ describe("buildSdkProviderConfig", () => {
 			return {
 				provider: "cline",
 				auth: {
-					accessToken: "workos:shared-cline-token",
+					accessToken: "workos:shared-hopline-token",
 					refreshToken: "refresh-token",
 				},
 			}
@@ -45,7 +45,7 @@ describe("buildSdkProviderConfig", () => {
 		const providerConfig = buildSdkProviderConfig(
 			{
 				actModeApiProvider: "cline-pass",
-				actModeClinePassModelId: "cline-pass/glm-5.2",
+				actModeHoplinePassModelId: "cline-pass/glm-5.2",
 			},
 			"act",
 		)
@@ -53,9 +53,9 @@ describe("buildSdkProviderConfig", () => {
 		expect(providerConfig).toMatchObject({
 			providerId: "cline-pass",
 			modelId: "cline-pass/glm-5.2",
-			apiKey: "workos:shared-cline-token",
+			apiKey: "workos:shared-hopline-token",
 		})
-		expect(mocks.providerSettingsManager.getProviderSettings).toHaveBeenCalledWith("cline")
+		expect(mocks.providerSettingsManager.getProviderSettings).toHaveBeenCalledWith("hopline")
 	})
 
 	it("uses provider-specific settings for SDK-backed direct handlers", () => {
@@ -106,10 +106,10 @@ describe("buildSdkProviderConfig", () => {
 		})
 	})
 
-	it("attaches the Cline surface headers for Cline billing providers", () => {
+	it("attaches the Hopline surface headers for Hopline billing providers", () => {
 		mocks.providerSettingsManager.getProviderSettings.mockReturnValue({
 			provider: "cline",
-			apiKey: "cline-token",
+			apiKey: "hopline-token",
 		})
 
 		const providerConfig = buildSdkProviderConfig(
@@ -131,8 +131,8 @@ describe("buildSdkProviderConfig", () => {
 
 		expect(providerConfig.headers).toMatchObject({
 			"HTTP-Referer": "https://cline.bot",
-			"X-Title": "Cline",
-			"User-Agent": "Cline/4.1.16",
+			"X-Title": "Hopline",
+			"User-Agent": "Hopline/4.1.16",
 			"X-IS-MULTIROOT": "false",
 			"X-CLIENT-TYPE": "VSCode Extension",
 			"X-CLIENT-VERSION": "4.1.16",
@@ -143,16 +143,16 @@ describe("buildSdkProviderConfig", () => {
 		expect(providerConfig.headers && "X-Task-ID" in providerConfig.headers).toBe(false)
 	})
 
-	it("attaches the Cline surface headers for ClinePass", () => {
+	it("attaches the Hopline surface headers for ClinePass", () => {
 		mocks.providerSettingsManager.getProviderSettings.mockReturnValue({
 			provider: "cline",
-			auth: { accessToken: "workos:shared-cline-token" },
+			auth: { accessToken: "workos:shared-hopline-token" },
 		})
 
 		const providerConfig = buildSdkProviderConfig(
 			{
 				actModeApiProvider: "cline-pass",
-				actModeClinePassModelId: "cline-pass/glm-5.2",
+				actModeHoplinePassModelId: "cline-pass/glm-5.2",
 			},
 			"act",
 		)
@@ -162,11 +162,11 @@ describe("buildSdkProviderConfig", () => {
 			"X-CLIENT-TYPE": "VSCode Extension",
 			"X-CLIENT-VERSION": extensionVersion,
 			"X-CORE-VERSION": CORE_BUILD_VERSION,
-			"User-Agent": `Cline/${extensionVersion}`,
+			"User-Agent": `Hopline/${extensionVersion}`,
 		})
 	})
 
-	it("does not attach Cline surface headers to other providers, but keeps their stored headers", () => {
+	it("does not attach Hopline surface headers to other providers, but keeps their stored headers", () => {
 		mocks.providerSettingsManager.getProviderSettings.mockReturnValue({
 			provider: "anthropic",
 			apiKey: "sk-ant",

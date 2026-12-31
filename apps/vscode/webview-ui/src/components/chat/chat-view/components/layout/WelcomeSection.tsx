@@ -1,9 +1,9 @@
 import { openRouterDefaultModelId } from "@shared/api"
-import { BANNER_DATA, BannerAction, BannerActionType, BannerCardData } from "@shared/cline/banner"
-import { EmptyRequest } from "@shared/proto/cline/common"
-import type { Worktree } from "@shared/proto/cline/worktree"
-import { TrackWorktreeViewOpenedRequest } from "@shared/proto/cline/worktree"
-import { isClineManagedProvider } from "@shared/utils/cline"
+import { BANNER_DATA, BannerAction, BannerActionType, BannerCardData } from "@shared/hopline/banner"
+import { EmptyRequest } from "@shared/proto/hopline/common"
+import type { Worktree } from "@shared/proto/hopline/worktree"
+import { TrackWorktreeViewOpenedRequest } from "@shared/proto/hopline/worktree"
+import { isHoplineManagedProvider } from "@shared/utils/hopline"
 import { GitBranch, Sparkles } from "lucide-react"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import RunningCloudTasks from "@/components/cloud/RunningCloudTasks"
@@ -17,10 +17,10 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import HomeHeader from "@/components/welcome/HomeHeader"
 import { SuggestedTasks } from "@/components/welcome/SuggestedTasks"
 import CreateWorktreeModal from "@/components/worktrees/CreateWorktreeModal"
-import { useClineAuth } from "@/context/ClineAuthContext"
+import { useHoplineAuth } from "@/context/HoplineAuthContext"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { useClinePassPromo } from "@/hooks/useClinePassPromo"
-import { useClineProviderCapabilities } from "@/hooks/useClineProviderCapabilities"
+import { useHoplineProviderCapabilities } from "@/hooks/useHoplineProviderCapabilities"
 import { AccountServiceClient, StateServiceClient, UiServiceClient, WorktreeServiceClient } from "@/services/grpc-client"
 import { convertBannerData } from "@/utils/bannerUtils"
 import { getCurrentPlatform } from "@/utils/platformUtils"
@@ -30,13 +30,13 @@ import { WelcomeSectionProps } from "../../types/chatTypes"
 // Shares the legacy extension's banner id so a dismissal there carries over here.
 const CLINE_PASS_PROMO_BANNER_ID = "cline-pass-home-promo-v2"
 
-/** Banner actions that sign users in to Cline or switch them to a Cline provider. isClineUserOnly is audience targeting, not content. */
-export function pushesClineProvider(banner: BannerCardData): boolean {
+/** Banner actions that sign users in to Hopline or switch them to a Hopline provider. isHoplineUserOnly is audience targeting, not content. */
+export function pushesHoplineProvider(banner: BannerCardData): boolean {
 	return !!banner.actions?.some(
 		(action) =>
 			action.action === BannerActionType.ShowAccount ||
 			action.action === BannerActionType.SetModel ||
-			(action.action === BannerActionType.ShowApiSettings && isClineManagedProvider(action.arg)),
+			(action.action === BannerActionType.ShowApiSettings && isHoplineManagedProvider(action.arg)),
 	)
 }
 
@@ -79,7 +79,7 @@ export const WelcomeSection: React.FC<WelcomeSectionProps> = ({
 			.catch(() => setIsGitRepo(false))
 	}, [])
 
-	const { clineUser } = useClineAuth()
+	const { hoplineUser } = useHoplineAuth()
 	const {
 		openRouterModels,
 		navigateToSettings,
@@ -90,15 +90,15 @@ export const WelcomeSection: React.FC<WelcomeSectionProps> = ({
 		welcomeBanners,
 		cloudSessionsEnabled,
 	} = useExtensionState()
-	const { canSignUp } = useClineProviderCapabilities()
-	// Stop Cline sign-up and switch nudges once a provider stage is set.
-	const isClineCommercialBanner = useCallback(
-		(banner: BannerCardData) => !canSignUp && pushesClineProvider(banner),
+	const { canSignUp } = useHoplineProviderCapabilities()
+	// Stop Hopline sign-up and switch nudges once a provider stage is set.
+	const isHoplineCommercialBanner = useCallback(
+		(banner: BannerCardData) => !canSignUp && pushesHoplineProvider(banner),
 		[canSignUp],
 	)
 	const visibleWelcomeBanners = useMemo(
-		() => welcomeBanners?.filter((banner) => !isClineCommercialBanner(banner)),
-		[isClineCommercialBanner, welcomeBanners],
+		() => welcomeBanners?.filter((banner) => !isHoplineCommercialBanner(banner)),
+		[isHoplineCommercialBanner, welcomeBanners],
 	)
 	const { handleFieldsChange } = useApiConfigurationHandlers()
 	const { isClinePassEnabled, isUsingClinePass, openSubscribePage, switchToClinePassProvider } = useClinePassPromo()
@@ -167,12 +167,12 @@ export const WelcomeSection: React.FC<WelcomeSectionProps> = ({
 	const bannerConfig = useMemo((): BannerCardData[] => {
 		// Filter banners based on version tracking and user status
 		return BANNER_DATA.filter((banner) => {
-			if (isBannerDismissed(banner.id) || isClineCommercialBanner(banner)) {
+			if (isBannerDismissed(banner.id) || isHoplineCommercialBanner(banner)) {
 				return false
 			}
 
-			if (banner.isClineUserOnly !== undefined) {
-				return banner.isClineUserOnly === !!clineUser
+			if (banner.isHoplineUserOnly !== undefined) {
+				return banner.isHoplineUserOnly === !!hoplineUser
 			}
 
 			if (banner.platforms && !banner.platforms.includes(getCurrentPlatform())) {
@@ -181,7 +181,7 @@ export const WelcomeSection: React.FC<WelcomeSectionProps> = ({
 
 			return true
 		})
-	}, [isBannerDismissed, isClineCommercialBanner, clineUser])
+	}, [isBannerDismissed, isHoplineCommercialBanner, hoplineUser])
 
 	/**
 	 * Action handler - maps action types to actual implementations
@@ -230,7 +230,7 @@ export const WelcomeSection: React.FC<WelcomeSectionProps> = ({
 					break
 
 				case BannerActionType.InstallCli:
-					StateServiceClient.installClineCli({}).catch((error) =>
+					StateServiceClient.installHoplineCli({}).catch((error) =>
 						console.error("Failed to initiate CLI installation:", error),
 					)
 					break
@@ -269,7 +269,7 @@ export const WelcomeSection: React.FC<WelcomeSectionProps> = ({
 	 * Promotional banner for ClinePass. Shown until dismissed, and only while
 	 * promotions are enabled and the user isn't already on ClinePass.
 	 */
-	const clinePassPromoBanner = useMemo((): BannerData | undefined => {
+	const hoplinePassPromoBanner = useMemo((): BannerData | undefined => {
 		if (
 			!isClinePassEnabled ||
 			isUsingClinePass ||
@@ -329,7 +329,7 @@ export const WelcomeSection: React.FC<WelcomeSectionProps> = ({
 
 		// Add banners from extension state (if any)
 		const extensionStateBanners = (banners ?? [])
-			.filter((banner) => !isClineCommercialBanner(banner))
+			.filter((banner) => !isHoplineCommercialBanner(banner))
 			.map((banner) =>
 				convertBannerData(banner, {
 					onAction: handleBannerAction,
@@ -338,8 +338,8 @@ export const WelcomeSection: React.FC<WelcomeSectionProps> = ({
 			)
 
 		// ClinePass promo leads, then extension state banners, then hardcoded banners
-		return [...(clinePassPromoBanner ? [clinePassPromoBanner] : []), ...extensionStateBanners, ...hardcodedBanners]
-	}, [bannerConfig, banners, clineUser, handleBannerAction, handleBannerDismiss, clinePassPromoBanner, isClineCommercialBanner])
+		return [...(hoplinePassPromoBanner ? [hoplinePassPromoBanner] : []), ...extensionStateBanners, ...hardcodedBanners]
+	}, [bannerConfig, banners, hoplineUser, handleBannerAction, handleBannerDismiss, hoplinePassPromoBanner, isHoplineCommercialBanner])
 
 	return (
 		<div className="flex flex-col flex-1 w-full min-h-0 p-0 m-0">
@@ -373,7 +373,7 @@ export const WelcomeSection: React.FC<WelcomeSectionProps> = ({
 									</TooltipTrigger>
 									<TooltipContent side="top">
 										Create a new git worktree and open it in a separate window. Great for running parallel
-										Cline tasks.
+										Hopline tasks.
 									</TooltipContent>
 								</Tooltip>
 								*/}
@@ -397,7 +397,7 @@ export const WelcomeSection: React.FC<WelcomeSectionProps> = ({
 											</button>
 										</TooltipTrigger>
 										<TooltipContent side="bottom">
-											View and manage git worktrees. Great for running parallel Cline tasks.
+											View and manage git worktrees. Great for running parallel Hopline tasks.
 										</TooltipContent>
 									</Tooltip>
 								)}

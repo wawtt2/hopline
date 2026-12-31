@@ -1,4 +1,4 @@
-import { buildLocalModelRows, type LocalModelsStatus } from "@cline/shared";
+import { buildLocalModelRows, type LocalModelsStatus } from "@hopline/shared";
 import { describe, expect, it } from "vitest";
 import {
 	describeRowState,

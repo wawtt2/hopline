@@ -11,8 +11,8 @@ describe("chat commands", () => {
 		for (const { command, botUserName } of [
 			{ command: "/help" },
 			{ command: "/start" },
-			{ command: "/help@clinebot", botUserName: "clinebot" },
-			{ command: "/start@cline_bot", botUserName: "@cline_bot" },
+			{ command: "/help@hoplinebot", botUserName: "hoplinebot" },
+			{ command: "/start@hopline_bot", botUserName: "@hopline_bot" },
 		]) {
 			const reply = vi.fn(async () => undefined);
 
@@ -31,7 +31,7 @@ describe("chat commands", () => {
 
 			expect(handled).toBe(true);
 			expect(reply).toHaveBeenCalledWith(
-				expect.stringContaining("Cline connector commands:"),
+				expect.stringContaining("Hopline connector commands:"),
 			);
 			expect(reply).toHaveBeenCalledWith(
 				expect.stringContaining("Current state: tools=on, yolo=off"),
@@ -54,7 +54,7 @@ describe("chat commands", () => {
 
 		const handled = await maybeHandleChatCommand("/help@otherbot", {
 			enabled: true,
-			botUserName: "clinebot",
+			botUserName: "hoplinebot",
 			getState: async () => ({
 				enableTools: true,
 				autoApproveTools: false,
@@ -73,7 +73,7 @@ describe("chat commands", () => {
 		const reply = vi.fn(async () => undefined);
 		const context = {
 			enabled: true,
-			botUserName: "clinebot",
+			botUserName: "hoplinebot",
 			requireBotMention: true,
 			getState: async () => ({
 				enableTools: true,
@@ -88,31 +88,31 @@ describe("chat commands", () => {
 		expect(await maybeHandleChatCommand("/help", context)).toBe(false);
 		expect(reply).not.toHaveBeenCalled();
 
-		expect(await maybeHandleChatCommand("/help@clinebot", context)).toBe(true);
+		expect(await maybeHandleChatCommand("/help@hoplinebot", context)).toBe(true);
 		expect(reply).toHaveBeenCalledWith(
-			expect.stringContaining("Cline connector commands:"),
+			expect.stringContaining("Hopline connector commands:"),
 		);
 	});
 
 	it("detects commands addressed to the configured bot", () => {
-		expect(isCommandAddressedToBot("/new@clinebot", "clinebot")).toBe(true);
-		expect(isCommandAddressedToBot("/new@cline_bot", "@cline_bot")).toBe(true);
+		expect(isCommandAddressedToBot("/new@hoplinebot", "hoplinebot")).toBe(true);
+		expect(isCommandAddressedToBot("/new@hopline_bot", "@hopline_bot")).toBe(true);
 		expect(isCommandAddressedToBot("/new@cline.bot", "cline.bot")).toBe(true);
-		expect(isCommandAddressedToBot("/new@cline-bot", "cline-bot")).toBe(true);
-		expect(isCommandAddressedToBot("/new", "clinebot")).toBe(false);
-		expect(isCommandAddressedToBot("/new@otherbot", "clinebot")).toBe(false);
-		expect(isCommandAddressedToBot("/new@clinebot", undefined)).toBe(false);
+		expect(isCommandAddressedToBot("/new@hopline-bot", "hopline-bot")).toBe(true);
+		expect(isCommandAddressedToBot("/new", "hoplinebot")).toBe(false);
+		expect(isCommandAddressedToBot("/new@otherbot", "hoplinebot")).toBe(false);
+		expect(isCommandAddressedToBot("/new@hoplinebot", undefined)).toBe(false);
 	});
 
 	it("normalizes commands addressed to dotted and hyphenated bot names", () => {
 		expect(normalizeCommandName("/new@cline.bot", "cline.bot")).toBe("/new");
-		expect(normalizeCommandName("/new@cline-bot", "cline-bot")).toBe("/new");
+		expect(normalizeCommandName("/new@hopline-bot", "hopline-bot")).toBe("/new");
 	});
 
 	it("leaves bot-suffixed commands unmatched without a known bot username", async () => {
 		const reply = vi.fn(async () => undefined);
 
-		const handled = await maybeHandleChatCommand("/help@clinebot", {
+		const handled = await maybeHandleChatCommand("/help@hoplinebot", {
 			enabled: true,
 			getState: async () => ({
 				enableTools: true,

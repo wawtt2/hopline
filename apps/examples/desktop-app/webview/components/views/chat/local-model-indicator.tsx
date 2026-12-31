@@ -11,7 +11,7 @@ import {
 	type LocalModelsStatus,
 	type LocalRuntime,
 	normalizeLocalModelName,
-} from "@cline/shared/browser";
+} from "@hopline/shared/browser";
 import { CircleStop, Cpu, Loader2, Play, Settings2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -168,7 +168,7 @@ export function LocalModelIndicator({
 						<p className="text-sm text-muted-foreground">
 							{status.install?.installed
 								? `${name} is installed but not running.`
-								: `Cline can't reach ${name}.`}
+								: `Hopline can't reach ${name}.`}
 						</p>
 						{status.install?.installed && status.install.localServer ? (
 							<Button

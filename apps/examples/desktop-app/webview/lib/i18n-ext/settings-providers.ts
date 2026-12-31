@@ -105,13 +105,13 @@ export const en: Record<string, string> = {
 	"settingsProviders.remote.statusEnvironment": "Environment",
 	"settingsProviders.remote.statusConnection": "Connection",
 	"settingsProviders.remote.statusTest": "Connection test",
-	"settingsProviders.remote.statusClineSetup": "Cline setup",
+	"settingsProviders.remote.statusHoplineSetup": "Hopline setup",
 	"settingsProviders.remote.remotePrefix": "Remote:",
 	"settingsProviders.remote.save": "Save",
 	"settingsProviders.remote.add": "Add",
 	"settingsProviders.remote.deleteTitle": "Delete SSH host?",
 	"settingsProviders.remote.deleteConfirm":
-		"Delete “{name}” from remote environments? Projects and Cline session data remain on the remote host.",
+		"Delete “{name}” from remote environments? Projects and Hopline session data remain on the remote host.",
 	"settingsProviders.remote.deleteFallback":
 		"Delete this SSH host from remote environments?",
 	"settingsProviders.remote.cancel": "Cancel",
@@ -146,7 +146,7 @@ export const en: Record<string, string> = {
 	"settingsProviders.localDetails.tokens": "{count} tokens",
 	"settingsProviders.localDetails.on": "On",
 	"settingsProviders.localDetails.off": "Off",
-	"settingsProviders.localDetails.sectionHowClineRuns": "How Cline runs it",
+	"settingsProviders.localDetails.sectionHowHoplineRuns": "How Hopline runs it",
 	"settingsProviders.localDetails.contextWindow": "Context window",
 	"settingsProviders.localDetails.contextWindowHint":
 		"The model supports up to {count}. Larger windows need more memory.",
@@ -159,7 +159,7 @@ export const en: Record<string, string> = {
 	"settingsProviders.localDetails.lmStudioKeepHint":
 		"Models LM Studio loads on its own unload after an hour idle.",
 	"settingsProviders.localDetails.lmStudioKeepValue":
-		"Until unloaded, when loaded from Cline",
+		"Until unloaded, when loaded from Hopline",
 	"settingsProviders.localDetails.thinking": "Thinking",
 	"settingsProviders.localDetails.thinkingFollows":
 		"Follows the composer's Thinking level",
@@ -355,18 +355,18 @@ export const en: Record<string, string> = {
 	"settingsProviders.localModels.notEnoughDisk":
 		"Not enough disk space ({free} free)",
 	"settingsProviders.localModels.applyContextLength": "Apply context length",
-	"settingsProviders.localModels.useWithCline": "Use with Cline",
+	"settingsProviders.localModels.useWithHopline": "Use with Hopline",
 	"settingsProviders.localModels.loadingEllipsis": "Loading…",
 	"settingsProviders.localModels.load": "Load",
 	"settingsProviders.localModels.unload": "Unload",
 	"settingsProviders.localModels.details": "Details",
 	"settingsProviders.localModels.deleteNotDeletable":
-		"Cline can only delete LM Studio Hub models with one variant, on this computer. Remove this one in {runtime}.",
+		"Hopline can only delete LM Studio Hub models with one variant, on this computer. Remove this one in {runtime}.",
 	"settingsProviders.localModels.delete": "Delete",
 	"settingsProviders.localModels.headerDescBefore":
 		"Run models on your own machine with Ollama or LM Studio. Download one, then click",
 	"settingsProviders.localModels.headerDescAfter":
-		"to switch Cline to it with the right settings.",
+		"to switch Hopline to it with the right settings.",
 	"settingsProviders.localModels.localModelsTitle": "Local Models",
 	"settingsProviders.localModels.yourMachine": "Your machine",
 	"settingsProviders.localModels.gpuBudget":
@@ -398,7 +398,7 @@ export const en: Record<string, string> = {
 	"settingsProviders.localModels.deleteDesc":
 		"This frees {size} on your disk. You can download it again anytime.",
 	"settingsProviders.localModels.deleteActiveNote":
-		"Cline is set to use this model, so pick another one before your next message.",
+		"Hopline is set to use this model, so pick another one before your next message.",
 	// --- MCP servers -----------------------------------------------------
 	"settingsProviders.mcp.transportStdio": "Local · stdio",
 	"settingsProviders.mcp.transportSse": "Remote · SSE (legacy)",
@@ -433,7 +433,7 @@ export const en: Record<string, string> = {
 	"settingsProviders.mcp.oauthConnected": "OAuth connected",
 	"settingsProviders.mcp.addMcpServer": "Add MCP Server",
 	"settingsProviders.mcp.headerDescWithFile":
-		"Editing this list updates cline_mcp_settings.json.",
+		"Editing this list updates hopline_mcp_settings.json.",
 	"settingsProviders.mcp.headerDescNoFile":
 		"No MCP settings file found yet. Add a server to create it.",
 	"settingsProviders.mcp.title": "MCP Servers",
@@ -490,7 +490,7 @@ export const en: Record<string, string> = {
 	"settingsProviders.channels.hideField": "Hide {label}",
 	"settingsProviders.channels.refreshChannels": "Refresh channels",
 	"settingsProviders.channels.headerDesc":
-		"Connect messaging platforms so you can chat with Cline anywhere. Click on a channel name to view or edit its configuration.",
+		"Connect messaging platforms so you can chat with Hopline anywhere. Click on a channel name to view or edit its configuration.",
 	"settingsProviders.channels.loadFailed":
 		"Failed to load channels: {error}",
 	"settingsProviders.channels.searchChannels": "Search channels",
@@ -535,7 +535,7 @@ export const en: Record<string, string> = {
 	"settingsProviders.composio.showingPreview":
 		"Showing the {count} most-used connectors — search to find {hidden} more.",
 	"settingsProviders.composio.installedIntro":
-		"Connect your accounts to give Cline tools for your favorite apps. Tools become available in new sessions.",
+		"Connect your accounts to give Hopline tools for your favorite apps. Tools become available in new sessions.",
 	"settingsProviders.composio.refreshConnectorsAria": "Refresh connectors",
 	"settingsProviders.composio.refreshFailed":
 		"Failed to refresh connectors: {error}",
@@ -545,23 +545,23 @@ export const en: Record<string, string> = {
 	"settingsProviders.composio.noInstalledMatch":
 		"No installed connectors match \"{query}\".",
 	"settingsProviders.composio.noInstalled":
-		"No connectors installed. Install a connector below or ask Cline about it in a task.",
+		"No connectors installed. Install a connector below or ask Hopline about it in a task.",
 	"settingsProviders.composio.suggested": "Suggested",
 	"settingsProviders.composio.suggestedDesc":
 		"Connector combinations that work well together. Install the ones you are missing to unlock the workflow.",
 	"settingsProviders.composio.browse": "Browse",
 	"settingsProviders.composio.searchAll": "Search all connectors",
 	"settingsProviders.composio.betaIntro":
-		"Connect your accounts to give Cline tools for your favorite apps. Tools will become available in new sessions.",
+		"Connect your accounts to give Hopline tools for your favorite apps. Tools will become available in new sessions.",
 	"settingsProviders.composio.searchConnectors": "Search connectors",
 	"settingsProviders.composio.loadingAccountAria": "Loading account",
 	"settingsProviders.composio.notEnabledTitle":
 		"Connectors aren't enabled for your account yet",
 	"settingsProviders.composio.notEnabledDesc":
-		"Connectors are rolling out in beta. Once your Cline account has access, Gmail, Slack, GitHub, and hundreds of other apps will show up here with one-click install.",
-	"settingsProviders.composio.signInTitle": "Sign in to Cline to use connectors",
+		"Connectors are rolling out in beta. Once your Hopline account has access, Gmail, Slack, GitHub, and hundreds of other apps will show up here with one-click install.",
+	"settingsProviders.composio.signInTitle": "Sign in to Hopline to use connectors",
 	"settingsProviders.composio.signInDesc":
-		"Connectors give Cline tools for Gmail, Slack, GitHub, and hundreds of other apps with a quick sign-in to each, no API keys. They require a Cline account.",
+		"Connectors give Hopline tools for Gmail, Slack, GitHub, and hundreds of other apps with a quick sign-in to each, no API keys. They require a Hopline account.",
 	"settingsProviders.composio.checkAgain": "Check again",
 	"settingsProviders.composio.waitingForBrowser": "Waiting for browser…",
 	"settingsProviders.composio.signIn": "Sign in",
@@ -581,7 +581,7 @@ export const en: Record<string, string> = {
 		"Finish authorizing {name} in your browser…",
 	// --- Extensions / customization --------------------------------------
 	"settingsProviders.extensions.sectionDesc.rules":
-		"Review project and global rule files that shape Cline behavior.",
+		"Review project and global rule files that shape Hopline behavior.",
 	"settingsProviders.extensions.sectionDesc.hooks":
 		"Inspect hook configuration and recent execution status.",
 	"settingsProviders.extensions.sectionDesc.mcp":
@@ -612,7 +612,7 @@ export const en: Record<string, string> = {
 		"More actions for {name}",
 	"settingsProviders.extensions.copyPath": "Copy path",
 	"settingsProviders.extensions.agentPlugin": "Agent Plugin",
-	"settingsProviders.extensions.clinePlugin": "Cline Plugin",
+	"settingsProviders.extensions.hoplinePlugin": "Hopline Plugin",
 	"settingsProviders.extensions.toggleWorkflowNotSupported":
 		"Toggling workflows isn't supported yet",
 	"settingsProviders.extensions.togglingRulesNotSupported":
@@ -646,12 +646,12 @@ export const en: Record<string, string> = {
 		"Configured agents discovered from Documents and settings directories.",
 	"settingsProviders.extensions.noAgentsFound": "No configured agents found.",
 	"settingsProviders.extensions.pluginsIntro":
-		"Cline and portable Agent Plugins discovered by the shared Hub. Changes apply when a session is rebuilt or started.",
-	"settingsProviders.extensions.clinePluginsHeading":
-		"Cline Plugins ({count})",
+		"Hopline and portable Agent Plugins discovered by the shared Hub. Changes apply when a session is rebuilt or started.",
+	"settingsProviders.extensions.hoplinePluginsHeading":
+		"Hopline Plugins ({count})",
 	"settingsProviders.extensions.agentPluginsHeading":
 		"Agent Plugins ({count})",
-	"settingsProviders.extensions.noClinePlugins": "No Cline Plugins found.",
+	"settingsProviders.extensions.noHoplinePlugins": "No Hopline Plugins found.",
 	"settingsProviders.extensions.noAgentPlugins": "No Agent Plugins found.",
 	"settingsProviders.extensions.searchTools": "Search tools",
 	"settingsProviders.extensions.builtinTools": "BuiltIn Tools",
@@ -776,13 +776,13 @@ export const zhCN: Record<string, string> = {
 	"settingsProviders.remote.statusEnvironment": "环境",
 	"settingsProviders.remote.statusConnection": "连接",
 	"settingsProviders.remote.statusTest": "连接测试",
-	"settingsProviders.remote.statusClineSetup": "Cline 设置",
+	"settingsProviders.remote.statusHoplineSetup": "Hopline 设置",
 	"settingsProviders.remote.remotePrefix": "远程：",
 	"settingsProviders.remote.save": "保存",
 	"settingsProviders.remote.add": "添加",
 	"settingsProviders.remote.deleteTitle": "删除 SSH 主机？",
 	"settingsProviders.remote.deleteConfirm":
-		"将“{name}”从远程环境中删除？项目和 Cline 会话数据仍保留在远程主机上。",
+		"将“{name}”从远程环境中删除？项目和 Hopline 会话数据仍保留在远程主机上。",
 	"settingsProviders.remote.deleteFallback":
 		"将此 SSH 主机从远程环境中删除？",
 	"settingsProviders.remote.cancel": "取消",
@@ -816,7 +816,7 @@ export const zhCN: Record<string, string> = {
 	"settingsProviders.localDetails.tokens": "{count} 个 token",
 	"settingsProviders.localDetails.on": "开启",
 	"settingsProviders.localDetails.off": "关闭",
-	"settingsProviders.localDetails.sectionHowClineRuns": "Cline 的运行方式",
+	"settingsProviders.localDetails.sectionHowHoplineRuns": "Hopline 的运行方式",
 	"settingsProviders.localDetails.contextWindow": "上下文窗口",
 	"settingsProviders.localDetails.contextWindowHint":
 		"该模型支持高达 {count}。更大的窗口需要更多内存。",
@@ -829,7 +829,7 @@ export const zhCN: Record<string, string> = {
 	"settingsProviders.localDetails.lmStudioKeepHint":
 		"LM Studio 自行加载的模型在空闲一小时后卸载。",
 	"settingsProviders.localDetails.lmStudioKeepValue":
-		"从 Cline 加载时，直到卸载",
+		"从 Hopline 加载时，直到卸载",
 	"settingsProviders.localDetails.thinking": "思考",
 	"settingsProviders.localDetails.thinkingFollows":
 		"跟随编辑器的「思考」级别",
@@ -1007,18 +1007,18 @@ export const zhCN: Record<string, string> = {
 	"settingsProviders.localModels.notEnoughDisk":
 		"磁盘空间不足（剩余 {free}）",
 	"settingsProviders.localModels.applyContextLength": "应用上下文长度",
-	"settingsProviders.localModels.useWithCline": "在 Cline 中使用",
+	"settingsProviders.localModels.useWithHopline": "在 Hopline 中使用",
 	"settingsProviders.localModels.loadingEllipsis": "正在加载…",
 	"settingsProviders.localModels.load": "加载",
 	"settingsProviders.localModels.unload": "卸载",
 	"settingsProviders.localModels.details": "详情",
 	"settingsProviders.localModels.deleteNotDeletable":
-		"Cline 只能删除此计算机上 LM Studio Hub 的单变体模型。请在 {runtime} 中删除此模型。",
+		"Hopline 只能删除此计算机上 LM Studio Hub 的单变体模型。请在 {runtime} 中删除此模型。",
 	"settingsProviders.localModels.delete": "删除",
 	"settingsProviders.localModels.headerDescBefore":
 		"在你自己的机器上使用 Ollama 或 LM Studio 运行模型。下载一个，然后点击",
 	"settingsProviders.localModels.headerDescAfter":
-		"以正确设置切换 Cline 使用它。",
+		"以正确设置切换 Hopline 使用它。",
 	"settingsProviders.localModels.localModelsTitle": "本地模型",
 	"settingsProviders.localModels.yourMachine": "你的机器",
 	"settingsProviders.localModels.gpuBudget":
@@ -1050,7 +1050,7 @@ export const zhCN: Record<string, string> = {
 	"settingsProviders.localModels.deleteDesc":
 		"这将在磁盘上释放 {size}。你可随时重新下载。",
 	"settingsProviders.localModels.deleteActiveNote":
-		"Cline 已设置为使用此模型，请在下一条消息前选择另一个模型。",
+		"Hopline 已设置为使用此模型，请在下一条消息前选择另一个模型。",
 	// --- MCP servers -----------------------------------------------------
 	"settingsProviders.mcp.transportStdio": "本地 · stdio",
 	"settingsProviders.mcp.transportSse": "远程 · SSE（旧版）",
@@ -1083,7 +1083,7 @@ export const zhCN: Record<string, string> = {
 	"settingsProviders.mcp.oauthConnected": "OAuth 已连接",
 	"settingsProviders.mcp.addMcpServer": "添加 MCP 服务器",
 	"settingsProviders.mcp.headerDescWithFile":
-		"编辑此列表会更新 cline_mcp_settings.json。",
+		"编辑此列表会更新 hopline_mcp_settings.json。",
 	"settingsProviders.mcp.headerDescNoFile":
 		"尚未找到 MCP 设置文件。添加一个服务器即可创建它。",
 	"settingsProviders.mcp.title": "MCP 服务器",
@@ -1133,7 +1133,7 @@ export const zhCN: Record<string, string> = {
 	"settingsProviders.channels.hideField": "隐藏 {label}",
 	"settingsProviders.channels.refreshChannels": "刷新频道",
 	"settingsProviders.channels.headerDesc":
-		"连接消息平台，以便在任何地方与 Cline 聊天。点击频道名称可查看或编辑其配置。",
+		"连接消息平台，以便在任何地方与 Hopline 聊天。点击频道名称可查看或编辑其配置。",
 	"settingsProviders.channels.loadFailed": "加载频道失败：{error}",
 	"settingsProviders.channels.searchChannels": "搜索频道",
 	"settingsProviders.channels.searchChannelsPlaceholder": "搜索频道…",
@@ -1173,7 +1173,7 @@ export const zhCN: Record<string, string> = {
 	"settingsProviders.composio.showingPreview":
 		"正在显示使用最多的 {count} 个连接器——搜索以查找另外 {hidden} 个。",
 	"settingsProviders.composio.installedIntro":
-		"连接你的账户，为 Cline 提供你常用应用的工具。工具将在新会话中可用。",
+		"连接你的账户，为 Hopline 提供你常用应用的工具。工具将在新会话中可用。",
 	"settingsProviders.composio.refreshConnectorsAria": "刷新连接器",
 	"settingsProviders.composio.refreshFailed": "刷新连接器失败：{error}",
 	"settingsProviders.composio.installed": "已安装",
@@ -1181,22 +1181,22 @@ export const zhCN: Record<string, string> = {
 	"settingsProviders.composio.noInstalledMatch":
 		"没有与「{query}」匹配的已安装连接器。",
 	"settingsProviders.composio.noInstalled":
-		"尚未安装连接器。在下方安装一个连接器，或在任务中向 Cline 询问。",
+		"尚未安装连接器。在下方安装一个连接器，或在任务中向 Hopline 询问。",
 	"settingsProviders.composio.suggested": "推荐",
 	"settingsProviders.composio.suggestedDesc":
 		"搭配使用效果良好的连接器组合。安装缺失的连接器以解锁工作流程。",
 	"settingsProviders.composio.browse": "浏览",
 	"settingsProviders.composio.searchAll": "搜索所有连接器",
 	"settingsProviders.composio.betaIntro":
-		"连接你的账户，为 Cline 提供你常用应用的工具。工具将在新会话中可用。",
+		"连接你的账户，为 Hopline 提供你常用应用的工具。工具将在新会话中可用。",
 	"settingsProviders.composio.searchConnectors": "搜索连接器",
 	"settingsProviders.composio.loadingAccountAria": "正在加载账户…",
 	"settingsProviders.composio.notEnabledTitle": "你的账户尚未启用连接器",
 	"settingsProviders.composio.notEnabledDesc":
-		"连接器正在以测试版形式推出。一旦你的 Cline 账户获得访问权限，Gmail、Slack、GitHub 及数百个其他应用将以一键安装出现于此处。",
-	"settingsProviders.composio.signInTitle": "登录 Cline 以使用连接器",
+		"连接器正在以测试版形式推出。一旦你的 Hopline 账户获得访问权限，Gmail、Slack、GitHub 及数百个其他应用将以一键安装出现于此处。",
+	"settingsProviders.composio.signInTitle": "登录 Hopline 以使用连接器",
 	"settingsProviders.composio.signInDesc":
-		"连接器通过为每个应用快速登录（无需 API 密钥）为 Cline 提供 Gmail、Slack、GitHub 及数百个其他应用的工具。需要 Cline 账户。",
+		"连接器通过为每个应用快速登录（无需 API 密钥）为 Hopline 提供 Gmail、Slack、GitHub 及数百个其他应用的工具。需要 Hopline 账户。",
 	"settingsProviders.composio.checkAgain": "再次检查",
 	"settingsProviders.composio.waitingForBrowser": "正在等待浏览器…",
 	"settingsProviders.composio.signIn": "登录",
@@ -1215,7 +1215,7 @@ export const zhCN: Record<string, string> = {
 		"在浏览器中完成 {name} 的授权…",
 	// --- Extensions / customization --------------------------------------
 	"settingsProviders.extensions.sectionDesc.rules":
-		"查看塑造 Cline 行为的项目与全局规则文件。",
+		"查看塑造 Hopline 行为的项目与全局规则文件。",
 	"settingsProviders.extensions.sectionDesc.hooks":
 		"检查钩子配置和最近的执行状态。",
 	"settingsProviders.extensions.sectionDesc.mcp":
@@ -1245,7 +1245,7 @@ export const zhCN: Record<string, string> = {
 	"settingsProviders.extensions.moreActionsAria": "{name} 的更多操作",
 	"settingsProviders.extensions.copyPath": "复制路径",
 	"settingsProviders.extensions.agentPlugin": "智能体插件",
-	"settingsProviders.extensions.clinePlugin": "Cline 插件",
+	"settingsProviders.extensions.hoplinePlugin": "Hopline 插件",
 	"settingsProviders.extensions.toggleWorkflowNotSupported":
 		"暂不支持切换工作流",
 	"settingsProviders.extensions.togglingRulesNotSupported":
@@ -1275,10 +1275,10 @@ export const zhCN: Record<string, string> = {
 		"从文档和设置目录中发现的已配置智能体。",
 	"settingsProviders.extensions.noAgentsFound": "未找到已配置的智能体。",
 	"settingsProviders.extensions.pluginsIntro":
-		"由共享 Hub 发现的 Cline 和可移植智能体插件。更改在会话重建或启动时生效。",
-	"settingsProviders.extensions.clinePluginsHeading": "Cline 插件（{count}）",
+		"由共享 Hub 发现的 Hopline 和可移植智能体插件。更改在会话重建或启动时生效。",
+	"settingsProviders.extensions.hoplinePluginsHeading": "Hopline 插件（{count}）",
 	"settingsProviders.extensions.agentPluginsHeading": "智能体插件（{count}）",
-	"settingsProviders.extensions.noClinePlugins": "未找到 Cline 插件。",
+	"settingsProviders.extensions.noHoplinePlugins": "未找到 Hopline 插件。",
 	"settingsProviders.extensions.noAgentPlugins": "未找到智能体插件。",
 	"settingsProviders.extensions.searchTools": "搜索工具",
 	"settingsProviders.extensions.builtinTools": "内置工具",

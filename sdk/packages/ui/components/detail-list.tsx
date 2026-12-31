@@ -66,13 +66,13 @@ export const DetailList = forwardRef<HTMLDListElement, DetailListProps>(
 			typeof actionsWidth === "number" ? `${actionsWidth}px` : actionsWidth;
 		const columnStyle = hasColumns
 			? ({
-					"--cline-ui-detail-list-columns": [
+					"--hopline-ui-detail-list-columns": [
 						"minmax(0, 1fr)",
 						valueTracks,
 						actionTrack,
 					].join(" "),
-					"--cline-ui-detail-list-column-count": columns.length,
-					"--cline-ui-detail-list-actions-width": actionTrack,
+					"--hopline-ui-detail-list-column-count": columns.length,
+					"--hopline-ui-detail-list-actions-width": actionTrack,
 					...style,
 				} as CSSProperties)
 			: style;
@@ -81,14 +81,14 @@ export const DetailList = forwardRef<HTMLDListElement, DetailListProps>(
 				<dl
 					{...props}
 					ref={ref}
-					className={clsx("cline-ui-detail-list", className)}
+					className={clsx("hopline-ui-detail-list", className)}
 					data-slot="detail-list"
 					data-layout={hasColumns ? "columns" : undefined}
 					style={columnStyle}
 				>
 					{hasColumns ? (
 						<div
-							className="cline-ui-detail-list__header"
+							className="hopline-ui-detail-list__header"
 							data-slot="detail-list-header"
 							aria-hidden="true"
 						>

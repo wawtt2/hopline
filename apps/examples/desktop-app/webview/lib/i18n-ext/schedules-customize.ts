@@ -112,7 +112,7 @@ export const en: Record<string, string> = {
 	// --- Customize (customize-view) ---
 	"customize.title": "Customize",
 	"customize.description":
-		"Extend what Cline can do and how it works. Explore the marketplace for more options.",
+		"Extend what Hopline can do and how it works. Explore the marketplace for more options.",
 	"customize.marketplace": "Marketplace",
 	"customize.beta": "Beta",
 	"customize.tab.integrations": "Connectors",
@@ -131,7 +131,7 @@ export const en: Record<string, string> = {
 		"No MCP servers installed. Browse the marketplace or add a server manually.",
 	"marketplace.mcpEmptyCatalog": "No MCP servers match the current filters.",
 	"marketplace.skillTitle": "Skills",
-	"marketplace.skillDescription": "Install skills globally for Cline.",
+	"marketplace.skillDescription": "Install skills globally for Hopline.",
 	"marketplace.skillEmptyInstalled":
 		"No skills installed. Browse the marketplace to add one.",
 	"marketplace.skillEmptyCatalog": "No skills match the current filters.",
@@ -142,7 +142,7 @@ export const en: Record<string, string> = {
 	"marketplace.pluginEmptyCatalog": "No plugins match the current filters.",
 	"marketplace.directoryTitle": "Marketplace",
 	"marketplace.directoryDescription":
-		"A curated set of plugins, MCP servers, and skills from the Cline community.",
+		"A curated set of plugins, MCP servers, and skills from the Hopline community.",
 	"marketplace.directoryEmptyInstalled": "Nothing installed yet.",
 	"marketplace.directoryEmptyCatalog":
 		"No marketplace entries match the current filters.",
@@ -159,16 +159,16 @@ export const en: Record<string, string> = {
 	"marketplace.typeShort.skill": "Skill",
 	"marketplace.typeShort.connector": "Connector",
 	"marketplace.blurb.skill":
-		"Step-by-step instructions Cline follows for a workflow. No setup.",
+		"Step-by-step instructions Hopline follows for a workflow. No setup.",
 	"marketplace.blurb.mcp":
 		"Live tools from an external server. You install and configure it.",
 	"marketplace.blurb.plugin":
-		"A bundle of tools, hooks, and skills built for Cline.",
+		"A bundle of tools, hooks, and skills built for Hopline.",
 	"marketplace.blurb.connector":
 		"Sign in with your account and get hosted tools instantly. No keys.",
 	"marketplace.envSetupNeeded": "Environment setup needed",
 	"marketplace.envSetupBody":
-		"Add these values to your Cline/plugin environment after install.",
+		"Add these values to your Hopline/plugin environment after install.",
 	"marketplace.optional": "Optional",
 	"marketplace.required": "Required",
 	"marketplace.getValue": "Get value",
@@ -313,7 +313,7 @@ export const zhCN: Record<string, string> = {
 
 	// --- Customize (customize-view) ---
 	"customize.title": "自定义",
-	"customize.description": "扩展 Cline 的能力和工作方式。浏览市场以获取更多选项。",
+	"customize.description": "扩展 Hopline 的能力和工作方式。浏览市场以获取更多选项。",
 	"customize.marketplace": "市场",
 	"customize.beta": "测试版",
 	"customize.tab.integrations": "连接器",
@@ -330,7 +330,7 @@ export const zhCN: Record<string, string> = {
 	"marketplace.mcpEmptyInstalled": "尚未安装 MCP 服务器。浏览市场或手动添加服务器。",
 	"marketplace.mcpEmptyCatalog": "没有符合当前筛选条件的 MCP 服务器。",
 	"marketplace.skillTitle": "技能",
-	"marketplace.skillDescription": "为 Cline 全局安装技能。",
+	"marketplace.skillDescription": "为 Hopline 全局安装技能。",
 	"marketplace.skillEmptyInstalled": "尚未安装技能。浏览市场以添加一个。",
 	"marketplace.skillEmptyCatalog": "没有符合当前筛选条件的技能。",
 	"marketplace.pluginTitle": "插件",
@@ -338,7 +338,7 @@ export const zhCN: Record<string, string> = {
 	"marketplace.pluginEmptyInstalled": "尚未安装插件。浏览市场以添加一个。",
 	"marketplace.pluginEmptyCatalog": "没有符合当前筛选条件的插件。",
 	"marketplace.directoryTitle": "市场",
-	"marketplace.directoryDescription": "Cline 社区精选的插件、MCP 服务器和技能合集。",
+	"marketplace.directoryDescription": "Hopline 社区精选的插件、MCP 服务器和技能合集。",
 	"marketplace.directoryEmptyInstalled": "尚未安装任何内容。",
 	"marketplace.directoryEmptyCatalog": "没有符合当前筛选条件的市场条目。",
 	"marketplace.type.plugin": "插件",
@@ -353,12 +353,12 @@ export const zhCN: Record<string, string> = {
 	"marketplace.typeShort.mcp": "MCP",
 	"marketplace.typeShort.skill": "技能",
 	"marketplace.typeShort.connector": "连接器",
-	"marketplace.blurb.skill": "Cline 在工作流程中遵循的逐步指令，无需设置。",
+	"marketplace.blurb.skill": "Hopline 在工作流程中遵循的逐步指令，无需设置。",
 	"marketplace.blurb.mcp": "来自外部服务器的实时工具，由你安装和配置。",
-	"marketplace.blurb.plugin": "为 Cline 打造的工具、钩子和技能组合包。",
+	"marketplace.blurb.plugin": "为 Hopline 打造的工具、钩子和技能组合包。",
 	"marketplace.blurb.connector": "使用账户登录即可立即获得托管工具，无需密钥。",
 	"marketplace.envSetupNeeded": "需要环境设置",
-	"marketplace.envSetupBody": "安装后，将这些值添加到你的 Cline/插件环境中。",
+	"marketplace.envSetupBody": "安装后，将这些值添加到你的 Hopline/插件环境中。",
 	"marketplace.optional": "可选",
 	"marketplace.required": "必填",
 	"marketplace.getValue": "获取值",

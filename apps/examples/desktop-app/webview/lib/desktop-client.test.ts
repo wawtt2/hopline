@@ -114,18 +114,18 @@ describe("DesktopClient command deadlines", () => {
 	it.each([
 		"success",
 		"failure",
-	])("waits for queued Cline cancellation %s before another screen signs in", async (outcome) => {
-		const { cancelClineOAuthLogin, runProviderOAuthLogin } = await import(
+	])("waits for queued Hopline cancellation %s before another screen signs in", async (outcome) => {
+		const { cancelHoplineOAuthLogin, runProviderOAuthLogin } = await import(
 			"./provider-connection"
 		);
 		const controller = new AbortController();
-		const oldLogin = runProviderOAuthLogin("cline", controller.signal);
+		const oldLogin = runProviderOAuthLogin("hopline", controller.signal);
 		const rejected = expect(oldLogin).rejects.toMatchObject({
 			name: "AbortError",
 		});
 		await vi.advanceTimersByTimeAsync(0);
 		controller.abort();
-		const cancel = cancelClineOAuthLogin();
+		const cancel = cancelHoplineOAuthLogin();
 		const cancelled =
 			outcome === "success"
 				? expect(cancel).resolves.toEqual({
@@ -138,7 +138,7 @@ describe("DesktopClient command deadlines", () => {
 		await rejected;
 
 		// A fresh screen shares the cancellation even though its local hook is idle.
-		const newLogin = runProviderOAuthLogin("cline");
+		const newLogin = runProviderOAuthLogin("hopline");
 		await vi.advanceTimersByTimeAsync(0);
 		expect(socket.sent).toHaveLength(0);
 		await vi.advanceTimersByTimeAsync(400);
@@ -467,7 +467,7 @@ describe("DesktopClient endpoint resolution", () => {
 	});
 
 	it("holds a command open across 'endpoint not ready' failures and sends it once the sidecar comes up", async () => {
-		// The launch race from cline/cline#14201 / #14129: the sidecar is
+		// The launch race from hopline/hopline#14201 / #14129: the sidecar is
 		// still booting (or being respawned) when the user clicks Sign in.
 		tauriInvoke
 			.mockRejectedValueOnce(new Error("desktop backend endpoint not ready"))

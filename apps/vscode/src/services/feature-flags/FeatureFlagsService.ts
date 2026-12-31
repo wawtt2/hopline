@@ -1,4 +1,4 @@
-import { resolveClineProviderStage } from "@/shared/cline-provider-stage"
+import { resolveHoplineProviderStage } from "@/shared/hopline-provider-stage"
 import { FEATURE_FLAGS, FeatureFlag, FeatureFlagDefaultValue } from "@/shared/services/feature-flags/feature-flags"
 import { Logger } from "@/shared/services/Logger"
 import { telemetryService } from "../telemetry"
@@ -120,12 +120,12 @@ export class FeatureFlagsService {
 		return this.cache.get(flagName) ?? FeatureFlagDefaultValue[flagName]
 	}
 
-	public getClineProviderStage() {
+	public getHoplineProviderStage() {
 		// Read the variant separately: a JSON payload must never enable a false flag.
 		const flags = this.cacheInfo.flagsPayload
-		return resolveClineProviderStage(
-			flags?.featureFlags?.[FeatureFlag.CLINE_PROVIDER_STAGE],
-			flags?.featureFlagPayloads?.[FeatureFlag.CLINE_PROVIDER_STAGE],
+		return resolveHoplineProviderStage(
+			flags?.featureFlags?.[FeatureFlag.HOPLINE_PROVIDER_STAGE],
+			flags?.featureFlagPayloads?.[FeatureFlag.HOPLINE_PROVIDER_STAGE],
 		)
 	}
 

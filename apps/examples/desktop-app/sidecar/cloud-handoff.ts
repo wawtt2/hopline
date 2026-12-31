@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { buildCloudHandoffDashboardUrl, type ClineCore } from "@cline/core";
+import { buildCloudHandoffDashboardUrl, type HoplineCore } from "@hopline/core";
 import {
 	type CloudCreationOptions,
 	type CloudHubScope,
@@ -7,14 +7,14 @@ import {
 	type HandoffGitPreview,
 	inspectHandoffGit,
 	previewHandoffGit,
-} from "@cline/core/cloud";
-import type { MessageWithMetadata } from "@cline/llms";
+} from "@hopline/core/cloud";
+import type { MessageWithMetadata } from "@hopline/llms";
 import {
 	type AgentMode,
 	createMediaBudgetState,
-	getClineEnvironmentConfig,
+	getHoplineEnvironmentConfig,
 	validateAndReserveImageMedia,
-} from "@cline/shared";
+} from "@hopline/shared";
 import {
 	type CloudSessionManager,
 	getCloudSessionManager,
@@ -78,7 +78,7 @@ function assertCloudHandoffAvailable(): void {
 
 async function assertHandoffIdle(
 	ctx: SidecarContext,
-	manager: ClineCore,
+	manager: HoplineCore,
 	sessionId: string,
 ): Promise<void> {
 	if (hasActiveSessionSend(ctx, sessionId))
@@ -190,7 +190,7 @@ async function resolveCloudModel(
 	assertHandoffAccount(ctx, cloud, scope);
 	if (!modelId || !models.some((model) => model.id === modelId))
 		throw new Error(
-			`The selected model ${modelId || "(none)"} is not available in Cline Cloud for this account. Select a supported model before continuing.`,
+			`The selected model ${modelId || "(none)"} is not available in Hopline Cloud for this account. Select a supported model before continuing.`,
 		);
 	return { modelId, organizationId };
 }
@@ -345,7 +345,7 @@ async function handleHandoffOnce(
 				? {
 						sessionId,
 						dashboardUrl: buildCloudHandoffDashboardUrl(
-							getClineEnvironmentConfig().appBaseUrl,
+							getHoplineEnvironmentConfig().appBaseUrl,
 							sessionId,
 						),
 					}
@@ -434,12 +434,12 @@ async function handleHandoffOnce(
 		warning =
 			warningKind === "unconfirmed"
 				? "The cloud session was created, but delivery is unconfirmed. Check the conversation before resending."
-				: "The cloud task was created, but the prompt was not sent. Open it with the draft to retry. Closing Cline or approving another /cloud discards this draft.";
+				: "The cloud task was created, but the prompt was not sent. Open it with the draft to retry. Closing Hopline or approving another /cloud discards this draft.";
 		if (failure.detail) warning = `${failure.detail} ${warning}`;
 	}
 	assertHandoffAccount(ctx, cloud, scope);
 	const dashboardUrl = buildCloudHandoffDashboardUrl(
-		getClineEnvironmentConfig().appBaseUrl,
+		getHoplineEnvironmentConfig().appBaseUrl,
 		sessionId,
 	);
 	const result = {

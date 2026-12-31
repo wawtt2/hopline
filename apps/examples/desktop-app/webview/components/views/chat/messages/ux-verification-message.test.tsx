@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import type { MessageWithMetadata } from "@cline/shared";
-import type { UxVerificationReport } from "@cline/shared/browser";
+import type { MessageWithMetadata } from "@hopline/shared";
+import type { UxVerificationReport } from "@hopline/shared/browser";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
@@ -124,7 +124,7 @@ async function revealImages() {
 }
 function mainImage() {
 	return container.querySelector<HTMLImageElement>(
-		".cline-ui-ux-evidence-slide img",
+		".hopline-ui-ux-evidence-slide img",
 	);
 }
 it.each([
@@ -343,7 +343,7 @@ it.each([
 	const download = () =>
 		Array.from(
 			container.querySelectorAll<HTMLButtonElement>(
-				'.cline-ui-ux-evidence-actions button[aria-label="Download"]',
+				'.hopline-ui-ux-evidence-actions button[aria-label="Download"]',
 			),
 		).find((button) => !button.closest("[hidden]"))!;
 	await act(async () => download().click());
@@ -547,7 +547,7 @@ it.each([
 		),
 	);
 	const work = container.querySelector<HTMLButtonElement>(
-		"button.cline-chat-work-trigger",
+		"button.hopline-chat-work-trigger",
 	);
 	if (publication === "reported") {
 		expect(work?.getAttribute("aria-expanded")).toBe("false");
@@ -687,7 +687,7 @@ it("keeps failed thumbnails non-interactive while retaining Retry in the main im
 		),
 	).toBeNull();
 	expect(container.querySelector("button button")).toBeNull();
-	const main = container.querySelector(".cline-ui-ux-evidence-slide")!;
+	const main = container.querySelector(".hopline-ui-ux-evidence-slide")!;
 	expect(main.textContent).toContain("Image unavailable");
 	const retry = Array.from(main.querySelectorAll("button")).find(
 		(button) => button.textContent === "Retry",

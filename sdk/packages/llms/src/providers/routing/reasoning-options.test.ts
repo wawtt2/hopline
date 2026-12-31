@@ -2,7 +2,7 @@ import type {
 	GatewayProviderContext,
 	GatewayStreamRequest,
 	ModelReasoningOption,
-} from "@cline/shared";
+} from "@hopline/shared";
 import { describe, expect, it } from "vitest";
 import {
 	normalizeReasoningRequest,
@@ -159,7 +159,7 @@ describe("normalizeReasoningRequest", () => {
 		).toBeUndefined();
 	});
 
-	it("ignores Cline Fable's advertised off control because backend reasoning is mandatory", () => {
+	it("ignores Hopline Fable's advertised off control because backend reasoning is mandatory", () => {
 		const controls: ModelReasoningOption[] = [
 			{ type: "toggle" },
 			{ type: "effort", values: ["low", "medium", "high", "xhigh"] },
@@ -173,7 +173,7 @@ describe("normalizeReasoningRequest", () => {
 				makeRequest(
 					{ enabled: false },
 					{
-						providerId: "cline",
+						providerId: "hopline",
 						modelId: "anthropic/claude-fable-5",
 					},
 				),

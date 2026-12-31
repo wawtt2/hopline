@@ -2,9 +2,9 @@
 // Environment helpers for test setup.
 //
 // Usage:
-//   test.use({ env: clineEnv("default") });
-//   test.use({ env: clineEnv("claude-sonnet-4.6") });
-//   test.use({ env: clineEnv("/absolute/path/to/config") });
+//   test.use({ env: hoplineEnv("default") });
+//   test.use({ env: hoplineEnv("claude-sonnet-4.6") });
+//   test.use({ env: hoplineEnv("/absolute/path/to/config") });
 // ---------------------------------------------------------------------------
 
 import { execFileSync } from "node:child_process";
@@ -32,9 +32,9 @@ export function trustTestWorkspaces(dataDir: string): void {
 	);
 }
 
-function createIsolatedClineDir(sourceDir: string): string {
-	const tempRoot = mkdtempSync(path.join(os.tmpdir(), "cline-tui-test-"));
-	const targetDir = path.join(tempRoot, "cline");
+function createIsolatedHoplineDir(sourceDir: string): string {
+	const tempRoot = mkdtempSync(path.join(os.tmpdir(), "hopline-tui-test-"));
+	const targetDir = path.join(tempRoot, "hopline");
 	cpSync(sourceDir, targetDir, {
 		recursive: true,
 		errorOnExist: false,
@@ -51,34 +51,34 @@ function nextHubPort(): string {
 }
 
 /**
- * Build the process environment for a cline test.
+ * Build the process environment for a hopline test.
  *
  * @param configDir - Named config under `configs/`, or an absolute path.
  * @param extra     - Additional env vars to merge in (override defaults).
  */
-export function clineEnv(
+export function hoplineEnv(
 	configDir: string,
 	extra: NodeJS.ProcessEnv = {},
 ): NodeJS.ProcessEnv {
-	const clinePath = path.isAbsolute(configDir)
+	const hoplinePath = path.isAbsolute(configDir)
 		? configDir
 		: path.join(TEST_SUITE_ROOT, "configs", configDir);
-	const isolatedClinePath = createIsolatedClineDir(clinePath);
-	const dataDir = path.join(isolatedClinePath, "data");
+	const isolatedHoplinePath = createIsolatedHoplineDir(hoplinePath);
+	const dataDir = path.join(isolatedHoplinePath, "data");
 	trustTestWorkspaces(dataDir);
 
 	// Determine effective VCR mode: extra overrides > parent env > default "playback"
 	const effectiveVcrMode =
-		extra.CLINE_VCR ?? process.env.CLINE_VCR ?? "playback";
+		extra.HOPLINE_VCR ?? process.env.HOPLINE_VCR ?? "playback";
 
 	// During recording, authenticated configs read real OAuth credentials from
-	// ~/.cline/data/settings/providers.json while keeping all other settings
+	// ~/.hopline/data/settings/providers.json while keeping all other settings
 	// (model, provider, global state) from the mock config directory.
 	const isRecording = effectiveVcrMode === "record";
 	const isAuthenticated = configDir !== "unauthenticated";
 	const realProvidersFile =
 		isRecording && isAuthenticated
-			? path.join(os.homedir(), ".cline", "data", "settings", "providers.json")
+			? path.join(os.homedir(), ".hopline", "data", "settings", "providers.json")
 			: undefined;
 
 	// Remove CI so terminal renderers treat the spawned process as interactive.
@@ -88,17 +88,17 @@ export function clineEnv(
 	// recording/playback is silently skipped.
 	const { CI: _ci, VITEST: _vitest, ...cleanEnv } = process.env;
 	if (!isAuthenticated) {
-		delete cleanEnv.CLINE_API_KEY;
+		delete cleanEnv.HOPLINE_API_KEY;
 	}
 
 	// Only enable VCR when a cassette path is provided (via extra or parent env),
 	// otherwise tests without cassettes would trigger a spurious
-	// "[VCR] No CLINE_VCR_CASSETTE" warning on every run.
+	// "[VCR] No HOPLINE_VCR_CASSETTE" warning on every run.
 	const hasCassette = !!(
-		extra.CLINE_VCR_CASSETTE ?? process.env.CLINE_VCR_CASSETTE
+		extra.HOPLINE_VCR_CASSETTE ?? process.env.HOPLINE_VCR_CASSETTE
 	);
 	const vcrDefaults = hasCassette
-		? { CLINE_VCR: "playback", CLINE_VCR_FILTER: "" }
+		? { HOPLINE_VCR: "playback", HOPLINE_VCR_FILTER: "" }
 		: {};
 
 	// the order of these env vars matter; later ones override earlier ones
@@ -106,45 +106,45 @@ export function clineEnv(
 		...vcrDefaults,
 		...cleanEnv,
 		...(realProvidersFile
-			? { CLINE_PROVIDER_SETTINGS_PATH: realProvidersFile }
+			? { HOPLINE_PROVIDER_SETTINGS_PATH: realProvidersFile }
 			: {}),
-		CLINE_TELEMETRY_DISABLED: "1",
-		HOME: path.join(isolatedClinePath, "home"),
-		CLINE_DIR: isolatedClinePath,
-		CLINE_DATA_DIR: dataDir,
-		CLINE_DB_DATA_DIR: path.join(dataDir, "db"),
-		CLINE_GLOBAL_SETTINGS_PATH: path.join(
+		HOPLINE_TELEMETRY_DISABLED: "1",
+		HOME: path.join(isolatedHoplinePath, "home"),
+		HOPLINE_DIR: isolatedHoplinePath,
+		HOPLINE_DATA_DIR: dataDir,
+		HOPLINE_DB_DATA_DIR: path.join(dataDir, "db"),
+		HOPLINE_GLOBAL_SETTINGS_PATH: path.join(
 			dataDir,
 			"settings",
 			"global-settings.json",
 		),
-		CLINE_HOOKS_LOG_PATH: path.join(dataDir, "logs", "hooks.jsonl"),
-		CLINE_HUB_DISCOVERY_PATH: path.join(
+		HOPLINE_HOOKS_LOG_PATH: path.join(dataDir, "logs", "hooks.jsonl"),
+		HOPLINE_HUB_DISCOVERY_PATH: path.join(
 			dataDir,
 			"locks",
 			"hub",
 			"discovery.json",
 		),
-		CLINE_HUB_PORT: nextHubPort(),
-		CLINE_MCP_SETTINGS_PATH: path.join(
+		HOPLINE_HUB_PORT: nextHubPort(),
+		HOPLINE_MCP_SETTINGS_PATH: path.join(
 			dataDir,
 			"settings",
-			"cline_mcp_settings.json",
+			"hopline_mcp_settings.json",
 		),
 		...(realProvidersFile
 			? {}
 			: {
-					CLINE_PROVIDER_SETTINGS_PATH: path.join(
+					HOPLINE_PROVIDER_SETTINGS_PATH: path.join(
 						dataDir,
 						"settings",
 						"providers.json",
 					),
 				}),
-		CLINE_SESSION_DATA_DIR: path.join(dataDir, "sessions"),
-		CLINE_TEAM_DATA_DIR: path.join(dataDir, "teams"),
-		CLINE_DISABLE_CLINE_PASS_NOTICE: "1",
+		HOPLINE_SESSION_DATA_DIR: path.join(dataDir, "sessions"),
+		HOPLINE_TEAM_DATA_DIR: path.join(dataDir, "teams"),
+		HOPLINE_DISABLE_CLINE_PASS_NOTICE: "1",
 		NO_UPDATE_NOTIFIER: "1",
-		CLINE_NO_AUTO_UPDATE: "1",
+		HOPLINE_NO_AUTO_UPDATE: "1",
 		...extra,
 	};
 }

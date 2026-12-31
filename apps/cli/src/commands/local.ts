@@ -1,7 +1,7 @@
 import {
 	getLocalModelsStatus,
 	type ProviderSettingsManager,
-} from "@cline/core";
+} from "@hopline/core";
 import {
 	buildLocalModelRows,
 	describeLocalHardware,
@@ -12,7 +12,7 @@ import {
 	type LocalModelRow,
 	type LocalModelsStatus,
 	type LocalRuntime,
-} from "@cline/shared";
+} from "@hopline/shared";
 import React from "react";
 import { disableOpenTuiGraphicsProbe } from "../tui/opentui-env";
 import {
@@ -77,7 +77,7 @@ export function formatLocalModelsText(
 	}
 	lines.push(
 		"",
-		"Run `cline local` in a terminal to download, load, and switch models.",
+		"Run `hopline local` in a terminal to download, load, and switch models.",
 	);
 	return lines.join("\n");
 }
@@ -134,7 +134,7 @@ export async function runLocalCommand(
 		return 1;
 	}
 	const lastUsed = input.providerSettingsManager.getLastUsedProviderSettings();
-	// Without a choice, show the runtime Cline already runs on.
+	// Without a choice, show the runtime Hopline already runs on.
 	const runtime =
 		input.runtime ??
 		(isLocalRuntime(lastUsed?.provider) ? lastUsed.provider : undefined);

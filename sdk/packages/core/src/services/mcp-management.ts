@@ -4,8 +4,8 @@ import type {
 	McpServerConfigInput,
 	McpServerInspection,
 	McpServersResponse,
-} from "@cline/shared";
-import { resolveMcpSettingsPath } from "@cline/shared/storage";
+} from "@hopline/shared";
+import { resolveMcpSettingsPath } from "@hopline/shared/storage";
 import {
 	createDefaultMcpServerClientFactory,
 	probeMcpServerConnection,

@@ -10,8 +10,8 @@ import type {
 	AgendaTaskRunRecord,
 	AgendaTaskUpdateInput,
 	BasicLogger,
-} from "@cline/shared";
-import { createSessionId, noopBasicLogger } from "@cline/shared";
+} from "@hopline/shared";
+import { createSessionId, noopBasicLogger } from "@hopline/shared";
 import type { AgendaTaskManagerApi } from "./agenda-task-api";
 import { AgendaTaskSpecFileStore } from "./specs/task-spec-file-store";
 import {

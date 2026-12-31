@@ -4,10 +4,10 @@
  */
 
 import { afterEach, beforeEach, describe, it } from "bun:test"
-import type { BannerRules } from "@shared/ClineBanner"
+import type { BannerRules } from "@shared/HoplineBanner"
 import { expect } from "chai"
 import * as sinon from "sinon"
-import { ClineEnv, Environment } from "@/config"
+import { HoplineEnv, Environment } from "@/config"
 import { Controller } from "@/core/controller"
 import { StateManager } from "@/core/storage/StateManager"
 import { HostRegistryInfo } from "@/registry"
@@ -81,12 +81,12 @@ describe("BannerService", () => {
 			distinctId: "test-distinct-id",
 		})
 
-		// Mock ClineEnv.config() to return a valid config
-		sandbox.stub(ClineEnv, "config").returns({
+		// Mock HoplineEnv.config() to return a valid config
+		sandbox.stub(HoplineEnv, "config").returns({
 			environment: Environment.production,
-			appBaseUrl: "https://app.cline-mock.bot",
-			apiBaseUrl: "https://api.cline-mock.bot",
-			mcpBaseUrl: "https://api.cline-mock.bot/v1/mcp",
+			appBaseUrl: "https://app.hopline-mock.bot",
+			apiBaseUrl: "https://api.hopline-mock.bot",
+			mcpBaseUrl: "https://api.hopline-mock.bot/v1/mcp",
 		})
 
 		const authService = AuthService.getInstance()
@@ -998,8 +998,8 @@ describe("BannerService", () => {
 			})
 		})
 
-		it('should return "jetbrains" when ide is "Cline for JetBrains" (case-insensitive)', async () => {
-			stubHostInfo({ ide: "Cline for JetBrains" })
+		it('should return "jetbrains" when ide is "Hopline for JetBrains" (case-insensitive)', async () => {
+			stubHostInfo({ ide: "Hopline for JetBrains" })
 			mockFetch.resolves(createSuccessResponse(emptyResponse))
 
 			await mockFetchForTesting(mockFetch, async () => {
@@ -1077,7 +1077,7 @@ describe("BannerService", () => {
 		})
 
 		it("should prefer ide field over platform field for detection", async () => {
-			stubHostInfo({ ide: "Cline for JetBrains", platform: "Visual Studio Code 1.103.0" })
+			stubHostInfo({ ide: "Hopline for JetBrains", platform: "Visual Studio Code 1.103.0" })
 			mockFetch.resolves(createSuccessResponse(emptyResponse))
 
 			await mockFetchForTesting(mockFetch, async () => {

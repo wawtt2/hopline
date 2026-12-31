@@ -4,9 +4,9 @@
 		"baseUrl": ".",
 		"rootDir": "..",
 		"paths": {
-			"@cline/agents": ["../agents/src/index.ts"],
-			"@cline/shared": ["../shared/src/index.ts"],
-			"@cline/shared/*": ["../shared/src/*", "../shared/src/*/index.ts"]
+			"@hopline/agents": ["../agents/src/index.ts"],
+			"@hopline/shared": ["../shared/src/index.ts"],
+			"@hopline/shared/*": ["../shared/src/*", "../shared/src/*/index.ts"]
 		}
 	}
 }

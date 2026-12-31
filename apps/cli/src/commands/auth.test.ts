@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import type { ProviderSettingsManager } from "@cline/core";
+import type { ProviderSettingsManager } from "@hopline/core";
 import { describe, expect, it, vi } from "vitest";
 import {
 	getPersistedProviderApiKey,
@@ -14,26 +14,25 @@ const mockStage = vi.hoisted(() => ({
 	value: undefined as string | undefined,
 }));
 const mockLogin = vi.hoisted(() => vi.fn(async () => ({ auth: {} })));
-vi.mock("@cline/core", async (importOriginal) => ({
-	...(await importOriginal<typeof import("@cline/core")>()),
+vi.mock("@hopline/core", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@hopline/core")>()),
 	loginAndSaveProviderOAuthCredentials: mockLogin,
 }));
 vi.mock("../utils/telemetry", () => ({ identifyTelemetryAccount: () => {} }));
 vi.mock("../utils/feature-flags", () => ({
-	CLINE_PROVIDER_STAGE_FLAG: "cli-cline-provider-stage",
+	HOPLINE_PROVIDER_STAGE_FLAG: "cli-hopline-provider-stage",
 	getCliFeatureFlagsService: () => ({
 		getCacheSnapshot: () => ({
 			flagsPayload: {
-				featureFlags: { "cli-cline-provider-stage": mockStage.value },
+				featureFlags: { "cli-hopline-provider-stage": mockStage.value },
 			},
 		}),
 	}),
 }));
 
-describe("runAuthCommand with a removed Cline provider", () => {
+describe("runAuthCommand with a removed Hopline provider", () => {
 	it.each([
-		"cline",
-		"cline-pass",
+		"cline", "cline-pass",
 	])("rejects %s quick setup, which would make it active", async (provider) => {
 		mockStage.value = "removed";
 		const errors: string[] = [];
@@ -49,12 +48,11 @@ describe("runAuthCommand with a removed Cline provider", () => {
 		} finally {
 			mockStage.value = undefined;
 		}
-		expect(errors[0]).toContain("Cline credits and ClinePass ended on");
+		expect(errors[0]).toContain("Hopline credits and ClinePass ended on");
 	});
 
 	it.each([
-		"cline",
-		"cline-pass",
+		"cline", "cline-pass",
 	])("signs in to %s without making it the active provider", async (provider) => {
 		mockStage.value = "removed";
 		mockLogin.mockClear();
@@ -112,7 +110,7 @@ describe("saveOAuthProviderSettings", () => {
 
 		const merged = saveOAuthProviderSettings(
 			manager,
-			"cline",
+			"hopline",
 			{
 				provider: "cline",
 				apiKey: "manual-key",
@@ -154,9 +152,9 @@ describe("saveOAuthProviderSettings", () => {
 });
 
 describe("getPersistedProviderApiKey", () => {
-	it("does not double-prefix persisted Cline OAuth tokens", () => {
+	it("does not double-prefix persisted Hopline OAuth tokens", () => {
 		expect(
-			getPersistedProviderApiKey("cline", {
+			getPersistedProviderApiKey("hopline", {
 				provider: "cline",
 				auth: {
 					accessToken: "workos:oauth-access",
@@ -176,7 +174,7 @@ describe("loadAuthTuiRuntime", () => {
 	it("loads OpenTUI React after provider catalog initialization", async () => {
 		const cliRoot = fileURLToPath(new URL("../..", import.meta.url));
 		const script = `
-import { ProviderSettingsManager, ensureCustomProvidersLoaded, listLocalProviders } from "@cline/core";
+import { ProviderSettingsManager, ensureCustomProvidersLoaded, listLocalProviders } from "@hopline/core";
 import { loadAuthTuiRuntime } from "./src/commands/auth.ts";
 const manager = new ProviderSettingsManager();
 await ensureCustomProvidersLoaded(manager);

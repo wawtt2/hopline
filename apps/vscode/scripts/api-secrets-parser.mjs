@@ -113,9 +113,9 @@ export function extractProviderFromFieldName(fieldName) {
 		return "anthropic"
 	}
 
-	// Special case: clineAccountId maps to "cline"
-	if (lowerFieldName === "clineaccountid") {
-		return "cline"
+	// Special case: hoplineAccountId maps to "hopline"
+	if (lowerFieldName === "hoplineaccountid") {
+		return "hopline"
 	}
 
 	// Special case: authNonce is not provider-specific
@@ -322,7 +322,7 @@ export function generateApiKeyDisplayName(fieldName) {
 		requestyApiKey: "Requesty API Key",
 		togetherApiKey: "Together AI API Key",
 		difyApiKey: "Dify API Key",
-		clineAccountId: "Cline Account ID",
+		hoplineAccountId: "Hopline Account ID",
 		vertexProjectId: "Vertex Project ID",
 		vertexRegion: "Vertex Region",
 		sapAiCoreClientId: "SAP AI Core Client ID",

@@ -2,14 +2,14 @@ import { fireEvent, render, screen } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import EntitlementError from "./EntitlementError"
 
-const mockAuth: { clineUser: { appBaseUrl?: string } | null } = {
-	clineUser: null,
+const mockAuth: { hoplineUser: { appBaseUrl?: string } | null } = {
+	hoplineUser: null,
 }
 
 const mockCapabilities = { canPurchase: true }
 
-vi.mock("@/context/ClineAuthContext", () => ({
-	useClineAuth: () => mockAuth,
+vi.mock("@/context/HoplineAuthContext", () => ({
+	useHoplineAuth: () => mockAuth,
 }))
 
 const navigateToSettings = vi.hoisted(() => vi.fn())
@@ -17,8 +17,8 @@ vi.mock("@/context/ExtensionStateContext", () => ({
 	useExtensionState: () => ({ navigateToSettings }),
 }))
 
-vi.mock("@/hooks/useClineProviderCapabilities", () => ({
-	useClineProviderCapabilities: () => mockCapabilities,
+vi.mock("@/hooks/useHoplineProviderCapabilities", () => ({
+	useHoplineProviderCapabilities: () => mockCapabilities,
 }))
 
 const getSubscribeHref = () => screen.getByRole("link", { name: /get clinepass/i }).getAttribute("href")
@@ -27,13 +27,13 @@ const querySubscribeLink = () => screen.queryByRole("link", { name: /get clinepa
 describe("EntitlementError", () => {
 	beforeEach(() => {
 		vi.clearAllMocks()
-		mockAuth.clineUser = null
+		mockAuth.hoplineUser = null
 		mockCapabilities.canPurchase = true
 	})
 
 	it("offers no subscription once purchases stop", () => {
 		mockCapabilities.canPurchase = false
-		mockAuth.clineUser = { appBaseUrl: "https://app.cline.bot" }
+		mockAuth.hoplineUser = { appBaseUrl: "https://app.cline.bot" }
 		const detail = "No access to ClinePass subscription models yet. Subscribe to ClinePass: https://app.cline.bot/x"
 		render(<EntitlementError message={detail} />)
 		expect(querySubscribeLink()).toBeNull()
@@ -58,26 +58,26 @@ describe("EntitlementError", () => {
 		render(<EntitlementError />)
 		expect(querySubscribeLink()).toBeNull()
 
-		mockAuth.clineUser = {}
+		mockAuth.hoplineUser = {}
 		render(<EntitlementError />)
 		expect(querySubscribeLink()).toBeNull()
 
-		mockAuth.clineUser = { appBaseUrl: "not a valid url" }
+		mockAuth.hoplineUser = { appBaseUrl: "not a valid url" }
 		render(<EntitlementError />)
 		expect(querySubscribeLink()).toBeNull()
 	})
 
 	it("builds the subscribe link from the authenticated user's app base URL", () => {
-		mockAuth.clineUser = { appBaseUrl: "https://staging-app.cline.bot" }
+		mockAuth.hoplineUser = { appBaseUrl: "https://staging-app.cline.bot" }
 		const { unmount } = render(<EntitlementError />)
 		expect(getSubscribeHref()).toBe("https://staging-app.cline.bot/dashboard/subscription?personal=true")
 		unmount()
 
-		mockAuth.clineUser = {
-			appBaseUrl: "https://proxy.enterprise.com/cline/app",
+		mockAuth.hoplineUser = {
+			appBaseUrl: "https://proxy.enterprise.com/hopline/app",
 		}
 		render(<EntitlementError />)
-		expect(getSubscribeHref()).toBe("https://proxy.enterprise.com/cline/app/dashboard/subscription?personal=true")
+		expect(getSubscribeHref()).toBe("https://proxy.enterprise.com/hopline/app/dashboard/subscription?personal=true")
 	})
 
 	it("uses the shared recovery handler when Retry Request is clicked", () => {

@@ -1,5 +1,5 @@
-import type { LocalModelPullProgress } from "@cline/shared"
-import type { EmptyRequest, String as ProtoString } from "@shared/proto/cline/common"
+import type { LocalModelPullProgress } from "@hopline/shared"
+import type { EmptyRequest, String as ProtoString } from "@shared/proto/hopline/common"
 import { Logger } from "@/shared/services/Logger"
 import { getRequestRegistry, type StreamingResponseHandler } from "../grpc-handler"
 import type { Controller } from "../index"

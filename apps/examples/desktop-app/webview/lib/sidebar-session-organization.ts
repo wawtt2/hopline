@@ -1,4 +1,4 @@
-import { isChatWorkspacePath } from "@cline/shared/browser";
+import { isChatWorkspacePath } from "@hopline/shared/browser";
 import { normalizeTitle } from "@/components/utils";
 import {
 	parseTimestamp,
@@ -11,7 +11,7 @@ import { normalizeWorkspacePath } from "@/lib/workspace-paths";
 // 50, so the first page never needs an extra request.
 export const INITIAL_VISIBLE_THREAD_COUNT = 30;
 
-export const SIDEBAR_SORT_STORAGE_KEY = "cline.code.sidebar-sort.v1";
+export const SIDEBAR_SORT_STORAGE_KEY = "hopline.code.sidebar-sort.v1";
 
 export type SidebarSortMode = "time" | "project";
 

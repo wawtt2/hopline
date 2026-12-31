@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { ClineAuthProvider, useClineAuth } from "@/context/ClineAuthContext"
+import { HoplineAuthProvider, useHoplineAuth } from "@/context/HoplineAuthContext"
 import AccountView from "./AccountView"
 
 vi.mock("./CreditBalance", () => ({
@@ -63,11 +63,11 @@ const user = { uid: "user-1", email: "user@example.com", displayName: "User", ap
 const organization = { active: true, memberId: "member-1", name: "Organization", organizationId: "org-1", roles: ["member"] }
 
 function ConnectedAccountView({ visible = true }: { visible?: boolean }) {
-	const { clineUser, organizations, activeOrganization } = useClineAuth()
+	const { hoplineUser, organizations, activeOrganization } = useHoplineAuth()
 	return visible ? (
 		<AccountView
 			activeOrganization={activeOrganization}
-			clineUser={clineUser}
+			hoplineUser={hoplineUser}
 			onDone={vi.fn()}
 			organizations={organizations}
 		/>
@@ -76,9 +76,9 @@ function ConnectedAccountView({ visible = true }: { visible?: boolean }) {
 
 async function renderAccount() {
 	const view = render(
-		<ClineAuthProvider>
+		<HoplineAuthProvider>
 			<ConnectedAccountView />
-		</ClineAuthProvider>,
+		</HoplineAuthProvider>,
 	)
 	await waitFor(() => expect((screen.getByLabelText("Account") as HTMLSelectElement).value).toBe(organization.organizationId))
 	return view
@@ -150,14 +150,14 @@ describe("AccountView organization switch", () => {
 		const view = await renderAccount()
 		fireEvent.change(screen.getByLabelText("Account"), { target: { value: user.uid } })
 		view.rerender(
-			<ClineAuthProvider>
+			<HoplineAuthProvider>
 				<ConnectedAccountView visible={false} />
-			</ClineAuthProvider>,
+			</HoplineAuthProvider>,
 		)
 		view.rerender(
-			<ClineAuthProvider>
+			<HoplineAuthProvider>
 				<ConnectedAccountView />
-			</ClineAuthProvider>,
+			</HoplineAuthProvider>,
 		)
 		expect(screen.getByLabelText("Account")).toBeDisabled()
 		await act(async () => {

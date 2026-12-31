@@ -1,8 +1,8 @@
-import { getProviderCollectionSync, normalizeProviderId } from "@cline/llms";
+import { getProviderCollectionSync, normalizeProviderId } from "@hopline/llms";
 import {
 	createImageAwareReplacer,
 	type MessageWithMetadata,
-} from "@cline/shared";
+} from "@hopline/shared";
 import {
 	type ConnectionConfig,
 	resolveConnectionProviderConfig,

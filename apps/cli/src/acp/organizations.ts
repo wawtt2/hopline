@@ -1,44 +1,44 @@
 import type { SessionConfigOption } from "@agentclientprotocol/sdk";
 import {
-	type ClineAccountOrganization,
-	ClineAccountService,
+	type HoplineAccountOrganization,
+	HoplineAccountService,
 	getPersistedProviderApiKey,
 	type ProviderSettingsManager,
 	RuntimeOAuthTokenManager,
-} from "@cline/core";
-import { getClineEnvironmentConfig } from "@cline/shared";
+} from "@hopline/core";
+import { getHoplineEnvironmentConfig } from "@hopline/shared";
 
 export const PERSONAL_ACCOUNT_VALUE = "personal";
 
 export const ORGANIZATION_CONFIG_ID = "organization";
 
-export function usesClineAccount(providerId: string): boolean {
+export function usesHoplineAccount(providerId: string): boolean {
 	return providerId === "cline" || providerId === "cline-pass";
 }
 
 export interface AcpOrganizationState {
-	organizations: ClineAccountOrganization[];
+	organizations: HoplineAccountOrganization[];
 	/** Active organization id, or null when the personal account is active. */
 	activeOrganizationId: string | null;
 }
 
-interface ClineAccountInput {
+interface HoplineAccountInput {
 	apiKey: string;
 	providerSettingsManager: ProviderSettingsManager;
 }
 
-// Cline access tokens expire between runs, so account requests resolve
+// Hopline access tokens expire between runs, so account requests resolve
 // through the refresh-aware OAuth manager. A single shared instance keeps
 // refreshes single-flight; the refresh token is single-use, so parallel
 // refreshes would invalidate each other.
 let oauthTokenManager: RuntimeOAuthTokenManager | undefined;
 
-function createAccountService(input: ClineAccountInput): ClineAccountService {
+function createAccountService(input: HoplineAccountInput): HoplineAccountService {
 	const { providerSettingsManager } = input;
 	const settings = providerSettingsManager.getProviderSettings("cline");
-	return new ClineAccountService({
+	return new HoplineAccountService({
 		apiBaseUrl:
-			settings?.baseUrl?.trim() || getClineEnvironmentConfig().apiBaseUrl,
+			settings?.baseUrl?.trim() || getHoplineEnvironmentConfig().apiBaseUrl,
 		getAuthToken: async () => {
 			try {
 				oauthTokenManager ??= new RuntimeOAuthTokenManager({
@@ -56,7 +56,7 @@ function createAccountService(input: ClineAccountInput): ClineAccountService {
 			}
 			return (
 				getPersistedProviderApiKey(
-					"cline",
+					"hopline",
 					providerSettingsManager.getProviderSettings("cline"),
 				) ||
 				input.apiKey ||
@@ -66,8 +66,8 @@ function createAccountService(input: ClineAccountInput): ClineAccountService {
 	});
 }
 
-export async function fetchClineOrganizations(
-	input: ClineAccountInput,
+export async function fetchHoplineOrganizations(
+	input: HoplineAccountInput,
 ): Promise<AcpOrganizationState | undefined> {
 	try {
 		const service = createAccountService(input);
@@ -93,7 +93,7 @@ export function buildOrganizationConfigOption(
 		id: ORGANIZATION_CONFIG_ID,
 		name: "Account",
 		description:
-			"The Cline account usage is billed to — your personal account or an organization",
+			"The Hopline account usage is billed to — your personal account or an organization",
 		category: "_account",
 		currentValue: state.activeOrganizationId ?? PERSONAL_ACCOUNT_VALUE,
 		options: [
@@ -106,8 +106,8 @@ export function buildOrganizationConfigOption(
 	};
 }
 
-export async function switchClineOrganization(
-	input: ClineAccountInput & { organizationId: string | null },
+export async function switchHoplineOrganization(
+	input: HoplineAccountInput & { organizationId: string | null },
 ): Promise<void> {
 	const service = createAccountService(input);
 	await service.switchAccount(input.organizationId);
@@ -119,7 +119,7 @@ export async function switchClineOrganization(
 // already succeeded server-side.
 async function persistActiveOrganization(
 	manager: ProviderSettingsManager,
-	service: ClineAccountService,
+	service: HoplineAccountService,
 ): Promise<void> {
 	try {
 		const organizations = await service.fetchUserOrganizations();
@@ -149,6 +149,6 @@ export function getAcpOrgSubscriptionMessage(): string {
 	return [
 		"Organization accounts cannot use ClinePass subscriptions.",
 		'Switch the "Account" session option to Personal to keep using ClinePass,',
-		'or switch the "Provider" option to Cline to bill your organization.',
+		'or switch the "Provider" option to Hopline to bill your organization.',
 	].join(" ");
 }

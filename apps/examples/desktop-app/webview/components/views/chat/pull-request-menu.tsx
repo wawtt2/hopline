@@ -1,6 +1,6 @@
 "use client";
 
-import { GitHubIcon } from "@cline/ui";
+import { GitHubIcon } from "@hopline/ui";
 import {
 	ArrowUpRight,
 	ChevronDown,

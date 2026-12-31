@@ -7,10 +7,10 @@ vi.mock("@opentui-ui/dialog/react", () => ({
 vi.mock("../../hooks/use-theme", () => ({ useDialogPalette: () => ({}) }));
 
 describe("getUnauthenticatedActions", () => {
-	it("offers sign-in only when new Cline accounts are paused", () => {
+	it("offers sign-in only when new Hopline accounts are paused", () => {
 		expect(getUnauthenticatedActions(false)[0]?.label).toBe(
 			"Sign in or create account",
 		);
-		expect(getUnauthenticatedActions(true)[0]?.label).toBe("Sign in to Cline");
+		expect(getUnauthenticatedActions(true)[0]?.label).toBe("Sign in to Hopline");
 	});
 });

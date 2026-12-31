@@ -1,13 +1,13 @@
 "use client";
 
-import type { AgendaTaskRecord } from "@cline/shared";
-import { getClineEnvironmentConfig } from "@cline/shared/browser";
+import type { AgendaTaskRecord } from "@hopline/shared";
+import { getHoplineEnvironmentConfig } from "@hopline/shared/browser";
 import {
 	AgentConversationLayout,
 	type AgentQuickAction,
 	AgentQuickActions,
 	AgentWelcomeHero,
-} from "@cline/ui";
+} from "@hopline/ui";
 import { Cloud } from "lucide-react";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -16,8 +16,8 @@ import { useAccount } from "@/contexts/account-context";
 import { useLocale } from "@/contexts/locale-context";
 import { useWorkspace } from "@/contexts/workspace-context";
 import { isAgendaTaskExpired, useAgendaTasks } from "@/hooks/use-agenda-tasks";
-import { useClineSignIn } from "@/hooks/use-cline-sign-in";
-import { openPersonalGitHubInstallUrl } from "@/lib/cline-integrations";
+import { useHoplineSignIn } from "@/hooks/use-hopline-sign-in";
+import { openPersonalGitHubInstallUrl } from "@/lib/hopline-integrations";
 import {
 	type CloudBranchListOptions,
 	type CloudBranchListResult,
@@ -40,7 +40,7 @@ import { WelcomeWorkspaceControls } from "./welcome-workspace-controls";
 
 // Used only until the API's connectUrl arrives (or when it is blank), so a
 // staging/local build still points at its own dashboard.
-const FALLBACK_CONNECT_URL = `${getClineEnvironmentConfig().appBaseUrl}/dashboard/integrations`;
+const FALLBACK_CONNECT_URL = `${getHoplineEnvironmentConfig().appBaseUrl}/dashboard/integrations`;
 const CLOUD_SETUP_POLL_INTERVAL_MS = 6_000;
 
 type CloudSetupState = {
@@ -126,7 +126,7 @@ export function WelcomeScreen({
 	}, [active, bottomInset]);
 	const cloudScope = user
 		? JSON.stringify([
-				getClineEnvironmentConfig().appBaseUrl,
+				getHoplineEnvironmentConfig().appBaseUrl,
 				user.id,
 				activeOrganization?.organizationId ?? null,
 			])
@@ -137,7 +137,7 @@ export function WelcomeScreen({
 		signingIn,
 		cancelling,
 		error: signInError,
-	} = useClineSignIn({
+	} = useHoplineSignIn({
 		onSuccess: async () => {
 			invalidateProviderCatalogCache();
 			await refreshAccount();
@@ -478,12 +478,12 @@ export function WelcomeScreen({
 		<AgentConversationLayout
 			welcome={active}
 			body={body}
-			bodyClassName="cline-view-enter"
+			bodyClassName="hopline-view-enter"
 			composer={<div ref={composerRef}>{composer}</div>}
 			notice={notice && !showCloudOnboarding ? notice : null}
 			hideWelcomeComposer={showCloudOnboarding}
 			welcomeHeader={
-				<div className="cline-view-enter">
+				<div className="hopline-view-enter">
 					<h1 className="sr-only">{t("welcome.title")}</h1>
 					<AgentWelcomeHero />
 
@@ -552,7 +552,7 @@ export function WelcomeScreen({
 						<>
 							<AgentQuickActions
 								actions={actions}
-								className="cline-view-enter mt-11"
+								className="hopline-view-enter mt-11"
 								disabled={runningTaskId !== null}
 								onSelect={(action) => {
 									const task = quickActionTasks.find(

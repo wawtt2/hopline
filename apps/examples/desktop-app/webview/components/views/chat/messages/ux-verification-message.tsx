@@ -1,7 +1,7 @@
 "use client";
 
-import type { UxVerificationCheck } from "@cline/shared/browser";
-import { AgentUxVerification } from "@cline/ui";
+import type { UxVerificationCheck } from "@hopline/shared/browser";
+import { AgentUxVerification } from "@hopline/ui";
 import { type ReactNode, useRef, useState } from "react";
 import {
 	Dialog,
@@ -61,7 +61,7 @@ export function UxVerificationMessage({ message }: { message: ChatMessage }) {
 				sessionId={message.sessionId}
 				artifactId={check.screenshot.source.artifactId}
 				iconOnly
-				className="cline-ui-ux-evidence-download"
+				className="hopline-ui-ux-evidence-download"
 			>
 				{(control) => viewer(check, control)}
 			</ArtifactDownload>

@@ -127,18 +127,18 @@ describe("AccountView signed-out state", () => {
 		expect(button("Create account").disabled).toBe(false);
 		expect(container.textContent).not.toContain("Sign-in cancelled");
 		expect(
-			invoke.mock.calls.filter(([command]) => command === "cline_account"),
+			invoke.mock.calls.filter(([command]) => command === "hopline_account"),
 		).toHaveLength(1);
 	});
 
 	it("offers sign-in only when the provider stage is set", async () => {
 		invoke.mockImplementation(async (command: string) =>
 			command === "get_feature_flags"
-				? { flags: {}, clineProviderStage: { stage: "paused" } }
+				? { flags: {}, hoplineProviderStage: { stage: "paused" } }
 				: { signedIn: false, code: "ACCOUNT_NOT_AUTHENTICATED" },
 		);
 		await act(async () => root.render(<AccountView />));
-		expect(container.textContent).toContain("Sign in to Cline");
+		expect(container.textContent).toContain("Sign in to Hopline");
 		expect(container.textContent).not.toContain("Create account");
 		expect(container.textContent).not.toContain("ClinePass");
 	});
@@ -154,18 +154,18 @@ describe("AccountView signed-out state", () => {
 		});
 
 		await vi.waitFor(() => {
-			expect(container.textContent).toContain("Sign in to Cline");
+			expect(container.textContent).toContain("Sign in to Hopline");
 		});
 		expect(container.textContent).not.toContain(
-			"No Cline account auth token found",
+			"No Hopline account auth token found",
 		);
 		// The auth state gates the rest of the overview: signed out means the
 		// balance/organization commands are never fired.
 		const accountCalls = invoke.mock.calls.filter(
-			([command]) => command === "cline_account",
+			([command]) => command === "hopline_account",
 		);
 		expect(accountCalls).toEqual([
-			["cline_account", { action: "clineAccount", operation: "fetchMe" }],
+			["hopline_account", { action: "hoplineAccount", operation: "fetchMe" }],
 		]);
 	});
 
@@ -191,7 +191,7 @@ describe("AccountView signed-out state", () => {
 						return [
 							{
 								organizationId: "org-1",
-								name: "Cline",
+								name: "Hopline",
 								active: true,
 								roles: ["member"],
 							},
@@ -209,7 +209,7 @@ describe("AccountView signed-out state", () => {
 		});
 
 		await vi.waitFor(() => {
-			expect(container.textContent).toContain("Sign in to Cline");
+			expect(container.textContent).toContain("Sign in to Hopline");
 		});
 		expect(container.textContent).not.toContain("Beatrix");
 	});
@@ -244,7 +244,7 @@ describe("AccountView signed-out state", () => {
 		await vi.waitFor(() => {
 			expect(container.textContent).toContain("Beatrix");
 		});
-		expect(container.textContent).not.toContain("Sign in to Cline");
+		expect(container.textContent).not.toContain("Sign in to Hopline");
 		expect(container.textContent).toContain("Credit");
 		expect(container.textContent).toContain("Create");
 		expect(container.textContent).not.toContain("Credit purchases have ended");
@@ -254,7 +254,7 @@ describe("AccountView signed-out state", () => {
 		invoke.mockImplementation(
 			async (command: string, args?: Record<string, unknown>) => {
 				if (command === "get_feature_flags") {
-					return { flags: {}, clineProviderStage: { stage: "paused" } };
+					return { flags: {}, hoplineProviderStage: { stage: "paused" } };
 				}
 				switch (args?.operation) {
 					case "fetchMe":
@@ -327,7 +327,7 @@ describe("AccountView privacy settings", () => {
 		);
 	}
 
-	it("opens the privacy settings path on the Cline web app", async () => {
+	it("opens the privacy settings path on the Hopline web app", async () => {
 		const button = await renderSignedIn("/dashboard/account?tab=privacy");
 
 		await act(async () => button?.click());

@@ -1,11 +1,11 @@
 import { existsSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { RuntimeCapabilities } from "@cline/core";
-import { HubCloudSessionService } from "@cline/core/hub";
+import type { RuntimeCapabilities } from "@hopline/core";
+import { HubCloudSessionService } from "@hopline/core/hub";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { materializeUserFiles } from "./attachments";
-import * as clineAuth from "./cline-auth";
+import * as hoplineAuth from "./hopline-auth";
 import { createCloudSessionTestRuntime } from "./cloud-session-test-runtime";
 import type { CloudSessionManager, CloudSessionRecord } from "./cloud-sessions";
 import type { LiveSession, SidecarContext } from "./types";
@@ -25,12 +25,12 @@ vi.mock("@ai-sdk/provider-utils", () => ({
 	createProviderDefinedToolFactory: vi.fn(() => vi.fn()),
 }));
 
-vi.mock("@cline/core", async () => {
+vi.mock("@hopline/core", async () => {
 	const actual =
-		await vi.importActual<typeof import("@cline/core")>("@cline/core");
+		await vi.importActual<typeof import("@hopline/core")>("@hopline/core");
 	return {
 		...actual,
-		ClineCore: {
+		HoplineCore: {
 			create: createCoreMock,
 		},
 		ensureCompatibleLocalHubUrl: ensureCompatibleLocalHubUrlMock,
@@ -67,7 +67,7 @@ async function createSearchCloudManager(
 	ctx: SidecarContext,
 	list: () => Promise<CloudSessionRecord[]>,
 ): Promise<CloudSessionManager> {
-	vi.stubEnv("CLINE_CODE_CLOUD_AGENTS", "1");
+	vi.stubEnv("HOPLINE_CODE_CLOUD_AGENTS", "1");
 	await createCloudSessionTestRuntime(ctx, {
 		api: { list } as never,
 		apiBaseUrl: "https://api.example",
@@ -150,7 +150,7 @@ describe("Code sidecar runtime capabilities", () => {
 					workspaceRoot: "/workspace/project",
 					cwd: "/workspace/project",
 					clientType: "code-sidecar",
-					displayName: "Cline Desktop sidecar",
+					displayName: "Hopline Desktop sidecar",
 				}),
 			}),
 		);
@@ -161,7 +161,7 @@ describe("Code sidecar runtime capabilities", () => {
 			expect.objectContaining({
 				url: "ws://127.0.0.1:25463/hub",
 				clientType: "code-sidecar-observer",
-				displayName: "Cline Desktop observer",
+				displayName: "Hopline Desktop observer",
 			}),
 		);
 	});
@@ -202,7 +202,7 @@ describe("Code sidecar runtime capabilities", () => {
 
 		expect(createCoreMock).toHaveBeenCalledWith(
 			expect.objectContaining({
-				clientName: "cline-code",
+				clientName: "hopline-code",
 				logger,
 				telemetry,
 			}),
@@ -327,10 +327,10 @@ describe("Code sidecar runtime capabilities", () => {
 		vi.spyOn(HubCloudSessionService.prototype, "command").mockRejectedValue(
 			new Error("Unknown cloud operation: getArtifactDownloadUrl"),
 		);
-		vi.spyOn(clineAuth, "getClineAccountId").mockReturnValue("account-one");
-		vi.spyOn(clineAuth, "getClineApiBaseUrl").mockReturnValue(baseUrl);
+		vi.spyOn(hoplineAuth, "getHoplineAccountId").mockReturnValue("account-one");
+		vi.spyOn(hoplineAuth, "getHoplineApiBaseUrl").mockReturnValue(baseUrl);
 		const refresh = vi
-			.spyOn(clineAuth, "resolveFreshClineAuthToken")
+			.spyOn(hoplineAuth, "resolveFreshHoplineAuthToken")
 			.mockResolvedValue("fresh-token");
 		const download = {
 			url: "https://storage.example/frame.png",
@@ -359,7 +359,7 @@ describe("Code sidecar runtime capabilities", () => {
 
 	it.each([
 		"authentication required",
-		"Cline account changed during cloud operation",
+		"Hopline account changed during cloud operation",
 		"network unavailable",
 	])("does not bypass a Hub failure: %s", async (message) => {
 		const { handleCommand } = await import("./commands");
@@ -389,17 +389,17 @@ describe("Code sidecar runtime capabilities", () => {
 		const ctx = createSidecarContext("/workspace/project");
 		const manager = await createSearchCloudManager(ctx, async () => []);
 		let accountId = "account-one";
-		vi.spyOn(clineAuth, "getClineAccountId").mockImplementation(
+		vi.spyOn(hoplineAuth, "getHoplineAccountId").mockImplementation(
 			() => accountId,
 		);
-		vi.spyOn(clineAuth, "getClineApiBaseUrl").mockReturnValue(
+		vi.spyOn(hoplineAuth, "getHoplineApiBaseUrl").mockReturnValue(
 			"https://api.example",
 		);
 		vi.spyOn(manager, "getArtifactDownloadUrl").mockImplementation(async () => {
 			if (phase === "hub") accountId = "account-two";
 			throw new Error("Unknown cloud operation: getArtifactDownloadUrl");
 		});
-		vi.spyOn(clineAuth, "resolveFreshClineAuthToken").mockImplementation(
+		vi.spyOn(hoplineAuth, "resolveFreshHoplineAuthToken").mockImplementation(
 			async () => {
 				if (phase === "refresh") accountId = "account-two";
 				return "fresh-token";
@@ -421,7 +421,7 @@ describe("Code sidecar runtime capabilities", () => {
 				sessionId: "ses-one",
 				artifactId: "frame",
 			}),
-		).rejects.toThrow("Cline account changed");
+		).rejects.toThrow("Hopline account changed");
 		expect(fetch).toHaveBeenCalledTimes(phase === "download" ? 1 : 0);
 	});
 
@@ -1266,7 +1266,7 @@ describe("Code sidecar runtime capabilities", () => {
 				hub: expect.objectContaining({
 					strategy: "require-hub",
 					clientType: "code-sidecar",
-					displayName: "Cline Desktop sidecar",
+					displayName: "Hopline Desktop sidecar",
 				}),
 			}),
 		);
@@ -1817,19 +1817,19 @@ describe("disposeSidecarContext attachment cleanup", () => {
 	let testSessionDataDir: string;
 
 	beforeEach(() => {
-		previousSessionDataDir = process.env.CLINE_SESSION_DATA_DIR;
+		previousSessionDataDir = process.env.HOPLINE_SESSION_DATA_DIR;
 		testSessionDataDir = join(
 			tmpdir(),
-			`cline-desktop-dispose-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+			`hopline-desktop-dispose-${Date.now()}-${Math.random().toString(36).slice(2)}`,
 		);
-		process.env.CLINE_SESSION_DATA_DIR = testSessionDataDir;
+		process.env.HOPLINE_SESSION_DATA_DIR = testSessionDataDir;
 	});
 
 	afterEach(() => {
 		if (previousSessionDataDir === undefined) {
-			delete process.env.CLINE_SESSION_DATA_DIR;
+			delete process.env.HOPLINE_SESSION_DATA_DIR;
 		} else {
-			process.env.CLINE_SESSION_DATA_DIR = previousSessionDataDir;
+			process.env.HOPLINE_SESSION_DATA_DIR = previousSessionDataDir;
 		}
 		rmSync(testSessionDataDir, { recursive: true, force: true });
 	});
@@ -1955,7 +1955,7 @@ describe("Chat chunk pipe selection", () => {
 		const { handleCoreSessionEvent, handleHubLiveEvent } = await import(
 			"./context"
 		);
-		// Opening a session arms both pipes: ClineCore subscribes to the session
+		// Opening a session arms both pipes: HoplineCore subscribes to the session
 		// and `attach` enables the observer projection, so the hub publishes each
 		// delta to both sockets.
 		const ctx = await createStreamingContext(
@@ -2032,7 +2032,7 @@ describe("Chat chunk pipe selection", () => {
 			});
 
 		delta("observer first");
-		// A send (or pending-prompt list) subscribes ClineCore.
+		// A send (or pending-prompt list) subscribes HoplineCore.
 		coreSubscriptions.add("session-1");
 		delta("muted");
 		// `stop` drops the subscription; a run another client starts on the

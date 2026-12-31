@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { CheckpointEntry } from "@cline/core";
+import type { CheckpointEntry } from "@hopline/core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
 	getSessionChanges,
@@ -34,7 +34,7 @@ function git(...args: string[]): string {
 // Mirrors Core's stash-shaped checkpoint: tracked changes in the stash tree,
 // untracked files in a third parent.
 function checkpoint(runCount: number): CheckpointEntry {
-	const stash = git("stash", "create", `cline checkpoint run=${runCount}`);
+	const stash = git("stash", "create", `hopline checkpoint run=${runCount}`);
 	const untrackedFiles = git("ls-files", "--others", "--exclude-standard")
 		.split("\n")
 		.filter(Boolean);
@@ -77,7 +77,7 @@ function checkpoint(runCount: number): CheckpointEntry {
 }
 
 beforeEach(() => {
-	repo = mkdtempSync(join(tmpdir(), "cline-session-changes-test-"));
+	repo = mkdtempSync(join(tmpdir(), "hopline-session-changes-test-"));
 	git("init", "-q", "-b", "main");
 	writeFileSync(join(repo, "a.ts"), "one\ntwo\n");
 	writeFileSync(join(repo, "README.md"), "# readme\n");

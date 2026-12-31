@@ -4,10 +4,10 @@
  * Reproduces updatePackageJson() from apps/vscode/scripts/publish-nightly.mjs
  * (the same script exists on BOTH main and legacy-extension — those copies are
  * the source of truth for the mutation; if they change, change this too):
- *   - textual rewrites: "claude-dev" -> "cline-nightly" everywhere, and every
- *     `"cline.` ID prefix -> `"cline-nightly.` (commands, settings, view IDs,
+ *   - textual rewrites: "hopline" -> "hopline-nightly" everywhere, and every
+ *     `"hopline.` ID prefix -> `"hopline-nightly.` (commands, settings, view IDs,
  *     when-clauses that START with the key — mid-string references like
- *     `config.cline.x` are NOT rewritten, same as the standalone nightly)
+ *     `config.hopline.x` are NOT rewritten, same as the standalone nightly)
  *   - name / displayName / activity bar title / version
  *
  * Differences from publish-nightly.mjs, on purpose:
@@ -27,16 +27,16 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-export const NIGHTLY_NAME = "cline-nightly";
-export const NIGHTLY_DISPLAY_NAME = "Cline (Nightly)";
+export const NIGHTLY_NAME = "hopline-nightly";
+export const NIGHTLY_DISPLAY_NAME = "Hopline (Nightly)";
 
 export function nightlifyPackageJson(rawContent, version) {
 	if (!version) {
 		throw new Error("version is required");
 	}
 	const content = rawContent
-		.replaceAll("claude-dev", NIGHTLY_NAME)
-		.replaceAll('"cline.', `"${NIGHTLY_NAME}.`);
+		.replaceAll("hopline", NIGHTLY_NAME)
+		.replaceAll('"hopline.', `"${NIGHTLY_NAME}.`);
 	const pkg = JSON.parse(content);
 
 	pkg.name = NIGHTLY_NAME;

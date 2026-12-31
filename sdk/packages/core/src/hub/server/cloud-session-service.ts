@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { isAbsolute } from "node:path";
-import type { BasicLogger, ITelemetryService } from "@cline/shared";
-import { FeatureFlag, getClineEnvironmentConfig } from "@cline/shared";
+import type { BasicLogger, ITelemetryService } from "@hopline/shared";
+import { FeatureFlag, getHoplineEnvironmentConfig } from "@hopline/shared";
 import { z } from "zod";
-import { ClineAccountService } from "../../account";
+import { HoplineAccountService } from "../../account";
 import { getProviderAuthHandler } from "../../auth/provider-auth-registry";
 import { CloudSessionApi } from "../../cloud/api";
 import { CLOUD_COMPUTER_USE_ENV } from "../../cloud/computer-use-prompt";
@@ -22,7 +22,7 @@ import {
 } from "../../runtime/orchestration/runtime-oauth-token-manager";
 import { normalizeGitHubRemoteUrl } from "../../services/cloud-handoff/git-preflight";
 import { publishCloudHandoff } from "../../services/cloud-handoff/publication";
-import { isClineAccountFeatureEnabled } from "../../services/feature-flags/cline-account-feature-flags";
+import { isHoplineAccountFeatureEnabled } from "../../services/feature-flags/hopline-account-feature-flags";
 import { ProviderSettingsManager } from "../../services/storage/provider-settings-manager";
 import { captureAuthRefreshSoftFailure } from "../../services/telemetry/core-events";
 
@@ -50,7 +50,7 @@ const localGitPlan = z
 			),
 		repoUrl: gitValue,
 		remote: gitValue,
-		branch: z.string().regex(/^cline\/handoff-[0-9a-f-]{12}$/),
+		branch: z.string().regex(/^hopline\/handoff-[0-9a-f-]{12}$/),
 		headSha: gitSha,
 		treeSha: gitSha,
 	})
@@ -187,7 +187,7 @@ export interface HubCloudSessionServiceOptions {
 }
 
 /**
- * Identifies the stored Cline credentials for in-memory comparison only;
+ * Identifies the stored Hopline credentials for in-memory comparison only;
  * never serialized or logged.
  */
 function credentialFingerprint(
@@ -240,7 +240,7 @@ export class HubCloudSessionService {
 				const scope = this.scope;
 				// A refresh rotates credentials without changing this controller's account.
 				if (
-					previous.provider !== "cline" ||
+					previous.provider !== "hopline" ||
 					!scope ||
 					scope.kind !== "credential" ||
 					scope.identity !== (previous.auth?.accessToken || previous.apiKey) ||
@@ -329,7 +329,7 @@ export class HubCloudSessionService {
 		return controller;
 	}
 	private createController(): CloudSessionController {
-		const environment = getClineEnvironmentConfig();
+		const environment = getHoplineEnvironmentConfig();
 		const scope = this.scope;
 		const apiBaseUrl =
 			this.settings
@@ -344,7 +344,7 @@ export class HubCloudSessionService {
 		// the stored credentials (sign-in, sign-out, rotation) clears it.
 		let rejectedCredentials: string | undefined;
 		const getAuthToken = async () => {
-			if (!this.isCurrentScope(scope)) throw new Error("Cline account changed");
+			if (!this.isCurrentScope(scope)) throw new Error("Hopline account changed");
 			const credentials = credentialFingerprint(
 				this.settings.getProviderSettings("cline"),
 			);
@@ -354,7 +354,7 @@ export class HubCloudSessionService {
 			let refreshError: unknown;
 			try {
 				token = (
-					await this.tokenManager.resolveProviderApiKey({ providerId: "cline" })
+					await this.tokenManager.resolveProviderApiKey({ providerId: "hopline" })
 				)?.apiKey;
 			} catch (error) {
 				refreshError = error;
@@ -364,11 +364,11 @@ export class HubCloudSessionService {
 				// user.auth_logged_out by the refresh path. Not a soft failure.
 				rejectedCredentials = credentials;
 				if (!this.isCurrentScope(scope))
-					throw new Error("Cline account changed");
+					throw new Error("Hopline account changed");
 				return undefined;
 			}
 			if (!token) {
-				token = getProviderAuthHandler("cline")?.getApiKey(
+				token = getProviderAuthHandler("hopline")?.getApiKey(
 					this.settings.getProviderSettings("cline"),
 				);
 			}
@@ -376,16 +376,16 @@ export class HubCloudSessionService {
 				this.options.logger?.error?.("Cloud account token refresh failed", {
 					error: refreshError,
 				});
-				captureAuthRefreshSoftFailure(this.options.telemetry, "cline", {
+				captureAuthRefreshSoftFailure(this.options.telemetry, "hopline", {
 					errorName:
 						refreshError instanceof Error ? refreshError.name : "Error",
 					errorCode: "hub_cloud_refresh_failed_no_fallback_token",
 				});
 			}
-			if (!this.isCurrentScope(scope)) throw new Error("Cline account changed");
+			if (!this.isCurrentScope(scope)) throw new Error("Hopline account changed");
 			return token;
 		};
-		const account = new ClineAccountService({ apiBaseUrl, getAuthToken });
+		const account = new HoplineAccountService({ apiBaseUrl, getAuthToken });
 		return new CloudSessionController({
 			api: new CloudSessionApi({
 				apiBaseUrl,
@@ -398,13 +398,13 @@ export class HubCloudSessionService {
 			clientIdentity: {
 				prefix: "hub-cloud",
 				type: "hub-cloud",
-				displayName: "Cline Hub cloud session",
+				displayName: "Hopline Hub cloud session",
 				source: "desktop",
 			},
 			lateCreateDisposition: "preserve",
 			isComputerUseEnabled: async () =>
 				process.env[CLOUD_COMPUTER_USE_ENV] === "1" ||
-				(await isClineAccountFeatureEnabled(FeatureFlag.CLOUD_COMPUTER_USE)),
+				(await isHoplineAccountFeatureEnabled(FeatureFlag.CLOUD_COMPUTER_USE)),
 			getActiveOrganizationId: async (options) => {
 				if (options?.fresh) this.invalidateOrganization();
 				const organization = this.organization;
@@ -506,7 +506,7 @@ export class HubCloudSessionService {
 						);
 			this.checkScope();
 			if (this.controller !== controller)
-				throw new Error("Cline account changed during cloud operation");
+				throw new Error("Hopline account changed during cloud operation");
 			return {
 				serviceId: this.serviceId,
 				revision: this.revision,
@@ -533,7 +533,7 @@ export class HubCloudSessionService {
 		const assertCurrent = () => {
 			this.checkScope();
 			if (this.closed || this.controller !== controller)
-				throw new Error("Cline account changed during cloud publication");
+				throw new Error("Hopline account changed during cloud publication");
 		};
 		const result = Promise.resolve()
 			.then(() => publishCloudHandoff({ controller, input, assertCurrent }))

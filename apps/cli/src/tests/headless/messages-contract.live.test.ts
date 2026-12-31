@@ -13,11 +13,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "@microsoft/tui-test";
 import {
-	CLINE_BIN,
+	HOPLINE_BIN,
 	EXIT_CODE_SUCCESS,
 	TERMINAL_WIDE,
 } from "../helpers/constants.js";
-import { clineEnv } from "../helpers/env.js";
+import { hoplineEnv } from "../helpers/env.js";
 import { expectExitCode, expectVisible } from "../helpers/terminal.js";
 
 function findMessagesArtifacts(root: string): string[] {
@@ -43,16 +43,16 @@ function findMessagesArtifacts(root: string): string[] {
 	return out.sort();
 }
 
-test.describe("cline --json persisted messages contract - authenticated @live", () => {
+test.describe("hopline --json persisted messages contract - authenticated @live", () => {
 	const sessionDataDir = mkdtempSync(
-		join(tmpdir(), "cline-headless-messages-contract-"),
+		join(tmpdir(), "hopline-headless-messages-contract-"),
 	);
 	test.use({
-		program: { file: CLINE_BIN, args: ["--act", "--json", "tell me a joke"] },
+		program: { file: HOPLINE_BIN, args: ["--act", "--json", "tell me a joke"] },
 		...TERMINAL_WIDE,
-		env: clineEnv("default", {
-			CLINE_VCR_CASSETTE: "./fixtures/headless-json.json",
-			CLINE_SESSION_DATA_DIR: sessionDataDir,
+		env: hoplineEnv("default", {
+			HOPLINE_VCR_CASSETTE: "./fixtures/headless-json.json",
+			HOPLINE_SESSION_DATA_DIR: sessionDataDir,
 		}),
 	});
 

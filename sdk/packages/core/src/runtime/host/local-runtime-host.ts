@@ -1,7 +1,7 @@
 import { readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
-import type * as LlmsProviders from "@cline/llms";
+import type * as LlmsProviders from "@hopline/llms";
 import {
 	type AgentConfig,
 	type AgentEvent,
@@ -12,8 +12,8 @@ import {
 	type ITelemetryService,
 	isLikelyAuthError,
 	normalizeUserInput,
-} from "@cline/shared";
-import { setHomeDirIfUnset } from "@cline/shared/storage";
+} from "@hopline/shared";
+import { setHomeDirIfUnset } from "@hopline/shared/storage";
 import { isOAuthProvider } from "../../auth/provider-auth-registry";
 import type { ConnectorsRequest } from "../../extensions/composio/composio-meta-tools";
 import {
@@ -409,7 +409,7 @@ export class LocalRuntimeHost implements RuntimeHost {
 		// A caller-owned telemetry service may already be identified to an
 		// authenticated account (the long-lived Hub daemon is one example).
 		// Only replace that identity when the caller explicitly supplied the
-		// runtime distinct id. ClineCore always does so through host.ts.
+		// runtime distinct id. HoplineCore always does so through host.ts.
 		if (options.distinctId !== undefined) {
 			this.defaultTelemetry?.setDistinctId(distinctId);
 		}
@@ -2303,7 +2303,7 @@ export class LocalRuntimeHost implements RuntimeHost {
 	 * Anchor `task.completed` telemetry to the assistant's explicit
 	 * completion declaration. We emit at most once per session, the moment
 	 * a successful `submit_and_exit` tool call is observed in the run
-	 * result. This is the SDK analog of original Cline's
+	 * result. This is the SDK analog of original Hopline's
 	 * `attempt_completion`-driven emission and works for both interactive
 	 * and non-interactive sessions.
 	 *

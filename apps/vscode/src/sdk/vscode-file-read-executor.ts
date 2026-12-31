@@ -1,4 +1,4 @@
-import { createDefaultExecutors, type ToolExecutors } from "@cline/core"
+import { createDefaultExecutors, type ToolExecutors } from "@hopline/core"
 import * as path from "path"
 
 type FileReadExecutor = NonNullable<ToolExecutors["readFile"]>
@@ -18,7 +18,7 @@ export function createWorkspaceFileReadExecutor(getWorkspaceRoot: () => Promise<
 		throw new Error("SDK default executors did not provide a readFile executor")
 	}
 	return async (request, context) => {
-		if (request.path.startsWith("cline://cache/") || path.isAbsolute(request.path)) {
+		if (request.path.startsWith("hopline://cache/") || path.isAbsolute(request.path)) {
 			return readFile(request, context)
 		}
 		const workspaceRoot = await getWorkspaceRoot()

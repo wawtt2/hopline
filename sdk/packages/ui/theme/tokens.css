@@ -1,12 +1,12 @@
 /*
- * Canonical Cline web theme tokens.
+ * Canonical Hopline web theme tokens.
  *
  * Keep this file framework-neutral: imports and variable blocks only, with no
  * Tailwind directives, resets, font imports, or app-specific selectors.
  * Generate the scoped entry point with `bun run generate:theme` after changes.
  */
 
-@import "@cline/ui/theme/palette.css";
+@import "@hopline/ui/theme/palette.css";
 
 :root {
 	/* Brand extensions for artwork; components should prefer semantic tokens. */

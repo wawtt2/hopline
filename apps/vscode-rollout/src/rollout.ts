@@ -26,10 +26,10 @@ const FETCH_TIMEOUT_MS = 10_000;
  * against the same id the bundles report telemetry with — otherwise cohort
  * membership can't be correlated with cohort behavior in dashboards.
  * Falls back to vscode.env.machineId rather than generating + persisting a new
- * id: the loader must never write to the shared ~/.cline state files.
+ * id: the loader must never write to the shared ~/.hopline state files.
  */
 async function getDistinctId(): Promise<string> {
-	const generated = await readSharedGlobalStateKey("cline.generatedMachineId");
+	const generated = await readSharedGlobalStateKey("hopline.generatedMachineId");
 	if (typeof generated === "string" && generated.length > 0) {
 		return generated;
 	}
@@ -47,9 +47,9 @@ async function getDistinctId(): Promise<string> {
 /** Read one key from the file-backed global state both bundles share. */
 async function readSharedGlobalStateKey(key: string): Promise<unknown> {
 	try {
-		const clineDir = process.env.CLINE_DIR || path.join(os.homedir(), ".cline");
+		const hoplineDir = process.env.HOPLINE_DIR || path.join(os.homedir(), ".hopline");
 		const raw = await readFile(
-			path.join(clineDir, "data", "globalState.json"),
+			path.join(hoplineDir, "data", "globalState.json"),
 			"utf8",
 		);
 		const state = JSON.parse(raw);

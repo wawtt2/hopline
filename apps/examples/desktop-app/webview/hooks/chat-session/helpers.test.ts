@@ -15,7 +15,7 @@ const CLOUD_CONFIG: ChatSessionConfig = {
 	apiKey: "",
 	workspaceRoot: "",
 	cwd: "",
-	repoUrl: "https://github.com/cline/cline",
+	repoUrl: "https://github.com/wawtt2/hopline",
 } as ChatSessionConfig;
 
 describe("resolveCredentialError (cloud)", () => {
@@ -26,9 +26,9 @@ describe("resolveCredentialError (cloud)", () => {
 	it("rejects invalid GitHub repository URLs", () => {
 		for (const repoUrl of [
 			"https://exa",
-			"git@github.com:cline/cline.git",
-			"https://gitlab.com/cline/cline",
-			"http://github.com/cline/cline",
+			"git@github.com:hopline/hopline.git",
+			"https://gitlab.com/hopline/hopline",
+			"http://github.com/wawtt2/hopline",
 		]) {
 			expect(resolveCredentialError({ ...CLOUD_CONFIG, repoUrl })).toMatch(
 				/valid HTTPS GitHub repository URL/,
@@ -45,13 +45,13 @@ describe("resolveCredentialError (cloud)", () => {
 		).toBeNull();
 	});
 
-	it("still requires the Cline provider for existing sessions", () => {
+	it("still requires the Hopline provider for existing sessions", () => {
 		expect(
 			resolveCredentialError(
 				{ ...CLOUD_CONFIG, provider: "anthropic" },
 				{ hasActiveSession: true },
 			),
-		).toMatch(/Cline provider/);
+		).toMatch(/Hopline provider/);
 	});
 });
 
@@ -108,7 +108,7 @@ describe("resolveCredentialError", () => {
 
 	it("allows a provider whose metadata declares the API key optional", () => {
 		// Local OpenAI-compatible endpoints (LM Studio, vLLM, ...) and Ollama
-		// have no key; the catalog carries the declaration from `@cline/llms`.
+		// have no key; the catalog carries the declaration from `@hopline/llms`.
 		expect(
 			resolveCredentialError(
 				makeConfig({
@@ -132,13 +132,12 @@ describe("resolveCredentialError", () => {
 	});
 
 	it.each([
-		"cline",
-		"cline-pass",
+		"cline", "cline-pass",
 		"oca",
 		"openai-codex",
 	])("allows OAuth-managed provider %s without a visible API key", (provider) => {
 		// OAuth credentials live in the backend provider settings store
-		// (ClinePass shares the Cline account login), never in the webview
+		// (ClinePass shares the Hopline account login), never in the webview
 		// config, so the pre-flight gate must not demand an API key.
 		expect(resolveCredentialError(makeConfig({ provider }))).toBeNull();
 	});
@@ -172,7 +171,7 @@ describe("resolveCredentialError", () => {
 
 	it("treats provider ids case-insensitively", () => {
 		expect(
-			resolveCredentialError(makeConfig({ provider: "Cline-Pass" })),
+			resolveCredentialError(makeConfig({ provider: "Hopline-Pass" })),
 		).toBeNull();
 	});
 });
@@ -201,9 +200,9 @@ describe("resolveCredentialFailureHint", () => {
 		).toMatch(/`opencode` CLI/);
 	});
 
-	it("points Cline at signing in again from Settings → Account", () => {
-		expect(resolveCredentialFailureHint("cline")).toBe(
-			"Sign in to Cline again in Settings → Account, then try again.",
+	it("points Hopline at signing in again from Settings → Account", () => {
+		expect(resolveCredentialFailureHint("hopline")).toBe(
+			"Sign in to Hopline again in Settings → Account, then try again.",
 		);
 	});
 
@@ -252,9 +251,9 @@ describe("resolveCredentialFailureAction", () => {
 		).toBeNull();
 	});
 
-	it("sends Cline to the Account page and other providers to Models", () => {
-		expect(resolveCredentialFailureAction("cline")).toEqual({
-			label: "Sign in to Cline",
+	it("sends Hopline to the Account page and other providers to Models", () => {
+		expect(resolveCredentialFailureAction("hopline")).toEqual({
+			label: "Sign in to Hopline",
 			target: "account",
 		});
 		expect(

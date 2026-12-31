@@ -1,28 +1,28 @@
 {
 	"compilerOptions": {
 		"paths": {
-			"@cline/agents": ["../sdk/packages/agents/src/index.ts"],
-			"@cline/agents/*": [
+			"@hopline/agents": ["../sdk/packages/agents/src/index.ts"],
+			"@hopline/agents/*": [
 				"../sdk/packages/agents/src/*",
 				"../sdk/packages/agents/src/*/index.ts"
 			],
-			"@cline/cline-hub": ["./cline-hub/src/server.ts"],
-			"@cline/core": ["../sdk/packages/core/src/index.ts"],
-			"@cline/core/hub/daemon-entry": [
+			"@hopline/hopline-hub": ["./hopline-hub/src/server.ts"],
+			"@hopline/core": ["../sdk/packages/core/src/index.ts"],
+			"@hopline/core/hub/daemon-entry": [
 				"../sdk/packages/core/src/hub/daemon/entry.ts"
 			],
-			"@cline/core/*": [
+			"@hopline/core/*": [
 				"../sdk/packages/core/src/*",
 				"../sdk/packages/core/src/*/index.ts"
 			],
-			"@cline/core/telemetry": [
+			"@hopline/core/telemetry": [
 				"../sdk/packages/core/src/services/telemetry/index.ts"
 			],
-			"@cline/llms": ["../sdk/packages/llms/src/index.ts"],
-			"@cline/shared": ["../sdk/packages/shared/src/index.ts"],
-			"@cline/shared/storage": ["../sdk/packages/shared/src/storage/index.ts"],
-			"@cline/shared/db": ["../sdk/packages/shared/src/db/index.ts"],
-			"@cline/shared/*": [
+			"@hopline/llms": ["../sdk/packages/llms/src/index.ts"],
+			"@hopline/shared": ["../sdk/packages/shared/src/index.ts"],
+			"@hopline/shared/storage": ["../sdk/packages/shared/src/storage/index.ts"],
+			"@hopline/shared/db": ["../sdk/packages/shared/src/db/index.ts"],
+			"@hopline/shared/*": [
 				"../sdk/packages/shared/src/*",
 				"../sdk/packages/shared/src/*/index.ts"
 			]

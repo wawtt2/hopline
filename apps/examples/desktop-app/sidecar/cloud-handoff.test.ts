@@ -1,12 +1,12 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { summarizeConversation } from "@cline/core";
-import * as gitPreparation from "@cline/core/cloud";
-import { DEFAULT_MAX_IMAGE_DECODED_BYTES } from "@cline/shared";
-import { trustWorkspace } from "@cline/shared/storage";
+import { summarizeConversation } from "@hopline/core";
+import * as gitPreparation from "@hopline/core/cloud";
+import { DEFAULT_MAX_IMAGE_DECODED_BYTES } from "@hopline/shared";
+import { trustWorkspace } from "@hopline/shared/storage";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ClineProviderRemovedError } from "../webview/lib/cline-provider-stage";
+import { HoplineProviderRemovedError } from "../webview/lib/hopline-provider-stage";
 import { handleChatSessionCommand } from "./chat-session";
 import {
 	beginActiveSessionSend,
@@ -35,8 +35,8 @@ import type {
 	SidecarWebSocketClient,
 } from "./types";
 
-vi.mock("@cline/core", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@cline/core")>();
+vi.mock("@hopline/core", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@hopline/core")>();
 	return {
 		...actual,
 		summarizeConversation: vi.fn(),
@@ -46,7 +46,7 @@ const stageFlags = vi.hoisted(() => ({
 	refresh: vi.fn(
 		async (): Promise<{
 			flags: Record<string, never>;
-			clineProviderStage?: { stage: "removed" };
+			hoplineProviderStage?: { stage: "removed" };
 		}> => ({ flags: {} }),
 	),
 }));
@@ -54,8 +54,8 @@ vi.mock("./feature-flags", async (importOriginal) => ({
 	...(await importOriginal<typeof import("./feature-flags")>()),
 	refreshDesktopFeatureFlags: stageFlags.refresh,
 }));
-vi.mock("@cline/core/cloud", async (importOriginal) => ({
-	...(await importOriginal<typeof import("@cline/core/cloud")>()),
+vi.mock("@hopline/core/cloud", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@hopline/core/cloud")>()),
 	inspectHandoffGit: vi.fn(),
 }));
 
@@ -76,7 +76,7 @@ async function fixture() {
 	const modelId = "test-model";
 	const git = {
 		repoUrl: "https://github.com/example/project",
-		branch: "cline/handoff-12345678-abc",
+		branch: "hopline/handoff-12345678-abc",
 		headSha: "a".repeat(40),
 		workspaceRelativePath: "packages/app",
 	};
@@ -150,7 +150,7 @@ async function fixture() {
 	const models = vi
 		.spyOn(cloud, "listModels")
 		.mockResolvedValue([
-			{ id: modelId, catalogId: "cline-cloud", name: "Test" },
+			{ id: modelId, catalogId: "hopline-cloud", name: "Test" },
 		]);
 	vi.spyOn(cloud, "prepareHandoffRepository").mockResolvedValue({});
 	const send = vi.spyOn(cloud, "send").mockImplementation(async (...args) => {
@@ -259,15 +259,15 @@ describe("summary cloud handoff", () => {
 		f.ctx.cloudSessionManager = (await fixture()).ctx.cloudSessionManager;
 		await f.prepare();
 	});
-	it("does not summarize with a removed Cline provider", async () => {
+	it("does not summarize with a removed Hopline provider", async () => {
 		const f = await fixture();
 		stageFlags.refresh.mockResolvedValue({
 			flags: {},
-			clineProviderStage: { stage: "removed" },
+			hoplineProviderStage: { stage: "removed" },
 		});
 		await expect(
 			handleChatSessionCommand(f.ctx, { ...f.request, operation: "prepare" }),
-		).rejects.toBeInstanceOf(ClineProviderRemovedError);
+		).rejects.toBeInstanceOf(HoplineProviderRemovedError);
 		expect(summarizeConversation).not.toHaveBeenCalled();
 	});
 	it("discards only the canceled preview, not a newer preview", async () => {
@@ -454,7 +454,7 @@ describe("summary cloud handoff", () => {
 		if (stage === "model")
 			f.models.mockImplementation(async () => {
 				await resetCloudSessionManager(f.ctx);
-				return [{ id: "test-model", catalogId: "cline-cloud", name: "Test" }];
+				return [{ id: "test-model", catalogId: "hopline-cloud", name: "Test" }];
 			});
 		await expect(
 			stage === "preview"
@@ -871,7 +871,7 @@ describe("summary cloud handoff", () => {
 			warning: expect.stringContaining(
 				dispatched !== false
 					? "delivery is unconfirmed"
-					: "Closing Cline or approving another /cloud discards this draft",
+					: "Closing Hopline or approving another /cloud discards this draft",
 			),
 		});
 		expect(completed).toEqual([expect.objectContaining(result)]);

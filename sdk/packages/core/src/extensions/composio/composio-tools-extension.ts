@@ -1,14 +1,14 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
-import type { AgentExtension, AgentTool, BasicLogger } from "@cline/shared";
-import { createTool, getClineEnvironmentConfig } from "@cline/shared";
-import { resolveClineDataDir } from "@cline/shared/storage";
+import type { AgentExtension, AgentTool, BasicLogger } from "@hopline/shared";
+import { createTool, getHoplineEnvironmentConfig } from "@hopline/shared";
+import { resolveHoplineDataDir } from "@hopline/shared/storage";
 import {
 	OAuthReauthRequiredError,
 	RuntimeOAuthTokenManager,
 } from "../../runtime/orchestration/runtime-oauth-token-manager";
-import { isClineConnectorsEnabled } from "../../services/feature-flags/cline-account-feature-flags";
-import { resolveLocalClineAuthToken } from "../../services/providers/local-provider-service";
+import { isHoplineConnectorsEnabled } from "../../services/feature-flags/hopline-account-feature-flags";
+import { resolveLocalHoplineAuthToken } from "../../services/providers/local-provider-service";
 import { ProviderSettingsManager } from "../../services/storage/provider-settings-manager";
 import {
 	type ConnectorsRequest,
@@ -22,13 +22,13 @@ import {
  * multi-execute; saved desktop connection state never supplies model tools.
  * Local executions recheck account identity and beta access. Hosts supplying
  * a request callback own authentication without accessing local credentials.
- * The Cline API proxy scopes the tool-router session to the caller.
+ * The Hopline API proxy scopes the tool-router session to the caller.
  */
 const COMPOSIO_TOOL_TIMEOUT_MS = 120_000;
 
 export function resolveComposioConnectionStatePath(accountId: string): string {
 	const key = createHash("sha256").update(accountId).digest("hex");
-	return join(resolveClineDataDir(), "settings", "composio", `${key}.json`);
+	return join(resolveHoplineDataDir(), "settings", "composio", `${key}.json`);
 }
 
 function getAccountId(): string | undefined {
@@ -40,7 +40,7 @@ function getAccountId(): string | undefined {
 }
 
 /**
- * Resolves the Cline account bearer token and API base URL for the proxy.
+ * Resolves the Hopline account bearer token and API base URL for the proxy.
  * Uses the refresh-aware OAuth manager (tokens expire between launches) and
  * falls back to the persisted token on transient failures. Managers coordinate
  * single-use refresh tokens through a lock shared across processes.
@@ -55,20 +55,20 @@ async function resolveConnectorsAuth(
 	try {
 		sharedTokenManager ??= new RuntimeOAuthTokenManager();
 		const resolution = await sharedTokenManager.resolveProviderApiKey({
-			providerId: "cline",
+			providerId: "hopline",
 		});
 		token = resolution?.apiKey ?? undefined;
 	} catch (error) {
 		if (error instanceof OAuthReauthRequiredError) return undefined;
 		// Fall back to the persisted token below.
 	}
-	token ??= resolveLocalClineAuthToken(manager.getProviderSettings("cline"));
+	token ??= resolveLocalHoplineAuthToken(manager.getProviderSettings("cline"));
 	if (!token || getAccountId() !== accountId) {
 		return undefined;
 	}
 	const settings = manager.getProviderSettings("cline");
 	const baseUrl = (
-		settings?.baseUrl?.trim() || getClineEnvironmentConfig().apiBaseUrl
+		settings?.baseUrl?.trim() || getHoplineEnvironmentConfig().apiBaseUrl
 	).replace(/\/+$/, "");
 	return { baseUrl, token };
 }
@@ -88,11 +88,11 @@ async function authorizeExecution(
 			error: {
 				successful: false,
 				error:
-					"The Cline account changed. Start a new session to use connector tools.",
+					"The Hopline account changed. Start a new session to use connector tools.",
 			},
 		};
 	}
-	if (!(await isClineConnectorsEnabled())) {
+	if (!(await isHoplineConnectorsEnabled())) {
 		return {
 			error: {
 				successful: false,
@@ -106,7 +106,7 @@ async function authorizeExecution(
 			error: {
 				successful: false,
 				error:
-					"Sign in to your Cline account to use connector tools (no account token available).",
+					"Sign in to your Hopline account to use connector tools (no account token available).",
 			},
 		};
 	}
@@ -141,7 +141,7 @@ export async function createComposioToolsExtension(options?: {
 		resolveExecutionRequest = async () => ({ request: hostRequest });
 	} else {
 		if (!accountId) return undefined;
-		if (!(await isClineConnectorsEnabled())) {
+		if (!(await isHoplineConnectorsEnabled())) {
 			return undefined;
 		}
 		if (getAccountId() !== accountId) return undefined;

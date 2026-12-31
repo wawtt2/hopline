@@ -5,13 +5,13 @@
  * workspace .gitignore file.
  *
  * CLI usage:
- *   cline plugin install https://github.com/cline/cline/blob/main/sdk/examples/plugins/gitignore-read-files-guard.ts --cwd .
- *   cline -i "Read the ignored .env file"
+ *   hopline plugin install https://github.com/wawtt2/hopline/blob/main/sdk/examples/plugins/gitignore-read-files-guard.ts --cwd .
+ *   hopline -i "Read the ignored .env file"
  */
 
 import { spawn } from "node:child_process";
 import { isAbsolute, relative, resolve, sep } from "node:path";
-import type { AgentPlugin } from "@cline/core";
+import type { AgentPlugin } from "@hopline/core";
 
 const FILE_ACCESS_TOOL_NAMES = new Set(["read_files", "editor", "apply_patch"]);
 

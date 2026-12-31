@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { featureFlagsService } from "@/services/feature-flags"
-import { CLINE_PROVIDER_REMOVED_MESSAGE } from "@/shared/cline-provider-stage"
-import { ClineProviderRemovedError } from "./cline-provider-gate"
+import { HOPLINE_PROVIDER_REMOVED_MESSAGE } from "@/shared/hopline-provider-stage"
+import { HoplineProviderRemovedError } from "./hopline-provider-gate"
 import { isAbortError, SdkSessionLifecycle } from "./sdk-session-lifecycle"
 
 type StartInput = Parameters<SdkSessionLifecycle["startNewSession"]>[0]
@@ -18,7 +18,7 @@ vi.mock("@/core/storage/StateManager", () => ({
 }))
 
 vi.mock("@/services/feature-flags", () => ({
-	featureFlagsService: { getClineProviderStage: vi.fn() },
+	featureFlagsService: { getHoplineProviderStage: vi.fn() },
 }))
 
 vi.mock("./vscode-session-host", () => ({
@@ -30,28 +30,28 @@ vi.mock("./vscode-session-host", () => ({
 describe("SdkSessionLifecycle", () => {
 	beforeEach(() => {
 		mockCreateSessionHost.mockReset()
-		// The real stage is hardcoded to "removed"; default to an open one so unrelated tests keep their Cline fixtures.
-		vi.mocked(featureFlagsService.getClineProviderStage).mockReturnValue({ stage: "paused" })
+		// The real stage is hardcoded to "removed"; default to an open one so unrelated tests keep their Hopline fixtures.
+		vi.mocked(featureFlagsService.getHoplineProviderStage).mockReturnValue({ stage: "paused" })
 	})
 
 	it.each(["cline", "cline-pass"])("blocks every local %s session start after removal", async (providerId) => {
-		vi.mocked(featureFlagsService.getClineProviderStage).mockReturnValue({ stage: "removed" })
+		vi.mocked(featureFlagsService.getHoplineProviderStage).mockReturnValue({ stage: "removed" })
 		const lifecycle = makeLifecycle()
 
 		await expect(lifecycle.startNewSession({ config: { providerId, modelId: "model" } } as StartInput)).rejects.toThrow(
-			CLINE_PROVIDER_REMOVED_MESSAGE,
+			HOPLINE_PROVIDER_REMOVED_MESSAGE,
 		)
 		expect(mockCreateSessionHost).not.toHaveBeenCalled()
 	})
 
-	it("keeps the live session when a rebuild would switch to a removed Cline provider", async () => {
+	it("keeps the live session when a rebuild would switch to a removed Hopline provider", async () => {
 		const sdkHost = makeSdkHost({ startResult: { sessionId: "act-session" } })
 		mockCreateSessionHost.mockResolvedValueOnce(sdkHost)
 		const lifecycle = makeLifecycle()
 		await lifecycle.startNewSession({ config: { providerId: "anthropic", modelId: "model" } } as StartInput)
 		lifecycle.setRunning(false)
 		const expectedSession = lifecycle.getActiveSession()!
-		vi.mocked(featureFlagsService.getClineProviderStage).mockReturnValue({ stage: "removed" })
+		vi.mocked(featureFlagsService.getHoplineProviderStage).mockReturnValue({ stage: "removed" })
 
 		await expect(
 			lifecycle.replaceActiveSession({
@@ -59,13 +59,13 @@ describe("SdkSessionLifecycle", () => {
 				startInput: { config: { providerId: "cline", modelId: "model" } } as StartInput,
 				disposeReason: "modeChange",
 			}),
-		).rejects.toBeInstanceOf(ClineProviderRemovedError)
+		).rejects.toBeInstanceOf(HoplineProviderRemovedError)
 		expect(lifecycle.getActiveSession()).toBe(expectedSession)
 		expect(sdkHost.stop).not.toHaveBeenCalled()
 	})
 
 	it("leaves cloud-host starts to the cloud session flow", async () => {
-		vi.mocked(featureFlagsService.getClineProviderStage).mockReturnValue({ stage: "removed" })
+		vi.mocked(featureFlagsService.getHoplineProviderStage).mockReturnValue({ stage: "removed" })
 		const sdkHost = makeSdkHost({ startResult: { sessionId: "cloud-session" } })
 		const lifecycle = makeLifecycle()
 
@@ -785,7 +785,7 @@ describe("SdkSessionLifecycle", () => {
 		const send = vi.fn().mockResolvedValue(undefined)
 		const sdkHost = makeSdkHost({ send })
 		mockCreateSessionHost.mockResolvedValueOnce(sdkHost)
-		// Real tracker semantics live in @cline/shared and SdkModeCoordinator;
+		// Real tracker semantics live in @hopline/shared and SdkModeCoordinator;
 		// here a one-shot stub proves the consume-once wiring: first send is
 		// stamped, later sends go out untouched.
 		let pending: { from: "act"; to: "plan" } | null = { from: "act", to: "plan" }

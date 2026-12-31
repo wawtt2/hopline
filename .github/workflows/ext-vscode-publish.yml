@@ -14,7 +14,7 @@ name: ext-vscode-publish
 # Publishing uploads the PREBUILT artifact with `vsce publish --packagePath`
 # from a short, fresh job, instead of letting a bare `vsce publish` re-run
 # vscode:prepublish and repack the source tree inside the build job. That is
-# the shape of every claude-dev publish that has succeeded since August
+# the shape of every hopline publish that has succeeded since August
 # (4.1.16-4.1.20), while ext-vscode-publish-stable.yml hung five times in a
 # row on v4.1.18. What is known about that hang: it was the client's very
 # first request (`OPTIONS /_apis/gallery`, route discovery, no body — the
@@ -84,7 +84,7 @@ jobs:
 
             # Marketplace versions are monotonic and cannot be unpublished:
             # every publish must exceed the highest version ever published to
-            # the claude-dev listing FROM ANY BRANCH (this workflow, the
+            # the hopline listing FROM ANY BRANCH (this workflow, the
             # retired combined VSIX, or a legacy hotfix). The publish job
             # re-checks right before publishing — the environment-approval
             # wait can last days. Keep both copies of this check in sync.
@@ -95,10 +95,10 @@ jobs:
               run: |
                   LIVE=$(curl -sf --retry 3 -X POST "https://marketplace.visualstudio.com/_apis/public/gallery/extensionquery" \
                     -H "Content-Type: application/json" -H "Accept: application/json;api-version=3.0-preview.1" \
-                    --data '{"filters":[{"criteria":[{"filterType":7,"value":"saoudrizwan.claude-dev"}]}],"flags":16}' \
+                    --data '{"filters":[{"criteria":[{"filterType":7,"value":"wawtt2.hopline"}]}],"flags":16}' \
                     | node -e 'let d="";process.stdin.on("data",c=>d+=c);process.stdin.on("end",()=>{process.stdout.write(JSON.parse(d).results[0].extensions[0].versions[0].version)})')
                   if [[ -z "$LIVE" ]]; then
-                    echo "Error: could not resolve the live Marketplace version for saoudrizwan.claude-dev."
+                    echo "Error: could not resolve the live Marketplace version for wawtt2.hopline."
                     exit 1
                   fi
                   node -e '
@@ -185,7 +185,7 @@ jobs:
             - name: Install workspace dependencies
               run: bun install --frozen-lockfile
 
-            # @cline/* are local workspace symlinks to source packages; apps/vscode's
+            # @hopline/* are local workspace symlinks to source packages; apps/vscode's
             # `package` script does NOT build them, so without this the esbuild step
             # fails on a fresh checkout.
             - name: Build SDK packages
@@ -210,7 +210,7 @@ jobs:
             - name: Build and package VSIX
               working-directory: apps/vscode
               env:
-                  CLINE_ENVIRONMENT: production
+                  HOPLINE_ENVIRONMENT: production
                   TELEMETRY_SERVICE_API_KEY: ${{ secrets.TELEMETRY_SERVICE_API_KEY }}
                   ERROR_SERVICE_API_KEY: ${{ secrets.ERROR_SERVICE_API_KEY }}
                   # OpenTelemetry production defaults (can be overridden at runtime)
@@ -231,14 +231,14 @@ jobs:
                   trap 'node scripts/marketplace-readme.mjs restore' EXIT
 
                   # --no-dependencies: the extension is fully esbuild-bundled, and
-                  # under the bun workspace the @cline/* deps are symlinks pointing
+                  # under the bun workspace the @hopline/* deps are symlinks pointing
                   # outside the package, so without this vsce would walk them and
                   # pull the whole monorepo into the .vsix.
                   # --allow-package-secrets sendgrid: narrowly scoped scanner
                   # exemption carried over from every previous ext workflow. No
                   # SendGrid credential is intentionally supplied; inspect the
                   # reported artifact before widening it.
-                  vsce package --no-dependencies --allow-package-secrets sendgrid --out "cline-${{ github.event.inputs.version }}.vsix"
+                  vsce package --no-dependencies --allow-package-secrets sendgrid --out "hopline-${{ github.event.inputs.version }}.vsix"
 
             # Publish uploads this file as-is, so check the bytes that will
             # ship rather than the source tree: identity + version of the
@@ -254,20 +254,20 @@ jobs:
               working-directory: apps/vscode
               env:
                   EXPECTED_VERSION: ${{ github.event.inputs.version }}
-                  VSIX: cline-${{ github.event.inputs.version }}.vsix
+                  VSIX: hopline-${{ github.event.inputs.version }}.vsix
               run: |
                   unzip -p "$VSIX" extension/package.json > /tmp/packaged-package.json
                   node -e '
                     const assert = require("node:assert");
                     const pkg = require("/tmp/packaged-package.json");
-                    assert.equal(pkg.name, "claude-dev", `unexpected name ${pkg.name}`);
-                    assert.equal(pkg.publisher, "saoudrizwan", `unexpected publisher ${pkg.publisher}`);
+                    assert.equal(pkg.name, "hopline", `unexpected name ${pkg.name}`);
+                    assert.equal(pkg.publisher, "wawtt2", `unexpected publisher ${pkg.publisher}`);
                     assert.equal(pkg.version, process.env.EXPECTED_VERSION, `unexpected version ${pkg.version}`);
                     console.log(`identity ok: ${pkg.publisher}.${pkg.name}@${pkg.version}`);
                   '
                   unzip -p "$VSIX" extension/dist/extension.js > /tmp/packaged-extension.js
                   MISSING=""
-                  for VAR in CLINE_ENVIRONMENT TELEMETRY_SERVICE_API_KEY ERROR_SERVICE_API_KEY \
+                  for VAR in HOPLINE_ENVIRONMENT TELEMETRY_SERVICE_API_KEY ERROR_SERVICE_API_KEY \
                              OTEL_TELEMETRY_ENABLED OTEL_LOGS_EXPORTER OTEL_METRICS_EXPORTER OTEL_TRACES_EXPORTER \
                              OTEL_EXPORTER_OTLP_PROTOCOL OTEL_EXPORTER_OTLP_ENDPOINT OTEL_EXPORTER_OTLP_HEADERS; do
                     if grep -q "process\.env\.$VAR\b" /tmp/packaged-extension.js; then
@@ -284,8 +284,8 @@ jobs:
             - name: Upload VSIX artifact
               uses: actions/upload-artifact@v4
               with:
-                  name: cline-${{ github.event.inputs.version }}
-                  path: apps/vscode/cline-${{ github.event.inputs.version }}.vsix
+                  name: hopline-${{ github.event.inputs.version }}
+                  path: apps/vscode/hopline-${{ github.event.inputs.version }}.vsix
                   if-no-files-found: error
 
     publish:
@@ -315,7 +315,7 @@ jobs:
             - name: Download VSIX artifact
               uses: actions/download-artifact@v4
               with:
-                  name: cline-${{ github.event.inputs.version }}
+                  name: hopline-${{ github.event.inputs.version }}
                   path: staging
 
             - name: Install Publishing Tools
@@ -331,10 +331,10 @@ jobs:
               run: |
                   LIVE=$(curl -sf --retry 3 -X POST "https://marketplace.visualstudio.com/_apis/public/gallery/extensionquery" \
                     -H "Content-Type: application/json" -H "Accept: application/json;api-version=3.0-preview.1" \
-                    --data '{"filters":[{"criteria":[{"filterType":7,"value":"saoudrizwan.claude-dev"}]}],"flags":16}' \
+                    --data '{"filters":[{"criteria":[{"filterType":7,"value":"wawtt2.hopline"}]}],"flags":16}' \
                     | node -e 'let d="";process.stdin.on("data",c=>d+=c);process.stdin.on("end",()=>{process.stdout.write(JSON.parse(d).results[0].extensions[0].versions[0].version)})')
                   if [[ -z "$LIVE" ]]; then
-                    echo "Error: could not resolve the live Marketplace version for saoudrizwan.claude-dev."
+                    echo "Error: could not resolve the live Marketplace version for wawtt2.hopline."
                     exit 1
                   fi
                   node -e '
@@ -381,7 +381,7 @@ jobs:
                   # would skip the tag/release/Slack bookkeeping. Without the
                   # flag vsce throws "already exists".
                   for attempt in 1 2 3; do
-                    if vsce publish --no-dependencies --skip-duplicate --packagePath "cline-${{ github.event.inputs.version }}.vsix"; then
+                    if vsce publish --no-dependencies --skip-duplicate --packagePath "hopline-${{ github.event.inputs.version }}.vsix"; then
                       exit 0
                     fi
                     echo "vsce publish attempt $attempt failed."
@@ -396,7 +396,7 @@ jobs:
               working-directory: staging
               env:
                   OVSX_PAT: ${{ secrets.OVSX_PAT }}
-              run: npx ovsx publish --packagePath "cline-${{ github.event.inputs.version }}.vsix" --pat "$OVSX_PAT"
+              run: npx ovsx publish --packagePath "hopline-${{ github.event.inputs.version }}.vsix" --pat "$OVSX_PAT"
 
             # ---- Post-publish bookkeeping (tag / GitHub Release / Slack) ----
             # Every step here is continue-on-error, and gated on the MARKETPLACE
@@ -478,7 +478,7 @@ jobs:
               uses: softprops/action-gh-release@v1
               with:
                   tag_name: v${{ github.event.inputs.version }}
-                  files: staging/cline-${{ github.event.inputs.version }}.vsix
+                  files: staging/hopline-${{ github.event.inputs.version }}.vsix
                   body: |
                       ${{ steps.changelog.outputs.content }}
 
@@ -495,12 +495,12 @@ jobs:
                   token: ${{ secrets.SLACK_RELEASE_BOT_TOKEN }}
                   payload: |
                     channel: "C0APVKGGZFC"
-                    text: "Cline v${{ github.event.inputs.version }}"
+                    text: "Hopline v${{ github.event.inputs.version }}"
                     blocks:
                       - type: "section"
                         text:
                           type: "mrkdwn"
-                          text: "*Cline v${{ github.event.inputs.version }}*"
+                          text: "*Hopline v${{ github.event.inputs.version }}*"
                       - type: "section"
                         text:
                           type: "mrkdwn"

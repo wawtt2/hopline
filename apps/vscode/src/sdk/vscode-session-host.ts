@@ -1,15 +1,15 @@
-// VscodeSessionHost — wraps ClineCore with VSCode-specific customizations
+// VscodeSessionHost — wraps HoplineCore with VSCode-specific customizations
 //
-// Uses ClineCore.create() so the SDK owns session input normalization,
+// Uses HoplineCore.create() so the SDK owns session input normalization,
 // lifecycle bootstrapping, and host selection while the VSCode extension
 // still provides its custom McpHub-backed runtime builder.
 
 import {
 	type ApplyPatchExecutor,
 	type AskQuestionExecutor,
-	ClineCore,
-	type ClineCoreListHistoryOptions,
-	type ClineCoreStartInput,
+	HoplineCore,
+	type HoplineCoreListHistoryOptions,
+	type HoplineCoreStartInput,
 	type CompareCheckpointInput,
 	type CompareCheckpointResult,
 	type CoreSessionEvent,
@@ -32,10 +32,10 @@ import {
 	type StartSessionInput,
 	type StartSessionResult,
 	type ToolExecutors,
-	toClineCoreStartInput,
-} from "@cline/core"
-import { RUNTIME_CONFIG_EXTENSION_KINDS, type ToolApprovalRequest, type ToolApprovalResult, type ToolPolicy } from "@cline/shared"
-import { isWorkspaceTrusted } from "@cline/shared/storage"
+	toHoplineCoreStartInput,
+} from "@hopline/core"
+import { RUNTIME_CONFIG_EXTENSION_KINDS, type ToolApprovalRequest, type ToolApprovalResult, type ToolPolicy } from "@hopline/shared"
+import { isWorkspaceTrusted } from "@hopline/shared/storage"
 import { StateManager } from "@/core/storage/StateManager"
 import type { VscodeTerminalManager } from "@/hosts/vscode/terminal/VscodeTerminalManager"
 import { getDistinctId } from "@/services/logging/distinctId"
@@ -94,12 +94,12 @@ export interface VscodeSessionHostOptions {
 
 export class VscodeSessionHost implements SdkSessionHost {
 	readonly runtimeAddress: string | undefined
-	private readonly inner: ClineCore
-	private readonly prepareStartSessionInput: (input: ClineCoreStartInput) => Promise<ClineCoreStartInput>
+	private readonly inner: HoplineCore
+	private readonly prepareStartSessionInput: (input: HoplineCoreStartInput) => Promise<HoplineCoreStartInput>
 
 	private constructor(
-		inner: ClineCore,
-		prepareStartSessionInput: (input: ClineCoreStartInput) => Promise<ClineCoreStartInput>,
+		inner: HoplineCore,
+		prepareStartSessionInput: (input: HoplineCoreStartInput) => Promise<HoplineCoreStartInput>,
 	) {
 		this.inner = inner
 		this.runtimeAddress = inner.runtimeAddress
@@ -135,7 +135,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 		}
 
 		// Both start and checkpoint restore use the same input preparation.
-		const prepareStartSessionInput = async (input: ClineCoreStartInput): Promise<ClineCoreStartInput> => {
+		const prepareStartSessionInput = async (input: HoplineCoreStartInput): Promise<HoplineCoreStartInput> => {
 			// The trust view only covers the open folders. A task resumed from
 			// History runs in the folder it was saved with, which may be another.
 			const { cwd } = input.config
@@ -157,7 +157,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 				vscodeTerminalExecutionMode: getEffectiveTerminalExecutionMode(requestedTerminalExecutionMode),
 				foregroundCommands: options.foregroundCommands,
 			})
-			const config: ClineCoreStartInput["config"] = {
+			const config: HoplineCoreStartInput["config"] = {
 				...inputWithRemoteConfig.config,
 				telemetry: inputWithRemoteConfig.config.telemetry ?? options.telemetry,
 				extraTools: [...(inputWithRemoteConfig.config.extraTools ?? []), ...extraTools],
@@ -180,7 +180,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 			}
 		}
 
-		const inner = await ClineCore.create({
+		const inner = await HoplineCore.create({
 			backendMode: "local",
 			capabilities: {
 				requestToolApproval: options.requestToolApproval as
@@ -193,7 +193,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 			distinctId: getDistinctId() || undefined,
 		})
 
-		Logger.log("[VscodeSessionHost] Initialized with ClineCore + VSCode extra tools")
+		Logger.log("[VscodeSessionHost] Initialized with HoplineCore + VSCode extra tools")
 		if (options.getTerminalManager) {
 			Logger.log("[VscodeSessionHost] SDK run_commands suppressed; using custom foreground/background terminal tool")
 		}
@@ -201,9 +201,9 @@ export class VscodeSessionHost implements SdkSessionHost {
 	}
 
 	async start(input: StartSessionInput): Promise<StartSessionResult>
-	async start(input: ClineCoreStartInput): Promise<StartSessionResult>
-	async start(input: StartSessionInput | ClineCoreStartInput): Promise<StartSessionResult> {
-		return this.inner.start(await this.prepareStartSessionInput(toClineCoreStartInput(input)))
+	async start(input: HoplineCoreStartInput): Promise<StartSessionResult>
+	async start(input: StartSessionInput | HoplineCoreStartInput): Promise<StartSessionResult> {
+		return this.inner.start(await this.prepareStartSessionInput(toHoplineCoreStartInput(input)))
 	}
 
 	async send(input: SendSessionInput) {
@@ -252,11 +252,11 @@ export class VscodeSessionHost implements SdkSessionHost {
 		return this.inner.get(sessionId)
 	}
 
-	async list(limit?: number, options: Omit<ClineCoreListHistoryOptions, "limit"> = {}): Promise<SessionHistoryRecord[]> {
+	async list(limit?: number, options: Omit<HoplineCoreListHistoryOptions, "limit"> = {}): Promise<SessionHistoryRecord[]> {
 		return this.inner.list(limit, options)
 	}
 
-	async listHistory(options: ClineCoreListHistoryOptions = {}): Promise<SessionHistoryRecord[]> {
+	async listHistory(options: HoplineCoreListHistoryOptions = {}): Promise<SessionHistoryRecord[]> {
 		return this.inner.listHistory(options)
 	}
 
@@ -279,7 +279,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 	async restore(input: RestoreInput): Promise<RestoreResult> {
 		// Apply the same preparation to checkpoint-restore replacement sessions.
 		if (input.start) {
-			input = { ...input, start: await this.prepareStartSessionInput(toClineCoreStartInput(input.start)) }
+			input = { ...input, start: await this.prepareStartSessionInput(toHoplineCoreStartInput(input.start)) }
 		}
 		return this.inner.restore(input)
 	}

@@ -1,5 +1,5 @@
-import type { ITelemetryService } from "@cline/shared";
-import * as storage from "@cline/shared/storage";
+import type { ITelemetryService } from "@hopline/shared";
+import * as storage from "@hopline/shared/storage";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as hookConfig from "../hooks/hook-file-config";
 import { captureHookDiscoveryTelemetry } from "./session-telemetry";
@@ -17,20 +17,20 @@ describe("captureHookDiscoveryTelemetry", () => {
 			.spyOn(coreEvents, "captureHookDiscovery")
 			.mockImplementation(() => {});
 		vi.spyOn(storage, "resolveDocumentsExtensionPath").mockReturnValue(
-			"/Users/test/Documents/Cline/Hooks",
+			"/Users/test/Documents/Hopline/Hooks",
 		);
 
 		vi.spyOn(hookConfig, "listHookConfigFiles").mockReturnValue([
 			{
-				path: "/Users/test/Documents/Cline/Hooks/TaskStart.sh",
+				path: "/Users/test/Documents/Hopline/Hooks/TaskStart.sh",
 				hookEventName: "agent_start",
 			},
 			{
-				path: "/workspace/.clinerules/hooks/TaskStart.sh",
+				path: "/workspace/.hoplinerules/hooks/TaskStart.sh",
 				hookEventName: "agent_start",
 			},
 			{
-				path: "/workspace/.clinerules/hooks/PreToolUse.sh",
+				path: "/workspace/.hoplinerules/hooks/PreToolUse.sh",
 				hookEventName: "tool_call",
 			},
 		] as ReturnType<typeof hookConfig.listHookConfigFiles>);
@@ -48,20 +48,20 @@ describe("captureHookDiscoveryTelemetry", () => {
 			.spyOn(coreEvents, "captureHookDiscovery")
 			.mockImplementation(() => {});
 		vi.spyOn(storage, "resolveDocumentsExtensionPath").mockReturnValue(
-			"C:\\Users\\test\\Documents\\Cline\\Hooks",
+			"C:\\Users\\test\\Documents\\Hopline\\Hooks",
 		);
 
 		vi.spyOn(hookConfig, "listHookConfigFiles").mockReturnValue([
 			{
-				path: "C:\\Users\\test\\Documents\\Cline\\Hooks\\TaskStart.ps1",
+				path: "C:\\Users\\test\\Documents\\Hopline\\Hooks\\TaskStart.ps1",
 				hookEventName: "agent_start",
 			},
 			{
-				path: "C:\\projects\\my-app\\.clinerules\\hooks\\TaskStart.ps1",
+				path: "C:\\projects\\my-app\\.hoplinerules\\hooks\\TaskStart.ps1",
 				hookEventName: "agent_start",
 			},
 			{
-				path: "C:\\Users\\test\\Documents\\Cline\\Hooks\\PreToolUse.ps1",
+				path: "C:\\Users\\test\\Documents\\Hopline\\Hooks\\PreToolUse.ps1",
 				hookEventName: "tool_call",
 			},
 		] as ReturnType<typeof hookConfig.listHookConfigFiles>);
@@ -79,12 +79,12 @@ describe("captureHookDiscoveryTelemetry", () => {
 			.spyOn(coreEvents, "captureHookDiscovery")
 			.mockImplementation(() => {});
 		vi.spyOn(storage, "resolveDocumentsExtensionPath").mockReturnValue(
-			"C:/Users/test/Documents/Cline/Hooks",
+			"C:/Users/test/Documents/Hopline/Hooks",
 		);
 
 		vi.spyOn(hookConfig, "listHookConfigFiles").mockReturnValue([
 			{
-				path: "C:\\Users\\test\\Documents\\Cline\\Hooks\\TaskStart.ps1",
+				path: "C:\\Users\\test\\Documents\\Hopline\\Hooks\\TaskStart.ps1",
 				hookEventName: "agent_start",
 			},
 		] as ReturnType<typeof hookConfig.listHookConfigFiles>);

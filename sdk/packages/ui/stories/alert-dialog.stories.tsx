@@ -168,9 +168,9 @@ export const LongContent: Story = {
 			</>
 		),
 		children: (
-			<div className="space-y-3 text-cline-ui-sm">
-				<h3 className="font-cline-ui-medium">Affected paths</h3>
-				<ul className="space-y-2 rounded-cline-ui-md bg-cline-ui-muted p-3 font-cline-ui-mono text-cline-ui-xs">
+			<div className="space-y-3 text-hopline-ui-sm">
+				<h3 className="font-hopline-ui-medium">Affected paths</h3>
+				<ul className="space-y-2 rounded-hopline-ui-md bg-hopline-ui-muted p-3 font-hopline-ui-mono text-hopline-ui-xs">
 					{[
 						"apps/dashboard/src/components/workspace-settings/WorkspaceSettings.tsx",
 						"apps/dashboard/src/components/workspace-settings/WorkspaceMembers.tsx",

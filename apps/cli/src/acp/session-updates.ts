@@ -3,9 +3,9 @@ import type {
 	SessionConfigOption,
 	SessionUpdate,
 } from "@agentclientprotocol/sdk";
-import type { AgentEvent } from "@cline/core";
-import type { GeneratedMedia } from "@cline/shared";
-import { getErrorMessage } from "@cline/shared";
+import type { AgentEvent } from "@hopline/core";
+import type { GeneratedMedia } from "@hopline/shared";
+import { getErrorMessage } from "@hopline/shared";
 import { buildToolTitle, mapToolKind } from "./tool-utils";
 
 /**

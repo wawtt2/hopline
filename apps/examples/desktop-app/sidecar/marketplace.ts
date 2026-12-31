@@ -17,7 +17,7 @@ import {
 	relative,
 	resolve,
 } from "node:path";
-import type { HubMcpApi } from "@cline/core";
+import type { HubMcpApi } from "@hopline/core";
 import {
 	installPlugin as installCorePlugin,
 	type MarketplaceActionResult,
@@ -27,14 +27,14 @@ import {
 	SKILLS_CLI_PACKAGE,
 	uninstallMarketplaceEntry as uninstallCoreMarketplaceEntry,
 	uninstallPlugin as uninstallLocalPlugin,
-} from "@cline/core";
+} from "@hopline/core";
 import {
 	discoverPluginModulePaths,
-	resolveClineDir,
-} from "@cline/shared/storage";
+	resolveHoplineDir,
+} from "@hopline/shared/storage";
 // Vendored catalog snapshot (see webview/public/marketplace/catalog.json);
 // embedded into the backend bundle so the marketplace works offline and
-// without depending on cline.github.io.
+// without depending on hopline.github.io.
 import vendoredMarketplaceCatalog from "../webview/public/marketplace/catalog.json" with {
 	type: "json",
 };
@@ -100,12 +100,12 @@ type CatalogLoader = () => Promise<unknown>;
 
 const MAX_OUTPUT_CHARS = 12_000;
 const INSTALL_COMMAND_TIMEOUT_MS = 120_000;
-const OFFICIAL_PLUGINS_REPO = "https://github.com/cline/plugins.git";
+const OFFICIAL_PLUGINS_REPO = "https://github.com/hopline/plugins.git";
 // Remote catalog override only (read per call); by default the vendored
 // snapshot below is served, so no network access (or proxy) is needed for
 // the marketplace.
 function remoteMarketplaceCatalogUrl(): string | undefined {
-	return process.env.CLINE_MARKETPLACE_CATALOG_URL?.trim() || undefined;
+	return process.env.HOPLINE_MARKETPLACE_CATALOG_URL?.trim() || undefined;
 }
 const SECRET_PATTERN =
 	/(api[_ -]?key|access[_ -]?token|refresh[_ -]?token|auth(?:orization)?[_ -]?token|token|secret|password|authorization|credential)/i;
@@ -604,7 +604,7 @@ export function getOfficialPluginInstallPath(
 	if (!isOfficialPluginSlug(slug)) return undefined;
 	const sourceKey = `official:${OFFICIAL_PLUGINS_REPO}#plugins/${slug}`;
 	return join(
-		resolveClineDir(),
+		resolveHoplineDir(),
 		"plugins",
 		"_installed",
 		"official",
@@ -682,7 +682,7 @@ function getSkillInstallCandidates(entry: MarketplaceInstallInput): string[] {
 
 function getGlobalSkillPaths(skillName: string): string[] {
 	return [
-		join(resolveClineDir(), "skills", skillName, "SKILL.md"),
+		join(resolveHoplineDir(), "skills", skillName, "SKILL.md"),
 		join(resolveHomeDir(), ".agents", "skills", skillName, "SKILL.md"),
 	].filter((path, index, paths) => paths.indexOf(path) === index);
 }
@@ -693,7 +693,7 @@ function ensureGlobalSkillsDirWritable(): void {
 		mkdirSync(skillsDir, { recursive: true });
 		const probePath = join(
 			skillsDir,
-			`.cline-marketplace-write-test-${process.pid}-${Date.now()}`,
+			`.hopline-marketplace-write-test-${process.pid}-${Date.now()}`,
 		);
 		writeFileSync(probePath, "", { flag: "wx" });
 		unlinkSync(probePath);
@@ -808,7 +808,7 @@ async function installSkill(
 		...(entry.install.args ?? []),
 		"-g",
 		"-a",
-		"cline",
+		"hopline",
 		"-y",
 	]);
 	const output = commandOutput(result);
@@ -827,14 +827,14 @@ async function installSkill(
 	}
 	if (!isGlobalSkillInstalled(entry)) {
 		throw new Error(
-			`Skill install completed, but ${entry.name ?? entry.id} was not found in Cline's global skills directories.`,
+			`Skill install completed, but ${entry.name ?? entry.id} was not found in Hopline's global skills directories.`,
 		);
 	}
 	return {
 		id: entry.id,
 		type: entry.type,
 		status: "installed",
-		message: `Installed ${entry.name ?? entry.id} globally for Cline.`,
+		message: `Installed ${entry.name ?? entry.id} globally for Hopline.`,
 		output,
 	};
 }
@@ -857,10 +857,10 @@ async function installPlugin(
 			message: `${entry.name ?? entry.id} is already installed.`,
 		};
 	}
-	// Install in-process instead of shelling out to a `cline` binary: the
+	// Install in-process instead of shelling out to a `hopline` binary: the
 	// packaged desktop app cannot assume a CLI install exists on the user's
 	// PATH (GUI apps inherit launchd's minimal PATH on macOS), which surfaced
-	// as 'Executable not found in $PATH: "cline"' in the marketplace UI.
+	// as 'Executable not found in $PATH: "hopline"' in the marketplace UI.
 	//
 	// force reclaims a leftover directory from a failed or interrupted
 	// install: without it the installer refuses to replace the existing path

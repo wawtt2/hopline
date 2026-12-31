@@ -1,5 +1,5 @@
-import { GENERATED_CLINE_RECOMMENDED_MODELS } from "@cline/llms/browser";
-import { CLINE_DEFAULT_MODEL_ID, isClineProvider } from "@cline/shared/browser";
+import { GENERATED_HOPLINE_RECOMMENDED_MODELS } from "@hopline/llms/browser";
+import { HOPLINE_DEFAULT_MODEL_ID, isHoplineProvider } from "@hopline/shared/browser";
 import type { ChatSessionConfig } from "@/lib/chat-schema";
 import { desktopClient } from "@/lib/desktop-client";
 import {
@@ -23,7 +23,7 @@ export const CHAT_WS_REQUEST_TIMEOUT_MS = 120000;
 export { OAUTH_PROVIDER_IDS as OAUTH_MANAGED_PROVIDERS } from "@/lib/provider-connection";
 
 const BUNDLED_DEFAULT_MODEL_ID =
-	GENERATED_CLINE_RECOMMENDED_MODELS.free?.[0]?.id ?? CLINE_DEFAULT_MODEL_ID;
+	GENERATED_HOPLINE_RECOMMENDED_MODELS.free?.[0]?.id ?? HOPLINE_DEFAULT_MODEL_ID;
 
 let liveDefaultModelId: string | undefined;
 let liveDefaultModelRequest: Promise<string | undefined> | undefined;
@@ -33,9 +33,9 @@ let liveDefaultModelRequest: Promise<string | undefined> | undefined;
  * the UI: callers keep the bundled default until it resolves, and it resolves
  * to undefined (keeping the bundled default) when the feed is unreachable.
  */
-export function loadLiveClineDefaultModelId(): Promise<string | undefined> {
+export function loadLiveHoplineDefaultModelId(): Promise<string | undefined> {
 	liveDefaultModelRequest ??= desktopClient
-		.invoke<{ free?: { id: string }[] }>("list_cline_recommended_models")
+		.invoke<{ free?: { id: string }[] }>("list_hopline_recommended_models")
 		.then((response) => {
 			liveDefaultModelId = response?.free?.[0]?.id || undefined;
 			return liveDefaultModelId;
@@ -68,7 +68,7 @@ export const DEFAULT_CHAT_CONFIG: ChatSessionConfig = {
 	provider: "cline",
 	// New users start on the first bundled free model.
 	model: BUNDLED_DEFAULT_MODEL_ID,
-	apiKey: process.env.CLINE_API_KEY || "",
+	apiKey: process.env.HOPLINE_API_KEY || "",
 	mode: "act",
 	systemPrompt: undefined,
 	maxIterations: undefined,
@@ -129,17 +129,17 @@ export function getInitialChatConfig(
 }
 
 /**
- * The Cloud model picked in the model picker, else the local Cline/ClinePass
+ * The Cloud model picked in the model picker, else the local Hopline/ClinePass
  * model. Once the cloud catalog loads, the picker replaces a model it does not
  * offer with the first ClinePass model for local ClinePass users, else the
- * Cline default.
+ * Hopline default.
  */
 export function getInitialCloudModel(
 	localProvider: string,
 	localModel: string,
 ): string {
 	return (
-		readModelSelectionStorageFromWindow("cloud").lastModelByProvider.cline ||
-		(isClineProvider(localProvider) ? localModel : CLINE_DEFAULT_MODEL_ID)
+		readModelSelectionStorageFromWindow("cloud").lastModelByProvider.hopline ||
+		(isHoplineProvider(localProvider) ? localModel : HOPLINE_DEFAULT_MODEL_ID)
 	);
 }

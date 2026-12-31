@@ -4,7 +4,7 @@ const state = { stage: undefined as { stage: string } | undefined, rollout: true
 
 mock.module("@/services/feature-flags", () => ({
 	featureFlagsService: {
-		getClineProviderStage: () => state.stage,
+		getHoplineProviderStage: () => state.stage,
 		getBooleanFlagEnabled: () => state.rollout,
 	},
 }))
@@ -17,19 +17,19 @@ const { isCloudSessionsFeatureAvailable, isCloudSessionsFeatureEnabled } = await
 describe("cloud sessions feature", () => {
 	beforeEach(() => {
 		state.stage = undefined
-		delete process.env.CLINE_CLOUD_SESSIONS
+		delete process.env.HOPLINE_CLOUD_SESSIONS
 	})
 	afterEach(() => {
-		delete process.env.CLINE_CLOUD_SESSIONS
+		delete process.env.HOPLINE_CLOUD_SESSIONS
 	})
 
-	it("stays available without a Cline provider stage", () => {
+	it("stays available without a Hopline provider stage", () => {
 		expect(isCloudSessionsFeatureAvailable()).toBe(true)
 		expect(isCloudSessionsFeatureEnabled()).toBe(true)
 	})
 
-	it("stops new cloud tasks in every Cline provider stage, even with the dev override", () => {
-		process.env.CLINE_CLOUD_SESSIONS = "1"
+	it("stops new cloud tasks in every Hopline provider stage, even with the dev override", () => {
+		process.env.HOPLINE_CLOUD_SESSIONS = "1"
 		for (const stage of ["paused", "warning", "removed"]) {
 			state.stage = { stage }
 			expect(isCloudSessionsFeatureAvailable()).toBe(false)

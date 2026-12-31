@@ -1,4 +1,4 @@
-import type { ProviderSettingsManager } from "@cline/core";
+import type { ProviderSettingsManager } from "@hopline/core";
 import { describe, expect, it, vi } from "vitest";
 import {
 	cancelProviderOAuthLogin,
@@ -46,7 +46,7 @@ describe("runCancellableProviderOAuthLogin", () => {
 
 		const result = await runCancellableProviderOAuthLogin(
 			makeManager(),
-			"cline",
+			"hopline",
 			() => undefined,
 			{},
 			dependencies,
@@ -70,14 +70,14 @@ describe("runCancellableProviderOAuthLogin", () => {
 
 		const pending = runCancellableProviderOAuthLogin(
 			makeManager(),
-			"cline",
+			"hopline",
 			() => undefined,
 			{},
 			dependencies,
 		);
 		// Cancellation must reject the pending login right away, without
 		// waiting for the browser round-trip to finish.
-		expect(cancelProviderOAuthLogin("cline")).toBe(true);
+		expect(cancelProviderOAuthLogin("hopline")).toBe(true);
 		expect(signal?.aborted).toBe(true);
 		await expect(pending).rejects.toBeInstanceOf(OAuthLoginCancelledError);
 
@@ -89,7 +89,7 @@ describe("runCancellableProviderOAuthLogin", () => {
 	});
 
 	it("reports when there is no pending login to cancel", () => {
-		expect(cancelProviderOAuthLogin("cline")).toBe(false);
+		expect(cancelProviderOAuthLogin("hopline")).toBe(false);
 	});
 
 	it("cancels a dangling attempt when a new login starts for the provider", async () => {
@@ -100,7 +100,7 @@ describe("runCancellableProviderOAuthLogin", () => {
 		}));
 		const first = runCancellableProviderOAuthLogin(
 			makeManager(),
-			"cline",
+			"hopline",
 			() => undefined,
 			{},
 			makeDependencies({
@@ -118,7 +118,7 @@ describe("runCancellableProviderOAuthLogin", () => {
 			});
 		const second = runCancellableProviderOAuthLogin(
 			makeManager(),
-			"cline",
+			"hopline",
 			() => undefined,
 			{},
 			secondDependencies,
@@ -149,7 +149,7 @@ describe("runCancellableProviderOAuthLogin", () => {
 
 		const pending = runCancellableProviderOAuthLogin(
 			makeManager(),
-			"cline",
+			"hopline",
 			() => undefined,
 			{ owner: connection },
 			dependencies,

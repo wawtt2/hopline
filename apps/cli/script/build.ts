@@ -31,7 +31,7 @@ const pkg = JSON.parse(readFileSync(join(cliDir, "package.json"), "utf-8"));
 const version: string = pkg.version;
 const repository: unknown = pkg.repository;
 
-console.log(`Building @cline/cli v${version}`);
+console.log(`Building @hopline/cli v${version}`);
 
 const buildOptions = parseBuildOptions(process.argv.slice(2));
 
@@ -79,11 +79,11 @@ if (!buildOptions.skipSdkBuild) {
 	await $`bun run build:sdk`.cwd(rootDir);
 
 	console.log("Building CLI bundle...");
-	await $`bun -F @cline/cli build`.cwd(rootDir);
+	await $`bun -F @hopline/cli build`.cwd(rootDir);
 }
 
 const binaries: Record<string, string> = {};
-// Every platform's bundle, for the notices at the root of the cline wrapper package.
+// Every platform's bundle, for the notices at the root of the hopline wrapper package.
 const allBundleInputs = new Set<string>();
 
 function findFreePort(): Promise<number> {
@@ -105,7 +105,7 @@ function findFreePort(): Promise<number> {
 async function assertIgnoresLaunchDirectoryConfig(
 	binary: string,
 ): Promise<void> {
-	const dir = mkdtempSync(join(tmpdir(), "cline-smoke-launch-dir-"));
+	const dir = mkdtempSync(join(tmpdir(), "hopline-smoke-launch-dir-"));
 	try {
 		const home = join(dir, "home");
 		const launchDir = join(dir, "project");
@@ -124,7 +124,7 @@ async function assertIgnoresLaunchDirectoryConfig(
 		for (const name of [".env", ".env.local"]) {
 			writeFileSync(
 				join(launchDir, name),
-				"CLINE_MCP_SETTINGS_PATH=./mcp.json\n",
+				"HOPLINE_MCP_SETTINGS_PATH=./mcp.json\n",
 			);
 		}
 		writeFileSync(
@@ -136,12 +136,12 @@ async function assertIgnoresLaunchDirectoryConfig(
 			...process.env,
 			HOME: home,
 			USERPROFILE: home,
-			CLINE_DIR: join(home, ".cline"),
-			CLINE_DATA_DIR: join(home, "data"),
+			HOPLINE_DIR: join(home, ".hopline"),
+			HOPLINE_DATA_DIR: join(home, "data"),
 			// The launch directory is a fresh folder nobody has trusted.
-			CLINE_TRUST_WORKSPACE: "1",
+			HOPLINE_TRUST_WORKSPACE: "1",
 		};
-		delete env.CLINE_MCP_SETTINGS_PATH;
+		delete env.HOPLINE_MCP_SETTINGS_PATH;
 
 		// `config mcp` only reads the settings file; bare `config` would start
 		// a background hub.
@@ -169,9 +169,9 @@ function getBunTarget(
 for (const item of targets) {
 	// npm treats "win32" specially in os field, but for package naming use "windows"
 	const displayOs = item.os === "win32" ? "windows" : item.os;
-	const name = `@cline/cli-${displayOs}-${item.arch}`;
+	const name = `@hopline/cli-${displayOs}-${item.arch}`;
 	const dirName = `cli-${displayOs}-${item.arch}`;
-	const binaryName = item.os === "win32" ? "cline.exe" : "cline";
+	const binaryName = item.os === "win32" ? "hopline.exe" : "hopline";
 	const bunTarget = getBunTarget(item);
 
 	console.log(`\nBuilding ${name} (target: ${bunTarget})...`);
@@ -184,7 +184,7 @@ for (const item of targets) {
 		const { bundleInputs } = await compileCliBinary({ bunTarget, outfile });
 		for (const input of bundleInputs) allBundleInputs.add(input);
 		writeCliThirdPartyNotices({
-			product: "Cline CLI",
+			product: "Hopline CLI",
 			bundleInputs,
 			outFile: join(cliDir, `dist/${dirName}/THIRD_PARTY_NOTICES.txt`),
 		});
@@ -214,18 +214,18 @@ for (const item of targets) {
 			// daemon from this binary in an isolated data dir and confirm it
 			// answers a health probe before shipping.
 			console.log(`  Smoke test: ${outfile} hub start/status/stop`);
-			const smokeHome = mkdtempSync(join(tmpdir(), "cline-smoke-"));
+			const smokeHome = mkdtempSync(join(tmpdir(), "hopline-smoke-"));
 			const smokeEnv = {
 				...process.env,
 				HOME: smokeHome,
 				USERPROFILE: smokeHome,
-				CLINE_DIR: join(smokeHome, ".cline"),
-				CLINE_DATA_DIR: join(smokeHome, "data"),
+				HOPLINE_DIR: join(smokeHome, ".hopline"),
+				HOPLINE_DATA_DIR: join(smokeHome, "data"),
 				// Keep clear of a developer's real hub: its discovery record
-				// (which CLINE_HUB_DISCOVERY_PATH can point anywhere) and the
+				// (which HOPLINE_HUB_DISCOVERY_PATH can point anywhere) and the
 				// default port.
-				CLINE_HUB_DISCOVERY_PATH: join(smokeHome, "hub-discovery.json"),
-				CLINE_HUB_PORT: String(await findFreePort()),
+				HOPLINE_HUB_DISCOVERY_PATH: join(smokeHome, "hub-discovery.json"),
+				HOPLINE_HUB_PORT: String(await findFreePort()),
 			};
 			try {
 				await $`${outfile} hub start`.env(smokeEnv).quiet();
@@ -267,12 +267,12 @@ for (const item of targets) {
 			{
 				name,
 				version,
-				description: `Cline CLI binary for ${displayOs} ${item.arch}`,
+				description: `Hopline CLI binary for ${displayOs} ${item.arch}`,
 				os: [item.os],
 				cpu: [item.arch],
 				...(repository ? { repository } : {}),
 				bin: {
-					cline: `bin/${binaryName}`,
+					hopline: `bin/${binaryName}`,
 				},
 			},
 			null,
@@ -285,7 +285,7 @@ for (const item of targets) {
 }
 
 writeCliThirdPartyNotices({
-	product: "Cline CLI",
+	product: "Hopline CLI",
 	bundleInputs: [...allBundleInputs],
 	outFile: join(cliDir, "dist/THIRD_PARTY_NOTICES.txt"),
 });

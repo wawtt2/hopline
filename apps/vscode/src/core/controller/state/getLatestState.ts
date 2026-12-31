@@ -1,5 +1,5 @@
-import { EmptyRequest } from "@shared/proto/cline/common"
-import { State } from "@shared/proto/cline/state"
+import { EmptyRequest } from "@shared/proto/hopline/common"
+import { State } from "@shared/proto/hopline/state"
 import { Controller } from "../index"
 
 /**

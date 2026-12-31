@@ -1,4 +1,4 @@
-import { resolveProviderRequestHeaders } from "@cline/llms";
+import { resolveProviderRequestHeaders } from "@hopline/llms";
 import type {
 	AgentConfig,
 	AgentEvent,
@@ -13,11 +13,11 @@ import type {
 	ToolApprovalRequest,
 	ToolApprovalResult,
 	WorkspaceInfo,
-} from "@cline/shared";
+} from "@hopline/shared";
 import {
-	buildClineSystemPrompt,
+	buildHoplineSystemPrompt,
 	hasRuntimeConfigExtension,
-} from "@cline/shared";
+} from "@hopline/shared";
 import { version as corePackageVersion } from "../../package.json";
 import {
 	type AgentPluginPackageDiagnostic,
@@ -127,7 +127,7 @@ function logAgentPluginDiagnostics(
 }
 
 /**
- * Recover client identity from the Cline request headers baked into the
+ * Recover client identity from the Hopline request headers baked into the
  * session config. Current Hub clients transport the serializable identity
  * explicitly; these headers preserve attribution for older clients and other
  * transport implementations that only forward the neutral session config.
@@ -173,7 +173,7 @@ function resolveBootstrapSystemPrompt(
 		return config.systemPrompt;
 	}
 
-	return buildClineSystemPrompt({
+	return buildHoplineSystemPrompt({
 		ide: "Terminal Shell",
 		workspaceRoot: workspaceInfo.rootPath,
 		workspaceName: workspaceInfo.hint,

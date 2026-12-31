@@ -1,6 +1,6 @@
 "use client";
 
-import { GitHubIcon } from "@cline/ui";
+import { GitHubIcon } from "@hopline/ui";
 import {
 	CalendarDays,
 	Check,
@@ -756,7 +756,7 @@ function ConnectorsUnavailable({
 		setSigningIn(true);
 		setError(null);
 		try {
-			await runProviderOAuthLogin("cline");
+			await runProviderOAuthLogin("hopline");
 			invalidateProviderCatalogCache();
 			await Promise.all([refreshAccount(), onRefresh()]);
 		} catch (err) {

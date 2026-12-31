@@ -1,9 +1,9 @@
 export const LOCALES = ["en", "zh-CN"] as const;
 export type Locale = (typeof LOCALES)[number];
 
-export const LOCALE_STORAGE_KEY = "cline.code.locale.v1";
+export const LOCALE_STORAGE_KEY = "hopline.code.locale.v1";
 export const DEFAULT_LOCALE: Locale = "en";
-export const LOCALE_CHANGE_EVENT = "cline-locale-change";
+export const LOCALE_CHANGE_EVENT = "hopline-locale-change";
 
 export function isLocale(value: unknown): value is Locale {
 	return typeof value === "string" && (LOCALES as readonly string[]).includes(value);

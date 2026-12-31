@@ -2,9 +2,9 @@ import { existsSync } from "node:fs";
 import { isAbsolute, resolve as resolvePath } from "node:path";
 import {
 	augmentNodeCommandForDebug,
-	type ClineDebugRole,
+	type HoplineDebugRole,
 	isBunEmbeddedModulePath,
-} from "@cline/shared";
+} from "@hopline/shared";
 
 export interface ResolveCliLaunchSpecOptions {
 	execPath?: string;
@@ -12,7 +12,7 @@ export interface ResolveCliLaunchSpecOptions {
 	execArgv?: string[];
 	cwd?: string;
 	env?: NodeJS.ProcessEnv;
-	debugRole?: ClineDebugRole;
+	debugRole?: HoplineDebugRole;
 }
 
 export interface CliLaunchSpec {

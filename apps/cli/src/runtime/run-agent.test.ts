@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getCliSubscriptionUrl } from "../utils/cline-pass-errors";
+import { getCliSubscriptionUrl } from "../utils/hopline-pass-errors";
 
 const sessionManagerMocks = vi.hoisted(() => ({
 	start: vi.fn(),
@@ -43,34 +43,34 @@ const CLINE_PASS_SUBSCRIPTION_URL =
 const SDK_CLINE_PASS_SUBSCRIPTION_MESSAGE = `No access to ClinePass subscription models yet. Subscribe to ClinePass, the low cost open weights model coding plan: ${CLINE_PASS_SUBSCRIPTION_URL}`;
 const CLI_CLINE_PASS_SUBSCRIPTION_MESSAGE = `No access to ClinePass subscription models yet. Subscribe to ClinePass, the low cost open weights model coding plan: ${getCliSubscriptionUrl()}`;
 const CLINE_PASS_LIMIT_DETAIL_MESSAGE =
-	"You have reached your 5-hour Clinepass limit. The limit resets in 5h, please try again later.";
+	"You have reached your 5-hour Hoplinepass limit. The limit resets in 5h, please try again later.";
 const CLI_CLINE_PASS_LIMIT_MESSAGE = [
 	"ClinePass limit reached",
 	CLINE_PASS_LIMIT_DETAIL_MESSAGE,
-	"Switch to Cline usage-based billing and retry with the Cline provider.",
-	"Interactive CLI: open the model selector with /model, choose Cline, then retry.",
-	"Headless CLI: rerun with --provider cline.",
+	"Switch to Hopline usage-based billing and retry with the Hopline provider.",
+	"Interactive CLI: open the model selector with /model, choose Hopline, then retry.",
+	"Headless CLI: rerun with --provider hopline.",
 ].join("\n");
-const CLINE_ORG_INDIVIDUAL_INFERENCE_SUBSCRIPTION_MESSAGE =
+const HOPLINE_ORG_INDIVIDUAL_INFERENCE_SUBSCRIPTION_MESSAGE =
 	"Organization accounts cannot use ClinePass subscriptions. Go to /account -> change account to switch to your personal account for ClinePass";
 
 vi.mock(
-	"@cline/core",
-	async (importActual: () => Promise<typeof import("@cline/core")>) => ({
+	"@hopline/core",
+	async (importActual: () => Promise<typeof import("@hopline/core")>) => ({
 		...(await importActual()),
-		getClineOrgIndividualInferenceSubscriptionMessage: () =>
-			CLINE_ORG_INDIVIDUAL_INFERENCE_SUBSCRIPTION_MESSAGE,
+		getHoplineOrgIndividualInferenceSubscriptionMessage: () =>
+			HOPLINE_ORG_INDIVIDUAL_INFERENCE_SUBSCRIPTION_MESSAGE,
 		getClinePassSubscriptionUrl: () => CLINE_PASS_SUBSCRIPTION_URL,
-		isClineNotSubscribedError: (error: unknown) =>
-			error instanceof Error && error.name === "ClineNotSubscribedError",
-		isClineNotSubscribedMessage: (text: string) =>
+		isHoplineNotSubscribedError: (error: unknown) =>
+			error instanceof Error && error.name === "HoplineNotSubscribedError",
+		isHoplineNotSubscribedMessage: (text: string) =>
 			text
 				.toLowerCase()
 				.includes("the user is not subscribed to required model plan"),
-		isClineOrgIndividualInferenceSubscriptionError: (error: unknown) =>
+		isHoplineOrgIndividualInferenceSubscriptionError: (error: unknown) =>
 			error instanceof Error &&
-			error.name === "ClineOrgIndividualInferenceSubscriptionError",
-		isClineOrgIndividualInferenceSubscriptionMessage: (text: string) =>
+			error.name === "HoplineOrgIndividualInferenceSubscriptionError",
+		isHoplineOrgIndividualInferenceSubscriptionMessage: (text: string) =>
 			text
 				.toLowerCase()
 				.includes(
@@ -124,7 +124,7 @@ vi.mock("./format", () => ({
 }));
 
 vi.mock("./interactive-welcome", () => ({
-	resolveClineWelcomeLine: vi.fn(async () => undefined),
+	resolveHoplineWelcomeLine: vi.fn(async () => undefined),
 }));
 
 vi.mock("./prompt", () => ({
@@ -653,7 +653,7 @@ describe("runAgent", () => {
 
 	it("renders ClinePass subscription errors with friendly copy when startup throws", async () => {
 		const error = new Error(SDK_CLINE_PASS_SUBSCRIPTION_MESSAGE);
-		error.name = "ClineNotSubscribedError";
+		error.name = "HoplineNotSubscribedError";
 		sessionManagerMocks.start.mockRejectedValue(error);
 
 		const { runAgent } = await import("./run-agent");
@@ -695,7 +695,7 @@ describe("runAgent", () => {
 				session_id: "session-1",
 			},
 			result: {
-				text: 'Missing API key for provider "cline".',
+				text: 'Missing API key for provider "hopline".',
 				usage: {
 					inputTokens: 0,
 					outputTokens: 0,
@@ -745,7 +745,7 @@ describe("runAgent", () => {
 
 		expect(process.exitCode).toBe(1);
 		expect(outputMocks.writeErr).toHaveBeenCalledWith(
-			'Missing API key for provider "cline".',
+			'Missing API key for provider "hopline".',
 		);
 	});
 
@@ -1251,7 +1251,7 @@ describe("runAgent", () => {
 		);
 	});
 
-	it("zeros Cline free model costs in JSON results and agent events", async () => {
+	it("zeros Hopline free model costs in JSON results and agent events", async () => {
 		const startedAt = new Date("2026-03-22T00:00:00.000Z");
 		const endedAt = new Date("2026-03-22T00:00:01.000Z");
 		vi.stubGlobal(
@@ -1317,7 +1317,7 @@ describe("runAgent", () => {
 
 		await expect(
 			runAgent("test prompt", {
-				baseUrl: "https://cline.test/api/v1",
+				baseUrl: "https://hopline.test/api/v1",
 				cwd: process.cwd(),
 				enableAgentTeams: false,
 				enableSpawnAgent: false,

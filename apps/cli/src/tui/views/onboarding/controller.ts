@@ -8,19 +8,19 @@ import {
 	refreshProviderModelsFromSource,
 	resolveProviderConfig,
 	saveLocalProviderSettings,
-} from "@cline/core";
-import { isClineProvider } from "@cline/shared";
+} from "@hopline/core";
+import { isHoplineProvider } from "@hopline/shared";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isChatProviderModel } from "../../../utils/chat-models";
 import {
 	getCliSubscriptionUrl,
 	getIndividualPlanFeatures,
-} from "../../../utils/cline-pass-errors";
+} from "../../../utils/hopline-pass-errors";
 import {
-	clineProviderCapabilities,
-	getClineProviderStage,
-	isClineProviderRemoved,
-} from "../../../utils/cline-provider-stage";
+	hoplineProviderCapabilities,
+	getHoplineProviderStage,
+	isHoplineProviderRemoved,
+} from "../../../utils/hopline-provider-stage";
 import {
 	checkLocalCliInstalled,
 	getLocalCliInfo,
@@ -34,12 +34,12 @@ import { getCliTelemetryService } from "../../../utils/telemetry";
 import {
 	loadCurrentUserPlanFromProviderSettings,
 	loadIndividualSubscriptionPlansFromProviderSettings,
-} from "../../cline-account";
+} from "../../hopline-account";
 import {
 	buildFeaturedModelEntries,
-	type ClineModelPickerEntry,
-	useClineRecommendedModels,
-} from "../../components/model-selector/cline-model-picker";
+	type HoplineModelPickerEntry,
+	useHoplineRecommendedModels,
+} from "../../components/model-selector/hopline-model-picker";
 import {
 	type SearchableItem,
 	useSearchableList,
@@ -74,7 +74,7 @@ import {
 	type ProviderEntry,
 	type ReasoningEffort,
 	resolveProviderSetupRoute,
-	shouldUseFeaturedClineModelPicker,
+	shouldUseFeaturedHoplineModelPicker,
 	type ThinkingLevel,
 	toModelEntriesFromKnownModels,
 	toModelEntry,
@@ -96,14 +96,14 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 		() => props.providerSettingsManager ?? new ProviderSettingsManager(),
 		[props.providerSettingsManager],
 	);
-	const clineProviderStage = useMemo(() => getClineProviderStage(), []);
+	const hoplineProviderStage = useMemo(() => getHoplineProviderStage(), []);
 	const menuOptions = useMemo(
 		() =>
 			getMainMenuOptions({
 				isClinePassEnabled: true,
-				clineProviderStage,
+				hoplineProviderStage,
 			}),
-		[clineProviderStage],
+		[hoplineProviderStage],
 	);
 	const [step, setStep] = useState<OnboardingStep>("menu");
 	const [menuSelected, setMenuSelected] = useState(0);
@@ -159,8 +159,8 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 				// Still selectable in Settings; not offered as a provider here.
 				.filter(
 					(p) =>
-						clineProviderCapabilities(clineProviderStage).canSignUp ||
-						!isClineProvider(p.id),
+						hoplineProviderCapabilities(hoplineProviderStage).canSignUp ||
+						!isHoplineProvider(p.id),
 				)
 				.map((p) => ({
 					key: p.id,
@@ -175,7 +175,7 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 					rightLabel: p.hasAuth ? "\u25cf" : undefined,
 					rightLabelColor: theme.accents.success,
 				})),
-		[providers, clineProviderStage, theme.accents.success],
+		[providers, hoplineProviderStage, theme.accents.success],
 	);
 
 	const providerList = useSearchableList(providerItems);
@@ -186,19 +186,19 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 	const [modelsDefaultId, setModelsDefaultId] = useState("");
 	const [customModelId, setCustomModelId] = useState("");
 	const [customModelError, setCustomModelError] = useState("");
-	const [clinePassSubscriptionStatus, setClinePassSubscriptionStatus] =
+	const [hoplinePassSubscriptionStatus, setClinePassSubscriptionStatus] =
 		useState<ClinePassSubscriptionStatus>("loading");
-	const [clinePassSubscriptionError, setClinePassSubscriptionError] =
+	const [hoplinePassSubscriptionError, setClinePassSubscriptionError] =
 		useState("");
-	const [clinePassCurrentPlanName, setClinePassCurrentPlanName] = useState("");
-	const [clinePassPlanFeatures, setClinePassPlanFeatures] = useState<string[]>(
+	const [hoplinePassCurrentPlanName, setClinePassCurrentPlanName] = useState("");
+	const [hoplinePassPlanFeatures, setClinePassPlanFeatures] = useState<string[]>(
 		[],
 	);
-	const [clinePassSubscriptionSelected, setClinePassSubscriptionSelected] =
+	const [hoplinePassSubscriptionSelected, setClinePassSubscriptionSelected] =
 		useState(0);
-	const [clinePassSubscriptionOpenStatus, setClinePassSubscriptionOpenStatus] =
+	const [hoplinePassSubscriptionOpenStatus, setClinePassSubscriptionOpenStatus] =
 		useState("");
-	const clinePassSubscriptionUrl = useMemo(() => getCliSubscriptionUrl(), []);
+	const hoplinePassSubscriptionUrl = useMemo(() => getCliSubscriptionUrl(), []);
 
 	const modelItems: SearchableItem[] = useMemo(
 		() =>
@@ -232,24 +232,24 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 
 	const modelList = useSearchableList(modelItems, createCustomModelItem);
 
-	// Cline featured model picker (ClinePass gets Subscribed/Free sections)
-	const recommended = useClineRecommendedModels();
-	const clineEntries: ClineModelPickerEntry[] = useMemo(
+	// Hopline featured model picker (ClinePass gets Subscribed/Free sections)
+	const recommended = useHoplineRecommendedModels();
+	const hoplineEntries: HoplineModelPickerEntry[] = useMemo(
 		() =>
 			recommended.data
 				? buildFeaturedModelEntries(activeProviderId, recommended.data)
 				: [],
 		[recommended.data, activeProviderId],
 	);
-	const [clineModelSelected, setClineModelSelected] = useState(0);
-	const [clineModelReasoningIds, setClineModelReasoningIds] = useState<
+	const [hoplineModelSelected, setHoplineModelSelected] = useState(0);
+	const [hoplineModelReasoningIds, setHoplineModelReasoningIds] = useState<
 		Set<string>
 	>(new Set());
 
 	useEffect(() => {
-		// The featured picker serves both cline and cline-pass, so pool
+		// The featured picker serves both hopline and cline-pass, so pool
 		// reasoning support from both catalogs. Display names need no catalog
-		// here: fetchClineRecommendedModels resolves them.
+		// here: fetchHoplineRecommendedModels resolves them.
 		void Promise.allSettled(
 			["cline", "cline-pass"].map((providerId) =>
 				getLocalProviderModels(providerId),
@@ -262,7 +262,7 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 					if (m.supportsReasoning) ids.add(m.id);
 				}
 			}
-			setClineModelReasoningIds(ids);
+			setHoplineModelReasoningIds(ids);
 		});
 	}, []);
 
@@ -381,9 +381,9 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 			const provider = providers.find((p) => p.id === providerId);
 			setActiveProviderName(provider?.name ?? providerId);
 			setModelsDefaultId(provider?.defaultModelId ?? "");
-			if (shouldUseFeaturedClineModelPicker(providerId)) {
-				setClineModelSelected(0);
-				setStep("cline_model");
+			if (shouldUseFeaturedHoplineModelPicker(providerId)) {
+				setHoplineModelSelected(0);
+				setStep("hopline_model");
 			} else if (providerId === "openai-compatible") {
 				const existing =
 					providerSettingsManager.getProviderSettings(providerId);
@@ -404,15 +404,15 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 		setActiveProviderName(provider?.name ?? "ClinePass");
 		setModelsDefaultId(provider?.defaultModelId ?? "");
 		setClinePassSubscriptionSelected(0);
-		setStep("cline_pass_subscription");
+		setStep("hopline_pass_subscription");
 		refreshClinePassSubscriptionStatus();
 	}, [providers, refreshClinePassSubscriptionStatus]);
 
 	const handleAuthComplete = useCallback(
 		(providerId: OnboardingOAuthProviderId) => {
-			if (isClineProviderRemoved(providerId)) {
+			if (isHoplineProviderRemoved(providerId)) {
 				// Signed in, but the provider itself is retired: pick another one.
-				setMenuNote("Signed in to Cline. Choose another provider to continue.");
+				setMenuNote("Signed in to Hopline. Choose another provider to continue.");
 				setMenuSelected(0);
 				setStep("menu");
 				return;
@@ -460,7 +460,7 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 
 	const startOAuthFlow = useCallback(
 		(providerId: OnboardingOAuthProviderId) => {
-			if (isClineProvider(providerId)) {
+			if (isHoplineProvider(providerId)) {
 				startDeviceCodeFlow(providerId);
 				return;
 			}
@@ -495,7 +495,7 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 
 	const openClinePassSubscriptionPage = useCallback(() => {
 		setClinePassSubscriptionOpenStatus("Opening subscription page...");
-		void open(clinePassSubscriptionUrl, { wait: false })
+		void open(hoplinePassSubscriptionUrl, { wait: false })
 			.then(() => {
 				setClinePassSubscriptionOpenStatus(
 					"Opened subscription page in your browser.",
@@ -503,19 +503,19 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 			})
 			.catch(() => {
 				setClinePassSubscriptionOpenStatus(
-					`Could not open browser automatically. Open ${clinePassSubscriptionUrl}`,
+					`Could not open browser automatically. Open ${hoplinePassSubscriptionUrl}`,
 				);
 			});
-	}, [clinePassSubscriptionUrl]);
+	}, [hoplinePassSubscriptionUrl]);
 
 	useEffect(() => {
 		if (
-			step === "cline_pass_subscription" &&
-			clinePassSubscriptionStatus === "subscribed"
+			step === "hopline_pass_subscription" &&
+			hoplinePassSubscriptionStatus === "subscribed"
 		) {
 			transitionToModelPicker("cline-pass");
 		}
-	}, [step, clinePassSubscriptionStatus, transitionToModelPicker]);
+	}, [step, hoplinePassSubscriptionStatus, transitionToModelPicker]);
 
 	const refreshLocalCliStatus = useCallback((provider: ProviderLocalCli) => {
 		// Probing spawns the provider's CLI, so a result can land long after the
@@ -744,7 +744,7 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 		completeModelSelection(modelId);
 	}, [customModelId, completeModelSelection]);
 
-	const saveClineModelSelection = useCallback(
+	const saveHoplineModelSelection = useCallback(
 		(modelId: string, modelName: string) => {
 			const existing =
 				providerSettingsManager.getProviderSettings(activeProviderId);
@@ -756,7 +756,7 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 				{ setLastUsed: true },
 			);
 			setSelectedModelId(modelId);
-			if (clineModelReasoningIds.has(modelId)) {
+			if (hoplineModelReasoningIds.has(modelId)) {
 				setSelectedModelName(modelName);
 				setThinkingSelected(DEFAULT_THINKING_LEVEL_INDEX);
 				setStep("thinking_level");
@@ -764,7 +764,7 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 				setStep("done");
 			}
 		},
-		[activeProviderId, clineModelReasoningIds, providerSettingsManager],
+		[activeProviderId, hoplineModelReasoningIds, providerSettingsManager],
 	);
 
 	const saveThinkingLevel = useCallback(
@@ -824,11 +824,11 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 		menuSelected,
 		providerList,
 		modelList,
-		clineEntries,
-		clineModelSelected,
-		clinePassSubscriptionStatus,
-		clinePassSubscriptionOptions: CLINE_PASS_SUBSCRIPTION_OPTIONS,
-		clinePassSubscriptionSelected,
+		hoplineEntries,
+		hoplineModelSelected,
+		hoplinePassSubscriptionStatus,
+		hoplinePassSubscriptionOptions: CLINE_PASS_SUBSCRIPTION_OPTIONS,
+		hoplinePassSubscriptionSelected,
 		thinkingSelected,
 		setStep,
 		setMenuSelected,
@@ -844,7 +844,7 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 		setDeviceVerifyUrl,
 		setDeviceError,
 		setDeviceStatus,
-		setClineModelSelected,
+		setHoplineModelSelected,
 		setClinePassSubscriptionSelected,
 		setThinkingSelected,
 		continueFromClinePassSubscription,
@@ -862,7 +862,7 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 		startDeviceCodeFlow,
 		selectProvider,
 		loadModelsForProvider,
-		saveClineModelSelection,
+		saveHoplineModelSelection,
 		saveLocalCliConfig,
 		saveByoConfig,
 		saveModelSelection,
@@ -886,16 +886,16 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 		localCli,
 		localCliChecking,
 		localCliStatus,
-		clineEntries,
-		clineModelSelected,
-		clinePassCurrentPlanName,
-		clinePassPlanFeatures,
-		clinePassSubscriptionError,
-		clinePassSubscriptionOpenStatus,
-		clinePassSubscriptionOptions: CLINE_PASS_SUBSCRIPTION_OPTIONS,
-		clinePassSubscriptionSelected,
-		clinePassSubscriptionStatus,
-		clinePassSubscriptionUrl,
+		hoplineEntries,
+		hoplineModelSelected,
+		hoplinePassCurrentPlanName,
+		hoplinePassPlanFeatures,
+		hoplinePassSubscriptionError,
+		hoplinePassSubscriptionOpenStatus,
+		hoplinePassSubscriptionOptions: CLINE_PASS_SUBSCRIPTION_OPTIONS,
+		hoplinePassSubscriptionSelected,
+		hoplinePassSubscriptionStatus,
+		hoplinePassSubscriptionUrl,
 		deviceError,
 		deviceStatus,
 		deviceUserCode,

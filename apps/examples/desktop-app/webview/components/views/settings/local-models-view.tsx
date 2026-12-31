@@ -26,7 +26,7 @@ import {
 	type LocalRuntime,
 	normalizeLocalModelName,
 	toLocalModelDownloadName,
-} from "@cline/shared/browser";
+} from "@hopline/shared/browser";
 import {
 	CircleStop,
 	Download,
@@ -106,14 +106,14 @@ const CAPABILITY_LABEL_KEYS: Record<string, string> = {
 /** Polling is quicker while waiting for the user to install or start the runtime. */
 const WAITING_FOR_RUNTIME_POLL_MS = 3000;
 const POLL_MS = 10_000;
-const RUNTIME_STORAGE_KEY = "cline.local-models.runtime.v1";
+const RUNTIME_STORAGE_KEY = "hopline.local-models.runtime.v1";
 
 const RUNTIME_BLURB_KEYS: Record<LocalRuntime, string> = {
 	ollama: "settingsProviders.localModels.runtimeBlurbOllama",
 	lmstudio: "settingsProviders.localModels.runtimeBlurbLmStudio",
 };
 
-/** The runtime picked here before, else the one Cline is chatting with. */
+/** The runtime picked here before, else the one Hopline is chatting with. */
 function readPreferredRuntime(): LocalRuntime | undefined {
 	if (typeof window === "undefined") {
 		return undefined;
@@ -890,7 +890,7 @@ export function LocalModelsContent() {
 						>
 							{action === "using" ? <Loader2 className="animate-spin" /> : null}
 							{isActive && action !== "using"
-								? te("settingsProviders.localModels.applyContextLength") : te("settingsProviders.localModels.useWithCline")}
+								? te("settingsProviders.localModels.applyContextLength") : te("settingsProviders.localModels.useWithHopline")}
 						</Button>
 					) : null}
 					{installedModel && !runningModel ? (
@@ -985,7 +985,7 @@ export function LocalModelsContent() {
 				description={
 					<>
 						{te("settingsProviders.localModels.headerDescBefore")}{" "}
-						<span className="font-medium text-foreground">{te("settingsProviders.localModels.useWithCline")}</span>{" "}
+						<span className="font-medium text-foreground">{te("settingsProviders.localModels.useWithHopline")}</span>{" "}
 						{te("settingsProviders.localModels.headerDescAfter")}
 					</>
 				}

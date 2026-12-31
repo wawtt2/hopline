@@ -1,6 +1,6 @@
-# [experimental] @cline/core
+# [experimental] @hopline/core
 
-`@cline/core` is the stateful orchestration layer of the Cline SDK. It
+`@hopline/core` is the stateful orchestration layer of the Hopline SDK. It
 connects the agent runtime, provider settings, storage, default tools, and
 session lifecycle into a host-ready runtime.
 
@@ -10,28 +10,28 @@ session lifecycle into a host-ready runtime.
 - provider settings and account services
 - default runtime tools and MCP integration
 - storage-backed session and team state helpers
-- host-facing Node helpers through `@cline/core`
+- host-facing Node helpers through `@hopline/core`
 
 ## Installation
 
 ```bash
-npm install @cline/core
+npm install @hopline/core
 ```
 
 ## Entry Points
 
-- `@cline/core`: core contracts, shared utilities, and Node/server helpers for building hosts and runtimes
+- `@hopline/core`: core contracts, shared utilities, and Node/server helpers for building hosts and runtimes
 
 ## Typical Usage
 
-Most host apps should start with `@cline/core`.
+Most host apps should start with `@hopline/core`.
 
 ```ts
-import { ClineCore } from "@cline/core";
+import { HoplineCore } from "@hopline/core";
 
-const cline = await ClineCore.create({});
+const hopline = await HoplineCore.create({});
 
-const result = await cline.start({
+const result = await hopline.start({
 	config: {
 		providerId: "anthropic",
 		modelId: "claude-sonnet-4-6",
@@ -48,13 +48,13 @@ const result = await cline.start({
 });
 
 console.log(result.result?.text);
-await cline.dispose();
+await hopline.dispose();
 ```
 
 When both `cwd` and `workspaceRoot` are omitted, the execution host places
 the session in the shared chat workspace at
-`<cline-data-dir>/workspaces/chat` (by default
-`~/.cline/data/workspaces/chat`), seeded with an `AGENTS.md` rules file that
+`<hopline-data-dir>/workspaces/chat` (by default
+`~/.hopline/data/workspaces/chat`), seeded with an `AGENTS.md` rules file that
 tells the agent to treat the session as a chat and only create a named
 project folder when the user asks for one.
 Read the resolved paths from `result.manifest.cwd` and
@@ -62,7 +62,7 @@ Read the resolved paths from `result.manifest.cwd` and
 
 ## Session Bootstrap
 
-`ClineCore.create(...)` also accepts `prepare(input)`.
+`HoplineCore.create(...)` also accepts `prepare(input)`.
 
 Use it when a host needs to prepare workspace-scoped runtime state before each
 session starts, then apply watcher/extensions/telemetry inputs through
@@ -76,25 +76,25 @@ pathless starts expose neither `cwd` nor `workspaceRoot` to `prepare(input)`.
 
 ### Runtime and Sessions
 
-Use `@cline/core` for host-facing runtime assembly:
+Use `@hopline/core` for host-facing runtime assembly:
 
-- `ClineCore.create(...)`
+- `HoplineCore.create(...)`
 - `createRuntimeHost(...)`
 - `LocalRuntimeHost`
 - `HubRuntimeHost` and `RemoteRuntimeHost`
 - `DefaultRuntimeBuilder`
 
-`ClineCore` is the app-facing session API. The lower-level `RuntimeHost`
+`HoplineCore` is the app-facing session API. The lower-level `RuntimeHost`
 boundary uses runtime-primitive names such as `startSession` and `runTurn` so
 transport adapters stay distinct from product methods like `start` and `send`.
 Service-style operations such as pending prompt edits, accumulated usage lookup,
-and active-session model switching are exposed through `ClineCore` when the
+and active-session model switching are exposed through `HoplineCore` when the
 selected transport supports them rather than being part of the minimal host
 primitive vocabulary.
 
 ### Default Tools
 
-`@cline/core` owns the built-in host tools and executors:
+`@hopline/core` owns the built-in host tools and executors:
 
 - `createBuiltinTools(...)`
 - `createDefaultTools(...)`
@@ -108,15 +108,15 @@ The package also exports storage and settings helpers such as:
 - `CoreSettingsService` and `createCoreSettingsService`
 - MCP settings helpers such as `setMcpServerDisabled`
 - `SqliteTeamStore`
-- SQLite-backed local session stores and artifacts through `@cline/core`
+- SQLite-backed local session stores and artifacts through `@hopline/core`
 
 ## Related Packages
 
-- `@cline/agents`: stateless agent loop and tool primitives
-- `@cline/llms`: provider/model configuration and handlers
+- `@hopline/agents`: stateless agent loop and tool primitives
+- `@hopline/llms`: provider/model configuration and handlers
 
 ## More Examples
 
-- Repo examples: [examples](https://github.com/cline/sdk/tree/main/examples), [apps/examples](https://github.com/cline/sdk/tree/main/apps/examples)
-- Workspace overview: [README.md](https://github.com/cline/cline/blob/main/README.md)
-- API and architecture references: [DOC.md](https://github.com/cline/cline/blob/main/DOC.md), [ARCHITECTURE.md](https://github.com/cline/cline/blob/main/ARCHITECTURE.md)
+- Repo examples: [examples](https://github.com/hopline/sdk/tree/main/examples), [apps/examples](https://github.com/hopline/sdk/tree/main/apps/examples)
+- Workspace overview: [README.md](https://github.com/wawtt2/hopline/blob/main/README.md)
+- API and architecture references: [DOC.md](https://github.com/wawtt2/hopline/blob/main/DOC.md), [ARCHITECTURE.md](https://github.com/wawtt2/hopline/blob/main/ARCHITECTURE.md)

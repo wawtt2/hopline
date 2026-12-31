@@ -2,42 +2,42 @@ import { describe, expect, it } from "bun:test";
 import { nightlifyPackageJson } from "./nightlify.mjs";
 
 const fixture = {
-	name: "claude-dev",
-	displayName: "Cline",
-	publisher: "saoudrizwan",
+	name: "hopline",
+	displayName: "Hopline",
+	publisher: "wawtt2",
 	version: "4.0.0",
 	main: "./dist/extension.js",
 	contributes: {
 		viewsContainers: {
 			activitybar: [
 				{
-					id: "claude-dev-ActivityBar",
-					title: "Cline",
+					id: "hopline-ActivityBar",
+					title: "Hopline",
 					icon: "assets/icon.svg",
 				},
 			],
 		},
 		views: {
-			"claude-dev-ActivityBar": [
-				{ type: "webview", id: "claude-dev.SidebarProvider" },
+			"hopline-ActivityBar": [
+				{ type: "webview", id: "hopline.SidebarProvider" },
 			],
 		},
-		commands: [{ command: "cline.plusButtonClicked", title: "New Task" }],
-		keybindings: [{ command: "cline.addToChat", key: "ctrl+'" }],
+		commands: [{ command: "hopline.plusButtonClicked", title: "New Task" }],
+		keybindings: [{ command: "hopline.addToChat", key: "ctrl+'" }],
 		menus: {
 			"view/title": [
 				{
-					command: "cline.plusButtonClicked",
-					when: "view == claude-dev.SidebarProvider",
+					command: "hopline.plusButtonClicked",
+					when: "view == hopline.SidebarProvider",
 				},
 				// Mid-string references are NOT rewritten — a known limitation
 				// shared with the standalone nightly's publish-nightly.mjs.
-				{ command: "cline.addToChat", when: "config.cline.enableExtras" },
+				{ command: "hopline.addToChat", when: "config.hopline.enableExtras" },
 			],
 		},
 		configuration: {
-			title: "Cline",
-			properties: { "cline.enableExtras": { type: "boolean" } },
+			title: "Hopline",
+			properties: { "hopline.enableExtras": { type: "boolean" } },
 		},
 	},
 };
@@ -48,42 +48,42 @@ describe("nightlifyPackageJson", () => {
 	);
 
 	it("sets the nightly identity and the supplied version", () => {
-		expect(pkg.name).toBe("cline-nightly");
-		expect(pkg.displayName).toBe("Cline (Nightly)");
+		expect(pkg.name).toBe("hopline-nightly");
+		expect(pkg.displayName).toBe("Hopline (Nightly)");
 		expect(pkg.version).toBe("4.0.1752600000");
-		expect(pkg.publisher).toBe("saoudrizwan");
+		expect(pkg.publisher).toBe("wawtt2");
 	});
 
-	it("rewrites claude-dev IDs and the cline.* namespace", () => {
+	it("rewrites hopline IDs and the hopline.* namespace", () => {
 		expect(pkg.contributes.viewsContainers.activitybar[0].id).toBe(
-			"cline-nightly-ActivityBar",
+			"hopline-nightly-ActivityBar",
 		);
 		expect(pkg.contributes.viewsContainers.activitybar[0].title).toBe(
-			"Cline (Nightly)",
+			"Hopline (Nightly)",
 		);
 		expect(Object.keys(pkg.contributes.views)).toEqual([
-			"cline-nightly-ActivityBar",
+			"hopline-nightly-ActivityBar",
 		]);
-		expect(pkg.contributes.views["cline-nightly-ActivityBar"][0].id).toBe(
-			"cline-nightly.SidebarProvider",
+		expect(pkg.contributes.views["hopline-nightly-ActivityBar"][0].id).toBe(
+			"hopline-nightly.SidebarProvider",
 		);
 		expect(pkg.contributes.commands[0].command).toBe(
-			"cline-nightly.plusButtonClicked",
+			"hopline-nightly.plusButtonClicked",
 		);
 		expect(pkg.contributes.keybindings[0].command).toBe(
-			"cline-nightly.addToChat",
+			"hopline-nightly.addToChat",
 		);
 		expect(Object.keys(pkg.contributes.configuration.properties)).toEqual([
-			"cline-nightly.enableExtras",
+			"hopline-nightly.enableExtras",
 		]);
 	});
 
 	it("rewrites when-clauses that start with a rewritten ID, but not mid-string references", () => {
 		const [gated, midString] = pkg.contributes.menus["view/title"];
-		expect(gated.when).toBe("view == cline-nightly.SidebarProvider");
-		// Documented limitation: `config.cline.` does not match the `"cline.`
+		expect(gated.when).toBe("view == hopline-nightly.SidebarProvider");
+		// Documented limitation: `config.hopline.` does not match the `"hopline.`
 		// pattern, so it survives unrewritten (matches publish-nightly.mjs).
-		expect(midString.when).toBe("config.cline.enableExtras");
+		expect(midString.when).toBe("config.hopline.enableExtras");
 	});
 
 	it("requires a version", () => {

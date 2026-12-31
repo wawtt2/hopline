@@ -1,5 +1,5 @@
-import type { CheckpointEntry } from "@cline/core";
-import type { Message } from "@cline/shared";
+import type { CheckpointEntry } from "@hopline/core";
+import type { Message } from "@hopline/shared";
 import { describe, expect, it } from "vitest";
 import { buildCheckpointPickerItems } from "./checkpoint-picker-items";
 

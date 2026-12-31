@@ -2,11 +2,11 @@
 
 import {
 	ANTHROPIC_DEFAULT_MODEL_ID,
-	CLINE_DEFAULT_MODEL_ID,
+	HOPLINE_DEFAULT_MODEL_ID,
 	ONE_TIME_SCHEDULE_CRON_PATTERN,
 	ONE_TIME_SCHEDULE_RUN_AT_METADATA_KEY,
-} from "@cline/shared/browser";
-import { Switch } from "@cline/ui";
+} from "@hopline/shared/browser";
+import { Switch } from "@hopline/ui";
 import {
 	CheckCircle2,
 	ChevronDown,
@@ -74,7 +74,7 @@ import {
 import { useLocale } from "@/contexts/locale-context";
 import { useFeatureFlags } from "@/hooks/use-feature-flags";
 import { toast } from "@/hooks/use-toast";
-import { isClineManagedProvider } from "@/lib/cline-provider-stage";
+import { isHoplineManagedProvider } from "@/lib/hopline-provider-stage";
 import { desktopClient } from "@/lib/desktop-client";
 import { readModelSelectionStorageFromWindow } from "@/lib/model-selection";
 import { normalizeProviderId } from "@/lib/provider-id";
@@ -178,12 +178,12 @@ interface ProcessContext {
 }
 
 const FALLBACK_PROVIDER_MODELS: Record<string, string[]> = {
-	cline: [CLINE_DEFAULT_MODEL_ID],
+	hopline: [HOPLINE_DEFAULT_MODEL_ID],
 	// Anthropic's own API expects bare ids, so use the Anthropic-format
-	// equivalent of CLINE_DEFAULT_MODEL_ID rather than the prefixed id.
+	// equivalent of HOPLINE_DEFAULT_MODEL_ID rather than the prefixed id.
 	anthropic: [ANTHROPIC_DEFAULT_MODEL_ID],
 	"openai-native": ["gpt-5.3-codex"],
-	openrouter: [CLINE_DEFAULT_MODEL_ID],
+	openrouter: [HOPLINE_DEFAULT_MODEL_ID],
 	gemini: ["gemini-2.5-pro"],
 };
 
@@ -255,11 +255,11 @@ function getScheduleProviderModel(schedule: RoutineSchedule): {
 		provider:
 			schedule.modelSelection?.providerId?.trim() ||
 			schedule.provider?.trim() ||
-			"cline",
+			"hopline",
 		model:
 			schedule.modelSelection?.modelId?.trim() ||
 			schedule.model?.trim() ||
-			CLINE_DEFAULT_MODEL_ID,
+			HOPLINE_DEFAULT_MODEL_ID,
 	};
 }
 
@@ -620,7 +620,7 @@ export function RoutineSchedulesContent({
 		scheduleDays: ["MON", "TUE", "WED", "THU", "FRI"],
 		prompt: te("schedule.defaultPrompt"),
 		provider: "cline",
-		model: CLINE_DEFAULT_MODEL_ID,
+		model: HOPLINE_DEFAULT_MODEL_ID,
 		workspaceRoot: "",
 		systemPrompt: "",
 		timeoutSeconds: "",
@@ -629,8 +629,8 @@ export function RoutineSchedulesContent({
 	});
 	const minimumOnce = minimumOneTimeDateTime();
 
-	const clineRemoved = !useFeatureFlags().capabilities.canUseClineProvider;
-	// An edited schedule keeps its saved Cline provider so it is never switched silently.
+	const hoplineRemoved = !useFeatureFlags().capabilities.canUseHoplineProvider;
+	// An edited schedule keeps its saved Hopline provider so it is never switched silently.
 	const keptProvider = editingSchedule
 		? normalizeProviderId(createForm.provider)
 		: undefined;
@@ -640,8 +640,8 @@ export function RoutineSchedulesContent({
 			? Object.keys(providerModels)
 			: enabledProviderIds) {
 			if (
-				clineRemoved &&
-				isClineManagedProvider(providerId) &&
+				hoplineRemoved &&
+				isHoplineManagedProvider(providerId) &&
 				providerId !== keptProvider
 			) {
 				continue;
@@ -649,7 +649,7 @@ export function RoutineSchedulesContent({
 			next[providerId] = providerModels[providerId] ?? [];
 		}
 		return next;
-	}, [clineRemoved, enabledProviderIds, keptProvider, providerModels]);
+	}, [hoplineRemoved, enabledProviderIds, keptProvider, providerModels]);
 
 	const availableProviders = useMemo(
 		() => Object.keys(visibleProviderModels),
@@ -1003,7 +1003,7 @@ export function RoutineSchedulesContent({
 			rememberedProvider && availableProviders.includes(rememberedProvider)
 				? rememberedProvider
 				: // Removed stage with no other provider: the user must pick one.
-					(availableProviders[0] ?? (clineRemoved ? "" : "cline"));
+					(availableProviders[0] ?? (hoplineRemoved ? "" : "hopline"));
 		const modelsForProvider = visibleProviderModels[preferredProvider] ?? [];
 		const rememberedModel =
 			lastModelSelection.lastModelByProvider[preferredProvider] ??
@@ -1125,7 +1125,7 @@ export function RoutineSchedulesContent({
 		const provider =
 			normalizeProviderId(asTrimmedFormString(createForm.provider)) ||
 			availableProviders[0] ||
-			(clineRemoved ? "" : "cline");
+			(hoplineRemoved ? "" : "hopline");
 		if (!provider) {
 			setCreateFormError(te("schedule.errorProviderRequired"));
 			return;
@@ -1136,7 +1136,7 @@ export function RoutineSchedulesContent({
 			const model =
 				asTrimmedFormString(createForm.model) ||
 				(visibleProviderModels[provider] ?? [])[0] ||
-				CLINE_DEFAULT_MODEL_ID;
+				HOPLINE_DEFAULT_MODEL_ID;
 			const systemPrompt = asTrimmedFormString(createForm.systemPrompt);
 			const timeoutSeconds = parseOptionalPositiveInt(
 				createForm.timeoutSeconds,
@@ -1260,7 +1260,7 @@ export function RoutineSchedulesContent({
 			<PageHeader
 				description={te("schedule.description")}
 				title={te("schedule.title")}
-				meta={<CommandBadge>cline schedule</CommandBadge>}
+				meta={<CommandBadge>hopline schedule</CommandBadge>}
 				actions={
 					<>
 						<Button

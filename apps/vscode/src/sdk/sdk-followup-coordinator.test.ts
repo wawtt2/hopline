@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { StateManager } from "@/core/storage/StateManager"
-import { CLINE_PROVIDER_REMOVED_MESSAGE } from "@/shared/cline-provider-stage"
-import { ClineProviderRemovedError } from "./cline-provider-gate"
+import { HOPLINE_PROVIDER_REMOVED_MESSAGE } from "@/shared/hopline-provider-stage"
+import { HoplineProviderRemovedError } from "./hopline-provider-gate"
 import { SdkFollowupCoordinator, type SdkFollowupCoordinatorOptions } from "./sdk-followup-coordinator"
 
 vi.mock("@/shared/services/Logger", () => ({
@@ -569,31 +569,31 @@ describe("SdkFollowupCoordinator", () => {
 		)
 	})
 
-	it("emits auth errors when resume fails because the cline provider is unauthenticated", async () => {
+	it("emits auth errors when resume fails because the hopline provider is unauthenticated", async () => {
 		const task = makeTask("task-1")
 		const { coordinator, options } = makeCoordinator({ task })
 		options.sessionConfigBuilder.build.mockRejectedValue(new Error("missing api key"))
-		options.isClineManagedProviderActive.mockReturnValue(true)
+		options.isHoplineManagedProviderActive.mockReturnValue(true)
 
 		await coordinator.askResponse("continue")
 
-		expect(options.emitClineAuthError).toHaveBeenCalledOnce()
+		expect(options.emitHoplineAuthError).toHaveBeenCalledOnce()
 		expect(options.onResumeFailed).toHaveBeenCalledOnce()
 		expect(options.postStateToWebview).toHaveBeenCalledOnce()
 	})
 
-	it("shows retirement guidance instead of Cline sign-in when resume is blocked", async () => {
+	it("shows retirement guidance instead of Hopline sign-in when resume is blocked", async () => {
 		const task = makeTask("task-1")
 		const { coordinator, options } = makeCoordinator({ task })
-		options.isClineManagedProviderActive.mockReturnValue(true)
-		options.sessions.startNewSession.mockRejectedValue(new ClineProviderRemovedError())
+		options.isHoplineManagedProviderActive.mockReturnValue(true)
+		options.sessions.startNewSession.mockRejectedValue(new HoplineProviderRemovedError())
 
 		await coordinator.askResponse("continue")
 
-		expect(options.emitClineAuthError).not.toHaveBeenCalled()
+		expect(options.emitHoplineAuthError).not.toHaveBeenCalled()
 		// Appended to the transcript, so the state post that follows keeps the row on screen.
 		expect(options.messages.appendAndEmit).toHaveBeenCalledWith(
-			[expect.objectContaining({ say: "error", text: CLINE_PROVIDER_REMOVED_MESSAGE })],
+			[expect.objectContaining({ say: "error", text: HOPLINE_PROVIDER_REMOVED_MESSAGE })],
 			{ type: "status", payload: { sessionId: "task-1", status: "error" } },
 		)
 		expect(options.messages.emitSessionEvents).not.toHaveBeenCalled()
@@ -667,8 +667,8 @@ function makeCoordinator(input: Partial<MakeCoordinatorInput> = {}) {
 		loadInitialMessages: vi.fn().mockResolvedValue([{ role: "user", content: "hello" }]),
 		buildStartSessionInput: vi.fn(() => ({ prompt: "start" })),
 		resolveContextMentions: vi.fn(async (text: string) => `resolved: ${text}`),
-		isClineManagedProviderActive: vi.fn(() => false),
-		emitClineAuthError: vi.fn(),
+		isHoplineManagedProviderActive: vi.fn(() => false),
+		emitHoplineAuthError: vi.fn(),
 		resetMessageTranslator: vi.fn(),
 		postStateToWebview: vi.fn().mockResolvedValue(undefined),
 		runExclusive: input.runExclusive ?? vi.fn(async (operation: () => Promise<unknown>) => operation()),
@@ -703,8 +703,8 @@ function makeCoordinator(input: Partial<MakeCoordinatorInput> = {}) {
 		getWorkspaceRoot: ReturnType<typeof vi.fn>
 		loadInitialMessages: ReturnType<typeof vi.fn>
 		resolveContextMentions: ReturnType<typeof vi.fn>
-		isClineManagedProviderActive: ReturnType<typeof vi.fn>
-		emitClineAuthError: ReturnType<typeof vi.fn>
+		isHoplineManagedProviderActive: ReturnType<typeof vi.fn>
+		emitHoplineAuthError: ReturnType<typeof vi.fn>
 		resetMessageTranslator: ReturnType<typeof vi.fn>
 		postStateToWebview: ReturnType<typeof vi.fn>
 		runExclusive: ReturnType<typeof vi.fn>

@@ -1,8 +1,8 @@
 #!/usr/bin/env bun
 /**
- * Cline Hook: PreToolUse (TypeScript)
+ * Hopline Hook: PreToolUse (TypeScript)
  * Logs and filters tool calls with type safety.
- * Copy to ~/.cline/hooks/PreToolUse.ts and chmod +x
+ * Copy to ~/.hopline/hooks/PreToolUse.ts and chmod +x
  */
 
 interface ToolCall {

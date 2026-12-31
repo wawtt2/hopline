@@ -1,4 +1,4 @@
-import type { ProviderSettingsManager } from "@cline/core";
+import type { ProviderSettingsManager } from "@hopline/core";
 import { useTerminalDimensions } from "@opentui/react";
 import { getPersistedProviderApiKey } from "../../../utils/provider-auth";
 import { useMouseTracker } from "../../components/tracked-robot";
@@ -7,7 +7,7 @@ import { LocalModelsView } from "../local-models/view";
 import { useOnboardingController } from "./controller";
 import { getOAuthProviderLabel, type OnboardingResult } from "./model";
 import {
-	OnboardingClineModelScreen,
+	OnboardingHoplineModelScreen,
 	OnboardingClinePassSubscriptionScreen,
 	OnboardingCustomModelIdScreen,
 	OnboardingDeviceCodeScreen,
@@ -133,11 +133,11 @@ export function OnboardingView(props: OnboardingViewProps) {
 		);
 	}
 
-	if (state.step === "cline_model") {
+	if (state.step === "hopline_model") {
 		return (
-			<OnboardingClineModelScreen
-				clineEntries={state.clineEntries}
-				clineModelSelected={state.clineModelSelected}
+			<OnboardingHoplineModelScreen
+				hoplineEntries={state.hoplineEntries}
+				hoplineModelSelected={state.hoplineModelSelected}
 				compact={compact}
 				contentWidth={contentWidth}
 				mouse={mouse}
@@ -146,20 +146,20 @@ export function OnboardingView(props: OnboardingViewProps) {
 		);
 	}
 
-	if (state.step === "cline_pass_subscription") {
+	if (state.step === "hopline_pass_subscription") {
 		return (
 			<OnboardingClinePassSubscriptionScreen
 				compact={compact}
 				contentWidth={contentWidth}
-				currentPlanName={state.clinePassCurrentPlanName}
-				error={state.clinePassSubscriptionError}
+				currentPlanName={state.hoplinePassCurrentPlanName}
+				error={state.hoplinePassSubscriptionError}
 				mouse={mouse}
-				openStatus={state.clinePassSubscriptionOpenStatus}
-				options={state.clinePassSubscriptionOptions}
-				planFeatures={state.clinePassPlanFeatures}
-				selected={state.clinePassSubscriptionSelected}
-				status={state.clinePassSubscriptionStatus}
-				subscriptionUrl={state.clinePassSubscriptionUrl}
+				openStatus={state.hoplinePassSubscriptionOpenStatus}
+				options={state.hoplinePassSubscriptionOptions}
+				planFeatures={state.hoplinePassPlanFeatures}
+				selected={state.hoplinePassSubscriptionSelected}
+				status={state.hoplinePassSubscriptionStatus}
+				subscriptionUrl={state.hoplinePassSubscriptionUrl}
 			/>
 		);
 	}

@@ -1,29 +1,29 @@
 export {
-	ClineAccountService,
-	type ClineAccountServiceOptions,
-} from "./cline-account-service";
+	HoplineAccountService,
+	type HoplineAccountServiceOptions,
+} from "./hopline-account-service";
 export {
-	type ClineAccountOperations,
-	executeClineAccountAction,
-	isClineAccountActionRequest,
+	type HoplineAccountOperations,
+	executeHoplineAccountAction,
+	isHoplineAccountActionRequest,
 	type ProviderActionExecutor,
-	RpcClineAccountService,
+	RpcHoplineAccountService,
 } from "./rpc";
 export {
-	type ClineAccountTelemetryIdentity,
-	persistClineAccountTelemetryIdentity,
-	resolveClineAccountTelemetryIdentity,
+	type HoplineAccountTelemetryIdentity,
+	persistHoplineAccountTelemetryIdentity,
+	resolveHoplineAccountTelemetryIdentity,
 } from "./telemetry";
 export type {
-	ClineAccountBalance,
-	ClineAccountOrganization,
-	ClineAccountOrganizationBalance,
-	ClineAccountOrganizationUsageTransaction,
-	ClineAccountPaymentTransaction,
-	ClineAccountUsageTransaction,
-	ClineAccountUser,
-	ClineOrganization,
-	ClineSubscriptionPlan,
+	HoplineAccountBalance,
+	HoplineAccountOrganization,
+	HoplineAccountOrganizationBalance,
+	HoplineAccountOrganizationUsageTransaction,
+	HoplineAccountPaymentTransaction,
+	HoplineAccountUsageTransaction,
+	HoplineAccountUser,
+	HoplineOrganization,
+	HoplineSubscriptionPlan,
 	FeaturebaseTokenResponse,
 	UserCurrentPlan,
 	UserRemoteConfigOrganization,

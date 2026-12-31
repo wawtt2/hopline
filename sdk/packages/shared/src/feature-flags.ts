@@ -1,16 +1,16 @@
 export const FeatureFlag = {
 	/** Enables ClinePass provider/model list exposure in supported clients. */
 	CLINE_PASS: "ext-cline-pass",
-	/** Enables Cloud sessions in the Cline Code desktop app. */
+	/** Enables Cloud sessions in the Hopline Code desktop app. */
 	CODE_CLOUD_AGENTS: "code-cloud-agents",
 	/** Shows the GitHub integration step in the desktop app */
 	CODE_ONBOARDING_GITHUB: "code-onboarding-github",
-	/** Enables Composio connectors for the signed-in Cline account. */
-	CLINE_COMPOSIO_BETA: "CLINE_COMPOSIO_BETA",
+	/** Enables Composio connectors for the signed-in Hopline account. */
+	HOPLINE_COMPOSIO_BETA: "HOPLINE_COMPOSIO_BETA",
 	/** Tells new cloud session agents to verify visual changes with computer use. */
 	CLOUD_COMPUTER_USE: "cloud-computer-use",
-	/** Cline provider stage in the Cline Code desktop app; "removed" turns off connectors. */
-	CODE_CLINE_PROVIDER_STAGE: "code-cline-provider-stage",
+	/** Hopline provider stage in the Hopline Code desktop app; "removed" turns off connectors. */
+	CODE_HOPLINE_PROVIDER_STAGE: "code-hopline-provider-stage",
 } as const;
 
 export type KnownFeatureFlag = (typeof FeatureFlag)[keyof typeof FeatureFlag];
@@ -34,7 +34,7 @@ export type FeatureFlagsAndPayloads = {
 export interface FeatureFlagsContext {
 	/** Stable SDK/client/user identifier used by providers that evaluate per identity. */
 	distinctId?: string;
-	/** Authenticated Cline account/user ID, when available. */
+	/** Authenticated Hopline account/user ID, when available. */
 	userId?: string | null;
 	/**
 	 * Authenticated account email, when available. Providers do not send it anywhere.
@@ -78,7 +78,7 @@ export const FeatureFlagDefaultValue: Partial<
 	[FeatureFlag.CLINE_PASS]: false,
 	[FeatureFlag.CODE_CLOUD_AGENTS]: false,
 	[FeatureFlag.CODE_ONBOARDING_GITHUB]: false,
-	[FeatureFlag.CLINE_COMPOSIO_BETA]: false,
+	[FeatureFlag.HOPLINE_COMPOSIO_BETA]: false,
 	[FeatureFlag.CLOUD_COMPUTER_USE]: false,
 };
 

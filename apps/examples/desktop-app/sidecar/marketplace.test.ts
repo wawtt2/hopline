@@ -6,7 +6,7 @@ import {
 	installPlugin,
 	parseMcpInstallArgs,
 	SKILLS_CLI_PACKAGE,
-} from "@cline/core";
+} from "@hopline/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	fetchMarketplaceCatalog,
@@ -18,10 +18,10 @@ import {
 } from "./marketplace";
 import type { JsonRecord } from "./types";
 
-// Marketplace plugin installs run in-process through @cline/core (spawning a
-// `cline` binary fails with 'Executable not found in $PATH: "cline"' in the
+// Marketplace plugin installs run in-process through @hopline/core (spawning a
+// `hopline` binary fails with 'Executable not found in $PATH: "hopline"' in the
 // packaged app). Stub only installPlugin; everything else stays real.
-vi.mock(import("@cline/core"), async (importOriginal) => ({
+vi.mock(import("@hopline/core"), async (importOriginal) => ({
 	...(await importOriginal()),
 	installPlugin: vi.fn(),
 }));
@@ -39,9 +39,9 @@ describe("fetchMarketplaceCatalog", () => {
 		expect(catalog.counts.total).toBe(catalog.entries.length);
 	});
 
-	it("fetches the remote catalog when CLINE_MARKETPLACE_CATALOG_URL is set", async () => {
+	it("fetches the remote catalog when HOPLINE_MARKETPLACE_CATALOG_URL is set", async () => {
 		vi.stubEnv(
-			"CLINE_MARKETPLACE_CATALOG_URL",
+			"HOPLINE_MARKETPLACE_CATALOG_URL",
 			"https://example.test/catalog.json",
 		);
 		const fetchImpl = vi.fn(async () => ({
@@ -70,16 +70,16 @@ const SKILL_ENTRY = {
 	id: "example-skill",
 	type: "skill",
 	name: "Example Skill",
-	install: { args: ["https://github.com/cline/skills.git"] },
+	install: { args: ["https://github.com/hopline/skills.git"] },
 };
 
-let tempClineDir: string;
-let previousClineDir: string | undefined;
+let tempHoplineDir: string;
+let previousHoplineDir: string | undefined;
 
 beforeEach(async () => {
-	tempClineDir = await mkdtemp(join(tmpdir(), "desktop-marketplace-"));
-	previousClineDir = process.env.CLINE_DIR;
-	process.env.CLINE_DIR = tempClineDir;
+	tempHoplineDir = await mkdtemp(join(tmpdir(), "desktop-marketplace-"));
+	previousHoplineDir = process.env.HOPLINE_DIR;
+	process.env.HOPLINE_DIR = tempHoplineDir;
 	installPluginMock.mockReset().mockImplementation(async (options) => ({
 		source: options.source,
 		installPath: goalInstallDir(),
@@ -91,12 +91,12 @@ beforeEach(async () => {
 
 afterEach(async () => {
 	vi.unstubAllEnvs();
-	if (previousClineDir === undefined) {
-		delete process.env.CLINE_DIR;
+	if (previousHoplineDir === undefined) {
+		delete process.env.HOPLINE_DIR;
 	} else {
-		process.env.CLINE_DIR = previousClineDir;
+		process.env.HOPLINE_DIR = previousHoplineDir;
 	}
-	await rm(tempClineDir, { recursive: true, force: true });
+	await rm(tempHoplineDir, { recursive: true, force: true });
 });
 
 function goalInstallDir(): string {
@@ -108,7 +108,7 @@ function goalInstallDir(): string {
 }
 
 describe("official plugin install detection", () => {
-	it("installs plugins in-process through @cline/core", async () => {
+	it("installs plugins in-process through @hopline/core", async () => {
 		const result = await installMarketplaceEntry({ entry: GOAL_ENTRY });
 
 		expect(result).toMatchObject({
@@ -161,7 +161,7 @@ describe("official plugin install detection", () => {
 			JSON.stringify({
 				name: "goal",
 				private: true,
-				cline: { plugins: [{ paths: ["./package/index.ts"] }] },
+				hopline: { plugins: [{ paths: ["./package/index.ts"] }] },
 			}),
 		);
 		await writeFile(
@@ -208,9 +208,9 @@ describe("official plugin install detection", () => {
 	});
 
 	it("registers MCP servers through the Hub API, honoring the -- args separator", async () => {
-		const settingsPath = join(tempClineDir, "cline_mcp_settings.json");
-		const previousSettingsPath = process.env.CLINE_MCP_SETTINGS_PATH;
-		process.env.CLINE_MCP_SETTINGS_PATH = settingsPath;
+		const settingsPath = join(tempHoplineDir, "hopline_mcp_settings.json");
+		const previousSettingsPath = process.env.HOPLINE_MCP_SETTINGS_PATH;
+		process.env.HOPLINE_MCP_SETTINGS_PATH = settingsPath;
 		try {
 			const install = vi.fn(async (args: string[]) =>
 				installMcpServer(parseMcpInstallArgs(args)),
@@ -250,9 +250,9 @@ describe("official plugin install detection", () => {
 			});
 		} finally {
 			if (previousSettingsPath === undefined) {
-				delete process.env.CLINE_MCP_SETTINGS_PATH;
+				delete process.env.HOPLINE_MCP_SETTINGS_PATH;
 			} else {
-				process.env.CLINE_MCP_SETTINGS_PATH = previousSettingsPath;
+				process.env.HOPLINE_MCP_SETTINGS_PATH = previousSettingsPath;
 			}
 		}
 	});
@@ -278,7 +278,7 @@ describe("official plugin install detection", () => {
 		expect(populated.installedKeys).toEqual(["plugin:goal"]);
 	});
 
-	it("does not match portable Agent Plugins to Cline marketplace entries", () => {
+	it("does not match portable Agent Plugins to Hopline marketplace entries", () => {
 		const result = listMarketplaceInstalledEntries({ entries: [GOAL_ENTRY] }, {
 			plugins: [
 				{
@@ -296,12 +296,12 @@ describe("official plugin install detection", () => {
 
 describe("skill install failures", () => {
 	it("explains the missing Git dependency when the skills CLI cannot spawn git", async () => {
-		vi.stubEnv("HOME", tempClineDir);
+		vi.stubEnv("HOME", tempHoplineDir);
 		const spawnCommand = vi.fn().mockResolvedValue({
 			exitCode: 1,
 			stdout: "",
 			stderr:
-				"Failed to clone https://github.com/cline/skills.git: Error: spawn git ENOENT",
+				"Failed to clone https://github.com/hopline/skills.git: Error: spawn git ENOENT",
 		});
 
 		await expect(
@@ -313,16 +313,16 @@ describe("skill install failures", () => {
 			"-y",
 			SKILLS_CLI_PACKAGE,
 			"add",
-			"https://github.com/cline/skills.git",
+			"https://github.com/hopline/skills.git",
 			"-g",
 			"-a",
-			"cline",
+			"hopline",
 			"-y",
 		]);
 	});
 
 	it("keeps unrelated CLI errors without Git guidance", async () => {
-		vi.stubEnv("HOME", tempClineDir);
+		vi.stubEnv("HOME", tempHoplineDir);
 		const spawnCommand = vi.fn().mockResolvedValue({
 			exitCode: 1,
 			stdout: "",

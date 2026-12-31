@@ -8,7 +8,7 @@ export function supportsReasoningEffortForModelId(modelId?: string, _allowShortO
 
 // Webview components must source provider models via
 // `useProviderModels(providerId)`, which talks to the extension over
-// gRPC and ultimately reads from `@cline/llms`. Do not add a static
+// gRPC and ultimately reads from `@hopline/llms`. Do not add a static
 // catalog here — it would silently bypass the SDK. If a new caller
 // needs model lists synchronously, derive them from the catalog hook
 // instead.
@@ -44,8 +44,8 @@ export function getModeSpecificFields(apiConfiguration: ApiConfiguration | undef
 			requestyModelId: undefined,
 			openAiModelId: undefined,
 			openRouterModelId: undefined,
-			clineModelId: undefined,
-			clinePassModelId: undefined,
+			hoplineModelId: undefined,
+			hoplinePassModelId: undefined,
 			groqModelId: undefined,
 			basetenModelId: undefined,
 			huggingFaceModelId: undefined,
@@ -59,7 +59,7 @@ export function getModeSpecificFields(apiConfiguration: ApiConfiguration | undef
 			openAiModelInfo: undefined,
 			liteLlmModelInfo: undefined,
 			openRouterModelInfo: undefined,
-			clineModelInfo: undefined,
+			hoplineModelInfo: undefined,
 			requestyModelInfo: undefined,
 			groqModelInfo: undefined,
 			basetenModelInfo: undefined,
@@ -85,11 +85,11 @@ export function getModeSpecificFields(apiConfiguration: ApiConfiguration | undef
 	const openRouterModelInfo =
 		mode === "plan" ? apiConfiguration.planModeOpenRouterModelInfo : apiConfiguration.actModeOpenRouterModelInfo
 
-	const clineModelId = mode === "plan" ? apiConfiguration.planModeClineModelId : apiConfiguration.actModeClineModelId
-	const clineModelInfo = mode === "plan" ? apiConfiguration.planModeClineModelInfo : apiConfiguration.actModeClineModelInfo
-	const clinePassModelId =
+	const hoplineModelId = mode === "plan" ? apiConfiguration.planModeHoplineModelId : apiConfiguration.actModeHoplineModelId
+	const hoplineModelInfo = mode === "plan" ? apiConfiguration.planModeHoplineModelInfo : apiConfiguration.actModeHoplineModelInfo
+	const hoplinePassModelId =
 		mode === "plan" ? apiConfiguration.planModeClinePassModelId : apiConfiguration.actModeClinePassModelId
-	const clinePassModelInfo =
+	const hoplinePassModelInfo =
 		mode === "plan" ? apiConfiguration.planModeClinePassModelInfo : apiConfiguration.actModeClinePassModelInfo
 
 	return {
@@ -106,8 +106,8 @@ export function getModeSpecificFields(apiConfiguration: ApiConfiguration | undef
 		requestyModelId: mode === "plan" ? apiConfiguration.planModeRequestyModelId : apiConfiguration.actModeRequestyModelId,
 		openAiModelId: mode === "plan" ? apiConfiguration.planModeOpenAiModelId : apiConfiguration.actModeOpenAiModelId,
 		openRouterModelId,
-		clineModelId,
-		clinePassModelId,
+		hoplineModelId,
+		hoplinePassModelId,
 		groqModelId: mode === "plan" ? apiConfiguration.planModeGroqModelId : apiConfiguration.actModeGroqModelId,
 		basetenModelId: mode === "plan" ? apiConfiguration.planModeBasetenModelId : apiConfiguration.actModeBasetenModelId,
 		huggingFaceModelId:
@@ -126,8 +126,8 @@ export function getModeSpecificFields(apiConfiguration: ApiConfiguration | undef
 		openAiModelInfo: mode === "plan" ? apiConfiguration.planModeOpenAiModelInfo : apiConfiguration.actModeOpenAiModelInfo,
 		liteLlmModelInfo: mode === "plan" ? apiConfiguration.planModeLiteLlmModelInfo : apiConfiguration.actModeLiteLlmModelInfo,
 		openRouterModelInfo,
-		clineModelInfo,
-		clinePassModelInfo,
+		hoplineModelInfo,
+		hoplinePassModelInfo,
 		requestyModelInfo:
 			mode === "plan" ? apiConfiguration.planModeRequestyModelInfo : apiConfiguration.actModeRequestyModelInfo,
 		groqModelInfo: mode === "plan" ? apiConfiguration.planModeGroqModelInfo : apiConfiguration.actModeGroqModelInfo,
@@ -210,17 +210,17 @@ export async function syncModeConfigurations(
 			break
 
 		case "cline":
-			updates.planModeClineModelId = sourceFields.clineModelId
-			updates.actModeClineModelId = sourceFields.clineModelId
-			updates.planModeClineModelInfo = sourceFields.clineModelInfo
-			updates.actModeClineModelInfo = sourceFields.clineModelInfo
+			updates.planModeHoplineModelId = sourceFields.hoplineModelId
+			updates.actModeHoplineModelId = sourceFields.hoplineModelId
+			updates.planModeHoplineModelInfo = sourceFields.hoplineModelInfo
+			updates.actModeHoplineModelInfo = sourceFields.hoplineModelInfo
 			break
 
 		case "cline-pass":
-			updates.planModeClinePassModelId = sourceFields.clinePassModelId
-			updates.actModeClinePassModelId = sourceFields.clinePassModelId
-			updates.planModeClinePassModelInfo = sourceFields.clinePassModelInfo
-			updates.actModeClinePassModelInfo = sourceFields.clinePassModelInfo
+			updates.planModeClinePassModelId = sourceFields.hoplinePassModelId
+			updates.actModeClinePassModelId = sourceFields.hoplinePassModelId
+			updates.planModeClinePassModelInfo = sourceFields.hoplinePassModelInfo
+			updates.actModeClinePassModelInfo = sourceFields.hoplinePassModelInfo
 			break
 
 		case "requesty":

@@ -606,7 +606,7 @@ export interface HubPluginsReloadInput {
 	plugin: string;
 }
 
-export interface ClineRecommendedModel {
+export interface HoplineRecommendedModel {
 	id: string;
 	/** Display-ready model name resolved against the model catalog. */
 	name: string;
@@ -614,20 +614,20 @@ export interface ClineRecommendedModel {
 	tags: string[];
 }
 
-export interface ClineRecommendedModelsData {
-	recommended: ClineRecommendedModel[];
-	free: ClineRecommendedModel[];
-	clinePass: ClineRecommendedModel[];
-	/** Free models offered only to cloud sessions (ClineFree). */
-	clineCloud?: ClineRecommendedModel[];
+export interface HoplineRecommendedModelsData {
+	recommended: HoplineRecommendedModel[];
+	free: HoplineRecommendedModel[];
+	hoplinePass: HoplineRecommendedModel[];
+	/** Free models offered only to cloud sessions (HoplineFree). */
+	hoplineCloud?: HoplineRecommendedModel[];
 }
 
 export interface HubProviderSaveResult {
 	providerId: string;
 	enabled: boolean;
 	settingsPath: string;
-	/** Whether the shared Cline account credentials changed during this write. */
-	clineCredentialsChanged: boolean;
+	/** Whether the shared Hopline account credentials changed during this write. */
+	hoplineCredentialsChanged: boolean;
 }
 
 export interface HubProviderModelsUpdateInput {
@@ -710,7 +710,7 @@ export interface HubCommandOutputMap {
 
 	"providers.list": ProviderCatalogResponse;
 	"providers.models.list": ProviderModelsResponse;
-	"providers.models.recommended": ClineRecommendedModelsData;
+	"providers.models.recommended": HoplineRecommendedModelsData;
 	"providers.settings.save": HubProviderSaveResult;
 	"providers.add": HubProviderMutationResult;
 	"providers.models.update": HubProviderMutationResult;
@@ -752,7 +752,7 @@ export type HubCommandName =
 	| "client.update"
 	| "client.unregister"
 	| "client.list"
-	| "cline.account.get_current"
+	| "hopline.account.get_current"
 	| "prompt_commands.list"
 	| "prompt_commands.execute"
 	| "mention_files.search"
@@ -1264,14 +1264,14 @@ export function describeOutdatedHubSessions(counts: {
 }): string {
 	const sessions = counts.activeSessionCount;
 	if (typeof sessions !== "number" || sessions <= 0) {
-		return "active sessions from other Cline clients";
+		return "active sessions from other Hopline clients";
 	}
 	const sessionsPhrase = `${sessions} active session${sessions === 1 ? "" : "s"}`;
 	const clients = counts.participantClientCount;
 	if (typeof clients !== "number" || clients <= 0) {
 		return sessionsPhrase;
 	}
-	return `${sessionsPhrase} from ${clients} connected Cline client${clients === 1 ? "" : "s"}`;
+	return `${sessionsPhrase} from ${clients} connected Hopline client${clients === 1 ? "" : "s"}`;
 }
 
 export interface HubMcpOAuthSnapshot {

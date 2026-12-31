@@ -178,7 +178,7 @@ describe("SessionsView table", () => {
 		const cloudThread: SessionThread = {
 			...thread,
 			origin: "cloud",
-			repoUrl: "https://github.com/cline/cline",
+			repoUrl: "https://github.com/wawtt2/hopline",
 		};
 		const view = renderView({ threads: [cloudThread] });
 		await view.render();
@@ -186,7 +186,7 @@ describe("SessionsView table", () => {
 		expect(
 			container.querySelector('[aria-label="Cloud session"]'),
 		).not.toBeNull();
-		expect(container.textContent).toContain("https://github.com/cline/cline");
+		expect(container.textContent).toContain("https://github.com/wawtt2/hopline");
 	});
 
 	it("opens a session on click but not while text is selected", async () => {
@@ -293,13 +293,13 @@ describe("SessionsView table", () => {
 	});
 
 	it("warns that deleting a task-worktree session also removes its worktree", async () => {
-		registerTaskWorktreeRoot("/home/host/cline-dir/worktrees");
+		registerTaskWorktreeRoot("/home/host/hopline-dir/worktrees");
 		try {
 			const view = renderView({
 				threads: [
 					{
 						...thread,
-						workspacePath: "/home/host/cline-dir/worktrees/ab12c/ai-data-suite",
+						workspacePath: "/home/host/hopline-dir/worktrees/ab12c/ai-data-suite",
 					},
 				],
 			});

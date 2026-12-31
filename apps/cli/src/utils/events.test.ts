@@ -1,6 +1,6 @@
 import { readFileSync, rmSync } from "node:fs";
 import { dirname } from "node:path";
-import type { AgentEvent, TeamEvent } from "@cline/core";
+import type { AgentEvent, TeamEvent } from "@hopline/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	handleEvent,
@@ -247,7 +247,7 @@ describe("handleEvent text formatting", () => {
 			{
 				type: "error",
 				error: new Error(
-					"Error: You have reached your 5-hour Clinepass limit. The limit resets in 5h, please try again later.",
+					"Error: You have reached your 5-hour Hoplinepass limit. The limit resets in 5h, please try again later.",
 				),
 				recoverable: false,
 			} as unknown as AgentEvent,
@@ -255,8 +255,8 @@ describe("handleEvent text formatting", () => {
 		);
 
 		expect(errorOutput).toContain("ClinePass limit reached");
-		expect(errorOutput).toContain("Switch to Cline usage-based billing");
-		expect(errorOutput).toContain("--provider cline");
+		expect(errorOutput).toContain("Switch to Hopline usage-based billing");
+		expect(errorOutput).toContain("--provider hopline");
 	});
 
 	it("formats daily free model limit agent errors before writing to stderr", () => {
@@ -283,7 +283,7 @@ describe("handleEvent text formatting", () => {
 				error: new Error("Error 404: model not found"),
 				recoverable: false,
 			} as unknown as AgentEvent,
-			{ modelId: "cline-free/retired-model" } as Config,
+			{ modelId: "hopline-free/retired-model" } as Config,
 		);
 
 		expect(errorOutput).toContain("Free model promotion ended");

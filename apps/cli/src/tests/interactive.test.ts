@@ -1,15 +1,15 @@
 import { expect, test } from "@microsoft/tui-test";
-import { CLINE_BIN } from "./helpers/constants.js";
-import { clineEnv } from "./helpers/env.js";
+import { HOPLINE_BIN } from "./helpers/constants.js";
+import { hoplineEnv } from "./helpers/env.js";
 import { waitForChatReady } from "./helpers/page-objects/chat.js";
 import { expectVisible, waitForTerminalExit } from "./helpers/terminal.js";
 
-test.describe("cline interactive basics", () => {
+test.describe("hopline interactive basics", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: [] },
+		program: { file: HOPLINE_BIN, args: [] },
 		rows: 50,
 		columns: 120,
-		env: clineEnv("default"),
+		env: hoplineEnv("default"),
 	});
 
 	test("shows logo, prompt, and hints", async ({ terminal }) => {
@@ -37,12 +37,12 @@ test.describe("cline interactive basics", () => {
 	});
 });
 
-test.describe("cline interactive provider flag", () => {
+test.describe("hopline interactive provider flag", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["-P", "cline"] },
+		program: { file: HOPLINE_BIN, args: ["-P", "hopline"] },
 		rows: 50,
 		columns: 120,
-		env: clineEnv("default"),
+		env: hoplineEnv("default"),
 	});
 
 	test("exits idle TUI after one Ctrl+C", async ({ terminal }) => {

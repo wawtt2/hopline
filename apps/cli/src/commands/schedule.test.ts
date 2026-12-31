@@ -12,9 +12,9 @@ const mockProviderSettings = vi.hoisted(() => ({
 	providers: {} as Record<string, { provider?: string; model?: string }>,
 }));
 
-vi.mock("@cline/core", async () => {
+vi.mock("@hopline/core", async () => {
 	const actual =
-		await vi.importActual<typeof import("@cline/core")>("@cline/core");
+		await vi.importActual<typeof import("@hopline/core")>("@hopline/core");
 	return {
 		...actual,
 		NodeHubClient: class {
@@ -744,7 +744,7 @@ describe("runScheduleCommand import", () => {
 		});
 		const sourcePath = join(
 			tmpdir(),
-			`cline-schedule-import-delivery-${Date.now()}.json`,
+			`hopline-schedule-import-delivery-${Date.now()}.json`,
 		);
 		await writeFile(
 			sourcePath,
@@ -793,7 +793,7 @@ describe("runScheduleCommand import", () => {
 
 		const sourcePath = join(
 			tmpdir(),
-			`cline-schedule-import-${Date.now()}.json`,
+			`hopline-schedule-import-${Date.now()}.json`,
 		);
 		await writeFile(
 			sourcePath,
@@ -863,7 +863,7 @@ describe("runScheduleCommand export", () => {
 
 		const targetPath = join(
 			tmpdir(),
-			`cline-schedule-export-${Date.now()}-${Math.random()
+			`hopline-schedule-export-${Date.now()}-${Math.random()
 				.toString(36)
 				.slice(2)}.json`,
 		);
@@ -921,7 +921,7 @@ describe("runScheduleCommand export", () => {
 
 		const targetPath = join(
 			tmpdir(),
-			`cline-schedule-export-${Date.now()}-${Math.random()
+			`hopline-schedule-export-${Date.now()}-${Math.random()
 				.toString(36)
 				.slice(2)}.yaml`,
 		);

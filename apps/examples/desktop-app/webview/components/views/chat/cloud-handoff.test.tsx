@@ -336,10 +336,10 @@ describe("CloudHandoffGitConfirmation", () => {
 			<CloudHandoffGitConfirmation
 				plan={{
 					id: "plan",
-					repoUrl: "https://github.com/cline/todo-app",
+					repoUrl: "https://github.com/hopline/todo-app",
 					remote: "origin",
 					sourceBranch: "main",
-					branch: "cline/handoff-test",
+					branch: "hopline/handoff-test",
 					files: [{ path: "new.txt", status: "??" }],
 					commits: ["abc local commit"],
 				}}
@@ -347,8 +347,8 @@ describe("CloudHandoffGitConfirmation", () => {
 			/>,
 		);
 		const dialog = document.querySelector('[role="alertdialog"]');
-		expect(dialog?.textContent).toContain("https://github.com/cline/todo-app");
-		expect(dialog?.textContent).toContain("cline/handoff-test");
+		expect(dialog?.textContent).toContain("https://github.com/hopline/todo-app");
+		expect(dialog?.textContent).toContain("hopline/handoff-test");
 		expect(dialog?.textContent).toContain(
 			"1 changed/new file will be committed",
 		);
@@ -375,10 +375,10 @@ describe("CloudHandoffGitConfirmation", () => {
 			<CloudHandoffGitConfirmation
 				plan={{
 					id: "plan",
-					repoUrl: "https://github.com/cline/todo-app",
+					repoUrl: "https://github.com/hopline/todo-app",
 					remote: "origin",
 					sourceBranch: "main",
-					branch: "cline/handoff-test",
+					branch: "hopline/handoff-test",
 					files: [],
 					commits: ["abc local commit"],
 				}}

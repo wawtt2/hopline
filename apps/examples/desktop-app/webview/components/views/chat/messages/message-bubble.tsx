@@ -6,7 +6,7 @@ import {
 	MessageAction,
 	MessageActions,
 	MessageContent,
-} from "@cline/ui/components/agent-chat";
+} from "@hopline/ui/components/agent-chat";
 import {
 	Check,
 	Copy,
@@ -24,7 +24,7 @@ import type {
 	ChatMessageImage,
 	ChatMessageMedia,
 } from "@/lib/chat-schema";
-import { CLINE_PROVIDER_REMOVED_GUIDANCE } from "@/lib/cline-provider-stage";
+import { HOPLINE_PROVIDER_REMOVED_GUIDANCE } from "@/lib/hopline-provider-stage";
 import {
 	getComposerHighlights,
 	useKnownComposerTokens,
@@ -203,9 +203,9 @@ export const MessageBubble = memo(function MessageBubble({
 	/** Pulls the bubble closer to the working rows (tool calls/run summary)
 	 * directly above it, which it answers. */
 	followsWorkingRows?: boolean;
-	/** False once the Cline provider stage stops purchases. */
+	/** False once the Hopline provider stage stops purchases. */
 	canPurchase?: boolean;
-	/** Opens the page that fixes a failed turn: Settings → Account for Cline
+	/** Opens the page that fixes a failed turn: Settings → Account for Hopline
 	 * credentials, Settings → Providers otherwise or to choose another provider. */
 	onFixCredentials?: (target: "account" | "models") => void;
 	reasoningContent: string;
@@ -235,7 +235,7 @@ export const MessageBubble = memo(function MessageBubble({
 	);
 	// The removed-stage block is guidance, so it skips the red error style.
 	const providerBlocked =
-		isError && displayContent.endsWith(CLINE_PROVIDER_REMOVED_GUIDANCE);
+		isError && displayContent.endsWith(HOPLINE_PROVIDER_REMOVED_GUIDANCE);
 	const credentialAction =
 		message.meta?.reason === "credentials" && message.meta.providerId
 			? resolveCredentialFailureAction(
@@ -255,7 +255,7 @@ export const MessageBubble = memo(function MessageBubble({
 					? {
 							labelKey:
 								credentialAction.target === "account"
-									? "chatSessions.bubble.signInToCline"
+									? "chatSessions.bubble.signInToHopline"
 									: "chatSessions.bubble.openApiProviders",
 							target: credentialAction.target,
 						}

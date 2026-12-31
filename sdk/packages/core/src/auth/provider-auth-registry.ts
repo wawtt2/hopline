@@ -1,15 +1,15 @@
 import {
 	decodeJwtPayload,
-	getClineEnvironmentConfig,
+	getHoplineEnvironmentConfig,
 	type ITelemetryService,
-} from "@cline/shared";
+} from "@hopline/shared";
 import type { ProviderSettingsManager } from "../services/storage/provider-settings-manager";
 import type { ProviderSettings } from "../types/provider-settings";
 import {
-	type ClineOAuthCredentials,
-	getValidClineCredentials,
-	loginClineOAuth,
-} from "./cline";
+	type HoplineOAuthCredentials,
+	getValidHoplineCredentials,
+	loginHoplineOAuth,
+} from "./hopline";
 import { getValidOpenAICodexCredentials, loginOpenAICodex } from "./codex";
 import { getValidOcaCredentials, loginOcaOAuth } from "./oca";
 import type { OAuthCredentials, OAuthLoginCallbacks } from "./types";
@@ -52,14 +52,14 @@ export interface ProviderAuthHandler {
 	normalizeStoredAccessToken?(accessToken: string): string;
 }
 
-function formatClineApiKey(accessToken: string): string {
+function formatHoplineApiKey(accessToken: string): string {
 	const token = accessToken.trim();
 	return token.toLowerCase().startsWith(WORKOS_TOKEN_PREFIX)
 		? token
 		: `${WORKOS_TOKEN_PREFIX}${token}`;
 }
 
-function stripClineApiKeyPrefix(accessToken: string): string {
+function stripHoplineApiKeyPrefix(accessToken: string): string {
 	const token = accessToken.trim();
 	return token.toLowerCase().startsWith(WORKOS_TOKEN_PREFIX)
 		? token.slice(WORKOS_TOKEN_PREFIX.length)
@@ -210,29 +210,29 @@ function createOAuthHandler(input: {
 	};
 }
 
-function createClineAuthHandler(input: {
+function createHoplineAuthHandler(input: {
 	providerId: string;
 	storageProviderId?: string;
 }): ProviderAuthHandler {
 	return createOAuthHandler({
 		providerId: input.providerId,
 		storageProviderId: input.storageProviderId,
-		formatAccessToken: formatClineApiKey,
-		normalizeStoredAccessToken: stripClineApiKeyPrefix,
+		formatAccessToken: formatHoplineApiKey,
+		normalizeStoredAccessToken: stripHoplineApiKeyPrefix,
 		login: ({ settings, callbacks, telemetry }) =>
-			loginClineOAuth({
+			loginHoplineOAuth({
 				apiBaseUrl:
-					settings?.baseUrl?.trim() || getClineEnvironmentConfig().apiBaseUrl,
+					settings?.baseUrl?.trim() || getHoplineEnvironmentConfig().apiBaseUrl,
 				useWorkOSDeviceAuth: true,
 				callbacks,
 				telemetry,
 			}),
 		refresh: ({ settings, credentials, forceRefresh, telemetry }) =>
-			getValidClineCredentials(
-				credentials as ClineOAuthCredentials,
+			getValidHoplineCredentials(
+				credentials as HoplineOAuthCredentials,
 				{
 					apiBaseUrl:
-						settings.baseUrl?.trim() || getClineEnvironmentConfig().apiBaseUrl,
+						settings.baseUrl?.trim() || getHoplineEnvironmentConfig().apiBaseUrl,
 					telemetry,
 				},
 				{ forceRefresh },
@@ -241,10 +241,10 @@ function createClineAuthHandler(input: {
 }
 
 const providerAuthHandlers = [
-	createClineAuthHandler({ providerId: "cline" }),
-	createClineAuthHandler({
+	createHoplineAuthHandler({ providerId: "hopline" }),
+	createHoplineAuthHandler({
 		providerId: "cline-pass",
-		storageProviderId: "cline",
+		storageProviderId: "hopline",
 	}),
 	createOAuthHandler({
 		providerId: "oca",

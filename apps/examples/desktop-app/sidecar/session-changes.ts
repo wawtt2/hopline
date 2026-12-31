@@ -3,7 +3,7 @@ import { copyFile, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
-import type { CheckpointEntry } from "@cline/core";
+import type { CheckpointEntry } from "@hopline/core";
 
 // What the agent changed in the last turn and across the session, from the
 // git checkpoints Core records before each turn's first model call: the
@@ -68,7 +68,7 @@ export function localGit(root: string): Git {
 async function withTempIndex<T>(
 	run: (env: Record<string, string>) => Promise<T>,
 ): Promise<T> {
-	const dir = await mkdtemp(join(tmpdir(), "cline-session-changes-"));
+	const dir = await mkdtemp(join(tmpdir(), "hopline-session-changes-"));
 	try {
 		return await run({ GIT_INDEX_FILE: join(dir, "index") });
 	} finally {

@@ -15,8 +15,8 @@ import {
 	resolvePluginConfigSearchPaths,
 	type SkillConfig,
 	type WorkflowConfig,
-} from "@cline/core";
-import { readFileSyncStrippingUtf8Bom } from "@cline/shared/node";
+} from "@hopline/core";
+import { readFileSyncStrippingUtf8Bom } from "@hopline/shared/node";
 import { Command } from "commander";
 import { getToolCatalog } from "../runtime/tools";
 import { createCliCore } from "../session/session";
@@ -29,8 +29,8 @@ type ConfigIo = {
 };
 
 function resolveCliAgentConfigSearchPaths(cwd: string): string[] {
-	const clineDir = process.env.CLINE_DIR?.trim() || join(homedir(), ".cline");
-	return [join(cwd, ".cline", "agents"), join(clineDir, "agents")];
+	const hoplineDir = process.env.HOPLINE_DIR?.trim() || join(homedir(), ".hopline");
+	return [join(cwd, ".hopline", "agents"), join(hoplineDir, "agents")];
 }
 
 function createConfigUserInstructionService(cwd: string) {

@@ -2,8 +2,8 @@ import {
 	HubCommandError,
 	HubTransportError,
 	type NodeHubClient,
-} from "@cline/core";
-import type { HubEventEnvelope } from "@cline/shared";
+} from "@hopline/core";
+import type { HubEventEnvelope } from "@hopline/shared";
 import { describe, expect, it, vi } from "vitest";
 import {
 	createCloudSessionTestRuntime,
@@ -28,7 +28,7 @@ async function createFixture() {
 		id: "ses-outer",
 		status: "ready",
 		sandboxUrl: "https://pod.example/hub",
-		repoContext: { repoUrl: "https://github.com/cline/test" },
+		repoContext: { repoUrl: "https://github.com/hopline/test" },
 		metadata: { modelId: "test-model" },
 		createdAt: "2026-08-05T10:00:00.000Z",
 		updatedAt: "2026-08-05T10:01:00.000Z",

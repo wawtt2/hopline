@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { truncateSplit } from "@cline/shared";
+import { truncateSplit } from "@hopline/shared";
 import { formatSkillRoot } from "./skill-root";
 import type {
 	SkillConfig,

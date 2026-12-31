@@ -1,17 +1,17 @@
 import { test } from "@microsoft/tui-test";
-import { CLINE_BIN } from "./helpers/constants.js";
-import { clineEnv } from "./helpers/env.js";
+import { HOPLINE_BIN } from "./helpers/constants.js";
+import { hoplineEnv } from "./helpers/env.js";
 import { expectVisible } from "./helpers/terminal.js";
 
 const HELP_TERMINAL = { columns: 120, rows: 50 };
 
 // ===========================================================================
-// cline --help  (root help)
+// hopline --help  (root help)
 // ===========================================================================
-test.describe("cline --help", () => {
+test.describe("hopline --help", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["--help"] },
-		env: clineEnv("claude-sonnet-4.6"),
+		program: { file: HOPLINE_BIN, args: ["--help"] },
+		env: hoplineEnv("claude-sonnet-4.6"),
 		...HELP_TERMINAL,
 	});
 
@@ -44,12 +44,12 @@ test.describe("cline --help", () => {
 });
 
 // ===========================================================================
-// cline -h  (short help flag)
+// hopline -h  (short help flag)
 // ===========================================================================
-test.describe("cline -h", () => {
+test.describe("hopline -h", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["-h"] },
-		env: clineEnv("claude-sonnet-4.6"),
+		program: { file: HOPLINE_BIN, args: ["-h"] },
+		env: hoplineEnv("claude-sonnet-4.6"),
 		...HELP_TERMINAL,
 	});
 
@@ -59,12 +59,12 @@ test.describe("cline -h", () => {
 });
 
 // ===========================================================================
-// cline history --help
+// hopline history --help
 // ===========================================================================
-test.describe("cline history --help", () => {
+test.describe("hopline history --help", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["history", "--help"] },
-		env: clineEnv("claude-sonnet-4.6"),
+		program: { file: HOPLINE_BIN, args: ["history", "--help"] },
+		env: hoplineEnv("claude-sonnet-4.6"),
 		...HELP_TERMINAL,
 	});
 
@@ -74,12 +74,12 @@ test.describe("cline history --help", () => {
 });
 
 // ===========================================================================
-// cline h --help  (history alias)
+// hopline h --help  (history alias)
 // ===========================================================================
-test.describe("cline h --help (history alias)", () => {
+test.describe("hopline h --help (history alias)", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["h", "--help"] },
-		env: clineEnv("claude-sonnet-4.6"),
+		program: { file: HOPLINE_BIN, args: ["h", "--help"] },
+		env: hoplineEnv("claude-sonnet-4.6"),
 		...HELP_TERMINAL,
 	});
 
@@ -89,12 +89,12 @@ test.describe("cline h --help (history alias)", () => {
 });
 
 // ===========================================================================
-// cline config --help
+// hopline config --help
 // ===========================================================================
-test.describe("cline config --help", () => {
+test.describe("hopline config --help", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["config", "--help"] },
-		env: clineEnv("claude-sonnet-4.6"),
+		program: { file: HOPLINE_BIN, args: ["config", "--help"] },
+		env: hoplineEnv("claude-sonnet-4.6"),
 		...HELP_TERMINAL,
 	});
 
@@ -104,12 +104,12 @@ test.describe("cline config --help", () => {
 });
 
 // ===========================================================================
-// cline auth --help
+// hopline auth --help
 // ===========================================================================
-test.describe("cline auth --help", () => {
+test.describe("hopline auth --help", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["auth", "--help"] },
-		env: clineEnv("claude-sonnet-4.6"),
+		program: { file: HOPLINE_BIN, args: ["auth", "--help"] },
+		env: hoplineEnv("claude-sonnet-4.6"),
 		...HELP_TERMINAL,
 	});
 
@@ -126,12 +126,12 @@ test.describe("cline auth --help", () => {
 });
 
 // ===========================================================================
-// cline version --help
+// hopline version --help
 // ===========================================================================
-test.describe("cline version --help", () => {
+test.describe("hopline version --help", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["version", "--help"] },
-		env: clineEnv("claude-sonnet-4.6"),
+		program: { file: HOPLINE_BIN, args: ["version", "--help"] },
+		env: hoplineEnv("claude-sonnet-4.6"),
 		...HELP_TERMINAL,
 	});
 
@@ -141,12 +141,12 @@ test.describe("cline version --help", () => {
 });
 
 // ===========================================================================
-// cline update --help
+// hopline update --help
 // ===========================================================================
-test.describe("cline update --help", () => {
+test.describe("hopline update --help", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["update", "--help"] },
-		env: clineEnv("claude-sonnet-4.6"),
+		program: { file: HOPLINE_BIN, args: ["update", "--help"] },
+		env: hoplineEnv("claude-sonnet-4.6"),
 		...HELP_TERMINAL,
 	});
 
@@ -156,12 +156,12 @@ test.describe("cline update --help", () => {
 });
 
 // ===========================================================================
-// cline doctor --help
+// hopline doctor --help
 // ===========================================================================
-test.describe("cline doctor --help", () => {
+test.describe("hopline doctor --help", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["doctor", "--help"] },
-		env: clineEnv("claude-sonnet-4.6"),
+		program: { file: HOPLINE_BIN, args: ["doctor", "--help"] },
+		env: hoplineEnv("claude-sonnet-4.6"),
 		...HELP_TERMINAL,
 	});
 

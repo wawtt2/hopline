@@ -5,13 +5,13 @@ import type {
 	LocalModelDetails,
 	LocalModelsStatus,
 	LocalRuntime,
-} from "@cline/shared";
+} from "@hopline/shared";
 import { ProviderSettingsManager } from "../../storage/provider-settings-manager";
 
 export interface LocalRuntimeBackend {
 	/** The runtime provider's saved settings. */
 	readSettings(): { baseUrl: string; contextWindow?: number };
-	/** Cline can only start, and measure disk space for, a runtime on this machine. */
+	/** Hopline can only start, and measure disk space for, a runtime on this machine. */
 	isLocal(): boolean;
 	isReachable(): Promise<boolean>;
 	isInstalled(): Promise<boolean>;
@@ -99,7 +99,7 @@ export async function firstExecutable(
 	return undefined;
 }
 
-/** Detached so the runtime keeps serving after Cline quits, like when started by hand. */
+/** Detached so the runtime keeps serving after Hopline quits, like when started by hand. */
 export function spawnDetached(
 	command: string,
 	args: string[],

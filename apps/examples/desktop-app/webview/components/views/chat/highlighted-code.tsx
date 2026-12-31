@@ -1,6 +1,6 @@
 "use client";
 
-import { markdownCodeHighlighter } from "@cline/ui/components/markdown";
+import { markdownCodeHighlighter } from "@hopline/ui/components/markdown";
 import { parseDiffFromFile } from "@pierre/diffs";
 import { type CSSProperties, useEffect, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
@@ -177,7 +177,7 @@ export function CodeFile({
 	const gutterWidth = `${String(lines.length).length + 2}ch`;
 	return (
 		<div
-			className="cline-chat-selectable bg-background py-2"
+			className="hopline-chat-selectable bg-background py-2"
 			data-testid="file-contents"
 		>
 			{lines.map((tokens, index) => (
@@ -314,7 +314,7 @@ export function CodeDiff({
 	const numberWidth = `${digits + 1}ch`;
 	return (
 		<div
-			className="cline-chat-selectable bg-background py-2"
+			className="hopline-chat-selectable bg-background py-2"
 			data-testid="file-diff"
 		>
 			{rows.map((row, index) =>

@@ -41,11 +41,11 @@ describe("isSameRepoStatus", () => {
 
 describe("parseGitHubRepoFullName", () => {
 	it.each([
-		["https://github.com/cline/cline.git", "cline/cline"],
-		["https://github.com/Cline/Cline", "cline/cline"],
-		["git@github.com:cline/cline.git", "cline/cline"],
-		["ssh://git@github.com/cline/cline-docs/", "cline/cline-docs"],
-		["https://x-access-token:secret@github.com/cline/cline.git", "cline/cline"],
+		["https://github.com/wawtt2/hopline.git", "hopline/hopline"],
+		["https://github.com/Hopline/Hopline", "hopline/hopline"],
+		["git@github.com:hopline/hopline.git", "hopline/hopline"],
+		["ssh://git@github.com/wawtt2/hopline-docs/", "hopline/hopline-docs"],
+		["https://x-access-token:secret@github.com/wawtt2/hopline.git", "hopline/hopline"],
 	])("reads %s", (remote, expected) => {
 		expect(parseGitHubRepoFullName(remote)).toBe(expected);
 	});
@@ -53,7 +53,7 @@ describe("parseGitHubRepoFullName", () => {
 	it.each([
 		undefined,
 		"",
-		"https://gitlab.com/cline/cline.git",
+		"https://gitlab.com/hopline/hopline.git",
 	])("ignores %s", (remote) => {
 		expect(parseGitHubRepoFullName(remote)).toBeUndefined();
 	});

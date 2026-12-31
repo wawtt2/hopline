@@ -1,9 +1,9 @@
-import type { AgentEvent, TeamEvent } from "@cline/core";
+import type { AgentEvent, TeamEvent } from "@hopline/core";
 import {
 	formatCompactionDividerLabel,
 	parseCompactionNoticeMetadata,
 } from "../tui/utils/compaction-status";
-import { formatCliErrorMessage } from "./cline-pass-errors";
+import { formatCliErrorMessage } from "./hopline-pass-errors";
 import { materializeGeneratedMedia } from "./generated-media";
 import { formatToolInput, formatToolOutput, truncate } from "./helpers";
 import {

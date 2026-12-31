@@ -1,6 +1,6 @@
 "use client";
 
-import { AgentWelcomeHero, Button, IconButton } from "@cline/ui";
+import { AgentWelcomeHero, Button, IconButton } from "@hopline/ui";
 import {
 	ArrowLeft,
 	Check,
@@ -13,7 +13,7 @@ import {
 	Loader2,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ClineLogo } from "@/components/cline-logo";
+import { HoplineLogo } from "@/components/hopline-logo";
 import { ImportSessionsDialog } from "@/components/import-sessions-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -27,17 +27,17 @@ import {
 import { GitHubConnectStep } from "@/components/views/onboarding/onboarding-github-step";
 import { useAccount } from "@/contexts/account-context";
 import { OAUTH_MANAGED_PROVIDERS } from "@/hooks/chat-session/constants";
-import { useClineSignIn } from "@/hooks/use-cline-sign-in";
+import { useHoplineSignIn } from "@/hooks/use-hopline-sign-in";
 import { isFeatureEnabled, useFeatureFlags } from "@/hooks/use-feature-flags";
 import { useOAuthUserCode } from "@/hooks/use-oauth-user-code";
-import { isClineAccountNotAuthenticatedResult } from "@/lib/cline-account-state";
+import { isHoplineAccountNotAuthenticatedResult } from "@/lib/hopline-account-state";
 import { desktopClient, openExternalUrl } from "@/lib/desktop-client";
 import {
 	readModelSelectionStorageFromWindow,
 	writeModelSelectionStorageToWindow,
 } from "@/lib/model-selection";
 import {
-	CLINE_DASHBOARD_URL,
+	HOPLINE_DASHBOARD_URL,
 	getProviderApiKeyUrl,
 } from "@/lib/provider-key-urls";
 import {
@@ -57,13 +57,13 @@ const CREATE_ACCOUNT_URL = "https://app.cline.bot";
 const CLINE_PASS_SUBSCRIBE_URL =
 	"https://app.cline.bot/onboarding/individual-plan";
 
-const CLINE_SIGN_IN_BENEFITS = [
+const HOPLINE_SIGN_IN_BENEFITS = [
 	"Regular free model promotions",
 	"Subscribe to ClinePass for generous usage across the best open weights models like DeepSeek, Kimi, and GLM",
 	"No API key needed",
 ];
 
-type ClineRecommendedModelsResponse = {
+type HoplineRecommendedModelsResponse = {
 	free?: { id: string; name?: string; description?: string }[];
 };
 
@@ -77,10 +77,10 @@ export type OnboardingStep =
 	| "done";
 
 type OnboardingConnection =
-	| { kind: "cline" }
+	| { kind: "hopline" }
 	| { kind: "provider"; providerName: string };
 
-type SetupMethod = "cline" | "local" | "api-key";
+type SetupMethod = "hopline" | "local" | "api-key";
 
 /**
  * Providers surfaced first in the bring-your-own-key picker. Everything else
@@ -119,7 +119,7 @@ function isApiKeyOnlyProvider(provider: Provider): boolean {
 
 /**
  * Orders the provider catalog for the API-key setup step: OAuth-managed
- * providers (Cline itself, ClinePass, ChatGPT, OCA) are excluded because they
+ * providers (Hopline itself, ClinePass, ChatGPT, OCA) are excluded because they
  * have dedicated sign-in paths, providers needing more than an API key are
  * excluded because this form only collects one, popular API-key providers
  * come first, and the rest follow alphabetically.
@@ -306,10 +306,10 @@ function WelcomeStep({ onContinue }: { onContinue: () => void }) {
 				<div className="w-full">
 					<AgentWelcomeHero variant="bot-only" />
 				</div>
-				<h1 className="mt-5 text-4xl font-semibold text-foreground">Cline</h1>
+				<h1 className="mt-5 text-4xl font-semibold text-foreground">Hopline</h1>
 				<p className="mt-2 text-lg text-foreground">Build software your way</p>
 				<p className="mt-6 text-md text-muted-foreground">
-					Cline is an AI coding agent. It reads your code, edits files, runs
+					Hopline is an AI coding agent. It reads your code, edits files, runs
 					commands, and works through tasks with you — in any project on your
 					machine.
 				</p>
@@ -345,17 +345,17 @@ function ConnectStep({
 	const { user, refreshAccount } = useAccount();
 	const { capabilities } = useFeatureFlags();
 	const signUpPaused = !capabilities.canSignUp;
-	const clineRemoved = !capabilities.canUseClineProvider;
+	const hoplineRemoved = !capabilities.canUseHoplineProvider;
 	const [chosenMethod, setSelectedMethod] = useState<SetupMethod>();
-	const selectedMethod = chosenMethod ?? (signUpPaused ? "api-key" : "cline");
-	const [clineKeyFormExpanded, setClineKeyFormExpanded] = useState(false);
+	const selectedMethod = chosenMethod ?? (signUpPaused ? "api-key" : "hopline");
+	const [hoplineKeyFormExpanded, setHoplineKeyFormExpanded] = useState(false);
 	const {
-		signIn: signInWithCline,
-		cancelSignIn: cancelSignInWithCline,
+		signIn: signInWithHopline,
+		cancelSignIn: cancelSignInWithHopline,
 		signingIn,
 		cancelling,
 		error: signInError,
-	} = useClineSignIn({
+	} = useHoplineSignIn({
 		onSuccess: async (signal) => {
 			if (signal.aborted) {
 				// Credentials may have been saved before cancellation reached the backend.
@@ -364,28 +364,28 @@ function ConnectStep({
 			}
 			await refreshAccount();
 			if (signal.aborted) return;
-			// Removed stage: sign-in is allowed, but Cline never becomes the active provider.
-			if (clineRemoved) {
+			// Removed stage: sign-in is allowed, but Hopline never becomes the active provider.
+			if (hoplineRemoved) {
 				setSelectedMethod("api-key");
 				return;
 			}
 			rememberProviderSelection({ id: "cline" });
-			onConnected({ kind: "cline" });
+			onConnected({ kind: "hopline" });
 		},
 		onSettled: invalidateProviderCatalogCache,
 	});
 	const deviceUserCode = useOAuthUserCode(signingIn);
-	const [clineApiKey, setClineApiKey] = useState("");
-	const [clineKeySaving, setClineKeySaving] = useState(false);
-	const [clineKeyError, setClineKeyError] = useState<string | null>(null);
+	const [hoplineApiKey, setHoplineApiKey] = useState("");
+	const [hoplineKeySaving, setHoplineKeySaving] = useState(false);
+	const [hoplineKeyError, setHoplineKeyError] = useState<string | null>(null);
 
-	const connectWithClineApiKey = useCallback(async () => {
-		const key = clineApiKey.trim();
+	const connectWithHoplineApiKey = useCallback(async () => {
+		const key = hoplineApiKey.trim();
 		if (!key) {
 			return;
 		}
-		setClineKeySaving(true);
-		setClineKeyError(null);
+		setHoplineKeySaving(true);
+		setHoplineKeyError(null);
 		try {
 			await desktopClient.invoke("save_provider_settings", {
 				provider: "cline",
@@ -396,14 +396,14 @@ function ConnectStep({
 			// account context swallows errors, so an invalid key would
 			// otherwise onboard the user into a broken signed-in state.
 			try {
-				const verified = await desktopClient.invoke("cline_account", {
-					action: "clineAccount",
+				const verified = await desktopClient.invoke("hopline_account", {
+					action: "hoplineAccount",
 					operation: "fetchMe",
 				});
 				// A typed not-authenticated result means the sidecar found no
 				// usable credential after the save — the key did not stick.
-				if (isClineAccountNotAuthenticatedResult(verified)) {
-					throw new Error("no Cline account credentials were found");
+				if (isHoplineAccountNotAuthenticatedResult(verified)) {
+					throw new Error("no Hopline account credentials were found");
 				}
 			} catch (verifyError) {
 				// Roll back the persisted key so an unusable credential does
@@ -419,24 +419,24 @@ function ConnectStep({
 				);
 			}
 			await refreshAccount();
-			if (clineRemoved) {
-				setClineKeyFormExpanded(false);
+			if (hoplineRemoved) {
+				setHoplineKeyFormExpanded(false);
 				setSelectedMethod("api-key");
 				return;
 			}
 			rememberProviderSelection({ id: "cline" });
-			onConnected({ kind: "cline" });
+			onConnected({ kind: "hopline" });
 		} catch (error) {
-			setClineKeyError(getErrorMessage(error));
+			setHoplineKeyError(getErrorMessage(error));
 		} finally {
 			// Credentials may have been saved (or rolled back); drop the
 			// short-lived catalog cache so consumers reload the persisted state.
 			invalidateProviderCatalogCache();
-			setClineKeySaving(false);
+			setHoplineKeySaving(false);
 		}
-	}, [clineApiKey, clineRemoved, onConnected, refreshAccount]);
+	}, [hoplineApiKey, hoplineRemoved, onConnected, refreshAccount]);
 
-	const clineBusy = signingIn || clineKeySaving;
+	const hoplineBusy = signingIn || hoplineKeySaving;
 
 	const [providers, setProviders] = useState<Provider[]>([]);
 	const [providersLoading, setProvidersLoading] = useState(true);
@@ -518,23 +518,23 @@ function ConnectStep({
 			Recommended
 		</Badge>
 	);
-	// Without sign-ups, Cline sign-in is for existing accounts and goes last,
+	// Without sign-ups, Hopline sign-in is for existing accounts and goes last,
 	// and the local model is the recommended start.
-	const clineCard = (
+	const hoplineCard = (
 		<SetupOptionCard
-			id="cline"
-			onSelect={() => setSelectedMethod("cline")}
-			selectLabel={signUpPaused ? "Sign in to Cline" : "Sign in with Cline"}
-			selected={selectedMethod === "cline"}
+			id="hopline"
+			onSelect={() => setSelectedMethod("hopline")}
+			selectLabel={signUpPaused ? "Sign in to Hopline" : "Sign in with Hopline"}
+			selected={selectedMethod === "hopline"}
 		>
 			<SetupOptionHeader
 				accessory={signUpPaused ? null : recommendedBadge}
 				description={
 					signUpPaused ? (
-						"Use your existing Cline account"
+						"Use your existing Hopline account"
 					) : (
 						<ul className="flex flex-col gap-1">
-							{CLINE_SIGN_IN_BENEFITS.map((benefit) => (
+							{HOPLINE_SIGN_IN_BENEFITS.map((benefit) => (
 								<li className="flex gap-2" key={benefit}>
 									<Check
 										aria-hidden="true"
@@ -546,8 +546,8 @@ function ConnectStep({
 						</ul>
 					)
 				}
-				icon={<ClineLogo className="size-5" />}
-				title={signUpPaused ? "Sign in to Cline" : "Sign in with Cline"}
+				icon={<HoplineLogo className="size-5" />}
+				title={signUpPaused ? "Sign in to Hopline" : "Sign in with Hopline"}
 			/>
 			{user ? (
 				<div className="mt-6 flex flex-wrap items-center justify-end gap-6">
@@ -557,7 +557,7 @@ function ConnectStep({
 							{user.displayName || user.email}
 						</span>
 					</p>
-					{clineRemoved ? (
+					{hoplineRemoved ? (
 						<p className="text-sm text-muted-foreground">
 							Choose another provider to continue.
 						</p>
@@ -565,7 +565,7 @@ function ConnectStep({
 						<Button
 							onClick={() => {
 								rememberProviderSelection({ id: "cline" });
-								onConnected({ kind: "cline" });
+								onConnected({ kind: "hopline" });
 							}}
 							size="md"
 							tone="accent"
@@ -579,8 +579,8 @@ function ConnectStep({
 			) : (
 				<div className="mt-8 ml-12 flex flex-wrap items-center gap-1 max-[720px]:ml-0">
 					<Button
-						disabled={clineBusy}
-						onClick={() => void signInWithCline()}
+						disabled={hoplineBusy}
+						onClick={() => void signInWithHopline()}
 						size="md"
 						tone="accent"
 						type="button"
@@ -592,7 +592,7 @@ function ConnectStep({
 					{signingIn ? (
 						<Button
 							disabled={cancelling}
-							onClick={() => void cancelSignInWithCline()}
+							onClick={() => void cancelSignInWithHopline()}
 							size="md"
 							tone="neutral"
 							type="button"
@@ -632,68 +632,68 @@ function ConnectStep({
 			{!user ? (
 				<div className="mt-6 ml-10 -mb-2 max-[720px]:ml-0">
 					<Button
-						aria-controls="onboarding-cline-key-form"
-						aria-expanded={clineKeyFormExpanded}
-						disabled={clineBusy}
+						aria-controls="onboarding-hopline-key-form"
+						aria-expanded={hoplineKeyFormExpanded}
+						disabled={hoplineBusy}
 						onClick={() => {
-							setSelectedMethod("cline");
-							setClineKeyFormExpanded(!clineKeyFormExpanded);
+							setSelectedMethod("hopline");
+							setHoplineKeyFormExpanded(!hoplineKeyFormExpanded);
 						}}
 						size="xs"
 						tone="neutral"
 						type="button"
 						variant="ghost"
 					>
-						Use a Cline API key
+						Use a Hopline API key
 						<ChevronDown aria-hidden="true" className="size-3.5" />
 					</Button>
 					<ExpandablePanel
-						data-onboarding-cline-key-form
-						expanded={clineKeyFormExpanded}
-						id="onboarding-cline-key-form"
+						data-onboarding-hopline-key-form
+						expanded={hoplineKeyFormExpanded}
+						id="onboarding-hopline-key-form"
 					>
 						<div className="flex flex-col gap-2 pt-3 ml-2 max-[720px]:ml-0">
 							<div className="flex flex-wrap items-center gap-2">
 								<Input
-									aria-label="Cline API key"
+									aria-label="Hopline API key"
 									autoComplete="off"
 									className="min-w-52 flex-1 bg-background"
-									disabled={clineKeySaving}
+									disabled={hoplineKeySaving}
 									onChange={(event) => {
-										setClineApiKey(event.target.value);
-										setClineKeyError(null);
+										setHoplineApiKey(event.target.value);
+										setHoplineKeyError(null);
 									}}
 									onKeyDown={(event) => {
 										if (
 											event.key === "Enter" &&
-											clineApiKey.trim() &&
-											!clineKeySaving
+											hoplineApiKey.trim() &&
+											!hoplineKeySaving
 										) {
-											void connectWithClineApiKey();
+											void connectWithHoplineApiKey();
 										}
 									}}
-									placeholder="Cline API key"
+									placeholder="Hopline API key"
 									type="password"
-									value={clineApiKey}
+									value={hoplineApiKey}
 								/>
 								<Button
-									disabled={!clineApiKey.trim() || clineKeySaving}
-									onClick={() => void connectWithClineApiKey()}
+									disabled={!hoplineApiKey.trim() || hoplineKeySaving}
+									onClick={() => void connectWithHoplineApiKey()}
 									size="md"
 									tone="accent"
 									type="button"
 									variant="fill"
 								>
-									{clineKeySaving ? (
+									{hoplineKeySaving ? (
 										<Loader2 className="size-4 animate-spin" />
 									) : null}
-									{clineKeySaving ? "Connecting..." : "Connect"}
+									{hoplineKeySaving ? "Connecting..." : "Connect"}
 								</Button>
 							</div>
 							<Button
 								className="self-start -ml-1 mt-1"
-								disabled={clineKeySaving}
-								onClick={() => void openExternalUrl(CLINE_DASHBOARD_URL)}
+								disabled={hoplineKeySaving}
+								onClick={() => void openExternalUrl(HOPLINE_DASHBOARD_URL)}
 								size="xs"
 								tone="neutral"
 								type="button"
@@ -702,9 +702,9 @@ function ConnectStep({
 								Find your key
 								<ExternalLink className="size-3" />
 							</Button>
-							{clineKeyError ? (
+							{hoplineKeyError ? (
 								<p className="text-xs text-destructive" role="alert">
-									Failed to save API key: {clineKeyError}
+									Failed to save API key: {hoplineKeyError}
 								</p>
 							) : null}
 						</div>
@@ -729,21 +729,21 @@ function ConnectStep({
 					<ArrowLeft className="size-4" />
 				</IconButton>
 				<h1 className="mt-6 text-2xl font-semibold tracking-tight text-foreground">
-					Set up Cline
+					Set up Hopline
 				</h1>
 				<p className="mt-4 text-sm text-muted-foreground">
-					Choose how Cline connects to models. You can add more providers
+					Choose how Hopline connects to models. You can add more providers
 					anytime in Settings.
 				</p>
 			</div>
 
 			<div className="mt-8 flex flex-col gap-3">
-				{signUpPaused ? null : clineCard}
+				{signUpPaused ? null : hoplineCard}
 				<SetupOptionCard
 					id="local"
 					onSelect={() => {
 						setSelectedMethod("local");
-						setClineKeyFormExpanded(false);
+						setHoplineKeyFormExpanded(false);
 					}}
 					selectLabel="Run local model"
 					selected={selectedMethod === "local"}
@@ -772,7 +772,7 @@ function ConnectStep({
 					id="api-key"
 					onSelect={() => {
 						setSelectedMethod("api-key");
-						setClineKeyFormExpanded(false);
+						setHoplineKeyFormExpanded(false);
 					}}
 					selectLabel="Use your own API key"
 					selected={selectedMethod === "api-key"}
@@ -874,7 +874,7 @@ function ConnectStep({
 						</div>
 					</ExpandablePanel>
 				</SetupOptionCard>
-				{signUpPaused ? clineCard : null}
+				{signUpPaused ? hoplineCard : null}
 			</div>
 
 			<div className="mt-5 flex justify-center">
@@ -994,8 +994,8 @@ function ImportHistoryStep({
 				</h1>
 				<p className="mt-3 text-md text-muted-foreground">
 					{imported
-						? "Your sessions are in Cline's history now. You can import more anytime from the Sessions page."
-						: `Cline found ${found.count} session${found.count === 1 ? "" : "s"} from ${toolList} on this machine. Import them to keep your past conversations — and continue them here.`}
+						? "Your sessions are in Hopline's history now. You can import more anytime from the Sessions page."
+						: `Hopline found ${found.count} session${found.count === 1 ? "" : "s"} from ${toolList} on this machine. Import them to keep your past conversations — and continue them here.`}
 				</p>
 				{imported ? (
 					<Button
@@ -1042,21 +1042,21 @@ function ImportHistoryStep({
 }
 
 /**
- * Shown after a Cline sign-in: the free models available right now (from the
+ * Shown after a Hopline sign-in: the free models available right now (from the
  * same feed as the composer's Free tier, bundled fallback offline) and the
  * ClinePass upsell. The feed is display-only here; the user picks a model in
  * the composer.
  */
-function ClineModelsSummary() {
+function HoplineModelsSummary() {
 	const { capabilities } = useFeatureFlags();
 	const [freeModels, setFreeModels] = useState<
-		NonNullable<ClineRecommendedModelsResponse["free"]>
+		NonNullable<HoplineRecommendedModelsResponse["free"]>
 	>([]);
 
 	useEffect(() => {
 		let cancelled = false;
 		desktopClient
-			.invoke<ClineRecommendedModelsResponse>("list_cline_recommended_models")
+			.invoke<HoplineRecommendedModelsResponse>("list_hopline_recommended_models")
 			.then((response) => {
 				if (!cancelled) {
 					setFreeModels(response?.free ?? []);
@@ -1074,7 +1074,7 @@ function ClineModelsSummary() {
 	return (
 		<div
 			className="mt-6 w-full rounded-xl border border-border bg-background p-5 text-left"
-			data-onboarding-cline-models
+			data-onboarding-hopline-models
 		>
 			{freeModels.length > 0 ? (
 				<>
@@ -1134,9 +1134,9 @@ function DoneStep({
 				<p className="mt-3 text-md text-muted-foreground">
 					{connection?.kind === "provider"
 						? `${connection.providerName} is connected.`
-						: "Your Cline account is connected."}
+						: "Your Hopline account is connected."}
 				</p>
-				{connection?.kind === "cline" ? <ClineModelsSummary /> : null}
+				{connection?.kind === "hopline" ? <HoplineModelsSummary /> : null}
 				<Button
 					className="mt-8 w-full max-w-64"
 					onClick={onFinish}
@@ -1196,10 +1196,10 @@ export function OnboardingView({
 						onBack={() => setStep("welcome")}
 						onConnected={(nextConnection) => {
 							setConnection(nextConnection);
-							// The GitHub integration lives on the Cline account, so the
+							// The GitHub integration lives on the Hopline account, so the
 							// step only applies when one is connected
 							setStep(
-								nextConnection.kind === "cline" && githubStepEnabled
+								nextConnection.kind === "hopline" && githubStepEnabled
 									? "github"
 									: "import",
 							);

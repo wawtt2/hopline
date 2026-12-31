@@ -116,7 +116,7 @@ function fixture(waitPoint: WaitPoint, organizationId?: string) {
 	const options = {
 		cloudSessions: service,
 		stateManager: {
-			getApiConfiguration: () => ({ actModeApiProvider: "cline", actModeClineModelId: "fixture-model" }),
+			getApiConfiguration: () => ({ actModeApiProvider: "cline", actModeHoplineModelId: "fixture-model" }),
 			getGlobalSettingsKey: () => "act",
 			getGlobalStateKey: (key: string) => (key === "cloudSessionStatuses" ? {} : undefined),
 			setGlobalState: vi.fn(),
@@ -135,7 +135,7 @@ function fixture(waitPoint: WaitPoint, organizationId?: string) {
 				knownModels: { "catalog-model": { id: "catalog-model" } },
 				cwd: "/workspace",
 				workspaceRoot: "/workspace",
-				systemPrompt: "normal Cline guidance",
+				systemPrompt: "normal Hopline guidance",
 				enableTools: true,
 				enableSpawnAgent: false,
 				enableAgentTeams: false,
@@ -204,7 +204,7 @@ function fixture(waitPoint: WaitPoint, organizationId?: string) {
 	}
 }
 
-const startInput = { prompt: "fixture task", repoUrl: "https://github.com/cline/fixture" }
+const startInput = { prompt: "fixture task", repoUrl: "https://github.com/hopline/fixture" }
 afterEach(() => {
 	vi.restoreAllMocks()
 	vi.clearAllMocks()
@@ -349,7 +349,7 @@ describe("originating-account cloud cleanup", () => {
 		expect(f.host.start).toHaveBeenCalledWith(
 			expect.objectContaining({
 				config: expect.objectContaining({
-					systemPrompt: "normal Cline guidance",
+					systemPrompt: "normal Hopline guidance",
 					mode: "act",
 					checkpoint: { enabled: false },
 				}),

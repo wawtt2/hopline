@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-	type ClineAccountOperations,
-	executeClineAccountAction,
-	RpcClineAccountService,
+	type HoplineAccountOperations,
+	executeHoplineAccountAction,
+	RpcHoplineAccountService,
 } from "./rpc";
 
-describe("executeClineAccountAction", () => {
+describe("executeHoplineAccountAction", () => {
 	it("dispatches fetchMe", async () => {
-		const service: ClineAccountOperations = {
+		const service: HoplineAccountOperations = {
 			fetchMe: vi.fn(async () => ({
 				id: "u1",
 				email: "user1@example.com",
@@ -30,8 +30,8 @@ describe("executeClineAccountAction", () => {
 			fetchFeaturebaseToken: vi.fn(async () => undefined),
 		};
 
-		const result = await executeClineAccountAction(
-			{ action: "clineAccount", operation: "fetchMe" },
+		const result = await executeHoplineAccountAction(
+			{ action: "hoplineAccount", operation: "fetchMe" },
 			service,
 		);
 		expect(service.fetchMe).toHaveBeenCalledTimes(1);
@@ -41,16 +41,16 @@ describe("executeClineAccountAction", () => {
 	it("dispatches fetchCurrentUserPlan", async () => {
 		const plan = { plan: { displayName: "ClinePass Monthly" } };
 		const fetchCurrentUserPlan = vi.fn(async () => plan);
-		const result = await executeClineAccountAction(
-			{ action: "clineAccount", operation: "fetchCurrentUserPlan" },
-			{ fetchCurrentUserPlan } as unknown as ClineAccountOperations,
+		const result = await executeHoplineAccountAction(
+			{ action: "hoplineAccount", operation: "fetchCurrentUserPlan" },
+			{ fetchCurrentUserPlan } as unknown as HoplineAccountOperations,
 		);
 		expect(fetchCurrentUserPlan).toHaveBeenCalledTimes(1);
 		expect(result).toBe(plan);
 	});
 });
 
-describe("RpcClineAccountService", () => {
+describe("RpcHoplineAccountService", () => {
 	it("sends provider action payload and parses response", async () => {
 		const runProviderAction = vi.fn(async (request: unknown) => {
 			const parsed = request as {
@@ -58,14 +58,14 @@ describe("RpcClineAccountService", () => {
 				operation: string;
 			};
 			expect(parsed).toEqual({
-				action: "clineAccount",
+				action: "hoplineAccount",
 				operation: "fetchMe",
 			});
 			return {
 				result: { id: "u2", email: "u2@example.com" },
 			};
 		});
-		const service = new RpcClineAccountService({ runProviderAction });
+		const service = new RpcHoplineAccountService({ runProviderAction });
 
 		const me = await service.fetchMe();
 		expect(runProviderAction).toHaveBeenCalledTimes(1);

@@ -1,10 +1,10 @@
-/** @deprecated Import from `@cline/shared`; kept for compatibility. */
+/** @deprecated Import from `@hopline/shared`; kept for compatibility. */
 export {
 	ANTHROPIC_DEFAULT_MODEL_ID,
-	CLINE_DEFAULT_MODEL_ID,
+	HOPLINE_DEFAULT_MODEL_ID,
 	type ProviderLocalCli,
 	resolveProviderLocalCli,
-} from "@cline/shared";
+} from "@hopline/shared";
 export type {
 	GetModelsForProviderOptions,
 	ModelCollection,
@@ -24,7 +24,7 @@ export {
 	fetchVercelTranscriptionModels,
 	filterImageOutputModels,
 	filterOpenAICodexModels,
-	GENERATED_CLINE_RECOMMENDED_MODELS,
+	GENERATED_HOPLINE_RECOMMENDED_MODELS,
 	getAllProviders,
 	getGeneratedModelsForProvider,
 	getGeneratedProviderModels,
@@ -72,30 +72,30 @@ export type {
 export {
 	BUILT_IN_PROVIDER,
 	BUILT_IN_PROVIDER_IDS,
-	ClineFreeModelLimitError,
-	ClineNotSubscribedError,
-	ClineOrgIndividualInferenceSubscriptionError,
+	HoplineFreeModelLimitError,
+	HoplineNotSubscribedError,
+	HoplineOrgIndividualInferenceSubscriptionError,
 	ClinePassLimitError,
 	classifyProviderError,
 	createHandler,
 	createHandlerAsync,
-	extractClineFreeModelLimitResetTime,
+	extractHoplineFreeModelLimitResetTime,
 	extractClinePassLimitMessage,
-	getClineNotSubscribedMessage,
-	getClineOrgIndividualInferenceSubscriptionMessage,
+	getHoplineNotSubscribedMessage,
+	getHoplineOrgIndividualInferenceSubscriptionMessage,
 	getClinePassSubscriptionUrl,
 	getGeneratedModelsForRuntimeProvider,
 	getRegisteredHandler,
 	getRegisteredHandlerAsync,
 	hasRegisteredHandler,
 	isBuiltInProviderId,
-	isClineFreeModelLimitError,
-	isClineFreeModelLimitMessage,
-	isClineModelNotFoundMessage,
-	isClineNotSubscribedError,
-	isClineNotSubscribedMessage,
-	isClineOrgIndividualInferenceSubscriptionError,
-	isClineOrgIndividualInferenceSubscriptionMessage,
+	isHoplineFreeModelLimitError,
+	isHoplineFreeModelLimitMessage,
+	isHoplineModelNotFoundMessage,
+	isHoplineNotSubscribedError,
+	isHoplineNotSubscribedMessage,
+	isHoplineOrgIndividualInferenceSubscriptionError,
+	isHoplineOrgIndividualInferenceSubscriptionMessage,
 	isClinePassLimitError,
 	isClinePassLimitMessage,
 	isProviderApiLine,
@@ -115,7 +115,7 @@ export {
 	resolveProviderUsageCostDisplay,
 	shouldShowProviderUsageCost,
 } from "./providers/billing";
-export { buildClineClientHeaders } from "./providers/cline-client-headers";
+export { buildHoplineClientHeaders } from "./providers/hopline-client-headers";
 export type * from "./providers/gateway";
 export { createGateway, DefaultGateway } from "./providers/gateway";
 export { toGatewayModelCapabilities } from "./providers/model-capabilities";
@@ -141,13 +141,13 @@ export {
 	resolveProviderRequestHeaders,
 } from "./providers/request-headers";
 export {
-	type ClineProvider,
-	type ClineProviderOptions,
-	type ClineWebSearchInput,
-	type ClineWebSearchOptions,
-	type ClineWebSearchResult,
-	createCline,
-} from "./providers/vendors/cline";
+	type HoplineProvider,
+	type HoplineProviderOptions,
+	type HoplineWebSearchInput,
+	type HoplineWebSearchOptions,
+	type HoplineWebSearchResult,
+	createHopline,
+} from "./providers/vendors/hopline";
 export {
 	type AudioTranscriptionRequest,
 	type AudioTranscriptionResult,

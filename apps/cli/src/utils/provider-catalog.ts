@@ -1,8 +1,8 @@
 import {
 	listLocalProviders as internalListLocalProviders,
 	type ProviderSettingsManager,
-} from "@cline/core";
-import { isClineProviderRemoved } from "./cline-provider-stage";
+} from "@hopline/core";
+import { isHoplineProviderRemoved } from "./hopline-provider-stage";
 
 export async function listLocalProviders(
 	manager: ProviderSettingsManager,
@@ -12,6 +12,6 @@ export async function listLocalProviders(
 	});
 	return {
 		...catalog,
-		providers: catalog.providers.filter((p) => !isClineProviderRemoved(p.id)),
+		providers: catalog.providers.filter((p) => !isHoplineProviderRemoved(p.id)),
 	};
 }

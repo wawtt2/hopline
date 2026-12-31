@@ -5,7 +5,7 @@ import { dirname } from "node:path";
 import {
 	type AgentToolContext,
 	type BasicLogger,
-	ClineCore,
+	HoplineCore,
 	type CoreSessionEvent,
 	ensureCompatibleLocalHubUrl,
 	type ITelemetryService,
@@ -14,12 +14,12 @@ import {
 	setHomeDirIfUnset,
 	type ToolApprovalRequest,
 	type ToolApprovalResult,
-} from "@cline/core";
+} from "@hopline/core";
 import {
 	type AgentEvent,
 	HUB_CLIENT_TOOL_APPROVAL_CAPABILITY,
 	isGeneratedMedia,
-} from "@cline/shared";
+} from "@hopline/shared";
 import {
 	discardAllTrackedAttachments,
 	flushConsumedAttachments,
@@ -202,7 +202,7 @@ export function syncSidecarApprovalReadiness(
 								{
 									name: HUB_CLIENT_TOOL_APPROVAL_CAPABILITY,
 									description:
-										"Cline Code has a live user surface for tool review.",
+										"Hopline Code has a live user surface for tool review.",
 								},
 							]
 						: [],
@@ -972,9 +972,9 @@ export function handleHubLiveEvent(
 		}
 		session.lastHubStatusSequence = event.sequence;
 	}
-	// The observer client and ClineCore's own hub client are separate sockets
+	// The observer client and HoplineCore's own hub client are separate sockets
 	// that both receive this session's events. This projection only exists for
-	// sessions ClineCore is not subscribed to (it subscribes as a side effect
+	// sessions HoplineCore is not subscribed to (it subscribes as a side effect
 	// of start/send/pending_prompts and unsubscribes on stop); once it is,
 	// `handleCoreSessionEvent` carries everything below and a second copy here
 	// would double every delta, tool row, and status change.
@@ -1303,8 +1303,8 @@ export async function initializeSessionManager(
 		return;
 	}
 	setHomeDirIfUnset(homedir());
-	const sessionManager = await ClineCore.create({
-		clientName: "cline-code",
+	const sessionManager = await HoplineCore.create({
+		clientName: "hopline-code",
 		backendMode: "hub",
 		capabilities: createSidecarRuntimeCapabilities(
 			getEnvironmentContext(ctx, LOCAL_ENVIRONMENT_ID),
@@ -1320,7 +1320,7 @@ export async function initializeSessionManager(
 			workspaceRoot: ctx.localWorkspaceRoot,
 			cwd: ctx.localWorkspaceRoot,
 			clientType: "code-sidecar",
-			displayName: "Cline Desktop sidecar",
+			displayName: "Hopline Desktop sidecar",
 		},
 	});
 
@@ -1420,8 +1420,8 @@ export async function connectRemoteSessionRuntime(
 ): Promise<SessionRuntimeBinding> {
 	const environmentId = connection.profile.id;
 	const existing = ctx.runtimeBindings.get(environmentId);
-	const sessionManager = await ClineCore.create({
-		clientName: "cline-code",
+	const sessionManager = await HoplineCore.create({
+		clientName: "hopline-code",
 		backendMode: "remote",
 		capabilities: createSidecarRuntimeCapabilities(
 			getEnvironmentContext(ctx, environmentId),
@@ -1528,13 +1528,13 @@ export async function ensureSharedHubClient(
 				cwd: ctx.localWorkspaceRoot,
 			}));
 		if (!url) {
-			throw new Error("Unable to start or connect to the shared Cline Hub.");
+			throw new Error("Unable to start or connect to the shared Hopline Hub.");
 		}
 
 		const client = new NodeHubClient({
 			url,
 			clientType: "code-sidecar-observer",
-			displayName: "Cline Desktop observer",
+			displayName: "Hopline Desktop observer",
 			workspaceRoot: ctx.localWorkspaceRoot,
 			cwd: ctx.localWorkspaceRoot,
 		});

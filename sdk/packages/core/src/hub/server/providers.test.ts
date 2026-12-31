@@ -2,11 +2,11 @@ import { existsSync } from "node:fs";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { HubReplyEnvelope } from "@cline/shared";
+import type { HubReplyEnvelope } from "@hopline/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import WebSocket from "ws";
 import { LocalRuntimeHost } from "../../runtime/host/local-runtime-host";
-import { resetClineRecommendedModelsCacheForTests } from "../../services/llms/cline-recommended-models";
+import { resetHoplineRecommendedModelsCacheForTests } from "../../services/llms/hopline-recommended-models";
 import { clearLiveModelsCatalogCache } from "../../services/llms/provider-defaults";
 import * as ProviderRegistry from "../../services/providers/local-provider-registry";
 import { ProviderSettingsManager } from "../../services/storage/provider-settings-manager";
@@ -46,9 +46,9 @@ function createTestRuntimeOptions() {
 beforeEach(async () => {
 	transportStopped = false;
 	root = await mkdtemp(join(tmpdir(), "hub-providers-"));
-	vi.stubEnv("CLINE_DATA_DIR", root);
-	vi.stubEnv("CLINE_DIR", root);
-	vi.stubEnv("CLINE_HOME_DIR", root);
+	vi.stubEnv("HOPLINE_DATA_DIR", root);
+	vi.stubEnv("HOPLINE_DIR", root);
+	vi.stubEnv("HOPLINE_HOME_DIR", root);
 	send.mockReset();
 	vi.stubGlobal(
 		"fetch",
@@ -83,7 +83,7 @@ afterEach(async () => {
 	} finally {
 		vi.restoreAllMocks();
 		clearLiveModelsCatalogCache();
-		resetClineRecommendedModelsCacheForTests();
+		resetHoplineRecommendedModelsCacheForTests();
 		vi.unstubAllGlobals();
 		vi.unstubAllEnvs();
 		await rm(root, { recursive: true, force: true });
@@ -216,12 +216,11 @@ describe("hub provider management", () => {
 	});
 
 	it.each([
-		"cline",
-		"cline-pass",
+		"hopline", "cline-pass",
 	])("replaces shared OAuth credentials when pasting a %s key", async (providerId) => {
 		const manager = new ProviderSettingsManager();
 		manager.saveProviderSettings({
-			provider: "cline",
+			provider: "hopline",
 			auth: {
 				accessToken: "token",
 				refreshToken: "refresh",
@@ -230,27 +229,27 @@ describe("hub provider management", () => {
 		});
 		await api.saveSettings({ providerId, apiKey: "manual-key" });
 		expect(
-			new ProviderSettingsManager().getProviderSettings("cline"),
+			new ProviderSettingsManager().getProviderSettings("hopline"),
 		).toMatchObject({ apiKey: "manual-key" });
 		expect(
-			new ProviderSettingsManager().getProviderSettings("cline")?.auth
+			new ProviderSettingsManager().getProviderSettings("hopline")?.auth
 				?.accessToken,
 		).toBeUndefined();
 		expect(
-			new ProviderSettingsManager().getProviderSettings("cline")?.auth
+			new ProviderSettingsManager().getProviderSettings("hopline")?.auth
 				?.accountId,
 		).toBeUndefined();
 	});
 
 	it("preserves key-only account identity when saving a key again", async () => {
 		new ProviderSettingsManager().saveProviderSettings({
-			provider: "cline",
+			provider: "hopline",
 			apiKey: "manual-key",
 			auth: { accountId: "account" },
 		});
-		await api.saveSettings({ providerId: "cline", apiKey: "manual-key" });
+		await api.saveSettings({ providerId: "hopline", apiKey: "manual-key" });
 		expect(
-			new ProviderSettingsManager().getProviderSettings("cline")?.auth
+			new ProviderSettingsManager().getProviderSettings("hopline")?.auth
 				?.accountId,
 		).toBe("account");
 	});
@@ -422,43 +421,43 @@ describe("hub provider management", () => {
 				if (String(input) === "https://models.dev/api.json")
 					return Response.json({});
 				return Response.json({
-					clineCloud: [{ id: "cline-cloud/cloud-only", name: "Cloud Only" }],
+					clineCloud: [{ id: "hopline-cloud/cloud-only", name: "Cloud Only" }],
 				});
 			}),
 		);
-		const local = await api.listModels({ providerId: "cline" });
+		const local = await api.listModels({ providerId: "hopline" });
 		expect(
-			local.models.some((model) => model.id.startsWith("cline-cloud/")),
+			local.models.some((model) => model.id.startsWith("hopline-cloud/")),
 		).toBe(false);
 		const cloud = await api.listModels({
-			providerId: "cline",
+			providerId: "hopline",
 			includeCloudModels: true,
 		});
 		expect(cloud.models).toContainEqual(
-			expect.objectContaining({ id: "cline-cloud/cloud-only" }),
+			expect.objectContaining({ id: "hopline-cloud/cloud-only" }),
 		);
 	});
 
 	it("preserves settings patch/clear behavior and reports only credential changes", async () => {
 		expect(
 			await api.saveSettings({
-				providerId: "cline",
+				providerId: "hopline",
 				apiKey: "old",
 				auth: { accountId: "account" },
 			}),
-		).toMatchObject({ clineCredentialsChanged: true });
+		).toMatchObject({ hoplineCredentialsChanged: true });
 		expect(
 			await api.saveSettings({
-				providerId: "cline",
+				providerId: "hopline",
 				baseUrl: "https://example.test",
 			}),
-		).toMatchObject({ clineCredentialsChanged: false });
+		).toMatchObject({ hoplineCredentialsChanged: false });
 		expect(
-			await api.saveSettings({ providerId: "cline", apiKey: "new" }),
-		).toMatchObject({ clineCredentialsChanged: true });
-		await api.saveSettings({ providerId: "cline", baseUrl: "" });
+			await api.saveSettings({ providerId: "hopline", apiKey: "new" }),
+		).toMatchObject({ hoplineCredentialsChanged: true });
+		await api.saveSettings({ providerId: "hopline", baseUrl: "" });
 		expect(
-			new ProviderSettingsManager().getProviderSettings("cline")?.baseUrl,
+			new ProviderSettingsManager().getProviderSettings("hopline")?.baseUrl,
 		).toBeUndefined();
 	});
 
@@ -484,26 +483,26 @@ describe("hub provider management", () => {
 		expect(settings?.aws).toEqual({ region: "us-east-1" });
 	});
 
-	it("clears shared Cline Pass credentials and legacy secrets on disable", async () => {
+	it("clears shared Hopline Pass credentials and legacy secrets on disable", async () => {
 		const manager = new ProviderSettingsManager();
 		manager.saveProviderSettings({
-			provider: "cline",
+			provider: "hopline",
 			apiKey: "secret",
 			auth: { accountId: "account", accessToken: "token" },
 		});
 		await writeFile(
 			join(root, "secrets.json"),
 			JSON.stringify({
-				"cline:clineAccountId": "legacy",
-				clineApiKey: "legacy-key",
+				"hopline:hoplineAccountId": "legacy",
+				hoplineApiKey: "legacy-key",
 				unrelated: "keep",
 			}),
 		);
 		expect(
 			await api.saveSettings({ providerId: "cline-pass", enabled: false }),
-		).toMatchObject({ enabled: false, clineCredentialsChanged: true });
+		).toMatchObject({ enabled: false, hoplineCredentialsChanged: true });
 		expect(
-			new ProviderSettingsManager().getProviderSettings("cline"),
+			new ProviderSettingsManager().getProviderSettings("hopline"),
 		).toBeUndefined();
 		expect(
 			JSON.parse(await readFile(join(root, "secrets.json"), "utf8")),
@@ -515,23 +514,23 @@ describe("hub provider management", () => {
 		expect(result.recommended.length).toBeGreaterThan(0);
 		expect(result).toMatchObject({
 			free: expect.any(Array),
-			clinePass: expect.any(Array),
+			hoplinePass: expect.any(Array),
 		});
 	});
 
 	it("rejects invalid writes before changing persisted settings", async () => {
-		await api.saveSettings({ providerId: "cline", apiKey: "keep" });
+		await api.saveSettings({ providerId: "hopline", apiKey: "keep" });
 		const result = await transport.handleCommand({
 			version: "v1",
 			command: "providers.settings.save",
-			payload: { providerId: "cline", enabled: "no" },
+			payload: { providerId: "hopline", enabled: "no" },
 		});
 		expect(result).toMatchObject({
 			ok: false,
 			error: { code: "invalid_payload" },
 		});
 		expect(
-			new ProviderSettingsManager().getProviderSettings("cline")?.apiKey,
+			new ProviderSettingsManager().getProviderSettings("hopline")?.apiKey,
 		).toBe("keep");
 	});
 
@@ -552,10 +551,10 @@ describe("hub provider management", () => {
 			error: { code: "provider_error", message: "write failed" },
 		});
 		await expect(
-			api.saveSettings({ providerId: "cline", apiKey: "never" }),
+			api.saveSettings({ providerId: "hopline", apiKey: "never" }),
 		).rejects.toBeInstanceOf(HubCommandError);
 		expect(
-			new ProviderSettingsManager().getProviderSettings("cline"),
+			new ProviderSettingsManager().getProviderSettings("hopline"),
 		).toBeUndefined();
 		expect(send).toHaveBeenCalledTimes(1);
 	});

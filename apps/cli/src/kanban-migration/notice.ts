@@ -1,13 +1,13 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { resolveClineDataDir } from "@cline/shared/storage";
-import { getCliSubscriptionUrl } from "../utils/cline-pass-errors";
+import { resolveHoplineDataDir } from "@hopline/shared/storage";
+import { getCliSubscriptionUrl } from "../utils/hopline-pass-errors";
 
-export const CLINE_PASS_NOTICE_ID = "cline-cli-cline-pass-intro";
-const DESKTOP_NOTICE_ID = "cline-cli-desktop-launch";
-const FORCE_NOTICE_ENV = "CLINE_FORCE_CLINE_PASS_NOTICE";
+export const CLINE_PASS_NOTICE_ID = "hopline-cli-cline-pass-intro";
+const DESKTOP_NOTICE_ID = "hopline-cli-desktop-launch";
+const FORCE_NOTICE_ENV = "HOPLINE_FORCE_CLINE_PASS_NOTICE";
 // Historically named for the ClinePass promo; disables every startup notice.
-const DISABLE_NOTICE_ENV = "CLINE_DISABLE_CLINE_PASS_NOTICE";
+const DISABLE_NOTICE_ENV = "HOPLINE_DISABLE_CLINE_PASS_NOTICE";
 const DESKTOP_APP_URL = "https://cline.bot/desktop";
 
 export interface CliMigrationNotice {
@@ -19,7 +19,7 @@ export interface CliMigrationNotice {
 	/** Show over chat too, not only on the home view. */
 	anyView?: boolean;
 	/**
-	 * A Cline provider stage notice: "Choose another provider" and "Got it"
+	 * A Hopline provider stage notice: "Choose another provider" and "Got it"
 	 * buttons, the links listed under the body, amber for warning.
 	 */
 	providerStage?: "warning" | "removed";
@@ -47,17 +47,17 @@ function getClinePassNotice(): CliMigrationNotice {
 function getDesktopNotice(): CliMigrationNotice {
 	return {
 		id: DESKTOP_NOTICE_ID,
-		title: "Introducing Cline Desktop",
+		title: "Introducing Hopline Desktop",
 		body: [
 			"A native app for working with open weights models. Use it with ClinePass and our free models, or BYOK.",
 			"- Import tasks from Claude Code and Codex",
-			"- Run Cline on a regular schedule",
+			"- Run Hopline on a regular schedule",
 			"- Use web search tool and voice input",
 			"- Browse Marketplace for plugins, MCPs, and skills",
 			"Available for macOS and Windows.",
 		].join("\n"),
 		url: DESKTOP_APP_URL,
-		openLabel: "Get Cline Desktop",
+		openLabel: "Get Hopline Desktop",
 	};
 }
 
@@ -103,7 +103,7 @@ function isForceNoticeEnabled(env: NodeJS.ProcessEnv): boolean {
 	return env[FORCE_NOTICE_ENV]?.trim() === "1";
 }
 
-export function shouldSuppressClineCliMigrationNoticeForActiveProvider(
+export function shouldSuppressHoplineCliMigrationNoticeForActiveProvider(
 	activeProviderId: string | undefined,
 	env: NodeJS.ProcessEnv = process.env,
 ): boolean {
@@ -113,13 +113,13 @@ export function shouldSuppressClineCliMigrationNoticeForActiveProvider(
 }
 
 export function resolveCliNoticeStatePath(
-	dataDir = resolveClineDataDir(),
+	dataDir = resolveHoplineDataDir(),
 ): string {
 	return join(dataDir, "settings", "cli-notices.json");
 }
 
-export function getClineCliMigrationNotice(
-	dataDir = resolveClineDataDir(),
+export function getHoplineCliMigrationNotice(
+	dataDir = resolveHoplineDataDir(),
 	env: NodeJS.ProcessEnv = process.env,
 	options: CliMigrationNoticeOptions = {},
 ): CliMigrationNotice | undefined {
@@ -134,7 +134,7 @@ export function getClineCliMigrationNotice(
 	// dismissed the ClinePass intro sees the desktop launch on their next start.
 	if (
 		!options.hideClinePass &&
-		!shouldSuppressClineCliMigrationNoticeForActiveProvider(
+		!shouldSuppressHoplineCliMigrationNoticeForActiveProvider(
 			options.activeProviderId,
 			env,
 		) &&
@@ -148,17 +148,17 @@ export function getClineCliMigrationNotice(
 	return undefined;
 }
 
-export function isClineCliNoticeShown(
+export function isHoplineCliNoticeShown(
 	noticeId: string,
-	dataDir = resolveClineDataDir(),
+	dataDir = resolveHoplineDataDir(),
 ): boolean {
 	return (
 		readNoticeState(resolveCliNoticeStatePath(dataDir)).shown[noticeId] === true
 	);
 }
 
-export function markClineCliMigrationNoticeShown(
-	dataDir = resolveClineDataDir(),
+export function markHoplineCliMigrationNoticeShown(
+	dataDir = resolveHoplineDataDir(),
 	noticeId = CLINE_PASS_NOTICE_ID,
 ): void {
 	const noticePath = resolveCliNoticeStatePath(dataDir);

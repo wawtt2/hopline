@@ -1,7 +1,7 @@
-import type { ProviderSettingsManager } from "@cline/core";
-import { loginAndSaveProviderOAuthCredentials } from "@cline/core";
+import type { ProviderSettingsManager } from "@hopline/core";
+import { loginAndSaveProviderOAuthCredentials } from "@hopline/core";
 import { getPersistedProviderApiKey } from "../commands/auth";
-import { isClineProviderRemoved } from "../utils/cline-provider-stage";
+import { isHoplineProviderRemoved } from "../utils/hopline-provider-stage";
 import { writeDiagnostic } from "../utils/output";
 
 /**
@@ -11,7 +11,7 @@ import { writeDiagnostic } from "../utils/output";
  * `setSessionConfigOption`)
  */
 export const ACP_AUTH_METHODS = [
-	{ id: "cline", name: "Sign in with Cline" },
+	{ id: "cline", name: "Sign in with Hopline" },
 	{ id: "cline-pass", name: "Sign in with ClinePass" },
 	{ id: "openai-codex", name: "Sign in with ChatGPT Subscription" },
 ] as const;
@@ -22,9 +22,9 @@ export function isAcpAuthMethodId(id: string): id is AcpAuthMethodId {
 	return getAcpAuthMethods().some((m) => m.id === id);
 }
 
-/** Auth methods offered right now; removed Cline providers drop out. */
+/** Auth methods offered right now; removed Hopline providers drop out. */
 export function getAcpAuthMethods() {
-	return ACP_AUTH_METHODS.filter((m) => !isClineProviderRemoved(m.id));
+	return ACP_AUTH_METHODS.filter((m) => !isHoplineProviderRemoved(m.id));
 }
 
 /**
@@ -40,7 +40,7 @@ async function performOAuthLogin(input: {
 	providerSettingsManager: ProviderSettingsManager;
 }): Promise<string> {
 	const [{ createOAuthClientCallbacks }, { default: open }] = await Promise.all(
-		[import("@cline/core"), import("../utils/open")],
+		[import("@hopline/core"), import("../utils/open")],
 	);
 
 	const callbacks = createOAuthClientCallbacks({

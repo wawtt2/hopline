@@ -7,7 +7,7 @@ import type {
 	LocalModelPullProgress,
 	LocalModelsStatus,
 	LocalRuntime,
-} from "@cline/shared";
+} from "@hopline/shared";
 import { clearPublicModelsCatalogCache } from "../llms/provider-defaults";
 import { lmstudioBackend } from "./runtimes/lmstudio";
 import { ollamaBackend } from "./runtimes/ollama";

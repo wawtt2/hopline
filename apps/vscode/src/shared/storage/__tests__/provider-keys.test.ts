@@ -1,5 +1,5 @@
 import { describe, it } from "bun:test"
-import { getProviderCollectionSync } from "@cline/llms"
+import { getProviderCollectionSync } from "@hopline/llms"
 import { expect } from "chai"
 import { getProviderDefaultModelId, getProviderModelIdKey } from "../provider-keys"
 
@@ -18,10 +18,10 @@ describe("Provider key mapping", () => {
 		expect(getProviderDefaultModelId("together")).to.equal(openrouterDefault)
 	})
 
-	it("uses the SDK-declared default (first recommended model) for cline", () => {
-		const expectedDefault = getProviderCollectionSync("cline")?.provider.defaultModelId ?? ""
+	it("uses the SDK-declared default (first recommended model) for hopline", () => {
+		const expectedDefault = getProviderCollectionSync("hopline")?.provider.defaultModelId ?? ""
 		expect(expectedDefault).to.not.equal("")
-		expect(getProviderDefaultModelId("cline")).to.equal(expectedDefault)
+		expect(getProviderDefaultModelId("hopline")).to.equal(expectedDefault)
 	})
 
 	it("returns an empty string for local-only providers", () => {
@@ -40,14 +40,14 @@ describe("Provider key mapping", () => {
 		expect(getProviderModelIdKey("openrouter", "plan")).to.equal("planModeOpenRouterModelId")
 	})
 
-	it("uses provider-specific model key behavior for Cline", () => {
-		expect(getProviderModelIdKey("cline", "act")).to.equal("actModeClineModelId")
-		expect(getProviderModelIdKey("cline", "plan")).to.equal("planModeClineModelId")
+	it("uses provider-specific model key behavior for Hopline", () => {
+		expect(getProviderModelIdKey("hopline", "act")).to.equal("actModeHoplineModelId")
+		expect(getProviderModelIdKey("hopline", "plan")).to.equal("planModeHoplineModelId")
 	})
 
 	it("uses separate model keys for ClinePass", () => {
-		expect(getProviderModelIdKey("cline-pass", "act")).to.equal("actModeClinePassModelId")
-		expect(getProviderModelIdKey("cline-pass", "plan")).to.equal("planModeClinePassModelId")
+		expect(getProviderModelIdKey("cline-pass", "act")).to.equal("actModeHoplinePassModelId")
+		expect(getProviderModelIdKey("cline-pass", "plan")).to.equal("planModeHoplinePassModelId")
 	})
 
 	it("uses the SDK-declared default for Nous Research through SDK-boundary casing", () => {

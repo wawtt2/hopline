@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { GENERATED_CLINE_RECOMMENDED_MODELS } from "@cline/llms/browser";
+import { GENERATED_HOPLINE_RECOMMENDED_MODELS } from "@hopline/llms/browser";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const invoke = vi.hoisted(() => vi.fn());
@@ -11,7 +11,7 @@ async function load() {
 	return await import("./constants");
 }
 
-describe("live Cline default model", () => {
+describe("live Hopline default model", () => {
 	beforeEach(() => {
 		invoke.mockReset();
 		window.localStorage.clear();
@@ -20,23 +20,23 @@ describe("live Cline default model", () => {
 	it("starts on the bundled free model and never waits on the feed", async () => {
 		invoke.mockReturnValue(new Promise(() => {}));
 		const c = await load();
-		void c.loadLiveClineDefaultModelId();
+		void c.loadLiveHoplineDefaultModelId();
 		expect(c.getInitialChatConfig("local").model).toBe(
-			GENERATED_CLINE_RECOMMENDED_MODELS.free?.[0]?.id,
+			GENERATED_HOPLINE_RECOMMENDED_MODELS.free?.[0]?.id,
 		);
 	});
 
 	it("uses the live feed's first free model once it arrives", async () => {
-		invoke.mockResolvedValue({ free: [{ id: "cline-free/live" }] });
+		invoke.mockResolvedValue({ free: [{ id: "hopline-free/live" }] });
 		const c = await load();
-		await c.loadLiveClineDefaultModelId();
-		expect(c.getInitialChatConfig("local").model).toBe("cline-free/live");
+		await c.loadLiveHoplineDefaultModelId();
+		expect(c.getInitialChatConfig("local").model).toBe("hopline-free/live");
 	});
 
 	it("keeps the bundled default when the feed fails", async () => {
 		invoke.mockRejectedValue(new Error("offline"));
 		const c = await load();
-		expect(await c.loadLiveClineDefaultModelId()).toBeUndefined();
+		expect(await c.loadLiveHoplineDefaultModelId()).toBeUndefined();
 		expect(c.isUntouchedDefaultModel(c.getInitialChatConfig("local"))).toBe(true);
 	});
 
@@ -47,7 +47,7 @@ describe("live Cline default model", () => {
 		);
 		writeModelSelectionStorageToWindow({
 			lastProvider: "cline",
-			lastModelByProvider: { cline: "x/y" },
+			lastModelByProvider: { hopline: "x/y" },
 		});
 		expect(c.isUntouchedDefaultModel(c.getInitialChatConfig("local"))).toBe(false);
 	});
@@ -61,7 +61,7 @@ describe("live Cline default model", () => {
 			{
 				lastProvider: "cline",
 				lastModelByProvider: {
-					cline: GENERATED_CLINE_RECOMMENDED_MODELS.free?.[0]?.id ?? "",
+					hopline: GENERATED_HOPLINE_RECOMMENDED_MODELS.free?.[0]?.id ?? "",
 				},
 			},
 			"cloud",

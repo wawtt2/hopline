@@ -2,11 +2,11 @@ import { describe, expect, it } from "bun:test";
 import { generateManifest } from "./gen-manifest.mjs";
 
 const shared = {
-	name: "claude-dev",
-	publisher: "saoudrizwan",
+	name: "hopline",
+	publisher: "wawtt2",
 	main: "./dist/extension.js",
 	engines: { vscode: "^1.84.0" },
-	displayName: "Cline",
+	displayName: "Hopline",
 };
 
 function pkg(overrides) {
@@ -15,9 +15,9 @@ function pkg(overrides) {
 		activationEvents: ["onStartupFinished"],
 		contributes: {
 			viewsContainers: {
-				activitybar: [{ id: "c", title: "Cline", icon: "assets/icon.svg" }],
+				activitybar: [{ id: "c", title: "Hopline", icon: "assets/icon.svg" }],
 			},
-			views: { c: [{ type: "webview", id: "claude-dev.SidebarProvider" }] },
+			views: { c: [{ type: "webview", id: "hopline.SidebarProvider" }] },
 			commands: [],
 			keybindings: [],
 			menus: {},
@@ -35,33 +35,33 @@ describe("generateManifest", () => {
 		const next = pkg({
 			contributes: {
 				commands: [
-					{ command: "cline.a", title: "A" },
-					{ command: "cline.shared", title: "S" },
+					{ command: "hopline.a", title: "A" },
+					{ command: "hopline.shared", title: "S" },
 				],
-				menus: { "view/title": [{ command: "cline.a", when: "x" }] },
+				menus: { "view/title": [{ command: "hopline.a", when: "x" }] },
 			},
 		});
 		const legacy = pkg({
 			activationEvents: ["onStartupFinished", "workspaceContains:evals.env"],
 			contributes: {
 				commands: [
-					{ command: "cline.b", title: "B" },
-					{ command: "cline.shared", title: "S" },
+					{ command: "hopline.b", title: "B" },
+					{ command: "hopline.shared", title: "S" },
 				],
 				menus: {
-					"view/title": [{ command: "cline.b", when: "y" }],
-					"comments/commentThread/title": [{ command: "cline.b" }],
+					"view/title": [{ command: "hopline.b", when: "y" }],
+					"comments/commentThread/title": [{ command: "hopline.b" }],
 				},
-				keybindings: [{ command: "cline.b", key: "ctrl+k" }],
+				keybindings: [{ command: "hopline.b", key: "ctrl+k" }],
 			},
 		});
 		const manifest = generateManifest(next, legacy, "4.1.0");
 		expect(manifest.version).toBe("4.1.0");
 		expect(manifest.main).toBe("./extension.js");
 		expect(manifest.contributes.commands.map((c) => c.command).sort()).toEqual([
-			"cline.a",
-			"cline.b",
-			"cline.shared",
+			"hopline.a",
+			"hopline.b",
+			"hopline.shared",
 		]);
 		expect(manifest.contributes.menus["view/title"]).toHaveLength(2);
 		expect(
@@ -75,13 +75,13 @@ describe("generateManifest", () => {
 		const next = pkg({
 			contributes: {
 				commands: [
-					{ command: "cline.a", title: "A" },
-					{ command: "cline.shared", title: "S" },
+					{ command: "hopline.a", title: "A" },
+					{ command: "hopline.shared", title: "S" },
 				],
 				menus: {
 					"view/title": [
-						{ command: "cline.a", when: "x" },
-						{ command: "cline.shared", when: "v" },
+						{ command: "hopline.a", when: "x" },
+						{ command: "hopline.shared", when: "v" },
 					],
 				},
 			},
@@ -89,29 +89,29 @@ describe("generateManifest", () => {
 		const legacy = pkg({
 			contributes: {
 				commands: [
-					{ command: "cline.b", title: "B" },
-					{ command: "cline.shared", title: "S" },
+					{ command: "hopline.b", title: "B" },
+					{ command: "hopline.shared", title: "S" },
 				],
 				menus: {
 					"view/title": [
-						{ command: "cline.b", when: "y" },
-						{ command: "cline.shared", when: "v" },
+						{ command: "hopline.b", when: "y" },
+						{ command: "hopline.shared", when: "v" },
 					],
 				},
-				keybindings: [{ command: "cline.b", key: "ctrl+k", when: "focus" }],
+				keybindings: [{ command: "hopline.b", key: "ctrl+k", when: "focus" }],
 			},
 		});
 		const manifest = generateManifest(next, legacy, "4.1.0");
 		const viewTitle = manifest.contributes.menus["view/title"];
-		expect(viewTitle.find((e) => e.command === "cline.a").when).toBe(
-			"(x) && cline.sdkBundle",
+		expect(viewTitle.find((e) => e.command === "hopline.a").when).toBe(
+			"(x) && hopline.sdkBundle",
 		);
-		expect(viewTitle.find((e) => e.command === "cline.b").when).toBe(
-			"(y) && !cline.sdkBundle",
+		expect(viewTitle.find((e) => e.command === "hopline.b").when).toBe(
+			"(y) && !hopline.sdkBundle",
 		);
-		expect(viewTitle.find((e) => e.command === "cline.shared").when).toBe("v");
+		expect(viewTitle.find((e) => e.command === "hopline.shared").when).toBe("v");
 		expect(manifest.contributes.keybindings[0].when).toBe(
-			"(focus) && !cline.sdkBundle",
+			"(focus) && !hopline.sdkBundle",
 		);
 	});
 
@@ -119,63 +119,63 @@ describe("generateManifest", () => {
 		const next = pkg({
 			contributes: {
 				commands: [
-					{ command: "cline.nextOnly", title: "N" },
-					{ command: "cline.shared", title: "S" },
+					{ command: "hopline.nextOnly", title: "N" },
+					{ command: "hopline.shared", title: "S" },
 				],
 			},
 		});
 		const legacy = pkg({
 			contributes: {
 				commands: [
-					{ command: "cline.legacyOnly", title: "L" },
-					{ command: "cline.shared", title: "S" },
+					{ command: "hopline.legacyOnly", title: "L" },
+					{ command: "hopline.shared", title: "S" },
 				],
 			},
 		});
 		const palette = generateManifest(next, legacy, "4.1.0").contributes.menus
 			.commandPalette;
 		expect(palette).toContainEqual({
-			command: "cline.nextOnly",
-			when: "cline.sdkBundle",
+			command: "hopline.nextOnly",
+			when: "hopline.sdkBundle",
 		});
 		expect(palette).toContainEqual({
-			command: "cline.legacyOnly",
-			when: "!cline.sdkBundle",
+			command: "hopline.legacyOnly",
+			when: "!hopline.sdkBundle",
 		});
-		expect(palette.find((e) => e.command === "cline.shared")).toBeUndefined();
+		expect(palette.find((e) => e.command === "hopline.shared")).toBeUndefined();
 	});
 
 	it("leaves commands alone when a bundle already declares a palette entry for them", () => {
 		const next = pkg({
-			contributes: { commands: [{ command: "cline.shared", title: "S" }] },
+			contributes: { commands: [{ command: "hopline.shared", title: "S" }] },
 		});
 		const legacy = pkg({
 			contributes: {
 				commands: [
-					{ command: "cline.hidden", title: "H" },
-					{ command: "cline.shared", title: "S" },
+					{ command: "hopline.hidden", title: "H" },
+					{ command: "hopline.shared", title: "S" },
 				],
-				menus: { commandPalette: [{ command: "cline.hidden", when: "false" }] },
+				menus: { commandPalette: [{ command: "hopline.hidden", when: "false" }] },
 			},
 		});
 		const palette = generateManifest(next, legacy, "4.1.0").contributes.menus
 			.commandPalette;
-		expect(palette.filter((e) => e.command === "cline.hidden")).toEqual([
-			{ command: "cline.hidden", when: "(false) && !cline.sdkBundle" },
+		expect(palette.filter((e) => e.command === "hopline.hidden")).toEqual([
+			{ command: "hopline.hidden", when: "(false) && !hopline.sdkBundle" },
 		]);
 	});
 
 	it("dedupes structurally identical menu entries", () => {
-		const entry = { command: "cline.a", when: "view == cline" };
+		const entry = { command: "hopline.a", when: "view == hopline" };
 		const next = pkg({
 			contributes: {
-				commands: [{ command: "cline.a", title: "A" }],
+				commands: [{ command: "hopline.a", title: "A" }],
 				menus: { "view/title": [entry] },
 			},
 		});
 		const legacy = pkg({
 			contributes: {
-				commands: [{ command: "cline.a", title: "A" }],
+				commands: [{ command: "hopline.a", title: "A" }],
 				menus: { "view/title": [{ ...entry }] },
 			},
 		});
@@ -197,8 +197,8 @@ describe("generateManifest", () => {
 			contributes: {
 				walkthroughs: [
 					{
-						id: "ClineWalkthrough",
-						title: "Meet Cline",
+						id: "HoplineWalkthrough",
+						title: "Meet Hopline",
 						steps: [{ id: stepId, title: "Start here", media }],
 					},
 				],
@@ -225,8 +225,8 @@ describe("generateManifest", () => {
 			contributes: {
 				walkthroughs: [
 					{
-						id: "ClineWalkthrough",
-						title: "Meet Cline",
+						id: "HoplineWalkthrough",
+						title: "Meet Hopline",
 						steps: [
 							{
 								id: "welcome",
@@ -253,9 +253,9 @@ describe("generateManifest", () => {
 		const next = pkg({
 			contributes: {
 				configuration: {
-					title: "Cline",
+					title: "Hopline",
 					properties: {
-						"cline.enabled": { type: "boolean", default: false },
+						"hopline.enabled": { type: "boolean", default: false },
 					},
 				},
 			},
@@ -263,9 +263,9 @@ describe("generateManifest", () => {
 		const legacy = pkg({
 			contributes: {
 				configuration: {
-					title: "Cline",
+					title: "Hopline",
 					properties: {
-						"cline.enabled": { type: "boolean", default: 0 },
+						"hopline.enabled": { type: "boolean", default: 0 },
 					},
 				},
 			},
@@ -279,7 +279,7 @@ describe("generateManifest", () => {
 		const manifest = generateManifest(pkg({}), pkg({}), "4.1.0");
 		const prop =
 			manifest.contributes.configuration.properties[
-				"cline.rollout.bundleOverride"
+				"hopline.rollout.bundleOverride"
 			];
 		expect(prop).toBeDefined();
 		expect(prop.enum).toEqual(["auto", "next", "legacy"]);
@@ -291,8 +291,8 @@ describe("generateManifest", () => {
 		const withClash = {
 			contributes: {
 				configuration: {
-					title: "Cline",
-					properties: { "cline.rollout.bundleOverride": { type: "string" } },
+					title: "Hopline",
+					properties: { "hopline.rollout.bundleOverride": { type: "string" } },
 				},
 			},
 		};
@@ -304,38 +304,38 @@ describe("generateManifest", () => {
 	it("derives gates and the injected setting from the nightly identity", () => {
 		const nightly = (overrides) => ({
 			...pkg(overrides),
-			name: "cline-nightly",
-			displayName: "Cline (Nightly)",
+			name: "hopline-nightly",
+			displayName: "Hopline (Nightly)",
 		});
 		const next = nightly({
 			contributes: {
-				commands: [{ command: "cline-nightly.nextOnly", title: "N" }],
+				commands: [{ command: "hopline-nightly.nextOnly", title: "N" }],
 				menus: {
-					"view/title": [{ command: "cline-nightly.nextOnly", when: "x" }],
+					"view/title": [{ command: "hopline-nightly.nextOnly", when: "x" }],
 				},
 			},
 		});
 		const legacy = nightly({
 			contributes: {
-				commands: [{ command: "cline-nightly.legacyOnly", title: "L" }],
-				keybindings: [{ command: "cline-nightly.legacyOnly", key: "ctrl+k" }],
+				commands: [{ command: "hopline-nightly.legacyOnly", title: "L" }],
+				keybindings: [{ command: "hopline-nightly.legacyOnly", key: "ctrl+k" }],
 			},
 		});
 		const manifest = generateManifest(next, legacy, "4.0.1752600000");
-		expect(manifest.name).toBe("cline-nightly");
+		expect(manifest.name).toBe("hopline-nightly");
 		expect(manifest.contributes.menus["view/title"][0].when).toBe(
-			"(x) && cline-nightly.sdkBundle",
+			"(x) && hopline-nightly.sdkBundle",
 		);
 		expect(manifest.contributes.keybindings[0].when).toBe(
-			"!cline-nightly.sdkBundle",
+			"!hopline-nightly.sdkBundle",
 		);
 		expect(manifest.contributes.menus.commandPalette).toContainEqual({
-			command: "cline-nightly.legacyOnly",
-			when: "!cline-nightly.sdkBundle",
+			command: "hopline-nightly.legacyOnly",
+			when: "!hopline-nightly.sdkBundle",
 		});
 		const properties = manifest.contributes.configuration.properties;
-		expect(properties["cline-nightly.rollout.bundleOverride"]).toBeDefined();
-		expect(properties["cline.rollout.bundleOverride"]).toBeUndefined();
+		expect(properties["hopline-nightly.rollout.bundleOverride"]).toBeDefined();
+		expect(properties["hopline.rollout.bundleOverride"]).toBeUndefined();
 	});
 
 	it("unions diverged engines to the newer requirement (either direction)", () => {
@@ -360,7 +360,7 @@ describe("generateManifest", () => {
 		const next = pkg({
 			contributes: {
 				icons: {
-					"cline-logo": {
+					"hopline-logo": {
 						description: "d",
 						default: { fontPath: "a.woff", fontCharacter: "\\E900" },
 					},
@@ -370,7 +370,7 @@ describe("generateManifest", () => {
 		const legacy = pkg({
 			contributes: {
 				icons: {
-					"cline-logo": {
+					"hopline-logo": {
 						description: "d",
 						default: { fontPath: "b.woff", fontCharacter: "\\E900" },
 					},

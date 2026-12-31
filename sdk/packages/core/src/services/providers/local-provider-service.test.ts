@@ -1,15 +1,15 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import * as LlmsModels from "@cline/llms";
-import { CLINE_DEFAULT_MODEL_ID } from "@cline/shared";
+import * as LlmsModels from "@hopline/llms";
+import { HOPLINE_DEFAULT_MODEL_ID } from "@hopline/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-	FALLBACK_CLINE_RECOMMENDED_MODELS,
-	getCachedClineRecommendedModels,
+	FALLBACK_HOPLINE_RECOMMENDED_MODELS,
+	getCachedHoplineRecommendedModels,
 	idSlug,
-	resetClineRecommendedModelsCacheForTests,
-} from "../llms/cline-recommended-models";
+	resetHoplineRecommendedModelsCacheForTests,
+} from "../llms/hopline-recommended-models";
 import {
 	clearLiveModelsCatalogCache,
 	clearPrivateModelsCatalogCache,
@@ -34,7 +34,7 @@ import {
 	markLocalProviderEnabled,
 	normalizeOAuthProvider,
 	refreshProviderModelsFromSource,
-	resolveLocalClineAuthToken,
+	resolveLocalHoplineAuthToken,
 	saveLocalProviderSettings,
 	saveVoiceInputSettings,
 	transcribeConfiguredVoiceInput,
@@ -69,7 +69,7 @@ function makeTempManager(): {
 afterEach(() => {
 	clearLiveModelsCatalogCache();
 	clearPrivateModelsCatalogCache();
-	resetClineRecommendedModelsCacheForTests();
+	resetHoplineRecommendedModelsCacheForTests();
 	LlmsModels.resetRegistry();
 	vi.restoreAllMocks();
 	vi.unstubAllGlobals();
@@ -145,7 +145,7 @@ describe("live provider model loading", () => {
 		expect(
 			fetchMock.mock.calls.filter(([url]) => url.includes("models.dev")),
 		).toHaveLength(1);
-		// One shared models.dev request plus the Cline recommendation feed.
+		// One shared models.dev request plus the Hopline recommendation feed.
 		expect(fetchMock).toHaveBeenCalledTimes(2);
 	});
 
@@ -476,7 +476,7 @@ describe("models registry parsing", () => {
 // extractModelIdsFromPayload is tested indirectly via addLocalProvider
 // ===========================================================================
 
-describe("addLocalProvider – model ID parsing via modelsSourceUrl", () => {
+describe("addLocalProvider �?model ID parsing via modelsSourceUrl", () => {
 	let manager: ProviderSettingsManager;
 	let cleanup: () => void;
 
@@ -892,8 +892,8 @@ describe("addLocalProvider – model ID parsing via modelsSourceUrl", () => {
 		expect(models.map((m) => m.id).sort()).toEqual(["llama3.1", "qwen3:8b"]);
 	});
 
-	it("merges live Cline models into the registered catalog", async () => {
-		const liveModelId = "vendor/live-cline-model";
+	it("merges live Hopline models into the registered catalog", async () => {
+		const liveModelId = "vendor/live-hopline-model";
 		const fetchMock = vi.fn(async (url: string) => {
 			if (url === "https://models.dev/api.json") {
 				return new Response(
@@ -901,7 +901,7 @@ describe("addLocalProvider – model ID parsing via modelsSourceUrl", () => {
 						openrouter: {
 							models: {
 								[liveModelId]: {
-									name: "Live Cline Model",
+									name: "Live Hopline Model",
 									tool_call: true,
 									reasoning: true,
 									limit: {
@@ -941,14 +941,14 @@ describe("addLocalProvider – model ID parsing via modelsSourceUrl", () => {
 		});
 		vi.stubGlobal("fetch", fetchMock);
 
-		const { models } = await getLocalProviderModels("cline");
+		const { models } = await getLocalProviderModels("hopline");
 
 		// models.dev and the recommended feed populate the live catalog; the
 		// recommended feed is fetched once more for the featured-tier overlay.
 		expect(fetchMock).toHaveBeenCalledTimes(3);
 		expect(models.find((model) => model.id === liveModelId)).toMatchObject({
 			id: liveModelId,
-			name: "Live Cline Model",
+			name: "Live Hopline Model",
 			supportsReasoning: true,
 			description: "Fresh from the live catalog",
 			featured: { tier: "recommended", rank: 0, tags: ["NEW"] },
@@ -992,7 +992,7 @@ describe("addLocalProvider – model ID parsing via modelsSourceUrl", () => {
 							name: "vendor/live-pass-model",
 						},
 					],
-					free: [{ id: "cline-free/live-free-model" }],
+					free: [{ id: "hopline-free/live-free-model" }],
 				}),
 				{
 					status: 200,
@@ -1011,7 +1011,7 @@ describe("addLocalProvider – model ID parsing via modelsSourceUrl", () => {
 		expect(models.map((model) => model.id)).toEqual(
 			expect.arrayContaining([
 				"cline-pass/live-pass-model",
-				"cline-free/live-free-model",
+				"hopline-free/live-free-model",
 			]),
 		);
 		expect(
@@ -1022,15 +1022,15 @@ describe("addLocalProvider – model ID parsing via modelsSourceUrl", () => {
 			supportsReasoning: true,
 		});
 		expect(
-			models.find((model) => model.id === "cline-free/live-free-model"),
+			models.find((model) => model.id === "hopline-free/live-free-model"),
 		).toMatchObject({
-			id: "cline-free/live-free-model",
+			id: "hopline-free/live-free-model",
 			name: "Live Free Model (free)",
 			supportsReasoning: true,
 		});
 	});
 
-	it("adds live Cline Cloud models to the Cline provider", async () => {
+	it("adds live Hopline Cloud models to the Hopline provider", async () => {
 		const fetchMock = vi.fn(async (url: string) => {
 			if (url === "https://models.dev/api.json") {
 				return new Response(JSON.stringify({}), { status: 200 });
@@ -1040,13 +1040,13 @@ describe("addLocalProvider – model ID parsing via modelsSourceUrl", () => {
 				JSON.stringify({
 					free: [
 						{
-							id: "cline-free/live-free-model",
+							id: "hopline-free/live-free-model",
 							name: "Live Free Model",
 						},
 					],
 					clineCloud: [
 						{
-							id: "cline-cloud/claude-sonnet-4.6",
+							id: "hopline-cloud/claude-sonnet-4.6",
 							name: "Claude Sonnet 4.6",
 						},
 					],
@@ -1056,20 +1056,20 @@ describe("addLocalProvider – model ID parsing via modelsSourceUrl", () => {
 		});
 		vi.stubGlobal("fetch", fetchMock);
 
-		const { models } = await getLocalProviderModels("cline", undefined, {
+		const { models } = await getLocalProviderModels("hopline", undefined, {
 			loadLatest: true,
 		});
 
 		expect(fetchMock).toHaveBeenCalledTimes(3);
 		expect(models).toContainEqual(
 			expect.objectContaining({
-				id: "cline-cloud/claude-sonnet-4.6",
+				id: "hopline-cloud/claude-sonnet-4.6",
 				name: "Claude Sonnet 4.6",
 			}),
 		);
 		expect(models).toContainEqual(
 			expect.objectContaining({
-				id: "cline-free/live-free-model",
+				id: "hopline-free/live-free-model",
 				featured: expect.objectContaining({ tier: "free" }),
 			}),
 		);
@@ -1182,7 +1182,7 @@ describe("addLocalProvider – model ID parsing via modelsSourceUrl", () => {
 			modelsSourceUrl: "https://example.invalid/models",
 		});
 
-		// manual-1, manual-2, fetched-1, fetched-2, manual-1 → Set → 4
+		// manual-1, manual-2, fetched-1, fetched-2, manual-1 �?Set �?4
 		expect(result.modelsCount).toBe(4);
 		const { models } = await getLocalProviderModels("merged-provider");
 		const ids = models.map((m) => m.id).sort();
@@ -1253,10 +1253,10 @@ describe("addLocalProvider – model ID parsing via modelsSourceUrl", () => {
 });
 
 // ===========================================================================
-// addLocalProvider – validation guards
+// addLocalProvider �?validation guards
 // ===========================================================================
 
-describe("addLocalProvider – validation", () => {
+describe("addLocalProvider �?validation", () => {
 	let manager: ProviderSettingsManager;
 	let cleanup: () => void;
 
@@ -1332,10 +1332,10 @@ describe("addLocalProvider – validation", () => {
 });
 
 // ===========================================================================
-// addLocalProvider – delete compatibility path
+// addLocalProvider �?delete compatibility path
 // ===========================================================================
 
-describe("addLocalProvider – delete compatibility", () => {
+describe("addLocalProvider �?delete compatibility", () => {
 	let manager: ProviderSettingsManager;
 	let cleanup: () => void;
 
@@ -1397,10 +1397,10 @@ describe("addLocalProvider – delete compatibility", () => {
 });
 
 // ===========================================================================
-// addLocalProvider – defaultModelId selection
+// addLocalProvider �?defaultModelId selection
 // ===========================================================================
 
-describe("addLocalProvider – defaultModelId selection", () => {
+describe("addLocalProvider �?defaultModelId selection", () => {
 	let manager: ProviderSettingsManager;
 	let cleanup: () => void;
 
@@ -1438,10 +1438,10 @@ describe("addLocalProvider – defaultModelId selection", () => {
 });
 
 // ===========================================================================
-// addLocalProvider – capabilities → vision / reasoning flags
+// addLocalProvider �?capabilities �?vision / reasoning flags
 // ===========================================================================
 
-describe("addLocalProvider – capabilities", () => {
+describe("addLocalProvider �?capabilities", () => {
 	let manager: ProviderSettingsManager;
 	let cleanup: () => void;
 
@@ -1830,7 +1830,7 @@ describe("audio transcription", () => {
 });
 
 // ===========================================================================
-// models.json – built-in provider model overlays
+// models.json �?built-in provider model overlays
 // ===========================================================================
 
 describe("authoritative voice model validation", () => {
@@ -2006,7 +2006,7 @@ describe("models.json model overlays", () => {
 					{
 						version: 1,
 						providers: {
-							cline: {
+							hopline: {
 								models: {
 									"openai/gpt-5.5": {
 										id: "openai/gpt-5.5",
@@ -2025,16 +2025,16 @@ describe("models.json model overlays", () => {
 				filePath: path.join(settingsDir, "providers.json"),
 			});
 
-			const provider = await LlmsModels.getProvider("cline");
+			const provider = await LlmsModels.getProvider("hopline");
 			expect(provider).toMatchObject({
-				id: "cline",
+				id: "hopline",
 				baseUrl: "https://api.cline.bot/api/v1",
 				defaultModelId:
-					LlmsModels.GENERATED_CLINE_RECOMMENDED_MODELS.free?.[0]?.id ??
-					CLINE_DEFAULT_MODEL_ID,
+					LlmsModels.GENERATED_HOPLINE_RECOMMENDED_MODELS.free?.[0]?.id ??
+					HOPLINE_DEFAULT_MODEL_ID,
 			});
 
-			const { models } = await getLocalProviderModels("cline");
+			const { models } = await getLocalProviderModels("hopline");
 			expect(
 				models.find((model) => model.id === "openai/gpt-5.5"),
 			).toMatchObject({
@@ -2872,7 +2872,7 @@ describe("listLocalProviders", () => {
 
 		const { providers } = await listLocalProviders(manager);
 		const modelList =
-			providers.find((provider) => provider.id === "cline")?.modelList ?? [];
+			providers.find((provider) => provider.id === "hopline")?.modelList ?? [];
 		// Compare by slug: the bundled feed can spell a vendor differently from
 		// the catalog ("spacexai/grok-4.7" vs "x-ai/grok-4.7"), in which case the
 		// matcher stamps the catalog's id through its slug fallback.
@@ -2880,7 +2880,7 @@ describe("listLocalProviders", () => {
 			.filter((model) => model.featured?.tier === "recommended")
 			.map((model) => idSlug(model.id));
 		const modelSlugs = new Set(modelList.map((model) => idSlug(model.id)));
-		const expectedSlugs = FALLBACK_CLINE_RECOMMENDED_MODELS.recommended
+		const expectedSlugs = FALLBACK_HOPLINE_RECOMMENDED_MODELS.recommended
 			.map((model) => idSlug(model.id))
 			.filter((slug) => modelSlugs.has(slug));
 
@@ -2893,11 +2893,11 @@ describe("listLocalProviders", () => {
 	});
 
 	it("stamps featured tiers from the cached live feed once warmed", async () => {
-		const clineModelIds = Object.keys(
-			await LlmsModels.getModelsForProvider("cline"),
+		const hoplineModelIds = Object.keys(
+			await LlmsModels.getModelsForProvider("hopline"),
 		);
-		const [recommendedId, freeId] = clineModelIds;
-		await getCachedClineRecommendedModels({
+		const [recommendedId, freeId] = hoplineModelIds;
+		await getCachedHoplineRecommendedModels({
 			baseUrl: "https://api.example.test",
 			fetchImpl: async () =>
 				new Response(
@@ -2920,7 +2920,7 @@ describe("listLocalProviders", () => {
 
 		const { providers } = await listLocalProviders(manager);
 		const modelList =
-			providers.find((provider) => provider.id === "cline")?.modelList ?? [];
+			providers.find((provider) => provider.id === "hopline")?.modelList ?? [];
 
 		expect(
 			modelList.find((model) => model.id === recommendedId)?.featured,
@@ -2964,7 +2964,7 @@ describe("listLocalProviders", () => {
 	it("marks alias providers enabled without copying shared OAuth credentials", async () => {
 		manager.saveProviderSettings(
 			{
-				provider: "cline",
+				provider: "hopline",
 				auth: {
 					accessToken: "shared-token",
 					refreshToken: "shared-refresh",
@@ -2985,7 +2985,7 @@ describe("listLocalProviders", () => {
 	it("resolves shared OAuth metadata for ClinePass catalog entries", async () => {
 		manager.saveProviderSettings(
 			{
-				provider: "cline",
+				provider: "hopline",
 				auth: {
 					accessToken: "shared-token",
 					refreshToken: "shared-refresh",
@@ -2998,23 +2998,23 @@ describe("listLocalProviders", () => {
 		const { providers } = await listLocalProviders(manager, {
 			isClinePassEnabled: true,
 		});
-		const clinePass = providers.find(
+		const hoplinePass = providers.find(
 			(provider) => provider.id === "cline-pass",
 		);
 
-		expect(clinePass).toMatchObject({
+		expect(hoplinePass).toMatchObject({
 			enabled: true,
 			oauthAccessTokenPresent: true,
 		});
 	});
 
-	it("enables ClinePass from a Cline sign-in that never wrote a ClinePass entry", async () => {
-		// Desktop onboarding signs in as "cline" only; the shared credentials
+	it("enables ClinePass from a Hopline sign-in that never wrote a ClinePass entry", async () => {
+		// Desktop onboarding signs in as "hopline" only; the shared credentials
 		// make ClinePass usable, so it must surface as enabled without its own
 		// providers.json entry.
 		manager.saveProviderSettings(
 			{
-				provider: "cline",
+				provider: "hopline",
 				auth: {
 					accessToken: "shared-token",
 					refreshToken: "shared-refresh",
@@ -3026,27 +3026,27 @@ describe("listLocalProviders", () => {
 		const { providers } = await listLocalProviders(manager, {
 			isClinePassEnabled: true,
 		});
-		const clinePass = providers.find(
+		const hoplinePass = providers.find(
 			(provider) => provider.id === "cline-pass",
 		);
 
 		expect(manager.read().providers["cline-pass"]).toBeUndefined();
-		expect(clinePass).toMatchObject({
+		expect(hoplinePass).toMatchObject({
 			enabled: true,
 			configured: true,
 			oauthAccessTokenPresent: true,
 		});
 	});
 
-	it("keeps ClinePass disabled when Cline has no entry", async () => {
+	it("keeps ClinePass disabled when Hopline has no entry", async () => {
 		const { providers } = await listLocalProviders(manager, {
 			isClinePassEnabled: true,
 		});
-		const clinePass = providers.find(
+		const hoplinePass = providers.find(
 			(provider) => provider.id === "cline-pass",
 		);
 
-		expect(clinePass?.enabled).toBe(false);
+		expect(hoplinePass?.enabled).toBe(false);
 	});
 
 	it("exposes model count", async () => {
@@ -3123,10 +3123,10 @@ describe("listLocalProviders", () => {
 		).toBe(false);
 	});
 
-	it("uses Cline-specific Z.ai aliases in the built-in model list", async () => {
+	it("uses Hopline-specific Z.ai aliases in the built-in model list", async () => {
 		manager.saveProviderSettings(
 			{
-				provider: "cline",
+				provider: "hopline",
 				apiKey: "test-key",
 				baseUrl: "https://api.cline.bot/api/v1",
 				model: "anthropic/claude-sonnet-4.6",
@@ -3135,20 +3135,20 @@ describe("listLocalProviders", () => {
 		);
 
 		const { providers } = await listLocalProviders(manager);
-		const cline = providers.find((provider) => provider.id === "cline");
+		const hopline = providers.find((provider) => provider.id === "hopline");
 		const openrouter = providers.find(
 			(provider) => provider.id === "openrouter",
 		);
-		const clineModelIds = new Set(
-			cline?.modelList?.map((model) => model.id) ?? [],
+		const hoplineModelIds = new Set(
+			hopline?.modelList?.map((model) => model.id) ?? [],
 		);
 		const openrouterModelIds = new Set(
 			openrouter?.modelList?.map((model) => model.id) ?? [],
 		);
 
-		expect(cline?.modelList?.length).toBeGreaterThan(0);
-		expect(clineModelIds).toContain("zai/glm-5.2");
-		expect(clineModelIds).not.toContain("z-ai/glm-5.2");
+		expect(hopline?.modelList?.length).toBeGreaterThan(0);
+		expect(hoplineModelIds).toContain("zai/glm-5.2");
+		expect(hoplineModelIds).not.toContain("z-ai/glm-5.2");
 		expect(openrouterModelIds).toContain("z-ai/glm-5.2");
 	});
 
@@ -3192,9 +3192,9 @@ describe("listLocalProviders", () => {
 // ===========================================================================
 
 describe("normalizeOAuthProvider", () => {
-	it("normalizes 'cline' to 'cline'", () => {
-		expect(normalizeOAuthProvider("cline")).toBe("cline");
-		expect(normalizeOAuthProvider("  CLINE  ")).toBe("cline");
+	it("normalizes 'hopline' to 'hopline'", () => {
+		expect(normalizeOAuthProvider("hopline")).toBe("hopline");
+		expect(normalizeOAuthProvider("  HOPLINE  ")).toBe("hopline");
 	});
 
 	it("normalizes 'oca' to 'oca'", () => {
@@ -3216,18 +3216,18 @@ describe("normalizeOAuthProvider", () => {
 });
 
 // ===========================================================================
-// resolveLocalClineAuthToken
+// resolveLocalHoplineAuthToken
 // ===========================================================================
 
-describe("resolveLocalClineAuthToken", () => {
+describe("resolveLocalHoplineAuthToken", () => {
 	it("returns undefined when settings is undefined", () => {
-		expect(resolveLocalClineAuthToken(undefined)).toBeUndefined();
+		expect(resolveLocalHoplineAuthToken(undefined)).toBeUndefined();
 	});
 
 	it("returns accessToken when present", () => {
 		expect(
-			resolveLocalClineAuthToken({
-				provider: "cline" as never,
+			resolveLocalHoplineAuthToken({
+				provider: "hopline" as never,
 				auth: { accessToken: "tok123" },
 			}),
 		).toBe("tok123");
@@ -3235,8 +3235,8 @@ describe("resolveLocalClineAuthToken", () => {
 
 	it("falls back to apiKey when accessToken is absent", () => {
 		expect(
-			resolveLocalClineAuthToken({
-				provider: "cline" as never,
+			resolveLocalHoplineAuthToken({
+				provider: "hopline" as never,
 				apiKey: "api-key-456",
 			}),
 		).toBe("api-key-456");
@@ -3244,8 +3244,8 @@ describe("resolveLocalClineAuthToken", () => {
 
 	it("prefers accessToken over apiKey", () => {
 		expect(
-			resolveLocalClineAuthToken({
-				provider: "cline" as never,
+			resolveLocalHoplineAuthToken({
+				provider: "hopline" as never,
 				apiKey: "api-key",
 				auth: { accessToken: "access-token" },
 			}),
@@ -3254,8 +3254,8 @@ describe("resolveLocalClineAuthToken", () => {
 
 	it("returns undefined when both accessToken and apiKey are empty strings", () => {
 		expect(
-			resolveLocalClineAuthToken({
-				provider: "cline" as never,
+			resolveLocalHoplineAuthToken({
+				provider: "hopline" as never,
 				apiKey: "   ",
 				auth: { accessToken: "  " },
 			}),
@@ -3264,7 +3264,7 @@ describe("resolveLocalClineAuthToken", () => {
 
 	it("returns undefined when both fields are absent", () => {
 		expect(
-			resolveLocalClineAuthToken({ provider: "cline" as never }),
+			resolveLocalHoplineAuthToken({ provider: "hopline" as never }),
 		).toBeUndefined();
 	});
 });

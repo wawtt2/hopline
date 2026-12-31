@@ -2,9 +2,9 @@ import { fstatSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
-	CLINE_PROVIDER_ANNOUNCEMENT_URL,
-	CLINE_PROVIDER_END_DATE,
-} from "@cline/shared";
+	HOPLINE_PROVIDER_ANNOUNCEMENT_URL,
+	HOPLINE_PROVIDER_END_DATE,
+} from "@hopline/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type {
 	CliMigrationNotice,
@@ -24,7 +24,7 @@ vi.mock("node:fs", async () => {
 const originalArgv = [...process.argv];
 const originalStdinIsTTY = process.stdin.isTTY;
 const originalStdoutIsTTY = process.stdout.isTTY;
-const originalGlobalSettingsPath = process.env.CLINE_GLOBAL_SETTINGS_PATH;
+const originalGlobalSettingsPath = process.env.HOPLINE_GLOBAL_SETTINGS_PATH;
 const mockState = vi.hoisted(() => ({
 	coreImports: 0,
 	wizardImports: [] as string[],
@@ -79,15 +79,15 @@ const connectMocks = vi.hoisted(() => ({
 	runStopConnector: vi.fn(async () => 0),
 }));
 const migrationNoticeMocks = vi.hoisted(() => ({
-	getClineCliMigrationNotice: vi.fn<
+	getHoplineCliMigrationNotice: vi.fn<
 		(
 			dataDir?: string,
 			env?: NodeJS.ProcessEnv,
 			options?: CliMigrationNoticeOptions,
 		) => CliMigrationNotice | undefined
 	>(() => undefined),
-	isClineCliNoticeShown: vi.fn((_id: string) => false),
-	markClineCliMigrationNoticeShown: vi.fn(),
+	isHoplineCliNoticeShown: vi.fn((_id: string) => false),
+	markHoplineCliMigrationNoticeShown: vi.fn(),
 }));
 const updateMocks = vi.hoisted(() => ({
 	autoUpdateOnStartup: vi.fn(),
@@ -181,7 +181,7 @@ vi.mock("./runtime/run-interactive", () => {
 });
 vi.mock("./utils/session", () => sessionMocks);
 vi.mock("./session/session", () => sessionMocks);
-vi.mock("@cline/core", async () => {
+vi.mock("@hopline/core", async () => {
 	mockState.coreImports += 1;
 	// Keep dispatch tests independent of the full SDK runtime import graph.
 	// Only persisted-settings behavior needs its real implementation here.
@@ -214,7 +214,7 @@ vi.mock("@cline/core", async () => {
 });
 vi.mock("./utils/provider-auth", () => authMocks);
 vi.mock("./utils/feature-flags", () => ({
-	CLINE_PROVIDER_STAGE_FLAG: "cli-cline-provider-stage",
+	HOPLINE_PROVIDER_STAGE_FLAG: "cli-hopline-provider-stage",
 	getCliFeatureFlagsService: () => ({
 		getBooleanFlagEnabled: featureFlagMocks.getBooleanFlagEnabled,
 		getCacheSnapshot: () => ({
@@ -260,8 +260,8 @@ describe("runCli lightweight command dispatch", () => {
 		process.exitCode = undefined;
 		// Startup now reads persisted general settings; point the resolver at a
 		// fresh temp file so the developer's real settings cannot leak in.
-		globalSettingsRoot = mkdtempSync(join(tmpdir(), "cline-cli-main-test-"));
-		process.env.CLINE_GLOBAL_SETTINGS_PATH = join(
+		globalSettingsRoot = mkdtempSync(join(tmpdir(), "hopline-cli-main-test-"));
+		process.env.HOPLINE_GLOBAL_SETTINGS_PATH = join(
 			globalSettingsRoot,
 			"global-settings.json",
 		);
@@ -295,7 +295,7 @@ describe("runCli lightweight command dispatch", () => {
 		worktreeMocks.createTaskWorktree.mockResolvedValue({
 			success: true,
 			message: "Worktree created",
-			path: "/tmp/cline-worktree",
+			path: "/tmp/hopline-worktree",
 			taskId: "task-1",
 			repoRoot: "/tmp/source",
 		});
@@ -343,11 +343,11 @@ describe("runCli lightweight command dispatch", () => {
 		connectMocks.runStopAllConnectors.mockResolvedValue(0);
 		connectMocks.runStopConnector.mockReset();
 		connectMocks.runStopConnector.mockResolvedValue(0);
-		migrationNoticeMocks.getClineCliMigrationNotice.mockReset();
-		migrationNoticeMocks.getClineCliMigrationNotice.mockReturnValue(undefined);
-		migrationNoticeMocks.markClineCliMigrationNoticeShown.mockReset();
-		migrationNoticeMocks.isClineCliNoticeShown.mockReset();
-		migrationNoticeMocks.isClineCliNoticeShown.mockReturnValue(false);
+		migrationNoticeMocks.getHoplineCliMigrationNotice.mockReset();
+		migrationNoticeMocks.getHoplineCliMigrationNotice.mockReturnValue(undefined);
+		migrationNoticeMocks.markHoplineCliMigrationNoticeShown.mockReset();
+		migrationNoticeMocks.isHoplineCliNoticeShown.mockReset();
+		migrationNoticeMocks.isHoplineCliNoticeShown.mockReturnValue(false);
 		updateMocks.autoUpdateOnStartup.mockReset();
 		updateMocks.checkForUpdates.mockReset();
 		updateMocks.checkForUpdates.mockResolvedValue(0);
@@ -376,9 +376,9 @@ describe("runCli lightweight command dispatch", () => {
 		process.exitCode = undefined;
 
 		if (originalGlobalSettingsPath === undefined) {
-			delete process.env.CLINE_GLOBAL_SETTINGS_PATH;
+			delete process.env.HOPLINE_GLOBAL_SETTINGS_PATH;
 		} else {
-			process.env.CLINE_GLOBAL_SETTINGS_PATH = originalGlobalSettingsPath;
+			process.env.HOPLINE_GLOBAL_SETTINGS_PATH = originalGlobalSettingsPath;
 		}
 		if (globalSettingsRoot) {
 			rmSync(globalSettingsRoot, { recursive: true, force: true });
@@ -424,7 +424,7 @@ describe("runCli lightweight command dispatch", () => {
 	}, 30_000);
 
 	it("does not capture an activation event for hub commands", async () => {
-		// The desktop app and the SSH remote flow run `cline hub ensure` on
+		// The desktop app and the SSH remote flow run `hopline hub ensure` on
 		// every launch/connect; those must not count as CLI activations.
 		process.argv = ["bun", "src/index.ts", "hub", "dashboard", "--no-open"];
 
@@ -497,7 +497,7 @@ describe("runCli lightweight command dispatch", () => {
 			"src/index.ts",
 			"connect",
 			"--cleanup-instance",
-			"cline-slack",
+			"hopline-slack",
 			"slack",
 		];
 
@@ -507,7 +507,7 @@ describe("runCli lightweight command dispatch", () => {
 		expect(process.exitCode).toBe(0);
 		expect(connectMocks.runCleanupConnectorInstance).toHaveBeenCalledWith(
 			"slack",
-			"cline-slack",
+			"hopline-slack",
 			expect.any(Object),
 		);
 		expect(connectMocks.runConnectAdapter).not.toHaveBeenCalled();
@@ -521,7 +521,7 @@ describe("runCli lightweight command dispatch", () => {
 			"src/index.ts",
 			"connect",
 			"--cleanup-instance",
-			"cline-slack",
+			"hopline-slack",
 			"--stop",
 			"slack",
 		];
@@ -557,7 +557,7 @@ describe("runCli lightweight command dispatch", () => {
 			"src/index.ts",
 			"connect",
 			"--restart-instance",
-			"cline_bot",
+			"hopline_bot",
 			"telegram",
 			"-k",
 			"token",
@@ -571,7 +571,7 @@ describe("runCli lightweight command dispatch", () => {
 			"telegram",
 			["-k", "token"],
 			expect.any(Object),
-			"cline_bot",
+			"hopline_bot",
 		);
 	});
 
@@ -697,7 +697,7 @@ describe("runCli lightweight command dispatch", () => {
 			),
 		);
 		expect(consoleError).toHaveBeenCalledWith(
-			expect.stringContaining('Use "cline --help"'),
+			expect.stringContaining('Use "hopline --help"'),
 		);
 		expect(runtimeMocks.runAgent).not.toHaveBeenCalled();
 		expect(mockState.runAgentImports).toBe(0);
@@ -772,8 +772,8 @@ describe("runCli lightweight command dispatch", () => {
 		expect(runtimeMocks.runAgent).toHaveBeenCalledWith(
 			"say hello",
 			expect.objectContaining({
-				cwd: "/tmp/cline-worktree",
-				workspaceRoot: "/tmp/cline-worktree",
+				cwd: "/tmp/hopline-worktree",
+				workspaceRoot: "/tmp/hopline-worktree",
 			}),
 			expect.anything(),
 		);
@@ -791,8 +791,8 @@ describe("runCli lightweight command dispatch", () => {
 		expect(runtimeMocks.runAgent).not.toHaveBeenCalled();
 		expect(runtimeMocks.runInteractive).toHaveBeenCalledWith(
 			expect.objectContaining({
-				cwd: "/tmp/cline-worktree",
-				workspaceRoot: "/tmp/cline-worktree",
+				cwd: "/tmp/hopline-worktree",
+				workspaceRoot: "/tmp/hopline-worktree",
 			}),
 			expect.anything(),
 			undefined,
@@ -850,8 +850,8 @@ describe("runCli lightweight command dispatch", () => {
 		expect(runtimeMocks.runAgent).toHaveBeenCalledWith(
 			"from pipe",
 			expect.objectContaining({
-				cwd: "/tmp/cline-worktree",
-				workspaceRoot: "/tmp/cline-worktree",
+				cwd: "/tmp/hopline-worktree",
+				workspaceRoot: "/tmp/hopline-worktree",
 			}),
 			expect.anything(),
 		);
@@ -889,13 +889,13 @@ describe("runCli lightweight command dispatch", () => {
 
 	it("passes the migration notice marker into interactive mode", async () => {
 		const notice = {
-			id: "cline-cli-cline-pass-intro",
+			id: "hopline-cli-cline-pass-intro",
 			title: "Try ClinePass",
 			body: "ClinePass body",
 			url: "https://app.cline.bot/dashboard/subscription?personal=true",
 			openLabel: "Open ClinePass",
 		};
-		migrationNoticeMocks.getClineCliMigrationNotice.mockReturnValue(notice);
+		migrationNoticeMocks.getHoplineCliMigrationNotice.mockReturnValue(notice);
 		process.argv = ["bun", "src/index.ts"];
 
 		const { runCli } = await import("./main");
@@ -911,12 +911,12 @@ describe("runCli lightweight command dispatch", () => {
 			}),
 		);
 		expect(
-			migrationNoticeMocks.markClineCliMigrationNoticeShown,
+			migrationNoticeMocks.markHoplineCliMigrationNoticeShown,
 		).not.toHaveBeenCalled();
 		const options = runtimeMocks.runInteractive.mock.calls[0]?.[3];
 		await options?.onInitialNoticeShown?.(notice);
 		expect(
-			migrationNoticeMocks.markClineCliMigrationNoticeShown,
+			migrationNoticeMocks.markHoplineCliMigrationNoticeShown,
 		).toHaveBeenCalledWith(undefined, notice.id);
 	});
 
@@ -931,7 +931,7 @@ describe("runCli lightweight command dispatch", () => {
 
 		await expect(runCli()).resolves.toBeUndefined();
 		expect(
-			migrationNoticeMocks.getClineCliMigrationNotice,
+			migrationNoticeMocks.getHoplineCliMigrationNotice,
 		).toHaveBeenCalledWith(undefined, process.env, {
 			activeProviderId: "cline-pass",
 			hideClinePass: false,
@@ -948,9 +948,9 @@ describe("runCli lightweight command dispatch", () => {
 		);
 	});
 
-	describe("Cline provider stage", () => {
-		it("fails a one-shot run on a removed Cline provider without running the agent", async () => {
-			featureFlagMocks.flags = { "cli-cline-provider-stage": "removed" };
+	describe("Hopline provider stage", () => {
+		it("fails a one-shot run on a removed Hopline provider without running the agent", async () => {
+			featureFlagMocks.flags = { "cli-hopline-provider-stage": "removed" };
 			const stderr = vi
 				.spyOn(process.stderr, "write")
 				.mockImplementation(() => true);
@@ -966,12 +966,12 @@ describe("runCli lightweight command dispatch", () => {
 				[...stderr.mock.calls, ...vi.mocked(console.error).mock.calls]
 					.flat()
 					.join("\n"),
-			).toContain("Cline credits and ClinePass ended on");
+			).toContain("Hopline credits and ClinePass ended on");
 			expect(runtimeMocks.runAgent).not.toHaveBeenCalled();
 		});
 
 		it("prints one line once per stage but still runs in the warning stage", async () => {
-			featureFlagMocks.flags = { "cli-cline-provider-stage": "warning" };
+			featureFlagMocks.flags = { "cli-hopline-provider-stage": "warning" };
 			const stderr = vi
 				.spyOn(process.stderr, "write")
 				.mockImplementation(() => true);
@@ -982,21 +982,21 @@ describe("runCli lightweight command dispatch", () => {
 
 			await expect(runCli()).resolves.toBeUndefined();
 			expect(stderr).toHaveBeenCalledWith(
-				`Cline credits and ClinePass end on ${CLINE_PROVIDER_END_DATE}. Choose another provider with /settings or \`cline auth\`. Read the announcement: ${CLINE_PROVIDER_ANNOUNCEMENT_URL}\n`,
+				`Hopline credits and ClinePass end on ${HOPLINE_PROVIDER_END_DATE}. Choose another provider with /settings or \`hopline auth\`. Read the announcement: ${HOPLINE_PROVIDER_ANNOUNCEMENT_URL}\n`,
 			);
 			expect(
-				migrationNoticeMocks.markClineCliMigrationNoticeShown,
+				migrationNoticeMocks.markHoplineCliMigrationNoticeShown,
 			).toHaveBeenCalledWith(
 				undefined,
-				"cline-cli-cline-provider-warning-headless",
+				"hopline-cli-hopline-provider-warning-headless",
 			);
 			expect(runtimeMocks.runAgent).toHaveBeenCalledTimes(1);
 		});
 
 		it("does not print the line again in the same stage", async () => {
-			featureFlagMocks.flags = { "cli-cline-provider-stage": "warning" };
-			migrationNoticeMocks.isClineCliNoticeShown.mockImplementation(
-				(id) => id === "cline-cli-cline-provider-warning-headless",
+			featureFlagMocks.flags = { "cli-hopline-provider-stage": "warning" };
+			migrationNoticeMocks.isHoplineCliNoticeShown.mockImplementation(
+				(id) => id === "hopline-cli-hopline-provider-warning-headless",
 			);
 			const stderr = vi
 				.spyOn(process.stderr, "write")
@@ -1008,13 +1008,13 @@ describe("runCli lightweight command dispatch", () => {
 
 			await expect(runCli()).resolves.toBeUndefined();
 			expect(stderr).not.toHaveBeenCalledWith(
-				expect.stringContaining("Cline credits and ClinePass"),
+				expect.stringContaining("Hopline credits and ClinePass"),
 			);
 			expect(runtimeMocks.runAgent).toHaveBeenCalledTimes(1);
 		});
 
 		it("stays quiet in json mode during the warning stage", async () => {
-			featureFlagMocks.flags = { "cli-cline-provider-stage": "warning" };
+			featureFlagMocks.flags = { "cli-hopline-provider-stage": "warning" };
 			const stderr = vi
 				.spyOn(process.stderr, "write")
 				.mockImplementation(() => true);
@@ -1025,12 +1025,12 @@ describe("runCli lightweight command dispatch", () => {
 
 			await expect(runCli()).resolves.toBeUndefined();
 			expect(stderr).not.toHaveBeenCalledWith(
-				expect.stringContaining("Cline credits and ClinePass"),
+				expect.stringContaining("Hopline credits and ClinePass"),
 			);
 		});
 
 		it("passes the notice to the TUI and remembers it per stage, without switching providers", async () => {
-			featureFlagMocks.flags = { "cli-cline-provider-stage": "removed" };
+			featureFlagMocks.flags = { "cli-hopline-provider-stage": "removed" };
 			process.argv = ["bun", "src/index.ts"];
 
 			const { runCli } = await import("./main");
@@ -1042,7 +1042,7 @@ describe("runCli lightweight command dispatch", () => {
 				undefined,
 				expect.objectContaining({
 					initialNotice: expect.objectContaining({
-						title: `Cline credits and ClinePass ended on ${CLINE_PROVIDER_END_DATE}`,
+						title: `Hopline credits and ClinePass ended on ${HOPLINE_PROVIDER_END_DATE}`,
 						dismissed: false,
 					}),
 				}),
@@ -1050,8 +1050,8 @@ describe("runCli lightweight command dispatch", () => {
 			const options = runtimeMocks.runInteractive.mock.calls[0]?.[3];
 			await options?.onInitialNoticeShown?.(options.initialNotice);
 			expect(
-				migrationNoticeMocks.markClineCliMigrationNoticeShown,
-			).toHaveBeenCalledWith(undefined, "cline-cli-cline-provider-removed");
+				migrationNoticeMocks.markHoplineCliMigrationNoticeShown,
+			).toHaveBeenCalledWith(undefined, "hopline-cli-hopline-provider-removed");
 			for (const [settings] of providerSettingsMocks.saveProviderSettings.mock
 				.calls) {
 				expect(settings).toMatchObject({ provider: "cline" });
@@ -1059,9 +1059,9 @@ describe("runCli lightweight command dispatch", () => {
 		});
 
 		it("passes a closed notice as dismissed, so the TUI shows only the banner", async () => {
-			featureFlagMocks.flags = { "cli-cline-provider-stage": "warning" };
-			migrationNoticeMocks.isClineCliNoticeShown.mockImplementation(
-				(id) => id === "cline-cli-cline-provider-warning",
+			featureFlagMocks.flags = { "cli-hopline-provider-stage": "warning" };
+			migrationNoticeMocks.isHoplineCliNoticeShown.mockImplementation(
+				(id) => id === "hopline-cli-hopline-provider-warning",
 			);
 			process.argv = ["bun", "src/index.ts"];
 
@@ -1082,15 +1082,15 @@ describe("runCli lightweight command dispatch", () => {
 		});
 	});
 
-	it("hides the ClinePass notice while a Cline provider stage is active", async () => {
-		featureFlagMocks.flags = { "cli-cline-provider-stage": "paused" };
+	it("hides the ClinePass notice while a Hopline provider stage is active", async () => {
+		featureFlagMocks.flags = { "cli-hopline-provider-stage": "paused" };
 		process.argv = ["bun", "src/index.ts"];
 
 		const { runCli } = await import("./main");
 
 		await expect(runCli()).resolves.toBeUndefined();
 		expect(
-			migrationNoticeMocks.getClineCliMigrationNotice,
+			migrationNoticeMocks.getHoplineCliMigrationNotice,
 		).toHaveBeenCalledWith(
 			undefined,
 			process.env,
@@ -1100,7 +1100,7 @@ describe("runCli lightweight command dispatch", () => {
 
 	it("does not start OAuth before onboarding in interactive mode", async () => {
 		authMocks.isOAuthProvider.mockReturnValue(true);
-		authMocks.normalizeProviderId.mockReturnValue("cline");
+		authMocks.normalizeProviderId.mockReturnValue("hopline");
 		authMocks.getPersistedProviderApiKey.mockReturnValue(undefined);
 		authMocks.ensureOAuthProviderApiKey.mockClear();
 		process.argv = ["bun", "src/index.ts", "-i"];
@@ -1136,7 +1136,7 @@ describe("runCli lightweight command dispatch", () => {
 
 		await expect(runCli()).resolves.toBeUndefined();
 		expect(llmMocks.resolveProviderConfig).toHaveBeenCalledWith(
-			"cline",
+			"hopline",
 			{
 				loadLatestOnInit: true,
 				loadPrivateOnAuth: true,
@@ -1165,7 +1165,7 @@ describe("runCli lightweight command dispatch", () => {
 
 		await expect(runCli()).resolves.toBeUndefined();
 		expect(llmMocks.resolveProviderConfig).toHaveBeenCalledWith(
-			"cline",
+			"hopline",
 			{
 				loadLatestOnInit: true,
 				loadPrivateOnAuth: true,
@@ -1193,7 +1193,7 @@ describe("runCli lightweight command dispatch", () => {
 
 		await expect(runCli()).resolves.toBeUndefined();
 		expect(llmMocks.resolveProviderConfig).toHaveBeenCalledWith(
-			"cline",
+			"hopline",
 			undefined,
 			undefined,
 		);
@@ -1244,9 +1244,9 @@ describe("runCli lightweight command dispatch", () => {
 
 	describe("persisted general settings at startup", () => {
 		function writePersistedSettings(settings: Record<string, unknown>) {
-			const path = process.env.CLINE_GLOBAL_SETTINGS_PATH;
+			const path = process.env.HOPLINE_GLOBAL_SETTINGS_PATH;
 			if (!path) {
-				throw new Error("CLINE_GLOBAL_SETTINGS_PATH is not set");
+				throw new Error("HOPLINE_GLOBAL_SETTINGS_PATH is not set");
 			}
 			writeFileSync(path, JSON.stringify(settings));
 		}
@@ -1426,8 +1426,8 @@ describe("runCli lightweight command dispatch", () => {
 	});
 
 	it("opens history inside the interactive TUI for the history picker", async () => {
-		migrationNoticeMocks.getClineCliMigrationNotice.mockReturnValue({
-			id: "cline-cli-cline-pass-intro",
+		migrationNoticeMocks.getHoplineCliMigrationNotice.mockReturnValue({
+			id: "hopline-cli-cline-pass-intro",
 			title: "Try ClinePass",
 			body: "ClinePass body",
 			url: "https://app.cline.bot/dashboard/subscription?personal=true",
@@ -1440,7 +1440,7 @@ describe("runCli lightweight command dispatch", () => {
 		await expect(runCli()).resolves.toBeUndefined();
 		expect(historyMocks.runHistoryList).not.toHaveBeenCalled();
 		expect(
-			migrationNoticeMocks.getClineCliMigrationNotice,
+			migrationNoticeMocks.getHoplineCliMigrationNotice,
 		).not.toHaveBeenCalled();
 		expect(runtimeMocks.runInteractive).toHaveBeenCalledTimes(1);
 		expect(runtimeMocks.runInteractive).toHaveBeenCalledWith(
@@ -1454,7 +1454,7 @@ describe("runCli lightweight command dispatch", () => {
 		);
 	});
 
-	it("does not pass non-Cline provider settings as Cline account options", async () => {
+	it("does not pass non-Hopline provider settings as Hopline account options", async () => {
 		providerSettingsMocks.getLastUsedProviderSettings.mockReturnValue({
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
@@ -1479,22 +1479,22 @@ describe("runCli lightweight command dispatch", () => {
 			expect.anything(),
 			undefined,
 			expect.objectContaining({
-				clineApiBaseUrl: undefined,
-				clineProviderSettings: undefined,
+				hoplineApiBaseUrl: undefined,
+				hoplineProviderSettings: undefined,
 			}),
 		);
 	});
 
-	it("passes Cline provider settings as Cline account options", async () => {
-		const clineSettings = {
+	it("passes Hopline provider settings as Hopline account options", async () => {
+		const hoplineSettings = {
 			provider: "cline",
 			baseUrl: "https://api.example.test",
 			model: "anthropic/claude-sonnet-4.6",
 		};
 		providerSettingsMocks.getLastUsedProviderSettings.mockReturnValue(
-			clineSettings,
+			hoplineSettings,
 		);
-		providerSettingsMocks.getProviderSettings.mockReturnValue(clineSettings);
+		providerSettingsMocks.getProviderSettings.mockReturnValue(hoplineSettings);
 		authMocks.normalizeProviderId.mockImplementation(
 			(providerId?: string) => providerId ?? "cline",
 		);
@@ -1509,14 +1509,14 @@ describe("runCli lightweight command dispatch", () => {
 			expect.anything(),
 			undefined,
 			expect.objectContaining({
-				clineApiBaseUrl: "https://api.example.test",
-				clineProviderSettings: clineSettings,
+				hoplineApiBaseUrl: "https://api.example.test",
+				hoplineProviderSettings: hoplineSettings,
 			}),
 		);
 	});
 
-	it("seeds feature flag identity from persisted Cline account id before refreshing flags", async () => {
-		const clineSettings = {
+	it("seeds feature flag identity from persisted Hopline account id before refreshing flags", async () => {
+		const hoplineSettings = {
 			provider: "cline",
 			model: "anthropic/claude-sonnet-4.6",
 			auth: {
@@ -1525,7 +1525,7 @@ describe("runCli lightweight command dispatch", () => {
 				refreshToken: "refresh-token",
 			},
 		};
-		providerSettingsMocks.getProviderSettings.mockReturnValue(clineSettings);
+		providerSettingsMocks.getProviderSettings.mockReturnValue(hoplineSettings);
 		process.argv = ["bun", "src/index.ts"];
 
 		const { runCli } = await import("./main");
@@ -1545,19 +1545,19 @@ describe("runCli lightweight command dispatch", () => {
 		);
 	});
 
-	it("identifies saved Cline accountId for telemetry before runtime events", async () => {
-		// CLINE-2406: when persisted Cline auth includes an accountId, the
+	it("identifies saved Hopline accountId for telemetry before runtime events", async () => {
+		// HOPLINE-2406: when persisted Hopline auth includes an accountId, the
 		// runtime path must call identifyTelemetryAccount(accountContext) so
 		// subsequent task.* and workspace.* events carry user_id.
-		const clineSettings = {
+		const hoplineSettings = {
 			provider: "cline",
 			model: "anthropic/claude-sonnet-4.6",
 			auth: { accountId: "usr-abc-123", refreshToken: "rt-token" },
 		};
 		providerSettingsMocks.getLastUsedProviderSettings.mockReturnValue(
-			clineSettings,
+			hoplineSettings,
 		);
-		providerSettingsMocks.getProviderSettings.mockReturnValue(clineSettings);
+		providerSettingsMocks.getProviderSettings.mockReturnValue(hoplineSettings);
 		authMocks.normalizeProviderId.mockImplementation(
 			(providerId?: string) => providerId ?? "cline",
 		);
@@ -1574,18 +1574,18 @@ describe("runCli lightweight command dispatch", () => {
 		);
 	});
 
-	it("does not call identifyTelemetryAccount in runtime path when no saved Cline accountId", async () => {
-		// CLINE-2406: when no persisted accountId is found (anonymous/unauthenticated),
+	it("does not call identifyTelemetryAccount in runtime path when no saved Hopline accountId", async () => {
+		// HOPLINE-2406: when no persisted accountId is found (anonymous/unauthenticated),
 		// identifyTelemetryAccount should not be called from the runtime path.
-		const clineSettings = {
+		const hoplineSettings = {
 			provider: "cline",
 			model: "anthropic/claude-sonnet-4.6",
 			// no auth / no accountId
 		};
 		providerSettingsMocks.getLastUsedProviderSettings.mockReturnValue(
-			clineSettings,
+			hoplineSettings,
 		);
-		providerSettingsMocks.getProviderSettings.mockReturnValue(clineSettings);
+		providerSettingsMocks.getProviderSettings.mockReturnValue(hoplineSettings);
 		authMocks.normalizeProviderId.mockImplementation(
 			(providerId?: string) => providerId ?? "cline",
 		);
@@ -1597,9 +1597,9 @@ describe("runCli lightweight command dispatch", () => {
 		expect(telemetryMocks.identifyTelemetryAccount).not.toHaveBeenCalled();
 	});
 
-	it("does not call identifyTelemetryAccount from runtime path when provider is not cline", async () => {
-		// CLINE-2406: identity identification from saved settings only applies
-		// to Cline-provider sessions; other providers use different auth flows.
+	it("does not call identifyTelemetryAccount from runtime path when provider is not hopline", async () => {
+		// HOPLINE-2406: identity identification from saved settings only applies
+		// to Hopline-provider sessions; other providers use different auth flows.
 		providerSettingsMocks.getLastUsedProviderSettings.mockReturnValue({
 			provider: "openrouter",
 			model: "openai/gpt-5",
@@ -1640,11 +1640,11 @@ describe("runCli lightweight command dispatch", () => {
 			"src/index.ts",
 			...command,
 			"--config",
-			"/tmp/cline-config",
+			"/tmp/hopline-config",
 			"--cwd",
 			"/tmp/workspace",
 			"--data-dir",
-			".cline-dashboard-data",
+			".hopline-dashboard-data",
 			"--host",
 			"127.0.0.1",
 			"--port",
@@ -1661,9 +1661,9 @@ describe("runCli lightweight command dispatch", () => {
 		await expect(runCli()).resolves.toBeUndefined();
 		expect(dashboardMocks.runDashboardCommand).toHaveBeenCalledWith(
 			expect.objectContaining({
-				configDir: "/tmp/cline-config",
+				configDir: "/tmp/hopline-config",
 				cwd: "/tmp/workspace",
-				dataDir: ".cline-dashboard-data",
+				dataDir: ".hopline-dashboard-data",
 				host: "127.0.0.1",
 				port: "9090",
 				publicUrl: "https://dashboard.example",
@@ -2112,7 +2112,7 @@ describe("runCli lightweight command dispatch", () => {
 		mockState.runAgentCalls = 0;
 		runtimeMocks.runAgent.mockClear();
 		authMocks.isOAuthProvider.mockReturnValue(true);
-		authMocks.normalizeProviderId.mockReturnValue("cline");
+		authMocks.normalizeProviderId.mockReturnValue("hopline");
 		authMocks.getPersistedProviderApiKey.mockReturnValue(undefined);
 		authMocks.ensureOAuthProviderApiKey.mockClear();
 

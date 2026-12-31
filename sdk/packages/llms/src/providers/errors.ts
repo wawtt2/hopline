@@ -1,18 +1,18 @@
-import { getClineEnvironmentConfig } from "@cline/shared";
+import { getHoplineEnvironmentConfig } from "@hopline/shared";
 
-export const CLINE_NOT_SUBSCRIBED_RESPONSE_MESSAGE =
+export const HOPLINE_NOT_SUBSCRIBED_RESPONSE_MESSAGE =
 	"the user is not subscribed to required model plan";
-const CLINE_NOT_SUBSCRIBED_FORMATTED_MESSAGE_PREFIX =
+const HOPLINE_NOT_SUBSCRIBED_FORMATTED_MESSAGE_PREFIX =
 	"no access to clinepass subscription models yet. subscribe to clinepass";
-export const CLINE_ORG_INDIVIDUAL_INFERENCE_SUBSCRIPTION_RESPONSE_MESSAGE =
+export const HOPLINE_ORG_INDIVIDUAL_INFERENCE_SUBSCRIPTION_RESPONSE_MESSAGE =
 	"organization accounts cannot use individual model inference subscriptions";
 
 const CLINE_PASS_LIMIT_PREFIX = "you have reached your";
 const CLINE_PASS_LIMIT_MARKER = "clinepass limit";
 const CLINE_PASS_LIMIT_SUFFIX = "please try again later.";
-const CLINE_FREE_MODEL_LIMIT_MARKER = "free limit reached on model";
-const CLINE_FREE_MODEL_LIMIT_RETRY_MARKER = "try again in ";
-const CLINE_MODEL_NOT_FOUND_MARKER = "model not found";
+const HOPLINE_FREE_MODEL_LIMIT_MARKER = "free limit reached on model";
+const HOPLINE_FREE_MODEL_LIMIT_RETRY_MARKER = "try again in ";
+const HOPLINE_MODEL_NOT_FOUND_MARKER = "model not found";
 
 function findClinePassLimitMessageBounds(
 	text: string,
@@ -39,34 +39,34 @@ function findClinePassLimitMessageBounds(
 export function getClinePassSubscriptionUrl(): string {
 	return `${new URL(
 		"/dashboard/subscription?personal=true",
-		getClineEnvironmentConfig().appBaseUrl,
+		getHoplineEnvironmentConfig().appBaseUrl,
 	).toString()}`;
 }
 
-export function getClineNotSubscribedMessage(): string {
+export function getHoplineNotSubscribedMessage(): string {
 	return `No access to ClinePass subscription models yet. Subscribe to ClinePass, the low cost open weights model coding plan: ${getClinePassSubscriptionUrl()}`;
 }
 
-export class ClineNotSubscribedError extends Error {
+export class HoplineNotSubscribedError extends Error {
 	public readonly providerId?: string;
 
 	constructor(providerId?: string) {
-		super(getClineNotSubscribedMessage());
-		this.name = "ClineNotSubscribedError";
+		super(getHoplineNotSubscribedMessage());
+		this.name = "HoplineNotSubscribedError";
 		this.providerId = providerId;
 	}
 }
 
-export function getClineOrgIndividualInferenceSubscriptionMessage(): string {
+export function getHoplineOrgIndividualInferenceSubscriptionMessage(): string {
 	return "Organization accounts cannot use ClinePass subscriptions. Go to /account -> change account to switch to your personal account for ClinePass";
 }
 
-export class ClineOrgIndividualInferenceSubscriptionError extends Error {
+export class HoplineOrgIndividualInferenceSubscriptionError extends Error {
 	public readonly providerId?: string;
 
 	constructor(providerId?: string) {
-		super(getClineOrgIndividualInferenceSubscriptionMessage());
-		this.name = "ClineOrgIndividualInferenceSubscriptionError";
+		super(getHoplineOrgIndividualInferenceSubscriptionMessage());
+		this.name = "HoplineOrgIndividualInferenceSubscriptionError";
 		this.providerId = providerId;
 	}
 }
@@ -81,26 +81,26 @@ export class ClinePassLimitError extends Error {
 	}
 }
 
-export class ClineFreeModelLimitError extends Error {
+export class HoplineFreeModelLimitError extends Error {
 	public readonly providerId?: string;
 
 	constructor(message: string, providerId?: string) {
 		super(message);
-		this.name = "ClineFreeModelLimitError";
+		this.name = "HoplineFreeModelLimitError";
 		this.providerId = providerId;
 	}
 }
 
-export function isClineNotSubscribedError(
+export function isHoplineNotSubscribedError(
 	error: unknown,
-): error is ClineNotSubscribedError {
-	return error instanceof ClineNotSubscribedError;
+): error is HoplineNotSubscribedError {
+	return error instanceof HoplineNotSubscribedError;
 }
 
-export function isClineOrgIndividualInferenceSubscriptionError(
+export function isHoplineOrgIndividualInferenceSubscriptionError(
 	error: unknown,
-): error is ClineOrgIndividualInferenceSubscriptionError {
-	return error instanceof ClineOrgIndividualInferenceSubscriptionError;
+): error is HoplineOrgIndividualInferenceSubscriptionError {
+	return error instanceof HoplineOrgIndividualInferenceSubscriptionError;
 }
 
 export function isClinePassLimitError(
@@ -109,26 +109,26 @@ export function isClinePassLimitError(
 	return error instanceof ClinePassLimitError;
 }
 
-export function isClineFreeModelLimitError(
+export function isHoplineFreeModelLimitError(
 	error: unknown,
-): error is ClineFreeModelLimitError {
-	return error instanceof ClineFreeModelLimitError;
+): error is HoplineFreeModelLimitError {
+	return error instanceof HoplineFreeModelLimitError;
 }
 
-export function isClineNotSubscribedMessage(text: string): boolean {
+export function isHoplineNotSubscribedMessage(text: string): boolean {
 	const normalized = text.trim().toLowerCase();
 	return (
-		normalized.includes(CLINE_NOT_SUBSCRIBED_RESPONSE_MESSAGE) ||
-		normalized.includes(CLINE_NOT_SUBSCRIBED_FORMATTED_MESSAGE_PREFIX)
+		normalized.includes(HOPLINE_NOT_SUBSCRIBED_RESPONSE_MESSAGE) ||
+		normalized.includes(HOPLINE_NOT_SUBSCRIBED_FORMATTED_MESSAGE_PREFIX)
 	);
 }
 
-export function isClineOrgIndividualInferenceSubscriptionMessage(
+export function isHoplineOrgIndividualInferenceSubscriptionMessage(
 	text: string,
 ): boolean {
 	return text
 		.toLowerCase()
-		.includes(CLINE_ORG_INDIVIDUAL_INFERENCE_SUBSCRIPTION_RESPONSE_MESSAGE);
+		.includes(HOPLINE_ORG_INDIVIDUAL_INFERENCE_SUBSCRIPTION_RESPONSE_MESSAGE);
 }
 
 export function isClinePassLimitMessage(text: string): boolean {
@@ -140,25 +140,25 @@ export function extractClinePassLimitMessage(text: string): string | undefined {
 	return bounds ? text.slice(bounds.start, bounds.end) : undefined;
 }
 
-export function isClineFreeModelLimitMessage(text: string): boolean {
-	return text.toLowerCase().includes(CLINE_FREE_MODEL_LIMIT_MARKER);
+export function isHoplineFreeModelLimitMessage(text: string): boolean {
+	return text.toLowerCase().includes(HOPLINE_FREE_MODEL_LIMIT_MARKER);
 }
 
-export function isClineModelNotFoundMessage(text: string): boolean {
-	return text.toLowerCase().includes(CLINE_MODEL_NOT_FOUND_MARKER);
+export function isHoplineModelNotFoundMessage(text: string): boolean {
+	return text.toLowerCase().includes(HOPLINE_MODEL_NOT_FOUND_MARKER);
 }
 
-export function extractClineFreeModelLimitResetTime(
+export function extractHoplineFreeModelLimitResetTime(
 	text: string,
 ): string | undefined {
 	const message = text.toLowerCase();
-	const resetStart = message.indexOf(CLINE_FREE_MODEL_LIMIT_RETRY_MARKER);
+	const resetStart = message.indexOf(HOPLINE_FREE_MODEL_LIMIT_RETRY_MARKER);
 	if (resetStart === -1) {
 		return undefined;
 	}
 
 	const resetTime = message
-		.slice(resetStart + CLINE_FREE_MODEL_LIMIT_RETRY_MARKER.length)
+		.slice(resetStart + HOPLINE_FREE_MODEL_LIMIT_RETRY_MARKER.length)
 		.trim();
 	return resetTime || undefined;
 }

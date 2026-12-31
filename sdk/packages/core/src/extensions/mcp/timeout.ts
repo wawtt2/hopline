@@ -1,7 +1,7 @@
 import {
 	formatMcpTimeoutErrorMessage,
 	resolveMcpTimeoutSeconds,
-} from "@cline/shared";
+} from "@hopline/shared";
 import { ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
 
 export function resolveMcpRequestTimeoutMs(timeoutSeconds: unknown): number {

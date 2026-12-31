@@ -4,9 +4,9 @@ set -euo pipefail
 # File hook example: runs when the agent session ends successfully.
 #
 # Install:
-#   mkdir -p .cline/hooks
-#   cp examples/hooks/agent_end.sh .cline/hooks/agent_end.sh
-#   chmod +x .cline/hooks/agent_end.sh
+#   mkdir -p .hopline/hooks
+#   cp examples/hooks/agent_end.sh .hopline/hooks/agent_end.sh
+#   chmod +x .hopline/hooks/agent_end.sh
 
 payload="$(cat)"
 

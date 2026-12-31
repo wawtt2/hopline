@@ -22,7 +22,7 @@ import {
 } from "node:path";
 import { promisify } from "node:util";
 import type {
-	ClineAccountActionRequest,
+	HoplineAccountActionRequest,
 	CoreSettingsSnapshot,
 	ProviderCapability,
 	ProviderClient,
@@ -31,16 +31,16 @@ import type {
 	RemoteEnvironmentConnection,
 	RemoteEnvironmentInput,
 	SaveProviderSettingsActionRequest,
-} from "@cline/core";
+} from "@hopline/core";
 import {
-	ClineAccountService,
-	type ClineAccountUser,
+	HoplineAccountService,
+	type HoplineAccountUser,
 	clearAccountTelemetryIdentity,
 	createConfiguredStreamingTranscriptionSession,
 	createHubMcpApi,
 	createHubProvidersApi,
 	createUserInstructionConfigService,
-	executeClineAccountAction,
+	executeHoplineAccountAction,
 	getCoreBuiltinToolCatalog,
 	getLocalTranscriptionModels,
 	getProviderAuthHandler,
@@ -49,11 +49,11 @@ import {
 	listHookConfigFiles,
 	normalizeOAuthProvider,
 	ProviderSettingsManager,
-	persistClineAccountTelemetryIdentity,
+	persistHoplineAccountTelemetryIdentity,
 	RemoteEnvironmentService,
 	readGlobalSettings,
 	readSessionCheckpointHistory,
-	resolveClineAccountTelemetryIdentity,
+	resolveHoplineAccountTelemetryIdentity,
 	resolveSessionBackend,
 	resolveAgentConfigSearchPaths as resolveSharedAgentConfigSearchPaths,
 	SESSION_IMPORT_TOOLS,
@@ -66,48 +66,48 @@ import {
 	setTelemetryOptOutGlobally,
 	transcribeConfiguredVoiceInput,
 	upgradeManagedHub,
-} from "@cline/core";
-import { CloudSessionApi } from "@cline/core/cloud";
-import { resolveAudioTranscriptionRoute } from "@cline/llms";
+} from "@hopline/core";
+import { CloudSessionApi } from "@hopline/core/cloud";
+import { resolveAudioTranscriptionRoute } from "@hopline/llms";
 import {
-	CLINE_DEFAULT_MODEL_ID,
+	HOPLINE_DEFAULT_MODEL_ID,
 	formatSessionSearchPreview,
 	formatSessionSearchTitle,
-	getClineEnvironmentConfig,
+	getHoplineEnvironmentConfig,
 	isCanonicalBase64,
 	ONE_TIME_SCHEDULE_CRON_PATTERN,
 	ONE_TIME_SCHEDULE_RUN_AT_METADATA_KEY,
 	readHubScheduleMode,
 	type ScheduleRecord,
-} from "@cline/shared";
-import { readFileSyncStrippingUtf8Bom } from "@cline/shared/node";
+} from "@hopline/shared";
+import { readFileSyncStrippingUtf8Bom } from "@hopline/shared/node";
 import {
 	isWorkspaceTrusted,
 	resolveChatWorkspacePath,
-	resolveClineDir,
+	resolveHoplineDir,
 	trustWorkspace,
-} from "@cline/shared/storage";
+} from "@hopline/shared/storage";
 import { z } from "zod";
 import packageJson from "../package.json";
-import { CLINE_ACCOUNT_NOT_AUTHENTICATED_RESULT } from "../webview/lib/cline-account-state";
+import { HOPLINE_ACCOUNT_NOT_AUTHENTICATED_RESULT } from "../webview/lib/hopline-account-state";
 import {
-	assertClineProviderAvailable,
-	clineProviderCapabilities,
-} from "../webview/lib/cline-provider-stage";
+	assertHoplineProviderAvailable,
+	hoplineProviderCapabilities,
+} from "../webview/lib/hopline-provider-stage";
 import { MAX_RECORDED_AUDIO_BYTES } from "../webview/lib/voice-input-limits";
 import { resolveDesktopTelemetryUser } from "./client-context";
 import {
-	getClineAccountId,
-	getClineApiBaseUrl,
-	resolveFreshClineAuthToken,
-} from "./cline-auth";
+	getHoplineAccountId,
+	getHoplineApiBaseUrl,
+	resolveFreshHoplineAuthToken,
+} from "./hopline-auth";
 import {
 	getCloudSessionManager,
 	resetCloudSessionManager,
 } from "./cloud-sessions";
 import {
-	listClineGitHubRepositories,
-	listClineIntegrations,
+	listHoplineGitHubRepositories,
+	listHoplineIntegrations,
 	resolveGitHubInstallUrl,
 } from "./commands-integrations";
 import {
@@ -522,16 +522,16 @@ function syncAccountContextFromResult(
 	result: unknown,
 ): void {
 	if (operation === "fetchMe") {
-		const user = result as ClineAccountUser | undefined;
+		const user = result as HoplineAccountUser | undefined;
 		if (user?.id) {
-			const identity = resolveClineAccountTelemetryIdentity(user);
+			const identity = resolveHoplineAccountTelemetryIdentity(user);
 			ctx.telemetryUser = resolveDesktopTelemetryUser({
 				accountId: identity.id,
 				email: identity.email,
 				organizationId: identity.organizationId,
 			});
 			identifyAccount(ctx.telemetry, identity);
-			persistClineAccountTelemetryIdentity(manager, identity);
+			persistHoplineAccountTelemetryIdentity(manager, identity);
 			void identifyDesktopFeatureFlagsAccount(
 				{ id: user.id, email: user.email },
 				{ logger: ctx.logger, telemetry: ctx.telemetry },
@@ -977,15 +977,15 @@ async function listGitBranches(
 	return { current, branches };
 }
 
-/** Where task worktrees live; honors `CLINE_DIR` like the rest of the Cline dir. */
+/** Where task worktrees live; honors `HOPLINE_DIR` like the rest of the Hopline dir. */
 function taskWorktreesRoot(): string {
-	return join(resolveClineDir(), "worktrees");
+	return join(resolveHoplineDir(), "worktrees");
 }
 
 /**
  * Creates a git worktree for the repo containing `cwd` and checks out a fresh
  * branch in it, so a task can run isolated from the user's working tree.
- * Mirrors the CLI's `--worktree` layout: `~/.cline/worktrees/<id>/<repo>`.
+ * Mirrors the CLI's `--worktree` layout: `~/.hopline/worktrees/<id>/<repo>`.
  */
 async function createGitWorktree(
 	cwd: string,
@@ -999,7 +999,7 @@ async function createGitWorktree(
 	});
 	const repoRoot = stdout.trim();
 	const id = randomUUID().replaceAll("-", "").slice(0, 5);
-	const branch = `cline/${id}`;
+	const branch = `hopline/${id}`;
 	const worktreePath = join(
 		taskWorktreesRoot(),
 		id,
@@ -1014,17 +1014,17 @@ async function createGitWorktree(
 	return { path: worktreePath, branch };
 }
 
-/** True for paths of the exact `~/.cline/worktrees/<id>/<repo>` shape. */
+/** True for paths of the exact `~/.hopline/worktrees/<id>/<repo>` shape. */
 function isTaskWorktreePath(path: string): boolean {
 	return path.length > 0 && dirname(dirname(path)) === taskWorktreesRoot();
 }
 
 /**
  * Removes a worktree created by `createGitWorktree`, discarding any
- * uncommitted work in it, and deletes its `cline/<id>` branch. Only that
+ * uncommitted work in it, and deletes its `hopline/<id>` branch. Only that
  * generated branch is deleted: if the task switched the worktree to another
  * branch, that branch (and its commits) is kept. Paths outside
- * `~/.cline/worktrees` are left alone. Best-effort: failures are logged.
+ * `~/.hopline/worktrees` are left alone. Best-effort: failures are logged.
  */
 async function removeTaskWorktree(
 	ctx: SidecarContext,
@@ -1034,7 +1034,7 @@ async function removeTaskWorktree(
 		execFileAsync("git", ["-C", worktreePath, ...args], {
 			encoding: "utf8",
 		}).then((result) => result.stdout.trim());
-	const branch = `cline/${basename(dirname(worktreePath))}`;
+	const branch = `hopline/${basename(dirname(worktreePath))}`;
 	let repoRoot: string | undefined;
 	try {
 		const commonDir = await git([
@@ -1202,7 +1202,7 @@ async function listWorkspaceDirectories(
 		args: [
 			"-c",
 			REMOTE_DIRECTORY_LIST_SCRIPT,
-			"cline-list-workspace-directories",
+			"hopline-list-workspace-directories",
 			currentPath,
 		],
 	});
@@ -1307,11 +1307,11 @@ async function handleRoutineScheduleCommand(
 		return (reply.payload ?? {}) as Record<string, unknown>;
 	};
 	const assertScheduleProviderAvailable = async (providerId: unknown) => {
-		const { clineProviderStage } = await refreshDesktopFeatureFlags({
+		const { hoplineProviderStage } = await refreshDesktopFeatureFlags({
 			logger: ctx.logger,
 			telemetry: ctx.telemetry,
 		});
-		assertClineProviderAvailable(clineProviderStage, String(providerId ?? ""));
+		assertHoplineProviderAvailable(hoplineProviderStage, String(providerId ?? ""));
 	};
 	if (command === "list_routine_schedules") {
 		const [schedules, activeExecutions, upcomingRuns, lastExecutions] =
@@ -1384,7 +1384,7 @@ async function handleRoutineScheduleCommand(
 			prompt,
 			modelSelection: {
 				providerId,
-				modelId: asTrimmedString(args?.model) ?? CLINE_DEFAULT_MODEL_ID,
+				modelId: asTrimmedString(args?.model) ?? HOPLINE_DEFAULT_MODEL_ID,
 			},
 			mode: readHubScheduleMode(args, "yolo"),
 			workspaceRoot,
@@ -1420,7 +1420,7 @@ async function handleRoutineScheduleCommand(
 			prompt,
 			modelSelection: {
 				providerId,
-				modelId: asTrimmedString(args?.model) ?? CLINE_DEFAULT_MODEL_ID,
+				modelId: asTrimmedString(args?.model) ?? HOPLINE_DEFAULT_MODEL_ID,
 			},
 			...(mode === undefined ? {} : { mode }),
 			workspaceRoot,
@@ -1705,7 +1705,7 @@ async function listUserInstructionConfigs(
 
 	const disabledTools = new Set(readGlobalSettings().disabledTools ?? []);
 	// Pin spawn/teams availability so this listing matches the hub's
-	// (apps/cline-hub/src/server/user-instructions.ts) even if the preset
+	// (apps/hopline-hub/src/server/user-instructions.ts) even if the preset
 	// defaults change.
 	const builtinToolCatalog = getCoreBuiltinToolCatalog({
 		enableSpawnAgent: true,
@@ -1996,7 +1996,7 @@ export async function handleCommand(
 		// Its close cleanup already ran, so nothing could cancel work (such as a
 		// browser sign-in) started for a connection that left while waiting.
 		if (options?.connection && !ctx.wsClients.has(options.connection)) {
-			throw new Error("The connection closed while Cline Hub was starting.");
+			throw new Error("The connection closed while Hopline Hub was starting.");
 		}
 	}
 	const explicitEnvironment = requestedEnvironmentId(args);
@@ -2270,7 +2270,7 @@ export async function handleCommand(
 				"Artifact access is not available for local sessions yet.",
 			);
 		}
-		const accountId = getClineAccountId();
+		const accountId = getHoplineAccountId();
 		try {
 			return await cloud.getArtifactDownloadUrl(sessionId, artifactId);
 		} catch (error) {
@@ -2282,16 +2282,16 @@ export async function handleCommand(
 		}
 		// A busy older Hub stays running during upgrades; do not interrupt its sessions.
 		const checkAccount = () => {
-			if (!accountId || getClineAccountId() !== accountId) {
-				throw new Error("Cline account changed during artifact access");
+			if (!accountId || getHoplineAccountId() !== accountId) {
+				throw new Error("Hopline account changed during artifact access");
 			}
 		};
 		checkAccount();
 		const api = new CloudSessionApi({
-			apiBaseUrl: getClineApiBaseUrl().replace(/\/api\/v1\/*$/, ""),
-			appBaseUrl: getClineEnvironmentConfig().appBaseUrl,
+			apiBaseUrl: getHoplineApiBaseUrl().replace(/\/api\/v1\/*$/, ""),
+			appBaseUrl: getHoplineEnvironmentConfig().appBaseUrl,
 			getAuthToken: async () => {
-				const token = await resolveFreshClineAuthToken(
+				const token = await resolveFreshHoplineAuthToken(
 					new ProviderSettingsManager(),
 					ctx,
 				);
@@ -2407,7 +2407,7 @@ export async function handleCommand(
 			telemetry: ctx.telemetry,
 		});
 		if (
-			!clineProviderCapabilities(snapshot.clineProviderStage).canUseConnectors
+			!hoplineProviderCapabilities(snapshot.hoplineProviderStage).canUseConnectors
 		) {
 			// The status check uninstalls saved connectors in this stage.
 			void getComposioStatus({ logger: ctx.logger }).catch(() => undefined);
@@ -2467,16 +2467,16 @@ export async function handleCommand(
 		const result = await upgradeManagedHub({
 			workspaceRoot: ctx.localWorkspaceRoot,
 			force: true,
-			reason: "Cline Desktop hub update",
+			reason: "Hopline Desktop hub update",
 		});
 		if (result.outcome === "hub_not_older") {
 			throw new Error(
-				"The running Cline Hub is newer than this app, so it was not replaced. Update Cline instead.",
+				"The running Hopline Hub is newer than this app, so it was not replaced. Update Hopline instead.",
 			);
 		}
 		if (result.outcome === "still_busy") {
 			throw new Error(
-				"The running Cline Hub picked up new sessions before it could be replaced, so it was left running. Try again.",
+				"The running Hopline Hub picked up new sessions before it could be replaced, so it was left running. Try again.",
 			);
 		}
 		// The mismatch is resolved: a null broadcast closes the dialog in
@@ -2753,7 +2753,7 @@ export async function handleCommand(
 		// the caller sends no selection, use the app default like other
 		// server-started sessions do.
 		const provider = asTrimmedString(args?.provider) ?? "cline";
-		const model = asTrimmedString(args?.model) ?? CLINE_DEFAULT_MODEL_ID;
+		const model = asTrimmedString(args?.model) ?? HOPLINE_DEFAULT_MODEL_ID;
 		const results = await importer.importMany(
 			requests,
 			(result, index) => {
@@ -2991,8 +2991,8 @@ export async function handleCommand(
 		return { opened: true };
 	}
 
-	// ── Cline account ──────────────────────────────────────────────────
-	if (command === "cline_account") {
+	// ── Hopline account ──────────────────────────────────────────────────
+	if (command === "hopline_account") {
 		const operation = String(args?.operation ?? "").trim();
 		if (!operation) throw new Error("operation is required");
 		const manager = new ProviderSettingsManager();
@@ -3000,23 +3000,23 @@ export async function handleCommand(
 		// token up front and return a typed result the webview can act on
 		// instead of letting the account service throw a generic error that
 		// would be captured as error telemetry and shown raw to the user.
-		const authToken = await resolveFreshClineAuthToken(manager, ctx);
+		const authToken = await resolveFreshHoplineAuthToken(manager, ctx);
 		if (!authToken) {
 			// Backstop for credentials that go away without a settings write —
 			// an expired or server-revoked token. Explicit sign-out is handled
 			// at its source in `save_provider_settings`; this catches the rest
 			// so a stale account never keeps serving its rollout cohort.
 			syncSignedOutAccountContext(ctx);
-			return CLINE_ACCOUNT_NOT_AUTHENTICATED_RESULT;
+			return HOPLINE_ACCOUNT_NOT_AUTHENTICATED_RESULT;
 		}
 		const settings = manager.getProviderSettings("cline");
-		const accountService = new ClineAccountService({
+		const accountService = new HoplineAccountService({
 			apiBaseUrl:
-				settings?.baseUrl?.trim() || getClineEnvironmentConfig().apiBaseUrl,
+				settings?.baseUrl?.trim() || getHoplineEnvironmentConfig().apiBaseUrl,
 			getAuthToken: async () => authToken,
 		});
-		const result = await executeClineAccountAction(
-			args as ClineAccountActionRequest,
+		const result = await executeHoplineAccountAction(
+			args as HoplineAccountActionRequest,
 			accountService,
 		);
 		if (operation === "switchAccount") {
@@ -3036,18 +3036,18 @@ export async function handleCommand(
 		return result;
 	}
 
-	// ── Cline integrations (GitHub App) ────────────────────────────────
-	if (command === "cline_integrations") {
+	// ── Hopline integrations (GitHub App) ────────────────────────────────
+	if (command === "hopline_integrations") {
 		const operation = String(args?.operation ?? "").trim();
 		if (!operation) throw new Error("operation is required");
 		const manager = new ProviderSettingsManager();
 
-		const authToken = await resolveFreshClineAuthToken(manager, ctx);
+		const authToken = await resolveFreshHoplineAuthToken(manager, ctx);
 		if (!authToken) {
-			return CLINE_ACCOUNT_NOT_AUTHENTICATED_RESULT;
+			return HOPLINE_ACCOUNT_NOT_AUTHENTICATED_RESULT;
 		}
 		const settings = manager.getProviderSettings("cline");
-		const environment = getClineEnvironmentConfig();
+		const environment = getHoplineEnvironmentConfig();
 		const requestOptions = {
 			apiBaseUrl: settings?.baseUrl?.trim() || environment.apiBaseUrl,
 			appBaseUrl: environment.appBaseUrl,
@@ -3055,14 +3055,14 @@ export async function handleCommand(
 		};
 		switch (operation) {
 			case "list":
-				return await listClineIntegrations(requestOptions);
+				return await listHoplineIntegrations(requestOptions);
 			case "listGitHubRepositories":
-				return await listClineGitHubRepositories(requestOptions);
+				return await listHoplineGitHubRepositories(requestOptions);
 			case "githubInstallUrl":
 				return await resolveGitHubInstallUrl(requestOptions);
 			default:
 				throw new Error(
-					`Unsupported Cline integrations operation: ${operation}`,
+					`Unsupported Hopline integrations operation: ${operation}`,
 				);
 		}
 	}
@@ -3133,7 +3133,7 @@ export async function handleCommand(
 			providerId: String(args?.provider ?? "").trim(),
 		});
 	}
-	if (command === "list_cline_recommended_models") {
+	if (command === "list_hopline_recommended_models") {
 		return await createHubProvidersApi(
 			await ensureSharedHubClient(ctx),
 		).recommendedModels();
@@ -3275,14 +3275,14 @@ export async function handleCommand(
 	}
 	if (command === "save_provider_settings") {
 		const providers = createHubProvidersApi(await ensureSharedHubClient(ctx));
-		const { clineCredentialsChanged, ...saved } = await providers.saveSettings({
+		const { hoplineCredentialsChanged, ...saved } = await providers.saveSettings({
 			...readProviderSettingsUpdate(args),
 			providerId: String(args?.provider ?? "").trim(),
 			enabled: typeof args?.enabled === "boolean" ? args.enabled : undefined,
 			apiKey: typeof args?.api_key === "string" ? args.api_key : undefined,
 			baseUrl: typeof args?.base_url === "string" ? args.base_url : undefined,
 		});
-		if (clineCredentialsChanged) {
+		if (hoplineCredentialsChanged) {
 			// Reset also notifies viewers; ordinary preference changes keep the view.
 			await resetCloudSessionManager(ctx);
 		}
@@ -3367,7 +3367,7 @@ export async function handleCommand(
 		);
 		const storageProviderId =
 			getProviderAuthHandler(providerId)?.storageProviderId ?? providerId;
-		if (storageProviderId === "cline") {
+		if (storageProviderId === "hopline") {
 			// Re-scope cached cloud sessions after sign-in.
 			await resetCloudSessionManager(ctx);
 		}
@@ -3472,7 +3472,7 @@ export async function handleCommand(
 	if (command === "upsert_mcp_server") {
 		const input = args?.input ?? args;
 		return createHubMcpApi(await ensureSharedHubClient(ctx)).upsert(
-			input as import("@cline/shared").McpServerConfigInput,
+			input as import("@hopline/shared").McpServerConfigInput,
 		);
 	}
 	if (command === "delete_mcp_server") {
@@ -3724,7 +3724,7 @@ export async function handleCommand(
 	}
 
 	// Rolls back a worktree from `create_git_worktree` whose session never
-	// started. Only the generated `~/.cline/worktrees/<id>/<repo>` shape is
+	// started. Only the generated `~/.hopline/worktrees/<id>/<repo>` shape is
 	// accepted, since removal also deletes the `<id>` parent directory.
 	if (command === "remove_git_worktree") {
 		const path = typeof args?.path === "string" ? args.path.trim() : "";

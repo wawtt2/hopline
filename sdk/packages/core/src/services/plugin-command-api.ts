@@ -2,8 +2,8 @@ import type {
 	AgentExtensionCommand,
 	AgentExtensionCommandResult,
 	ITelemetryService,
-} from "@cline/shared";
-import { createSessionId } from "@cline/shared";
+} from "@hopline/shared";
+import { createSessionId } from "@hopline/shared";
 import {
 	captureToolUsage,
 	type TelemetryAgentIdentityProperties,

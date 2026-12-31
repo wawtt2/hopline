@@ -1,7 +1,7 @@
 export type CloudModel = {
 	id: string;
 	name: string;
-	catalogId: "cline" | "cline-pass" | "cline-cloud";
+	catalogId: "cline" | "cline-pass" | "hopline-cloud";
 };
 
 function readCloudModel(
@@ -79,7 +79,7 @@ export async function loadCloudModels(
 			? (recommendedEnvelope.data as Record<string, unknown>)
 			: recommendedEnvelope;
 	const pass = readCloudModels(recommended?.clinePass, "cline-pass");
-	const cloud = readCloudModels(recommended?.clineCloud, "cline-cloud");
+	const cloud = readCloudModels(recommended?.clineCloud, "hopline-cloud");
 	const seen = new Set<string>();
 	return [
 		...(options.isOrganizationSession ? [] : pass),

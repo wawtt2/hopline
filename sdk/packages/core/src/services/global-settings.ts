@@ -6,8 +6,8 @@ import {
 	CONFIGURABLE_MODEL_TOOL_NAMES,
 	type ConfigurableModelToolName,
 	type ModelToolSettings,
-} from "@cline/shared";
-import { resolveGlobalSettingsPath } from "@cline/shared/storage";
+} from "@hopline/shared";
+import { resolveGlobalSettingsPath } from "@hopline/shared/storage";
 import { z } from "zod";
 
 type AgentExtension = NonNullable<AgentConfig["extensions"]>[number];
@@ -226,11 +226,11 @@ export function writeGlobalSettings(
 	invalidateSettingsCache();
 }
 
-/** The saved setting, or `DO_NOT_TRACK` / `CLINE_TELEMETRY_DISABLED` in the environment. */
+/** The saved setting, or `DO_NOT_TRACK` / `HOPLINE_TELEMETRY_DISABLED` in the environment. */
 export function isTelemetryOptedOutGlobally(): boolean {
 	const disabledByEnv = [
 		process.env.DO_NOT_TRACK,
-		process.env.CLINE_TELEMETRY_DISABLED,
+		process.env.HOPLINE_TELEMETRY_DISABLED,
 	].some((raw) => {
 		const value = raw?.trim().toLowerCase();
 		return !!value && value !== "0" && value !== "false";

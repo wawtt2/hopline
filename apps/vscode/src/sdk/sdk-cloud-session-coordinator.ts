@@ -1,4 +1,4 @@
-// SdkCloudSessionCoordinator — starts, reopens and monitors Cline Cloud sessions.
+// SdkCloudSessionCoordinator — starts, reopens and monitors Hopline Cloud sessions.
 //
 // Cloud sessions run in a hosted sandbox and keep going after the user moves on,
 // so this coordinator owns two things the local task flow does not need:
@@ -13,10 +13,10 @@
 //      shape) so History, the home screen and the running-now strip list cloud
 //      tasks next to local ones.
 
-import type { ITelemetryService, SessionAccumulatedUsage, SessionHistoryRecord, StartSessionInput } from "@cline/core"
-import { CloudCreationUnconfirmedError, type CloudModel } from "@cline/core/cloud"
-import type { MessageWithMetadata as SdkMessage } from "@cline/llms"
-import { CLINE_DEFAULT_MODEL_ID, type ToolApprovalRequest, type ToolApprovalResult } from "@cline/shared"
+import type { ITelemetryService, SessionAccumulatedUsage, SessionHistoryRecord, StartSessionInput } from "@hopline/core"
+import { CloudCreationUnconfirmedError, type CloudModel } from "@hopline/core/cloud"
+import type { MessageWithMetadata as SdkMessage } from "@hopline/llms"
+import { HOPLINE_DEFAULT_MODEL_ID, type ToolApprovalRequest, type ToolApprovalResult } from "@hopline/shared"
 import {
 	ACTIVE_CLOUD_STATUSES,
 	CLOUD_CREATION_UNCONFIRMED_ERROR_CODE,
@@ -29,7 +29,7 @@ import {
 	isPersistedCloudSessionId,
 	type RememberedCloudStatuses,
 } from "@shared/cloud/cloud-sessions"
-import type { ClineCloudProvisioningInfo, ClineMessage, TurnPhase } from "@shared/ExtensionMessage"
+import type { HoplineCloudProvisioningInfo, HoplineMessage, TurnPhase } from "@shared/ExtensionMessage"
 import type { HistoryItem } from "@shared/HistoryItem"
 import { ShowMessageType } from "@shared/proto/host/window"
 import type { StateManager } from "@/core/storage/StateManager"
@@ -41,7 +41,7 @@ import {
 	type CloudSessionsService,
 	isCloudSessionExpired,
 } from "@/services/cloud/CloudSessionsService"
-import { ClineError } from "@/services/error/ClineError"
+import { HoplineError } from "@/services/error/HoplineError"
 import { Logger } from "@/shared/services/Logger"
 import { PendingStartJournal, type PendingStartRecord } from "./cloud-pending-starts"
 import { CloudSessionHost } from "./cloud-session-host"
@@ -49,7 +49,7 @@ import type { MessageIdMinter } from "./message-id-minter"
 import type { SdkMessageCoordinator } from "./sdk-message-coordinator"
 import type { SdkSessionConfigBuilder } from "./sdk-session-config-builder"
 import type { SdkSessionLifecycle } from "./sdk-session-lifecycle"
-import { sdkMessagesToDisplayClineMessages, sessionHistoryRecordToHistoryItem } from "./sdk-task-history"
+import { sdkMessagesToDisplayHoplineMessages, sessionHistoryRecordToHistoryItem } from "./sdk-task-history"
 import type { SdkSessionHost } from "./session-host"
 import { createTaskProxy, type TaskProxy } from "./task-proxy"
 
@@ -107,10 +107,10 @@ const PLAN_CHECK_FRESH_MS = 60_000
 
 function cloudProvisioningRow(
 	ts: number,
-	phase: ClineCloudProvisioningInfo["phase"],
+	phase: HoplineCloudProvisioningInfo["phase"],
 	repoContext: { repoUrl?: string; branch?: string },
-): ClineMessage {
-	const info: ClineCloudProvisioningInfo = {
+): HoplineMessage {
+	const info: HoplineCloudProvisioningInfo = {
 		phase,
 		repo: repoContext.repoUrl?.replace(/^https:\/\/github\.com\//, ""),
 		branch: repoContext.branch,
@@ -198,7 +198,7 @@ export interface SdkCloudSessionCoordinatorOptions {
 	pendingStartsDir?: string
 	/** Identity of the active account (user and organization), so recovery acts only for the account that started a sandbox. */
 	getAccountScope?: () => string | undefined
-	/** The models the cloud offers the active account: Usage-Billing, ClinePass (personal accounts only) and ClineFree. */
+	/** The models the cloud offers the active account: Usage-Billing, ClinePass (personal accounts only) and HoplineFree. */
 	loadCloudModels?: () => Promise<CloudModel[]>
 	/** Whether the active account can use ClinePass models in the cloud; undefined when that could not be checked. */
 	checkClinePassSubscription?: () => Promise<boolean | undefined>
@@ -905,12 +905,12 @@ export class SdkCloudSessionCoordinator {
 	// ---- Starting a task ----
 
 	/**
-	 * The Cline model a new sandbox runs: the cloud model picked in Settings,
-	 * else the user's Act-mode Cline or ClinePass model, each when the cloud
+	 * The Hopline model a new sandbox runs: the cloud model picked in Settings,
+	 * else the user's Act-mode Hopline or ClinePass model, each when the cloud
 	 * catalog offers it; else the first ClinePass model when the local provider
-	 * is ClinePass, else Cline's default model. Neither ClinePass step applies
+	 * is ClinePass, else Hopline's default model. Neither ClinePass step applies
 	 * once the plan check says the account has no plan. Until the catalog is known, the Settings pick and a local
-	 * Cline or ClinePass model are assumed to be offered. Synchronous, and the
+	 * Hopline or ClinePass model are assumed to be offered. Synchronous, and the
 	 * only source for both the composer label and the start path, so the
 	 * sandbox runs the model the user saw when they submitted.
 	 */
@@ -925,12 +925,12 @@ export class SdkCloudSessionCoordinator {
 		// The local ClinePass provider also serves free models without a plan, so
 		// its user lands on ClinePass only while the plan check hasn't said no:
 		// the cloud refuses ClinePass inference for an account without one.
-		const clinePass = apiConfig.actModeApiProvider === "cline-pass" && account?.subscribed !== false
+		const hoplinePass = apiConfig.actModeApiProvider === "cline-pass" && account?.subscribed !== false
 		const local =
 			apiConfig.actModeApiProvider === "cline"
-				? apiConfig.actModeClineModelId?.trim()
-				: clinePass
-					? apiConfig.actModeClinePassModelId?.trim()
+				? apiConfig.actModeHoplineModelId?.trim()
+				: hoplinePass
+					? apiConfig.actModeHoplinePassModelId?.trim()
 					: undefined
 		// The local ClinePass provider's free models aren't in the cloud catalog.
 		const offered = catalog
@@ -939,12 +939,12 @@ export class SdkCloudSessionCoordinator {
 		if (local && offered) {
 			return local
 		}
-		const firstPass = clinePass ? catalog?.find((model) => model.catalogId === "cline-pass")?.id : undefined
-		return firstPass ?? CLINE_DEFAULT_MODEL_ID
+		const firstPass = hoplinePass ? catalog?.find((model) => model.catalogId === "cline-pass")?.id : undefined
+		return firstPass ?? HOPLINE_DEFAULT_MODEL_ID
 	}
 
 	/** Whether the active account has ClinePass, as far as is known now. */
-	clinePassSubscribed(): boolean | undefined {
+	hoplinePassSubscribed(): boolean | undefined {
 		return this.accountCloudModels()?.subscribed
 	}
 
@@ -954,7 +954,7 @@ export class SdkCloudSessionCoordinator {
 	 * bought in the browser (the Subscribe link) takes effect without a reload.
 	 * Resolves once the answer is known and state has been re-posted.
 	 */
-	async refreshClinePassSubscription(): Promise<void> {
+	async refreshHoplinePassSubscription(): Promise<void> {
 		const entry = this.accountCloudModels()
 		if (!entry) {
 			return
@@ -970,7 +970,7 @@ export class SdkCloudSessionCoordinator {
 	 * lookup answers. The first read for an account starts both and each answer
 	 * posts state, so the composer label and Settings catch up. A failed catalog
 	 * load is not retried until the account changes; the default then rests on
-	 * the local model and Cline's default model.
+	 * the local model and Hopline's default model.
 	 */
 	private accountCloudModels(): NonNullable<typeof this.accountCloud> | undefined {
 		const scope = this.options.getAccountScope?.()
@@ -1119,8 +1119,8 @@ export class SdkCloudSessionCoordinator {
 		return {
 			...config,
 			// The sandbox bills inference server-side, so the user's account token
-			// (the Cline provider key) must never be shipped into it. It resolves
-			// Cline models itself, so the local catalog (~150 KB) stays home too.
+			// (the Hopline provider key) must never be shipped into it. It resolves
+			// Hopline models itself, so the local catalog (~150 KB) stays home too.
 			...(providerConfig ? { providerConfig: { ...providerConfig, apiKey: undefined, knownModels: undefined } } : {}),
 			cwd: CLOUD_WORKSPACE_ROOT,
 			workspaceRoot: CLOUD_WORKSPACE_ROOT,
@@ -1161,7 +1161,7 @@ export class SdkCloudSessionCoordinator {
 			return true
 		}
 		const title = input.prompt.trim().split("\n")[0]?.trim().slice(0, 120) || input.prompt.trim()
-		const provisioningRow = (phase: ClineCloudProvisioningInfo["phase"]) => cloudProvisioningRow(startedAt + 1, phase, input)
+		const provisioningRow = (phase: HoplineCloudProvisioningInfo["phase"]) => cloudProvisioningRow(startedAt + 1, phase, input)
 		const provisioningEvent = { type: "status", payload: { sessionId: provisionalId, status: "running" } } as const
 
 		this.options.messages.appendAndEmit(
@@ -1244,13 +1244,13 @@ export class SdkCloudSessionCoordinator {
 				? `Cloud session creation could not be confirmed. Check History or the cloud dashboard (${this.options.cloudSessions.appBaseUrl}/agents) before starting another task; the first session may already exist.`
 				: `Failed to start the cloud session: ${error instanceof Error ? error.message : String(error)}`
 			const failedAt = Math.max(Date.now(), startedAt + 2)
-			const messages: ClineMessage[] = [{ ts: failedAt, type: "say", say: "error", text, partial: false }]
+			const messages: HoplineMessage[] = [{ ts: failedAt, type: "say", say: "error", text, partial: false }]
 			if (unconfirmed) {
 				messages.push({
 					ts: failedAt + 1,
 					type: "ask",
 					ask: "api_req_failed",
-					text: new ClineError({ message: text, code: CLOUD_CREATION_UNCONFIRMED_ERROR_CODE }).serialize(),
+					text: new HoplineError({ message: text, code: CLOUD_CREATION_UNCONFIRMED_ERROR_CODE }).serialize(),
 					partial: false,
 				})
 			}
@@ -1374,7 +1374,7 @@ export class SdkCloudSessionCoordinator {
 		try {
 			this.options.resetMessageTranslator()
 			const status = this.statusOf(entry)
-			let messages: ClineMessage[] = []
+			let messages: HoplineMessage[] = []
 			let attachedRunning = false
 			let observedStatus = status
 			if (status === "expired") {
@@ -1523,7 +1523,7 @@ export class SdkCloudSessionCoordinator {
 	 * no messages is treated as none, so the notice never points at rows that
 	 * are not there.
 	 */
-	private async renderExpired(entry: CloudSessionEntry): Promise<ClineMessage[]> {
+	private async renderExpired(entry: CloudSessionEntry): Promise<HoplineMessage[]> {
 		let archived: SdkMessage[] | undefined
 		let archiveError: string | undefined
 		try {
@@ -1556,7 +1556,7 @@ export class SdkCloudSessionCoordinator {
 	private async explainConnectFailure(
 		entry: CloudSessionEntry,
 		error: unknown,
-	): Promise<{ messages: ClineMessage[]; deleted: boolean }> {
+	): Promise<{ messages: HoplineMessage[]; deleted: boolean }> {
 		const probe = await this.options.cloudSessions.getStatus(entry.record.id).then(
 			(status) => (status.status?.toLowerCase() === "expired" ? ("session_expired" as const) : undefined),
 			(probeError: unknown) => (probeError instanceof CloudSessionError ? probeError.code : undefined),
@@ -1564,7 +1564,7 @@ export class SdkCloudSessionCoordinator {
 		if (probe === "session_expired") {
 			return { messages: await this.renderExpired(entry), deleted: false }
 		}
-		const notice = (say: "info" | "error", text: string): ClineMessage[] => [
+		const notice = (say: "info" | "error", text: string): HoplineMessage[] => [
 			{ ts: Date.now(), type: "say", say, text, partial: false },
 		]
 		if (probe === "session_not_found") {
@@ -1585,8 +1585,8 @@ export class SdkCloudSessionCoordinator {
 		}
 	}
 
-	private renderTranscript(messages: SdkMessage[], finalTurnCompleted: boolean): ClineMessage[] {
-		return sdkMessagesToDisplayClineMessages(messages, this.options.getMinter(), {
+	private renderTranscript(messages: SdkMessage[], finalTurnCompleted: boolean): HoplineMessage[] {
+		return sdkMessagesToDisplayHoplineMessages(messages, this.options.getMinter(), {
 			finalTurnCompleted,
 			cwd: CLOUD_WORKSPACE_ROOT,
 		})

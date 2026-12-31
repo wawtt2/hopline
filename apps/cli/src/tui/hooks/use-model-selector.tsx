@@ -1,16 +1,16 @@
 import {
-	fetchClineRecommendedModels,
+	fetchHoplineRecommendedModels,
 	getProviderConfigFields,
 	Llms,
 	ProviderSettingsManager,
 	refreshProviderModelsFromSource,
 	resolveProviderConfig,
-} from "@cline/core";
-import { isClineProvider } from "@cline/shared";
+} from "@hopline/core";
+import { isHoplineProvider } from "@hopline/shared";
 import type { ChoiceContext } from "@opentui-ui/dialog";
 import type { DialogActions } from "@opentui-ui/dialog/react";
 import { useCallback } from "react";
-import { isClineProviderRemoved } from "../../utils/cline-provider-stage";
+import { isHoplineProviderRemoved } from "../../utils/hopline-provider-stage";
 import { getLocalCliInfo } from "../../utils/local-cli";
 import {
 	getPersistedProviderApiKey,
@@ -30,11 +30,11 @@ import {
 	ProviderPickerContent,
 	UseExistingOrReconfigureContent,
 } from "../components/dialogs/provider-picker";
-import { buildFeaturedModelEntries } from "../components/model-selector/cline-model-picker";
+import { buildFeaturedModelEntries } from "../components/model-selector/hopline-model-picker";
 import {
 	BROWSE_ALL_ACTION,
-	ClineModelSelectorDialogContent,
-} from "../components/model-selector/cline-model-selector";
+	HoplineModelSelectorDialogContent,
+} from "../components/model-selector/hopline-model-selector";
 import {
 	buildModelOptions,
 	CHANGE_PROVIDER_ACTION,
@@ -227,8 +227,8 @@ async function runProviderChange(
 	const localCliProvider = getLocalCliInfo(newProviderId);
 
 	// Manual API key entry is the escape hatch for when OAuth login isn't
-	// working; only the Cline providers accept a dashboard API key.
-	const supportsManualApiKey = isClineProvider(newProviderId);
+	// working; only the Hopline providers accept a dashboard API key.
+	const supportsManualApiKey = isHoplineProvider(newProviderId);
 	const openManualApiKeyDialog = async (): Promise<boolean | undefined> =>
 		await dialog.choice<boolean>({
 			style: { maxHeight: termHeight - 2 },
@@ -346,9 +346,9 @@ export function useModelSelector(opts: {
 
 	const openModelSelector = useCallback(
 		async (requested?: OpenModelSelectorOptions) => {
-			// A retired Cline provider has no models to pick: choose another
+			// A retired Hopline provider has no models to pick: choose another
 			// provider first.
-			const options = isClineProviderRemoved(config.providerId)
+			const options = isHoplineProviderRemoved(config.providerId)
 				? { ...requested, startWithProviderChange: true }
 				: requested;
 			const handleCancel = async () => {
@@ -455,31 +455,31 @@ export function useModelSelector(opts: {
 					// ClinePass gets the same sectioned picker with Subscribed/Free
 					// sections — free models are selectable while staying on ClinePass
 					const featuredProviderId = config.providerId;
-					const clineResult = await dialog.choice<string>({
+					const hoplineResult = await dialog.choice<string>({
 						style: { maxHeight: termHeight - 2 },
 						content: (ctx: ChoiceContext<string>) => (
-							<ClineModelSelectorDialogContent
+							<HoplineModelSelectorDialogContent
 								{...ctx}
 								currentModel={config.modelId}
 								currentProviderName={providerDisplayName}
 								loadEntries={async () =>
 									buildFeaturedModelEntries(
 										featuredProviderId,
-										await fetchClineRecommendedModels(),
+										await fetchHoplineRecommendedModels(),
 									)
 								}
 							/>
 						),
 					});
-					if (!clineResult) {
+					if (!hoplineResult) {
 						await handleCancel();
 						return;
 					}
-					if (clineResult === CHANGE_PROVIDER_ACTION) {
+					if (hoplineResult === CHANGE_PROVIDER_ACTION) {
 						await changeProvider();
 						continue;
 					}
-					if (clineResult === BROWSE_ALL_ACTION) {
+					if (hoplineResult === BROWSE_ALL_ACTION) {
 						const browseResult = await dialog.choice<string>({
 							style: { maxHeight: termHeight - 2 },
 							content: (ctx: ChoiceContext<string>) => (
@@ -534,9 +534,9 @@ export function useModelSelector(opts: {
 						continue;
 					}
 
-					config.modelId = clineResult;
+					config.modelId = hoplineResult;
 					const selectedModel = modelOptions.find(
-						(m: ModelOption) => m.key === clineResult,
+						(m: ModelOption) => m.key === hoplineResult,
 					);
 					if (selectedModel?.supportsReasoning) {
 						const currentLevel: ThinkingLevel = config.reasoningEffort

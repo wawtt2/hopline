@@ -10,7 +10,7 @@ import {
 	getMainMenuOptions,
 	getOAuthProviderLabel,
 	resolveProviderSetupRoute,
-	shouldUseFeaturedClineModelPicker,
+	shouldUseFeaturedHoplineModelPicker,
 	toModelEntriesFromKnownModels,
 	toModelEntry,
 	toProviderEntry,
@@ -33,38 +33,38 @@ describe("onboarding model helpers", () => {
 		).toBe(true);
 	});
 
-	it("offers provider setup and Cline sign-in only while a provider stage is active", () => {
+	it("offers provider setup and Hopline sign-in only while a provider stage is active", () => {
 		const options = getMainMenuOptions({
 			isClinePassEnabled: true,
-			clineProviderStage: { stage: "paused" },
+			hoplineProviderStage: { stage: "paused" },
 		});
 		expect(options.map((option) => option.value)).toEqual([
 			"openai-codex",
 			"local",
 			"byo",
-			"cline",
+			"hopline",
 		]);
-		expect(options.at(-1)?.label).toBe("Sign in to Cline");
+		expect(options.at(-1)?.label).toBe("Sign in to Hopline");
 		expect(
-			getMainMenuOptions({ clineProviderStage: { stage: "warning" } }).at(-1)
+			getMainMenuOptions({ hoplineProviderStage: { stage: "warning" } }).at(-1)
 				?.label,
-		).toBe("Sign in to Cline");
+		).toBe("Sign in to Hopline");
 	});
 
-	it("keeps Cline sign-in in onboarding once the provider is removed", () => {
+	it("keeps Hopline sign-in in onboarding once the provider is removed", () => {
 		expect(
 			getMainMenuOptions({
 				isClinePassEnabled: true,
-				clineProviderStage: { stage: "removed" },
+				hoplineProviderStage: { stage: "removed" },
 			}).map((option) => option.value),
-		).toEqual(["openai-codex", "local", "byo", "cline"]);
+		).toEqual(["openai-codex", "local", "byo", "hopline"]);
 	});
 
 	it("maps provider catalog entries into onboarding provider entries", () => {
 		expect(
 			toProviderEntry({
 				id: "cline",
-				name: "Cline",
+				name: "Hopline",
 				apiKey: "",
 				oauthAccessTokenPresent: true,
 				models: 12,
@@ -72,7 +72,7 @@ describe("onboarding model helpers", () => {
 			}),
 		).toEqual({
 			id: "cline",
-			name: "Cline",
+			name: "Hopline",
 			isOAuth: true,
 			isLocalAuth: false,
 			hasAuth: true,
@@ -203,16 +203,16 @@ describe("onboarding model helpers", () => {
 	});
 
 	it("formats OAuth provider labels for onboarding status views", () => {
-		expect(getOAuthProviderLabel("cline")).toBe("Cline");
+		expect(getOAuthProviderLabel("hopline")).toBe("Hopline");
 		expect(getOAuthProviderLabel("cline-pass")).toBe("ClinePass");
 		expect(getOAuthProviderLabel("openai-codex")).toBe("ChatGPT");
 		expect(getOAuthProviderLabel("oca")).toBe("oca");
 	});
 
-	it("uses the featured Cline model picker for the Cline and ClinePass providers", () => {
-		expect(shouldUseFeaturedClineModelPicker("cline")).toBe(true);
-		expect(shouldUseFeaturedClineModelPicker("cline-pass")).toBe(true);
-		expect(shouldUseFeaturedClineModelPicker("anthropic")).toBe(false);
+	it("uses the featured Hopline model picker for the Hopline and ClinePass providers", () => {
+		expect(shouldUseFeaturedHoplineModelPicker("hopline")).toBe(true);
+		expect(shouldUseFeaturedHoplineModelPicker("cline-pass")).toBe(true);
+		expect(shouldUseFeaturedHoplineModelPicker("anthropic")).toBe(false);
 	});
 });
 

@@ -3,15 +3,15 @@
 // These tests verify the auth service's core logic:
 // - Token persistence (read/write/clear from secrets)
 // - Auth state management (authenticated/unauthenticated)
-// - Auth info conversion (SDK OAuthCredentials → ClineAuthInfo)
+// - Auth info conversion (SDK OAuthCredentials → HoplineAuthInfo)
 // - Logout flow
 // - Streaming subscription management
 // - workos: prefix handling
 
 import path from "node:path"
-import { getValidClineCredentials, type ITelemetryService, type OAuthCredentials } from "@cline/core"
+import { getValidHoplineCredentials, type ITelemetryService, type OAuthCredentials } from "@hopline/core"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { AuthService, type ClineAuthInfo, LogoutReason } from "./auth-service"
+import { AuthService, type HoplineAuthInfo, LogoutReason } from "./auth-service"
 
 // ---------------------------------------------------------------------------
 // Mocks
@@ -44,9 +44,9 @@ vi.mock("@/core/storage/StateManager", () => ({
 	},
 }))
 
-// Mock ClineEnv
+// Mock HoplineEnv
 vi.mock("@/config", () => ({
-	ClineEnv: {
+	HoplineEnv: {
 		config: () => ({
 			apiBaseUrl: "https://api.cline.bot",
 			appBaseUrl: "https://app.cline.bot",
@@ -65,7 +65,7 @@ vi.mock("@/core/controller/grpc-handler", () => ({
 vi.mock("@/hosts/host-provider", () => ({
 	HostProvider: {
 		get: () => ({
-			getCallbackUrl: async (path: string) => `vscode://cline.cline${path}`,
+			getCallbackUrl: async (path: string) => `vscode://hopline.hopline${path}`,
 		}),
 	},
 }))
@@ -81,9 +81,9 @@ vi.mock("@/shared/net", () => ({
 	getAxiosSettings: () => ({}),
 }))
 
-// Mock buildBasicClineHeaders
+// Mock buildBasicHoplineHeaders
 vi.mock("@/services/EnvUtils", () => ({
-	buildBasicClineHeaders: async () => ({}),
+	buildBasicHoplineHeaders: async () => ({}),
 }))
 
 // Mock feature flags
@@ -107,10 +107,10 @@ vi.mock("axios", () => ({
 	},
 }))
 
-const mockLoginClineOAuth = vi.hoisted(() => vi.fn())
+const mockLoginHoplineOAuth = vi.hoisted(() => vi.fn())
 
-// Mock @cline/core OAuth functions
-vi.mock("@cline/core", async () => ({
+// Mock @hopline/core OAuth functions
+vi.mock("@hopline/core", async () => ({
 	sdkDebug: () => {},
 	hashSecret: () => "hashed",
 	createOAuthClientCallbacks: (opts: {
@@ -125,17 +125,17 @@ vi.mock("@cline/core", async () => ({
 		},
 		onPrompt: opts.onPrompt,
 	}),
-	loginClineOAuth: mockLoginClineOAuth,
+	loginHoplineOAuth: mockLoginHoplineOAuth,
 	loginOcaOAuth: vi.fn(),
 	loginOpenAICodex: vi.fn(),
-	refreshClineToken: vi.fn(),
-	getValidClineCredentials: vi.fn(),
-	// Mirrors the SDK registry: cline-pass stores credentials under "cline".
+	refreshHoplineToken: vi.fn(),
+	getValidHoplineCredentials: vi.fn(),
+	// Mirrors the SDK registry: cline-pass stores credentials under "hopline".
 	getProviderAuthStorageId: (providerId: string) =>
-		providerId === "cline" || providerId === "cline-pass" ? "cline" : undefined,
+		providerId === "cline" || providerId === "cline-pass" ? "hopline" : undefined,
 }))
 
-// Stateful in-memory provider-settings store. Cline credentials are persisted
+// Stateful in-memory provider-settings store. Hopline credentials are persisted
 // to providers.json (via the SDK's ProviderSettingsManager), not to secrets, so
 // the credential round-trip tests exercise this store.
 const mockProviderSettings = new Map<string, Record<string, unknown>>()
@@ -160,7 +160,7 @@ vi.mock("./provider-migration", () => ({
 
 /** Type that exposes private members for test access */
 interface AuthServiceTestAccess {
-	_clineAuthInfo: ClineAuthInfo | null
+	_hoplineAuthInfo: HoplineAuthInfo | null
 	_authenticated: boolean
 	_activeAuthStatusUpdateHandlers: Map<string, unknown>
 	instance: AuthService | null
@@ -180,7 +180,7 @@ function resetSingleton(): void {
 // Test fixtures
 // ---------------------------------------------------------------------------
 
-function createTestAuthInfo(overrides?: Partial<ClineAuthInfo>): ClineAuthInfo {
+function createTestAuthInfo(overrides?: Partial<HoplineAuthInfo>): HoplineAuthInfo {
 	return {
 		idToken: "test-access-token",
 		refreshToken: "test-refresh-token",
@@ -266,7 +266,7 @@ describe("AuthService", () => {
 
 		it("returns authenticated state with user info when logged in", () => {
 			const authInfo = createTestAuthInfo()
-			testAccess(authService)._clineAuthInfo = authInfo
+			testAccess(authService)._hoplineAuthInfo = authInfo
 			testAccess(authService)._authenticated = true
 
 			const info = authService.getInfo()
@@ -279,7 +279,7 @@ describe("AuthService", () => {
 		it("forwards the privacy settings path from /users/me", () => {
 			const authInfo = createTestAuthInfo()
 			authInfo.userInfo.dataPrivacyPath = "/dashboard/account?tab=privacy"
-			testAccess(authService)._clineAuthInfo = authInfo
+			testAccess(authService)._hoplineAuthInfo = authInfo
 			testAccess(authService)._authenticated = true
 
 			expect(authService.getInfo().user?.dataPrivacyPath).toBe("/dashboard/account?tab=privacy")
@@ -287,7 +287,7 @@ describe("AuthService", () => {
 
 		it("returns unauthenticated state when _authenticated is false even with auth info", () => {
 			const authInfo = createTestAuthInfo()
-			testAccess(authService)._clineAuthInfo = authInfo
+			testAccess(authService)._hoplineAuthInfo = authInfo
 			testAccess(authService)._authenticated = false
 
 			const info = authService.getInfo()
@@ -302,7 +302,7 @@ describe("AuthService", () => {
 
 		it("returns the active organization ID when authenticated", () => {
 			const authInfo = createTestAuthInfo()
-			testAccess(authService)._clineAuthInfo = authInfo
+			testAccess(authService)._hoplineAuthInfo = authInfo
 
 			expect(authService.getActiveOrganizationId()).toBe("org-personal")
 		})
@@ -322,7 +322,7 @@ describe("AuthService", () => {
 					],
 				},
 			})
-			testAccess(authService)._clineAuthInfo = authInfo
+			testAccess(authService)._hoplineAuthInfo = authInfo
 
 			expect(authService.getActiveOrganizationId()).toBeNull()
 		})
@@ -335,7 +335,7 @@ describe("AuthService", () => {
 
 		it("returns organizations when authenticated", () => {
 			const authInfo = createTestAuthInfo()
-			testAccess(authService)._clineAuthInfo = authInfo
+			testAccess(authService)._hoplineAuthInfo = authInfo
 
 			const orgs = authService.getUserOrganizations()
 			expect(orgs).toHaveLength(1)
@@ -350,9 +350,9 @@ describe("AuthService", () => {
 
 		it("returns the provider name when authenticated", () => {
 			const authInfo = createTestAuthInfo()
-			testAccess(authService)._clineAuthInfo = authInfo
+			testAccess(authService)._hoplineAuthInfo = authInfo
 
-			expect(authService.getProviderName()).toBe("cline")
+			expect(authService.getProviderName()).toBe("hopline")
 		})
 	})
 
@@ -363,7 +363,7 @@ describe("AuthService", () => {
 
 		it("returns workos:-prefixed token when authenticated", async () => {
 			const authInfo = createTestAuthInfo()
-			testAccess(authService)._clineAuthInfo = authInfo
+			testAccess(authService)._hoplineAuthInfo = authInfo
 			testAccess(authService)._authenticated = true
 
 			const token = await authService.getAuthToken()
@@ -374,7 +374,7 @@ describe("AuthService", () => {
 			const authInfo = createTestAuthInfo({
 				expiresAt: Math.floor(Date.now() / 1000) - 100, // expired
 			})
-			testAccess(authService)._clineAuthInfo = authInfo
+			testAccess(authService)._hoplineAuthInfo = authInfo
 			testAccess(authService)._authenticated = true
 
 			// No refresh token → can't refresh
@@ -386,18 +386,18 @@ describe("AuthService", () => {
 		it("returns the refreshed token when an already-expired token refreshes successfully", async () => {
 			// Regression test: the process sat idle past token expiry (e.g. across
 			// a laptop suspend), so the refresh happens after expiresAt has passed.
-			testAccess(authService)._clineAuthInfo = createTestAuthInfo({
+			testAccess(authService)._hoplineAuthInfo = createTestAuthInfo({
 				expiresAt: Math.floor(Date.now() / 1000) - 100, // already expired
 			})
 			testAccess(authService)._authenticated = true
-			vi.mocked(getValidClineCredentials).mockResolvedValue(createTestOAuthCredentials())
+			vi.mocked(getValidHoplineCredentials).mockResolvedValue(createTestOAuthCredentials())
 
 			const token = await authService.getAuthToken()
 			expect(token).toBe("workos:oauth-access-token")
 		})
 
 		it("does not emit its own logout event when the refresh token is rejected mid-session", async () => {
-			testAccess(authService)._clineAuthInfo = createTestAuthInfo({
+			testAccess(authService)._hoplineAuthInfo = createTestAuthInfo({
 				expiresAt: Math.floor(Date.now() / 1000) - 100, // expired → forces refresh
 			})
 			testAccess(authService)._authenticated = true
@@ -405,7 +405,7 @@ describe("AuthService", () => {
 			// The SDK resolver owns the user.auth_logged_out (token_invalid)
 			// event for this case — the adapter must stay silent or the event
 			// double-counts (see the boundary test below with the real resolver).
-			vi.mocked(getValidClineCredentials).mockResolvedValue(null)
+			vi.mocked(getValidHoplineCredentials).mockResolvedValue(null)
 
 			const token = await authService.getAuthToken()
 
@@ -415,11 +415,11 @@ describe("AuthService", () => {
 		})
 
 		it("still rejects a token that comes back from refresh already expired", async () => {
-			testAccess(authService)._clineAuthInfo = createTestAuthInfo({
+			testAccess(authService)._hoplineAuthInfo = createTestAuthInfo({
 				expiresAt: Math.floor(Date.now() / 1000) - 100, // already expired
 			})
 			testAccess(authService)._authenticated = true
-			vi.mocked(getValidClineCredentials).mockResolvedValue({
+			vi.mocked(getValidHoplineCredentials).mockResolvedValue({
 				...createTestOAuthCredentials(),
 				expires: Date.now() - 1000, // refresh returned an expired token (ms)
 			})
@@ -431,7 +431,7 @@ describe("AuthService", () => {
 
 	describe("createAuthRequest()", () => {
 		it("returns the SDK device auth instruction so the webview can display the browser confirmation code", async () => {
-			mockLoginClineOAuth.mockImplementationOnce(async ({ callbacks, useWorkOSDeviceAuth }) => {
+			mockLoginHoplineOAuth.mockImplementationOnce(async ({ callbacks, useWorkOSDeviceAuth }) => {
 				expect(useWorkOSDeviceAuth).toBe(true)
 				callbacks.onAuth({
 					url: "https://example.com/device?user_code=ABCD-EFGH",
@@ -446,8 +446,8 @@ describe("AuthService", () => {
 			expect(response.value).toBe("Enter this code in your browser: ABCD-EFGH")
 		})
 
-		it("persists the session start time in Cline auth metadata", async () => {
-			mockLoginClineOAuth.mockImplementationOnce(async ({ callbacks }) => {
+		it("persists the session start time in Hopline auth metadata", async () => {
+			mockLoginHoplineOAuth.mockImplementationOnce(async ({ callbacks }) => {
 				callbacks.onAuth({
 					url: "https://example.com/device?user_code=ABCD-EFGH",
 					instructions: "Enter this code in your browser: ABCD-EFGH",
@@ -457,7 +457,7 @@ describe("AuthService", () => {
 			})
 
 			await authService.createAuthRequest()
-			await waitForCondition(() => mockProviderSettings.has("cline"))
+			await waitForCondition(() => mockProviderSettings.has("hopline"))
 
 			const persisted = mockProviderSettings.get("cline") as { auth?: { metadata?: Record<string, unknown> } }
 			expect(persisted.auth?.metadata).toMatchObject({
@@ -474,7 +474,7 @@ describe("AuthService", () => {
 			const loginCompleted = new Promise<OAuthCredentials>((resolve) => {
 				resolveLogin = resolve
 			})
-			mockLoginClineOAuth.mockImplementationOnce(async ({ callbacks }) => {
+			mockLoginHoplineOAuth.mockImplementationOnce(async ({ callbacks }) => {
 				callbacks.onAuth({
 					url: "https://example.com/device?user_code=ABCD-EFGH",
 					instructions: "Enter this code in your browser: ABCD-EFGH",
@@ -493,7 +493,7 @@ describe("AuthService", () => {
 		})
 
 		it("does not mark the welcome view completed when OAuth fails", async () => {
-			mockLoginClineOAuth.mockImplementationOnce(async ({ callbacks }) => {
+			mockLoginHoplineOAuth.mockImplementationOnce(async ({ callbacks }) => {
 				callbacks.onAuth({
 					url: "https://example.com/device?user_code=ABCD-EFGH",
 					instructions: "Enter this code in your browser: ABCD-EFGH",
@@ -513,10 +513,10 @@ describe("AuthService", () => {
 	describe("handleDeauth() — logout", () => {
 		it("clears auth state and pushes unauthenticated state", async () => {
 			const authInfo = createTestAuthInfo()
-			testAccess(authService)._clineAuthInfo = authInfo
+			testAccess(authService)._hoplineAuthInfo = authInfo
 			testAccess(authService)._authenticated = true
 
-			// Seed persisted Cline credentials in providers.json.
+			// Seed persisted Hopline credentials in providers.json.
 			mockProviderSettings.set("cline", {
 				provider: "cline",
 				auth: { accessToken: "workos:test-access-token", refreshToken: "test-refresh-token", accountId: "user-123" },
@@ -525,17 +525,17 @@ describe("AuthService", () => {
 			await authService.handleDeauth(LogoutReason.USER_INITIATED)
 
 			// In-memory auth state should be cleared.
-			expect(testAccess(authService)._clineAuthInfo).toBeNull()
+			expect(testAccess(authService)._hoplineAuthInfo).toBeNull()
 			expect(testAccess(authService)._authenticated).toBe(false)
 
 			// Persisted credentials should be cleared from providers.json.
 			expect(mockProviderSettings.get("cline")?.auth).toBeUndefined()
-			expect(mockCaptureAuthLoggedOut).toHaveBeenCalledWith("cline", LogoutReason.USER_INITIATED)
+			expect(mockCaptureAuthLoggedOut).toHaveBeenCalledWith("hopline", LogoutReason.USER_INITIATED)
 		})
 	})
 
 	describe("token persistence (providers.json)", () => {
-		// Cline OAuth credentials are persisted to providers.json via the SDK's
+		// Hopline OAuth credentials are persisted to providers.json via the SDK's
 		// ProviderSettingsManager, not to VSCode secrets. These tests exercise
 		// the round-trip through the public restore/logout surface.
 
@@ -548,7 +548,7 @@ describe("AuthService", () => {
 					accountId: "user-123",
 				},
 			})
-			vi.mocked(getValidClineCredentials).mockResolvedValue({
+			vi.mocked(getValidHoplineCredentials).mockResolvedValue({
 				access: "persisted-access-token",
 				refresh: "persisted-refresh-token",
 				expires: Date.now() + 3600 * 1000,
@@ -559,12 +559,12 @@ describe("AuthService", () => {
 			await authService.restoreRefreshTokenAndRetrieveAuthInfo()
 
 			expect(testAccess(authService)._authenticated).toBe(true)
-			expect(testAccess(authService)._clineAuthInfo?.idToken).toBe("persisted-access-token")
-			expect(testAccess(authService)._clineAuthInfo?.startedAt).toBeUndefined()
+			expect(testAccess(authService)._hoplineAuthInfo?.idToken).toBe("persisted-access-token")
+			expect(testAccess(authService)._hoplineAuthInfo?.startedAt).toBeUndefined()
 			expect(
 				(mockProviderSettings.get("cline")?.auth as { metadata?: Record<string, unknown> } | undefined)?.metadata,
 			).toBeUndefined()
-			expect(getValidClineCredentials).toHaveBeenCalledWith(
+			expect(getValidHoplineCredentials).toHaveBeenCalledWith(
 				expect.any(Object),
 				expect.objectContaining({ telemetry: mockSdkTelemetry }),
 				expect.any(Object),
@@ -585,7 +585,7 @@ describe("AuthService", () => {
 					},
 				},
 			})
-			vi.mocked(getValidClineCredentials).mockResolvedValue({
+			vi.mocked(getValidHoplineCredentials).mockResolvedValue({
 				access: "persisted-access-token",
 				refresh: "persisted-refresh-token",
 				expires: Date.now() + 3600 * 1000,
@@ -618,7 +618,7 @@ describe("AuthService", () => {
 					accountId: "user-123",
 				},
 			})
-			vi.mocked(getValidClineCredentials).mockResolvedValue({
+			vi.mocked(getValidHoplineCredentials).mockResolvedValue({
 				access: "refreshed-access-token",
 				refresh: "refreshed-refresh-token",
 				expires: Date.now() + 3600 * 1000,
@@ -632,7 +632,7 @@ describe("AuthService", () => {
 			expect(mockLastUsedProvider).toBe("cline-pass")
 		})
 
-		it("claims the last-used slot on restore when no cline-backed provider is selected", async () => {
+		it("claims the last-used slot on restore when no hopline-backed provider is selected", async () => {
 			mockLastUsedProvider = undefined
 			mockProviderSettings.set("cline", {
 				provider: "cline",
@@ -642,7 +642,7 @@ describe("AuthService", () => {
 					accountId: "user-123",
 				},
 			})
-			vi.mocked(getValidClineCredentials).mockResolvedValue({
+			vi.mocked(getValidHoplineCredentials).mockResolvedValue({
 				access: "refreshed-access-token",
 				refresh: "refreshed-refresh-token",
 				expires: Date.now() + 3600 * 1000,
@@ -652,14 +652,14 @@ describe("AuthService", () => {
 
 			await authService.restoreRefreshTokenAndRetrieveAuthInfo()
 
-			expect(mockLastUsedProvider).toBe("cline")
+			expect(mockLastUsedProvider).toBe("hopline")
 		})
 
-		it("sets unauthenticated state when providers.json has no Cline auth", async () => {
+		it("sets unauthenticated state when providers.json has no Hopline auth", async () => {
 			await authService.restoreRefreshTokenAndRetrieveAuthInfo()
 
 			expect(testAccess(authService)._authenticated).toBe(false)
-			expect(testAccess(authService)._clineAuthInfo).toBeNull()
+			expect(testAccess(authService)._hoplineAuthInfo).toBeNull()
 		})
 
 		it("clears persisted credentials when stored tokens are no longer valid", async () => {
@@ -667,13 +667,13 @@ describe("AuthService", () => {
 				provider: "cline",
 				auth: { accessToken: "workos:stale", refreshToken: "stale-refresh", accountId: "user-123" },
 			})
-			// getValidClineCredentials returning null models an unrecoverable token.
-			vi.mocked(getValidClineCredentials).mockResolvedValue(null)
+			// getValidHoplineCredentials returning null models an unrecoverable token.
+			vi.mocked(getValidHoplineCredentials).mockResolvedValue(null)
 
 			await authService.restoreRefreshTokenAndRetrieveAuthInfo()
 
 			expect(testAccess(authService)._authenticated).toBe(false)
-			expect(testAccess(authService)._clineAuthInfo).toBeNull()
+			expect(testAccess(authService)._hoplineAuthInfo).toBeNull()
 			expect(mockProviderSettings.get("cline")?.auth).toBeUndefined()
 			// The SDK resolver owns the token_invalid event — no adapter emission.
 			expect(mockCaptureAuthLoggedOut).not.toHaveBeenCalled()
@@ -686,7 +686,7 @@ describe("AuthService", () => {
 				provider: "cline",
 				auth: { accessToken: "workos:raw-access-token", refreshToken: "r", accountId: "user-123" },
 			})
-			vi.mocked(getValidClineCredentials).mockResolvedValue({
+			vi.mocked(getValidHoplineCredentials).mockResolvedValue({
 				access: "raw-access-token",
 				refresh: "r",
 				expires: Date.now() + 3600 * 1000,
@@ -696,14 +696,14 @@ describe("AuthService", () => {
 
 			await authService.restoreRefreshTokenAndRetrieveAuthInfo()
 
-			expect(testAccess(authService)._clineAuthInfo?.idToken).toBe("raw-access-token")
+			expect(testAccess(authService)._hoplineAuthInfo?.idToken).toBe("raw-access-token")
 		})
 
 		it("sets unauthenticated state when no credentials exist", async () => {
 			await authService.restoreRefreshTokenAndRetrieveAuthInfo()
 
 			expect(testAccess(authService)._authenticated).toBe(false)
-			expect(testAccess(authService)._clineAuthInfo).toBeNull()
+			expect(testAccess(authService)._hoplineAuthInfo).toBeNull()
 			// Startup with nothing stored is not a logout — no event.
 			expect(mockCaptureAuthLoggedOut).not.toHaveBeenCalled()
 		})
@@ -717,7 +717,7 @@ describe("AuthService", () => {
 			// stored credentials are kept and the next refresh recovers, so an
 			// offline startup must not book as a logout. (The SDK reports these
 			// as user.auth_refresh_soft_failure.)
-			vi.mocked(getValidClineCredentials).mockRejectedValue(new Error("fetch failed"))
+			vi.mocked(getValidHoplineCredentials).mockRejectedValue(new Error("fetch failed"))
 
 			await authService.restoreRefreshTokenAndRetrieveAuthInfo()
 
@@ -731,28 +731,28 @@ describe("AuthService", () => {
 				provider: "cline",
 				auth: { accessToken: "workos:stale", refreshToken: "stale-refresh", accountId: "user-123" },
 			})
-			vi.mocked(getValidClineCredentials).mockResolvedValue(createTestOAuthCredentials())
+			vi.mocked(getValidHoplineCredentials).mockResolvedValue(createTestOAuthCredentials())
 			vi.spyOn(authService, "sendAuthStatusUpdate").mockRejectedValue(new Error("state push failed"))
 
 			await authService.restoreRefreshTokenAndRetrieveAuthInfo()
 
 			expect(testAccess(authService)._authenticated).toBe(false)
 			expect(mockCaptureAuthLoggedOut).toHaveBeenCalledTimes(1)
-			expect(mockCaptureAuthLoggedOut).toHaveBeenCalledWith("cline", LogoutReason.RESTORE_ERROR)
+			expect(mockCaptureAuthLoggedOut).toHaveBeenCalledWith("hopline", LogoutReason.RESTORE_ERROR)
 		})
 
 		it("emits exactly one auth_logged_out — from the SDK resolver — when the stored refresh token is rejected", async () => {
-			// Boundary test: run the REAL getValidClineCredentials (the module
+			// Boundary test: run the REAL getValidHoplineCredentials (the module
 			// mock normally hides its telemetry) so a reintroduced adapter-side
 			// emission would surface as a second event here. The specifier is a
 			// variable so tsc doesn't pull the SDK sources into this project's
-			// program (same reason the @cline/core vitest stub is tsc-excluded);
+			// program (same reason the @hopline/core vitest stub is tsc-excluded);
 			// vitest resolves it at runtime.
-			const realClineAuthModulePath = path.resolve(import.meta.dirname, "../../../../sdk/packages/core/src/auth/cline.ts")
-			const { getValidClineCredentials: realGetValidClineCredentials } = (await import(
-				/* @vite-ignore */ realClineAuthModulePath
-			)) as { getValidClineCredentials: typeof getValidClineCredentials }
-			vi.mocked(getValidClineCredentials).mockImplementation(realGetValidClineCredentials as never)
+			const realHoplineAuthModulePath = path.resolve(import.meta.dirname, "../../../../sdk/packages/core/src/auth/hopline.ts")
+			const { getValidHoplineCredentials: realGetValidHoplineCredentials } = (await import(
+				/* @vite-ignore */ realHoplineAuthModulePath
+			)) as { getValidHoplineCredentials: typeof getValidHoplineCredentials }
+			vi.mocked(getValidHoplineCredentials).mockImplementation(realGetValidHoplineCredentials as never)
 			// The resolver refreshes over global fetch; reject the refresh token.
 			vi.stubGlobal(
 				"fetch",
@@ -808,7 +808,7 @@ describe("AuthService", () => {
 	describe("workos: prefix handling", () => {
 		it("getAuthToken always returns workos:-prefixed token", async () => {
 			const authInfo = createTestAuthInfo()
-			testAccess(authService)._clineAuthInfo = authInfo
+			testAccess(authService)._hoplineAuthInfo = authInfo
 			testAccess(authService)._authenticated = true
 
 			const token = await authService.getAuthToken()
@@ -840,7 +840,7 @@ describe("AuthService", () => {
 
 		it("polls feature flags with the authenticated user before posting state", async () => {
 			const authInfo = createTestAuthInfo()
-			testAccess(authService)._clineAuthInfo = authInfo
+			testAccess(authService)._hoplineAuthInfo = authInfo
 			testAccess(authService)._authenticated = true
 
 			const mockResponseStream = vi.fn().mockResolvedValue(undefined)

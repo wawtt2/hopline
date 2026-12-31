@@ -11,13 +11,13 @@ import {
 	LocalRuntimeHost,
 	SqliteSessionStore,
 	startHubWebSocketServer,
-} from "@cline/core"
-import type { MessageWithMetadata as SdkMessage } from "@cline/llms"
+} from "@hopline/core"
+import type { MessageWithMetadata as SdkMessage } from "@hopline/llms"
 import WebSocket, { type RawData, WebSocketServer } from "ws"
-import type { UserResponse } from "@/shared/ClineAccount"
+import type { UserResponse } from "@/shared/HoplineAccount"
 
 const LOOPBACK_HOST = "127.0.0.1"
-const HUB_AUTH_PROTOCOL_PREFIX = "cline-hub-auth."
+const HUB_AUTH_PROTOCOL_PREFIX = "hopline-hub-auth."
 const FIXTURE_USER_ID = "local-cloud-user"
 const FIXTURE_ORGANIZATION = {
 	organizationId: "local-cloud-organization",
@@ -28,15 +28,15 @@ const FIXTURE_ORGANIZATION = {
 const PERSONAL_REPOSITORY = {
 	id: 1,
 	name: "fixture",
-	full_name: "cline/fixture",
-	html_url: "https://github.com/cline/fixture",
+	full_name: "hopline/fixture",
+	html_url: "https://github.com/hopline/fixture",
 	default_branch: "main",
 }
 const ORGANIZATION_REPOSITORY = {
 	id: 2,
 	name: "organization-fixture",
-	full_name: "cline/organization-fixture",
-	html_url: "https://github.com/cline/organization-fixture",
+	full_name: "hopline/organization-fixture",
+	html_url: "https://github.com/hopline/organization-fixture",
 	default_branch: "main",
 }
 
@@ -200,7 +200,7 @@ export async function startLocalCloudEnvironment(
 		beforeResponse: options.beforeModelResponse,
 		insufficientCredits: options.insufficientCredits,
 	})
-	const root = await mkdtemp(path.join(options.tempDir ?? tmpdir(), "cline-local-cloud-"))
+	const root = await mkdtemp(path.join(options.tempDir ?? tmpdir(), "hopline-local-cloud-"))
 	const sessions = new Map<string, OwnedSandbox>()
 	if (options.seedExpiredSessions) {
 		// The hosted control plane leaves an expired session's stored status as it
@@ -406,9 +406,9 @@ export async function startLocalCloudEnvironment(
 						data: [{ name: repository.default_branch }, { name: repository.name }],
 					})
 				}
-				// CLINE_LOCAL_CLOUD_NO_REPOSITORIES=1 reproduces a connected GitHub App with
+				// HOPLINE_LOCAL_CLOUD_NO_REPOSITORIES=1 reproduces a connected GitHub App with
 				// no accessible repositories, so Cloud can be selected without a repository.
-				if (process.env.CLINE_LOCAL_CLOUD_NO_REPOSITORIES === "1") {
+				if (process.env.HOPLINE_LOCAL_CLOUD_NO_REPOSITORIES === "1") {
 					return json(res, 200, { success: true, data: [] })
 				}
 				return json(res, 200, { success: true, data: [repository] })

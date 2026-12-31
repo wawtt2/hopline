@@ -1,9 +1,9 @@
-import type { AgentMode } from "@cline/core";
+import type { AgentMode } from "@hopline/core";
 import {
 	type ToolApprovalRequest,
 	type ToolApprovalResult,
 	USER_REJECTED_TOOL_REASON,
-} from "@cline/shared";
+} from "@hopline/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RuntimeToolInteraction, TuiProps } from "../types";
 

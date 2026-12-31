@@ -1,4 +1,4 @@
-@import "@cline/ui/components/markdown.css" layer(components);
+@import "@hopline/ui/components/markdown.css" layer(components);
 
 :root {
 	color-scheme: light;
@@ -26,7 +26,7 @@
 /* Streamdown uses text-primary for links; retain the readable text role
  * without changing the precedence of Markdown layout styles. */
 @layer utilities {
-	:is(.markdown, .cline-markdown) [data-streamdown="link"] {
+	:is(.markdown, .hopline-markdown) [data-streamdown="link"] {
 		color: var(--accent-foreground);
 	}
 }

@@ -1,16 +1,16 @@
 /**
- * List of email domains that are considered trusted testers for Cline.
+ * List of email domains that are considered trusted testers for Hopline.
  */
-const CLINE_TRUSTED_TESTER_DOMAINS = ["fibilabs.tech"]
+const HOPLINE_TRUSTED_TESTER_DOMAINS = ["fibilabs.tech"]
 
 /**
- * Checks if the given email belongs to a Cline bot user.
+ * Checks if the given email belongs to a Hopline bot user.
  * E.g. Emails ending with @cline.bot
  */
-function isClineBotUser(email: string): boolean {
+function isHoplineBotUser(email: string): boolean {
 	return email.endsWith("@cline.bot")
 }
 
-export function isClineInternalTester(email: string): boolean {
-	return isClineBotUser(email) || CLINE_TRUSTED_TESTER_DOMAINS.some((d) => email.endsWith(`@${d}`))
+export function isHoplineInternalTester(email: string): boolean {
+	return isHoplineBotUser(email) || HOPLINE_TRUSTED_TESTER_DOMAINS.some((d) => email.endsWith(`@${d}`))
 }

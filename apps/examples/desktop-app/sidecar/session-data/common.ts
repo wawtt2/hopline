@@ -1,14 +1,14 @@
-import { isUserRunMessage, resolveMessageDisplayRole } from "@cline/core";
+import { isUserRunMessage, resolveMessageDisplayRole } from "@hopline/core";
 import {
 	normalizeSessionTitle,
 	stringifyMessageContent,
-} from "@cline/core/cloud";
+} from "@hopline/core/cloud";
 
 export {
 	normalizeSessionTitle,
 	resolveSessionListTitle,
 	stringifyMessageContent,
-} from "@cline/core/cloud";
+} from "@hopline/core/cloud";
 
 import { readSessionManifest } from "../paths";
 import type { JsonRecord } from "../types";

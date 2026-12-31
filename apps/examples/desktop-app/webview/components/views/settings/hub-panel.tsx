@@ -80,7 +80,7 @@ export function HubPanel() {
 			<div className="flex items-center justify-between gap-4">
 				<div className="min-w-0">
 					<h2 id="hub-heading" className="text-lg font-semibold">
-						Cline Hub
+						Hopline Hub
 					</h2>
 					{status ? (
 						<p className="mt-1 break-all font-mono text-xs text-muted-foreground">

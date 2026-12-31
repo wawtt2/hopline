@@ -1,7 +1,7 @@
-// Replaces classic src/services/account/ClineAccountService.ts (see origin/main)
+// Replaces classic src/services/account/HoplineAccountService.ts (see origin/main)
 //
 // SDK-backed account service. Handles credits, organizations, and user data
-// by making authenticated requests to the Cline API.
+// by making authenticated requests to the Hopline API.
 
 import type {
 	BalanceResponse,
@@ -11,17 +11,17 @@ import type {
 	UsageTransaction,
 	UserRemoteConfigDiscoveryResponse,
 	UserResponse,
-} from "@shared/ClineAccount"
+} from "@shared/HoplineAccount"
 import axios, { type AxiosRequestConfig, type AxiosResponse } from "axios"
-import { ClineEnv } from "@/config"
-import { buildBasicClineHeaders } from "@/services/EnvUtils"
-import { CLINE_API_ENDPOINT } from "@/shared/cline/api"
+import { HoplineEnv } from "@/config"
+import { buildBasicHoplineHeaders } from "@/services/EnvUtils"
+import { HOPLINE_API_ENDPOINT } from "@/shared/hopline/api"
 import { getAxiosSettings } from "@/shared/net"
 import { Logger } from "@/shared/services/Logger"
 import { AuthService } from "./auth-service"
 
-export class ClineAccountService {
-	private static instance: ClineAccountService
+export class HoplineAccountService {
+	private static instance: HoplineAccountService
 	private _authService: AuthService
 	private accountChangeBoundary: ((change: () => Promise<void>) => Promise<void>) | undefined
 	private pendingSwitch: Promise<void> | undefined
@@ -42,24 +42,24 @@ export class ClineAccountService {
 	}
 
 	/**
-	 * Returns the singleton instance of ClineAccountService
+	 * Returns the singleton instance of HoplineAccountService
 	 */
-	public static getInstance(): ClineAccountService {
-		if (!ClineAccountService.instance) {
-			ClineAccountService.instance = new ClineAccountService()
+	public static getInstance(): HoplineAccountService {
+		if (!HoplineAccountService.instance) {
+			HoplineAccountService.instance = new HoplineAccountService()
 		}
-		return ClineAccountService.instance
+		return HoplineAccountService.instance
 	}
 
 	/**
-	 * Returns the base URL for the Cline API
+	 * Returns the base URL for the Hopline API
 	 */
 	get baseUrl(): string {
-		return ClineEnv.config().apiBaseUrl
+		return HoplineEnv.config().apiBaseUrl
 	}
 
 	/**
-	 * Helper function to make authenticated requests to the Cline API.
+	 * Helper function to make authenticated requests to the Hopline API.
 	 * Uses the SDK-backed AuthService for token management.
 	 */
 	private async authenticatedRequest<T>(
@@ -69,17 +69,17 @@ export class ClineAccountService {
 	): Promise<T> {
 		const url = new URL(endpoint, this.baseUrl).toString()
 		// IMPORTANT: Prefixed with 'workos:' so backend can route verification to WorkOS provider
-		const clineAccountAuthToken = options?.authToken ?? (await this._authService.getAuthToken())
-		if (!clineAccountAuthToken) {
-			throw new Error("No Cline account auth token found")
+		const hoplineAccountAuthToken = options?.authToken ?? (await this._authService.getAuthToken())
+		if (!hoplineAccountAuthToken) {
+			throw new Error("No Hopline account auth token found")
 		}
 		const requestConfig: AxiosRequestConfig = {
 			timeout: 10_000,
 			...config,
 			headers: {
-				Authorization: `Bearer ${clineAccountAuthToken}`,
+				Authorization: `Bearer ${hoplineAccountAuthToken}`,
 				"Content-Type": "application/json",
-				...(await buildBasicClineHeaders()),
+				...(await buildBasicHoplineHeaders()),
 				...config.headers,
 			},
 			...getAxiosSettings(),
@@ -171,7 +171,7 @@ export class ClineAccountService {
 	 */
 	async fetchMe(): Promise<UserResponse | undefined> {
 		try {
-			const data = await this.authenticatedRequest<UserResponse>(CLINE_API_ENDPOINT.USER_INFO)
+			const data = await this.authenticatedRequest<UserResponse>(HOPLINE_API_ENDPOINT.USER_INFO)
 			return data
 		} catch (error) {
 			Logger.error("Failed to fetch user data (RPC):", error)
@@ -249,7 +249,7 @@ export class ClineAccountService {
 		}
 
 		return await this.authenticatedRequest<UserRemoteConfigDiscoveryResponse | null>(
-			CLINE_API_ENDPOINT.USER_REMOTE_CONFIG,
+			HOPLINE_API_ENDPOINT.USER_REMOTE_CONFIG,
 			{},
 			{ allowNullData: true, authToken: token },
 		)
@@ -321,7 +321,7 @@ export class ClineAccountService {
 		const changesCachedAccount = (this._authService.getActiveOrganizationId() ?? undefined) !== (organizationId || undefined)
 		const change = async () => {
 			try {
-				await this.authenticatedRequest<string>(CLINE_API_ENDPOINT.ACTIVE_ACCOUNT, {
+				await this.authenticatedRequest<string>(HOPLINE_API_ENDPOINT.ACTIVE_ACCOUNT, {
 					method: "PUT",
 					// No client deadline: the server can still commit a PUT the client gave
 					// up on, and only its answer triggers the auth refresh below that brings

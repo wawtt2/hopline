@@ -1,6 +1,6 @@
 "use client";
 
-import { AgentImageLightboxContent } from "@cline/ui";
+import { AgentImageLightboxContent } from "@hopline/ui";
 import { useLocale } from "@/contexts/locale-context";
 import type { ChatMessageImage } from "@/lib/chat-schema";
 import { en, zhCN } from "@/lib/i18n-ext/chat-sessions";

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import type { EffectiveProviderConfig, ProviderCatalog, ProviderConfigStore } from "@/sdk/model-catalog/contracts"
 import { computeConfigFingerprint } from "@/sdk/model-catalog/fingerprint"
 import { parseProviderId } from "@/sdk/model-catalog/provider-id"
-import { ApiFormat, ModelOverrides } from "@/shared/proto/cline/models"
+import { ApiFormat, ModelOverrides } from "@/shared/proto/hopline/models"
 import type { ProviderCatalogController } from "../providerCatalogShared"
 
 type TestStateManager = {
@@ -158,7 +158,7 @@ describe("provider model catalog handlers", () => {
 
 	it("readProviderConfig redacts secrets", async () => {
 		const { readProviderConfig } = await import("../readProviderConfig")
-		const providerId = parseProviderId("cline")
+		const providerId = parseProviderId("hopline")
 		const store = makeStore({
 			providerId,
 			apiKey: "SECRET_SENTINEL_API_KEY",
@@ -183,7 +183,7 @@ describe("provider model catalog handlers", () => {
 		)
 		const controller = makeController(store, makeCatalog())
 
-		const response = await readProviderConfig(controller, { value: "cline" })
+		const response = await readProviderConfig(controller, { value: "hopline" })
 
 		expect(response).toMatchObject({
 			providerId: "cline",

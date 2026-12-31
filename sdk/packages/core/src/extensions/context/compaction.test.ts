@@ -1,8 +1,8 @@
-import type * as LlmsProviders from "@cline/llms";
+import type * as LlmsProviders from "@hopline/llms";
 import {
 	estimateRequestInputTokens,
 	type MessageWithMetadata,
-} from "@cline/shared";
+} from "@hopline/shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	createSessionCompactionState,
@@ -32,7 +32,7 @@ type FakeChunk = Record<string, unknown>;
 
 const createHandlerMock = vi.fn();
 
-vi.mock("@cline/llms", () => ({
+vi.mock("@hopline/llms", () => ({
 	createHandlerAsync: (config: unknown) => createHandlerMock(config),
 }));
 
@@ -1355,7 +1355,7 @@ describe("createContextCompactionPrepareTurn", () => {
 		/**
 		 * Runs basic compaction against a budget expressed as a multiple of the
 		 * character estimate, so the trigger arithmetic stays readable.
-		 * Returns undefined when the pipeline declined to compact.
+		 * Returns undefined when the pipeline dehoplined to compact.
 		 */
 		const run = async (opts: {
 			maxInputTokensMultiple: number;
@@ -1628,7 +1628,7 @@ describe("createContextCompactionPrepareTurn", () => {
 	});
 
 	it("skips with a diagnostic warning when the summarizer only produced reasoning output", async () => {
-		// Repro for CLINE-2911: a reasoning model can spend the entire output
+		// Repro for HOPLINE-2911: a reasoning model can spend the entire output
 		// budget thinking. Reasoning chunks are discarded, so no summary text
 		// arrives and compaction is skipped — that skip must be diagnosable.
 		const logger = { debug: vi.fn(), log: vi.fn() };
@@ -1894,7 +1894,7 @@ describe("createContextCompactionPrepareTurn", () => {
 			apiMessages: messages,
 			model: {
 				id: "mock-model",
-				provider: "cline",
+				provider: "hopline",
 				info: { id: "mock-model", maxInputTokens: 10 },
 			},
 		};
@@ -1903,15 +1903,15 @@ describe("createContextCompactionPrepareTurn", () => {
 		const liveConfig = (): Parameters<
 			typeof createContextCompactionPrepareTurn
 		>[0] => ({
-			providerId: "cline",
-			modelId: "cline-free/model",
+			providerId: "hopline",
+			modelId: "hopline-free/model",
 			apiKey: "workos:initial",
 			providerConfig: {
-				providerId: "cline",
-				modelId: "cline-free/model",
+				providerId: "hopline",
+				modelId: "hopline-free/model",
 				apiKey: "workos:initial",
 				baseUrl: "https://api.cline.bot",
-				headers: { "X-CLIENT-TYPE": "cline-desktop" },
+				headers: { "X-CLIENT-TYPE": "hopline-desktop" },
 			} as LlmsProviders.ProviderConfig,
 			compaction: {
 				enabled: true,
@@ -1948,11 +1948,11 @@ describe("createContextCompactionPrepareTurn", () => {
 			expect(createHandlerMock).toHaveBeenCalledTimes(2);
 			for (const [summarizerConfig] of createHandlerMock.mock.calls) {
 				expect(summarizerConfig).toMatchObject({
-					providerId: "cline",
-					modelId: "cline-free/model",
+					providerId: "hopline",
+					modelId: "hopline-free/model",
 					apiKey: "workos:refreshed",
 					baseUrl: "https://api.cline.bot",
-					headers: { "X-CLIENT-TYPE": "cline-desktop" },
+					headers: { "X-CLIENT-TYPE": "hopline-desktop" },
 				});
 			}
 		});
@@ -2088,7 +2088,7 @@ describe("createContextCompactionPrepareTurn", () => {
 			}),
 		).rejects.toBe(error);
 		expect(recordCounter).toHaveBeenCalledExactlyOnceWith(
-			"cline.compaction.cancelled.total",
+			"hopline.compaction.cancelled.total",
 			1,
 			{ mode, strategy: "agentic" },
 			"Compaction attempts cancelled via their abort signal",
@@ -3340,7 +3340,7 @@ describe("createContextCompactionPrepareTurn", () => {
 		assertBasicCompactionResult(result);
 	});
 
-	it("falls back to basic compaction when a custom compactor declines during overflow recovery", async () => {
+	it("falls back to basic compaction when a custom compactor dehoplines during overflow recovery", async () => {
 		const compact = vi.fn(async () => undefined);
 		const prepareTurn = createContextCompactionPrepareTurn({
 			providerId: "anthropic",

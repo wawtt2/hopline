@@ -9,12 +9,12 @@ export const en: Record<string, string> = {
 	// General (settings-view.tsx, remaining rows)
 	"settingsCore.telemetry": "Telemetry",
 	"settingsCore.telemetryDescription":
-		"Enable error and usage reports to help improve Cline.",
+		"Enable error and usage reports to help improve Hopline.",
 	"settingsCore.telemetryFailed":
 		"Failed to update telemetry setting: {error}",
 	"settingsCore.newUserExperience": "New user experience",
 	"settingsCore.newUserExperienceDescription":
-		"Replay the first-run experience new users see when they open Cline for the first time.",
+		"Replay the first-run experience new users see when they open Hopline for the first time.",
 	"settingsCore.replay": "Replay",
 	"settingsCore.accentViolet": "Violet",
 	"settingsCore.accentGraphite": "Graphite",
@@ -36,10 +36,10 @@ export const en: Record<string, string> = {
 	// About
 	"settingsCore.thirdPartyNotices": "Third-party notices",
 	"settingsCore.thirdPartyNoticesDescription":
-		"Licenses for the open source software included in Cline.",
+		"Licenses for the open source software included in Hopline.",
 	"settingsCore.viewNotices": "View notices",
 	"settingsCore.updateDownloaded":
-		"Version {version} is downloaded and will be used the next time Cline starts.",
+		"Version {version} is downloaded and will be used the next time Hopline starts.",
 	"settingsCore.downloadingUpdate": "Downloading version {version}…",
 	"settingsCore.updateCheckFailed": "The last check failed: {error}",
 	"settingsCore.upToDate": "You're up to date.",
@@ -62,22 +62,22 @@ export const en: Record<string, string> = {
 	"settingsCore.fullChangelog": "Full changelog",
 	"settingsCore.changelogUnavailable":
 		"Release notes aren't available in this build. The full changelog is on GitHub.",
-	"settingsCore.whatsNewEyebrow": "What's new in Cline",
+	"settingsCore.whatsNewEyebrow": "What's new in Hopline",
 	"settingsCore.seeAllChanges": "See all changes",
 	"settingsCore.openConnectors": "Open Connectors",
 	"settingsCore.getStarted": "Get Started",
 	"settingsCore.example": "Example",
 	"settingsCore.connectorsSpotlightDescription":
-		"Gmail, Slack, Calendar, Linear, Notion, and hundreds more, in one click. Cline pulls context from them and acts on your behalf.",
+		"Gmail, Slack, Calendar, Linear, Notion, and hundreds more, in one click. Hopline pulls context from them and acts on your behalf.",
 
 	// Account
-	"settingsCore.accountTitle": "Cline Account",
+	"settingsCore.accountTitle": "Hopline Account",
 	"settingsCore.staleSidecar":
 		"The desktop sidecar is running an older build that does not support account commands. Restart the sidecar or reload the app, then try again.",
 	"settingsCore.retry": "Retry",
-	"settingsCore.signInTitle": "Sign in to Cline",
+	"settingsCore.signInTitle": "Sign in to Hopline",
 	"settingsCore.signInDescription":
-		"Connect your Cline account to review credits, usage, billing, and organization details.",
+		"Connect your Hopline account to review credits, usage, billing, and organization details.",
 	"settingsCore.signingIn": "Signing in",
 	"settingsCore.signIn": "Sign in",
 	"settingsCore.cancel": "Cancel",
@@ -93,9 +93,9 @@ export const en: Record<string, string> = {
 	"settingsCore.memberSince": "Member since {date}",
 	"settingsCore.privacySettings": "Privacy settings",
 	"settingsCore.openDashboard": "Open dashboard",
-	"settingsCore.clinePassOrgNote":
+	"settingsCore.hoplinePassOrgNote":
 		"Organization accounts can't use ClinePass. Switch to your personal account below to use it.",
-	"settingsCore.clinePassNote":
+	"settingsCore.hoplinePassNote":
 		"Choose the ClinePass provider to use these. Other models use your credits.",
 	"settingsCore.includedModels": "Included models",
 	"settingsCore.manage": "Manage",
@@ -139,14 +139,14 @@ export const en: Record<string, string> = {
 	"settingsCore.recentEvents": "Recent events",
 	"settingsCore.noRecentEvents":
 		"No recent events. Activity is recorded while the desktop app is running.",
-	"settingsCore.hubConfirmTitle": "Restart Cline Hub?",
+	"settingsCore.hubConfirmTitle": "Restart Hopline Hub?",
 	"settingsCore.hubConfirmDescription":
 		"This stops the local hub and its active sessions, then starts a fresh hub. Connected desktop, CLI, and VS Code clients will disconnect and reconnect.",
 	"settingsCore.hubCancel": "Cancel",
 
 	// Debug
 	"settingsCore.debugTitle": "Debug",
-	"settingsCore.debugDescription": "Tools for troubleshooting Cline.",
+	"settingsCore.debugDescription": "Tools for troubleshooting Hopline.",
 	"settingsCore.diagnostics": "Diagnostics",
 	"settingsCore.diagnosticsDescription":
 		"Export app info, recent logs, and the metadata of sessions you choose as a file you can attach when reporting a problem.",
@@ -189,7 +189,7 @@ export const en: Record<string, string> = {
 	// Notifications
 	"settingsCore.desktopNotifications": "Desktop notifications",
 	"settingsCore.desktopNotificationsDescription":
-		"Notify only while the Cline window is in the background. Clicking a notification opens its session.",
+		"Notify only while the Hopline window is in the background. Clicking a notification opens its session.",
 	"settingsCore.notificationsBlocked":
 		"Notifications are blocked in system settings.",
 	"settingsCore.allowedBySystem": "Allowed by system",
@@ -201,13 +201,13 @@ export const en: Record<string, string> = {
 	"settingsCore.soundColumn": "Sound",
 	"settingsCore.taskCompletionLabel": "Task completed",
 	"settingsCore.taskCompletionDescription":
-		"When Cline finishes a task or turn.",
+		"When Hopline finishes a task or turn.",
 	"settingsCore.approvalNeededLabel": "Approval needed",
 	"settingsCore.approvalNeededDescription":
 		"When a tool is waiting for your approval.",
 	"settingsCore.questionAskedLabel": "Question asked",
 	"settingsCore.questionAskedDescription":
-		"When Cline needs an answer before continuing.",
+		"When Hopline needs an answer before continuing.",
 	"settingsCore.sessionErrorLabel": "Session error",
 	"settingsCore.sessionErrorDescription":
 		"When a task stops because of an error.",
@@ -217,7 +217,7 @@ export const en: Record<string, string> = {
 	// Import
 	"settingsCore.importTitle": "Import",
 	"settingsCore.importDescription":
-		"Bring your conversation history from other coding tools into Cline. Imported sessions show up in your history and can be continued here.",
+		"Bring your conversation history from other coding tools into Hopline. Imported sessions show up in your history and can be continued here.",
 	"settingsCore.importSessions": "Import sessions",
 	"settingsCore.notDetected": "Not detected on this machine",
 	"settingsCore.noSessionsFound": "No sessions found",
@@ -229,10 +229,10 @@ export const en: Record<string, string> = {
 	"settingsCore.scanError": "Couldn't scan for sessions: {error}",
 	"settingsCore.importDialogTitle": "Import sessions",
 	"settingsCore.importDialogDescription":
-		"Bring your conversation history from other coding tools into Cline. Imported sessions appear in your history and can be continued here.",
+		"Bring your conversation history from other coding tools into Hopline. Imported sessions appear in your history and can be continued here.",
 	"settingsCore.scanningForSessions": "Scanning for sessions…",
 	"settingsCore.noImportableSessions":
-		"Cline looks for local history from Claude Code, Codex, and opencode. Nothing importable turned up on this machine.",
+		"Hopline looks for local history from Claude Code, Codex, and opencode. Nothing importable turned up on this machine.",
 	"settingsCore.filterSessions": "Filter sessions",
 	"settingsCore.filterByTitleOrFolder": "Filter by title or folder",
 	"settingsCore.selectAllSessions": "Select all sessions",
@@ -319,7 +319,7 @@ export const en: Record<string, string> = {
 		"Or install just the background service, without the app:",
 	"settingsCore.openLmStudioOnce": "Open LM Studio once.",
 	"settingsCore.openLmStudioOnceDescription":
-		"After that, Cline can start it for you.",
+		"After that, Hopline can start it for you.",
 	"settingsCore.comeBackLmStudio":
 		"This page notices LM Studio on its own, then you can download a model.",
 	"settingsCore.checkingFor": "Checking for {name}…",
@@ -328,7 +328,7 @@ export const en: Record<string, string> = {
 		"Make sure the server is running and reachable from this computer, or change the URL under Provider → BYOK → {name}.",
 	"settingsCore.installedNotRunning": "{name} is installed but not running",
 	"settingsCore.installedNotRunningDescription":
-		"Start it to download and run models. It keeps running in the background after you close Cline.",
+		"Start it to download and run models. It keeps running in the background after you close Hopline.",
 	"settingsCore.starting": "Starting {name}…",
 	"settingsCore.startRuntime": "Start {name}",
 	"settingsCore.notInstalled": "{name} isn't installed",
@@ -338,11 +338,11 @@ export const zhCN: Record<string, string> = {
 	// General (settings-view.tsx, remaining rows)
 	"settingsCore.telemetry": "遥测",
 	"settingsCore.telemetryDescription":
-		"启用错误与使用情况报告，以帮助改进 Cline。",
+		"启用错误与使用情况报告，以帮助改进 Hopline。",
 	"settingsCore.telemetryFailed": "更新遥测设置失败：{error}",
 	"settingsCore.newUserExperience": "新用户体验",
 	"settingsCore.newUserExperienceDescription":
-		"重播新用户首次打开 Cline 时看到的初次使用体验。",
+		"重播新用户首次打开 Hopline 时看到的初次使用体验。",
 	"settingsCore.replay": "重播",
 	"settingsCore.accentViolet": "紫罗兰",
 	"settingsCore.accentGraphite": "石墨",
@@ -365,10 +365,10 @@ export const zhCN: Record<string, string> = {
 	// About
 	"settingsCore.thirdPartyNotices": "第三方声明",
 	"settingsCore.thirdPartyNoticesDescription":
-		"Cline 中包含的开源软件许可证。",
+		"Hopline 中包含的开源软件许可证。",
 	"settingsCore.viewNotices": "查看声明",
 	"settingsCore.updateDownloaded":
-		"版本 {version} 已下载，下次启动 Cline 时将使用。",
+		"版本 {version} 已下载，下次启动 Hopline 时将使用。",
 	"settingsCore.downloadingUpdate": "正在下载版本 {version}…",
 	"settingsCore.updateCheckFailed": "上次检查失败：{error}",
 	"settingsCore.upToDate": "您已是最新版本。",
@@ -389,22 +389,22 @@ export const zhCN: Record<string, string> = {
 	"settingsCore.fullChangelog": "完整更新日志",
 	"settingsCore.changelogUnavailable":
 		"此版本中没有可用的发布说明。完整更新日志可在 GitHub 上查看。",
-	"settingsCore.whatsNewEyebrow": "Cline 的新功能",
+	"settingsCore.whatsNewEyebrow": "Hopline 的新功能",
 	"settingsCore.seeAllChanges": "查看所有更改",
 	"settingsCore.openConnectors": "打开 Connectors",
 	"settingsCore.getStarted": "开始使用",
 	"settingsCore.example": "示例",
 	"settingsCore.connectorsSpotlightDescription":
-		"Gmail、Slack、日历、Linear、Notion 等数百个应用，一键连接。Cline 会从中获取上下文并代表你执行操作。",
+		"Gmail、Slack、日历、Linear、Notion 等数百个应用，一键连接。Hopline 会从中获取上下文并代表你执行操作。",
 
 	// Account
-	"settingsCore.accountTitle": "Cline 账户",
+	"settingsCore.accountTitle": "Hopline 账户",
 	"settingsCore.staleSidecar":
 		"桌面 sidecar 正在运行较旧的构建，不支持账户命令。请重启 sidecar 或重新加载应用，然后重试。",
 	"settingsCore.retry": "重试",
-	"settingsCore.signInTitle": "登录 Cline",
+	"settingsCore.signInTitle": "登录 Hopline",
 	"settingsCore.signInDescription":
-		"连接您的 Cline 账户以查看额度、使用情况、账单和组织详情。",
+		"连接您的 Hopline 账户以查看额度、使用情况、账单和组织详情。",
 	"settingsCore.signingIn": "正在登录",
 	"settingsCore.signIn": "登录",
 	"settingsCore.cancel": "取消",
@@ -420,9 +420,9 @@ export const zhCN: Record<string, string> = {
 	"settingsCore.memberSince": "加入于 {date}",
 	"settingsCore.privacySettings": "隐私设置",
 	"settingsCore.openDashboard": "打开仪表盘",
-	"settingsCore.clinePassOrgNote":
+	"settingsCore.hoplinePassOrgNote":
 		"组织账户无法使用 ClinePass。请切换到下面的个人账户以使用。",
-	"settingsCore.clinePassNote":
+	"settingsCore.hoplinePassNote":
 		"选择 ClinePass 提供商以使用这些模型。其他模型使用您的额度。",
 	"settingsCore.includedModels": "包含的模型",
 	"settingsCore.manage": "管理",
@@ -460,14 +460,14 @@ export const zhCN: Record<string, string> = {
 	"settingsCore.noConnectedClients": "暂无已连接的客户端。",
 	"settingsCore.recentEvents": "近期事件",
 	"settingsCore.noRecentEvents": "暂无近期事件。桌面应用运行时会记录活动。",
-	"settingsCore.hubConfirmTitle": "重启 Cline Hub？",
+	"settingsCore.hubConfirmTitle": "重启 Hopline Hub？",
 	"settingsCore.hubConfirmDescription":
 		"这将停止本地 hub 及其活动会话，然后启动一个新的 hub。已连接的桌面、CLI 和 VS Code 客户端将断开并重新连接。",
 	"settingsCore.hubCancel": "取消",
 
 	// Debug
 	"settingsCore.debugTitle": "调试",
-	"settingsCore.debugDescription": "用于排查 Cline 问题的工具。",
+	"settingsCore.debugDescription": "用于排查 Hopline 问题的工具。",
 	"settingsCore.diagnostics": "诊断",
 	"settingsCore.diagnosticsDescription":
 		"将应用信息、近期日志和您所选会话的元数据导出为文件，以便在报告问题时附带。",
@@ -505,7 +505,7 @@ export const zhCN: Record<string, string> = {
 	// Notifications
 	"settingsCore.desktopNotifications": "桌面通知",
 	"settingsCore.desktopNotificationsDescription":
-		"仅在 Cline 窗口位于后台时通知。点击通知可打开其会话。",
+		"仅在 Hopline 窗口位于后台时通知。点击通知可打开其会话。",
 	"settingsCore.notificationsBlocked": "通知已在系统设置中被阻止。",
 	"settingsCore.allowedBySystem": "系统已允许",
 	"settingsCore.checking": "正在检查…",
@@ -515,11 +515,11 @@ export const zhCN: Record<string, string> = {
 	"settingsCore.notifyColumn": "通知",
 	"settingsCore.soundColumn": "声音",
 	"settingsCore.taskCompletionLabel": "任务已完成",
-	"settingsCore.taskCompletionDescription": "当 Cline 完成任务或一轮对话时。",
+	"settingsCore.taskCompletionDescription": "当 Hopline 完成任务或一轮对话时。",
 	"settingsCore.approvalNeededLabel": "需要批准",
 	"settingsCore.approvalNeededDescription": "当某个工具正在等待您的批准时。",
 	"settingsCore.questionAskedLabel": "已提问",
-	"settingsCore.questionAskedDescription": "当 Cline 需要回答后才能继续时。",
+	"settingsCore.questionAskedDescription": "当 Hopline 需要回答后才能继续时。",
 	"settingsCore.sessionErrorLabel": "会话错误",
 	"settingsCore.sessionErrorDescription": "当任务因错误停止时。",
 	"settingsCore.notificationsSuffix": "通知",
@@ -528,7 +528,7 @@ export const zhCN: Record<string, string> = {
 	// Import
 	"settingsCore.importTitle": "导入",
 	"settingsCore.importDescription":
-		"将其他编程工具的对话历史导入 Cline。已导入的会话会显示在您的历史记录中，并可在此继续。",
+		"将其他编程工具的对话历史导入 Hopline。已导入的会话会显示在您的历史记录中，并可在此继续。",
 	"settingsCore.importSessions": "导入会话",
 	"settingsCore.notDetected": "未在此设备上检测到",
 	"settingsCore.noSessionsFound": "未找到会话",
@@ -540,10 +540,10 @@ export const zhCN: Record<string, string> = {
 	"settingsCore.scanError": "无法扫描会话：{error}",
 	"settingsCore.importDialogTitle": "导入会话",
 	"settingsCore.importDialogDescription":
-		"将其他编程工具的对话历史导入 Cline。已导入的会话会显示在你的历史记录中，并可在此继续。",
+		"将其他编程工具的对话历史导入 Hopline。已导入的会话会显示在你的历史记录中，并可在此继续。",
 	"settingsCore.scanningForSessions": "正在扫描会话…",
 	"settingsCore.noImportableSessions":
-		"Cline 会在此设备上查找 Claude Code、Codex 和 opencode 的本地历史。此设备上没有可导入的内容。",
+		"Hopline 会在此设备上查找 Claude Code、Codex 和 opencode 的本地历史。此设备上没有可导入的内容。",
 	"settingsCore.filterSessions": "筛选会话",
 	"settingsCore.filterByTitleOrFolder": "按标题或文件夹筛选",
 	"settingsCore.selectAllSessions": "选择所有会话",
@@ -623,7 +623,7 @@ export const zhCN: Record<string, string> = {
 	"settingsCore.downloadLmStudio": "下载 LM Studio",
 	"settingsCore.orHeadless": "或仅安装后台服务，不安装应用：",
 	"settingsCore.openLmStudioOnce": "打开一次 LM Studio。",
-	"settingsCore.openLmStudioOnceDescription": "之后，Cline 可以为您启动它。",
+	"settingsCore.openLmStudioOnceDescription": "之后，Hopline 可以为您启动它。",
 	"settingsCore.comeBackLmStudio":
 		"此页面会自动检测到 LM Studio，之后您可以下载模型。",
 	"settingsCore.checkingFor": "正在检查 {name}…",
@@ -632,7 +632,7 @@ export const zhCN: Record<string, string> = {
 		"请确保服务器正在运行且本机可访问，或在「提供商 → BYOK → {name}」下更改 URL。",
 	"settingsCore.installedNotRunning": "{name} 已安装但未运行",
 	"settingsCore.installedNotRunningDescription":
-		"启动它以下载和运行模型。关闭 Cline 后它会继续在后台运行。",
+		"启动它以下载和运行模型。关闭 Hopline 后它会继续在后台运行。",
 	"settingsCore.starting": "正在启动 {name}…",
 	"settingsCore.startRuntime": "启动 {name}",
 	"settingsCore.notInstalled": "{name} 未安装",

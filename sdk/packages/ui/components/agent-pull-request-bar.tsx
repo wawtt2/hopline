@@ -92,19 +92,19 @@ const checkLabels = {
 	skipped: "CI skipped",
 };
 const statusColors = {
-	merged: "text-cline-ui-accent-foreground",
-	failure: "text-cline-ui-error-text",
-	warning: "text-cline-ui-warning-text",
-	neutral: "text-cline-ui-muted-foreground",
-	success: "text-cline-ui-success-text",
+	merged: "text-hopline-ui-accent-foreground",
+	failure: "text-hopline-ui-error-text",
+	warning: "text-hopline-ui-warning-text",
+	neutral: "text-hopline-ui-muted-foreground",
+	success: "text-hopline-ui-success-text",
 };
 const checkColors = {
-	unavailable: "bg-cline-ui-muted-foreground",
-	none: "bg-cline-ui-muted-foreground",
-	pending: "bg-cline-ui-warning-solid",
-	success: "bg-cline-ui-success-solid",
-	failure: "bg-cline-ui-error-solid",
-	skipped: "bg-cline-ui-muted-foreground",
+	unavailable: "bg-hopline-ui-muted-foreground",
+	none: "bg-hopline-ui-muted-foreground",
+	pending: "bg-hopline-ui-warning-solid",
+	success: "bg-hopline-ui-success-solid",
+	failure: "bg-hopline-ui-error-solid",
+	skipped: "bg-hopline-ui-muted-foreground",
 };
 export function AgentPullRequestBar({
 	data,
@@ -142,7 +142,7 @@ export function AgentPullRequestBar({
 		onNavigate ? (
 			<button
 				type="button"
-				className={`cline-ui-pr-bar__link hover:underline ${action === "open" || action === "create" ? "shrink-0 font-medium" : "text-left"}`}
+				className={`hopline-ui-pr-bar__link hover:underline ${action === "open" || action === "create" ? "shrink-0 font-medium" : "text-left"}`}
 				title={title}
 				aria-label={label}
 				onClick={() => onNavigate(url, action)}
@@ -157,7 +157,7 @@ export function AgentPullRequestBar({
 			</button>
 		) : (
 			<a
-				className={`cline-ui-pr-bar__link hover:underline ${action === "open" || action === "create" ? "shrink-0 font-medium" : "text-left"}`}
+				className={`hopline-ui-pr-bar__link hover:underline ${action === "open" || action === "create" ? "shrink-0 font-medium" : "text-left"}`}
 				href={url}
 				target="_blank"
 				rel="noopener noreferrer"
@@ -175,37 +175,37 @@ export function AgentPullRequestBar({
 		);
 	const checksContent = (
 		<div
-			className="cline-ui-pr-bar__checks p-3"
+			className="hopline-ui-pr-bar__checks p-3"
 			data-native-navigation={onNavigate ? true : undefined}
 		>
-			<p className="cline-ui-pr-bar__checks-title mb-2 text-cline-ui-sm font-medium">
+			<p className="hopline-ui-pr-bar__checks-title mb-2 text-hopline-ui-sm font-medium">
 				Checks for #{pr?.number}
 			</p>
 			{ci === "unavailable" ? (
-				<p className="text-cline-ui-xs text-cline-ui-muted-foreground">
+				<p className="text-hopline-ui-xs text-hopline-ui-muted-foreground">
 					Checks could not be loaded. Refresh to try again.
 				</p>
 			) : ci === "none" ? (
-				<p className="text-cline-ui-xs text-cline-ui-muted-foreground">
+				<p className="text-hopline-ui-xs text-hopline-ui-muted-foreground">
 					No checks reported for this pull request.
 				</p>
 			) : null}
 			<ul className="max-h-64 space-y-2 overflow-y-auto">
 				{pr?.checks?.map((check, index) => (
 					<li
-						className="flex items-center gap-2 text-cline-ui-xs"
+						className="flex items-center gap-2 text-hopline-ui-xs"
 						key={`${check.name}:${index}`}
 					>
 						<span
 							aria-hidden="true"
-							className={`cline-ui-pr-bar__dot size-2 shrink-0 rounded-full ${checkColors[check.state]}`}
+							className={`hopline-ui-pr-bar__dot size-2 shrink-0 rounded-full ${checkColors[check.state]}`}
 							data-state={check.state}
 						/>
-						<span className="cline-ui-pr-bar__check-name min-w-0 flex-1 break-words">
+						<span className="hopline-ui-pr-bar__check-name min-w-0 flex-1 break-words">
 							{check.url ? link(check.url, "check", check.name) : check.name}
 						</span>
 						<span
-							className={`cline-ui-pr-bar__muted text-cline-ui-muted-foreground ${onNavigate ? "" : "shrink-0"}`}
+							className={`hopline-ui-pr-bar__muted text-hopline-ui-muted-foreground ${onNavigate ? "" : "shrink-0"}`}
 						>
 							{check.state}
 						</span>
@@ -216,18 +216,18 @@ export function AgentPullRequestBar({
 	);
 	return (
 		<section
-			className="cline-ui-pr-bar border-b border-cline-ui-border px-4 py-2 text-cline-ui-xs"
+			className="hopline-ui-pr-bar border-b border-hopline-ui-border px-4 py-2 text-hopline-ui-xs"
 			aria-label="Pull request status"
 			data-native-navigation={onNavigate ? true : undefined}
 		>
 			{error && (
-				<div className="cline-ui-pr-bar__error mb-1 flex items-start gap-2 text-cline-ui-error-text">
+				<div className="hopline-ui-pr-bar__error mb-1 flex items-start gap-2 text-hopline-ui-error-text">
 					<output className="min-w-0 flex-1">{error}</output>
 					{onDismissError && (
 						<button
 							type="button"
 							aria-label="Dismiss pull request error"
-							className="shrink-0 rounded p-1 hover:bg-cline-ui-muted"
+							className="shrink-0 rounded p-1 hover:bg-hopline-ui-muted"
 							onClick={onDismissError}
 						>
 							<X className="size-3" />
@@ -235,12 +235,12 @@ export function AgentPullRequestBar({
 					)}
 				</div>
 			)}
-			<div className="cline-ui-pr-bar__row flex min-w-0 flex-wrap items-center gap-2">
+			<div className="hopline-ui-pr-bar__row flex min-w-0 flex-wrap items-center gap-2">
 				{data &&
 					(data.branch ? (
 						<>
 							<PullRequestIcon
-								className={`cline-ui-pr-bar__icon size-4 shrink-0 cline-ui-pr-bar__tone--${status?.tone ?? "neutral"} ${statusColors[status?.tone ?? "neutral"]}`}
+								className={`hopline-ui-pr-bar__icon size-4 shrink-0 hopline-ui-pr-bar__tone--${status?.tone ?? "neutral"} ${statusColors[status?.tone ?? "neutral"]}`}
 							/>
 							{pr ? (
 								<>
@@ -252,7 +252,7 @@ export function AgentPullRequestBar({
 										`Open pull request #${pr.number}: ${pr.title}`,
 									)}
 									<span
-										className={`shrink-0 cline-ui-pr-bar__tone--${status?.tone} ${statusColors[status?.tone ?? "neutral"]}`}
+										className={`shrink-0 hopline-ui-pr-bar__tone--${status?.tone} ${statusColors[status?.tone ?? "neutral"]}`}
 									>
 										{status?.label}
 									</span>
@@ -266,7 +266,7 @@ export function AgentPullRequestBar({
 								)
 							) : null}
 							<span
-								className="cline-ui-pr-bar__branch min-w-0 flex-1 truncate text-cline-ui-muted-foreground"
+								className="hopline-ui-pr-bar__branch min-w-0 flex-1 truncate text-hopline-ui-muted-foreground"
 								title={`${data.repository} · ${data.branch}`}
 							>
 								{data.repository.split("/").pop()}{" "}
@@ -287,7 +287,7 @@ export function AgentPullRequestBar({
 								<>
 									{pr.additions !== undefined && pr.deletions !== undefined && (
 										<span
-											className="cline-ui-pr-bar__counts shrink-0 tabular-nums"
+											className="hopline-ui-pr-bar__counts shrink-0 tabular-nums"
 											{...(onNavigate
 												? {}
 												: {
@@ -296,10 +296,10 @@ export function AgentPullRequestBar({
 													})}
 											title={`${pr.additions} additions, ${pr.deletions} deletions`}
 										>
-											<span className="cline-ui-pr-bar__tone--success text-cline-ui-success-text">
+											<span className="hopline-ui-pr-bar__tone--success text-hopline-ui-success-text">
 												+{pr.additions.toLocaleString()}
 											</span>{" "}
-											<span className="cline-ui-pr-bar__tone--failure text-cline-ui-error-text">
+											<span className="hopline-ui-pr-bar__tone--failure text-hopline-ui-error-text">
 												−{pr.deletions.toLocaleString()}
 											</span>
 										</span>
@@ -307,14 +307,14 @@ export function AgentPullRequestBar({
 									{renderChecks(
 										<button
 											type="button"
-											className="cline-ui-pr-bar__check-trigger flex shrink-0 items-center gap-1.5 rounded-md bg-cline-ui-muted px-2 py-1"
+											className="hopline-ui-pr-bar__check-trigger flex shrink-0 items-center gap-1.5 rounded-md bg-hopline-ui-muted px-2 py-1"
 											aria-label={
 												ci === "none" ? "No CI checks" : checkLabels[ci]
 											}
 										>
 											<span
 												aria-hidden="true"
-												className={`cline-ui-pr-bar__dot size-2 rounded-full ${checkColors[ci]}`}
+												className={`hopline-ui-pr-bar__dot size-2 rounded-full ${checkColors[ci]}`}
 												data-state={ci}
 											/>
 											{checkLabels[ci]}
@@ -334,7 +334,7 @@ export function AgentPullRequestBar({
 					onClick={onRefresh}
 					aria-label="Refresh pull request status"
 					title="Refresh pull request status"
-					className="cline-ui-pr-bar__refresh shrink-0 rounded p-1 text-cline-ui-muted-foreground hover:bg-cline-ui-muted disabled:opacity-50"
+					className="hopline-ui-pr-bar__refresh shrink-0 rounded p-1 text-hopline-ui-muted-foreground hover:bg-hopline-ui-muted disabled:opacity-50"
 				>
 					<RefreshCw
 						className={`size-3 ${loading ? `animate-spin ${onNavigate ? "" : "motion-reduce:animate-none"}` : ""}`}

@@ -14,18 +14,18 @@ import {
 	type AgentPlugin,
 	type AgentToolContext,
 	createTool,
-} from "@cline/core";
+} from "@hopline/core";
 
 /**
  * Background Terminal Plugin Example
  *
  * Starts shell commands in detached background processes, stores stdout/stderr
- * under Cline's data directory, and optionally steers a completion summary back
+ * under Hopline's data directory, and optionally steers a completion summary back
  * into the current session when the command exits.
  *
  * CLI usage:
- *   cline plugin install https://github.com/cline/cline/blob/main/sdk/examples/plugins/background-terminal.ts --cwd .
- *   cline -i "Start the dev server in the background and keep working"
+ *   hopline plugin install https://github.com/wawtt2/hopline/blob/main/sdk/examples/plugins/background-terminal.ts --cwd .
+ *   hopline -i "Start the dev server in the background and keep working"
  */
 
 type JobStatus = "running" | "completed" | "failed";
@@ -48,18 +48,18 @@ type JobRecord = {
 	metaPath: string;
 };
 
-interface ClinePluginHost {
+interface HoplinePluginHost {
 	emitEvent?: (name: string, payload?: unknown) => void;
 }
 
 declare global {
-	var __clinePluginHost: ClinePluginHost | undefined;
+	var __hoplinePluginHost: HoplinePluginHost | undefined;
 }
 
 const DEFAULT_SHELL = process.env.SHELL || "/bin/zsh";
-const CLINE_DATA_DIR =
-	process.env.CLINE_DATA_DIR || join(homedir(), ".cline", "data");
-const JOBS_DIR = join(CLINE_DATA_DIR, "plugins", "background-shell", "jobs");
+const HOPLINE_DATA_DIR =
+	process.env.HOPLINE_DATA_DIR || join(homedir(), ".hopline", "data");
+const JOBS_DIR = join(HOPLINE_DATA_DIR, "plugins", "background-shell", "jobs");
 let sessionDefaultCwd = process.cwd();
 let setupSessionId: string | undefined;
 
@@ -168,7 +168,7 @@ function emitSteer(sessionId: string | undefined, prompt: string) {
 	if (!sessionId || !prompt.trim()) {
 		return;
 	}
-	globalThis.__clinePluginHost?.emitEvent?.("steer_message", {
+	globalThis.__hoplinePluginHost?.emitEvent?.("steer_message", {
 		sessionId,
 		prompt,
 	});

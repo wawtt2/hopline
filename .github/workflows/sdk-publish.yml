@@ -40,7 +40,7 @@ jobs:
       contents: write
       id-token: write
     if: |
-      github.repository == 'cline/cline' &&
+      github.repository == 'hopline/hopline' &&
       github.ref == 'refs/heads/main' &&
       (
         github.event_name != 'workflow_dispatch' ||
@@ -174,74 +174,74 @@ jobs:
       # Pack with Bun so workspace/catalog protocols are resolved in the tarball,
       # then publish that tarball with npm so npm trusted publishing can use GitHub OIDC.
       # Publish sequentially in dependency order: shared → llms → agents → core → sdk → ui
-      - name: Publish @cline/shared
+      - name: Publish @hopline/shared
         if: steps.check_commits.outputs.skip != 'true'
         env:
           NPM_CONFIG_PROVENANCE: "true"
           CHANNEL: ${{ steps.channel.outputs.channel }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          echo "Publishing @cline/shared@${VERSION} with tag '${CHANNEL}'..."
+          echo "Publishing @hopline/shared@${VERSION} with tag '${CHANNEL}'..."
           cd sdk/packages/shared
           TARBALL=$(bun pm pack --destination "$RUNNER_TEMP/sdk-npm-packs" --quiet)
           npm publish "$RUNNER_TEMP/sdk-npm-packs/$(basename "$TARBALL")" --tag "$CHANNEL" --access public
 
-      - name: Publish @cline/llms
+      - name: Publish @hopline/llms
         if: steps.check_commits.outputs.skip != 'true'
         env:
           NPM_CONFIG_PROVENANCE: "true"
           CHANNEL: ${{ steps.channel.outputs.channel }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          echo "Publishing @cline/llms@${VERSION} with tag '${CHANNEL}'..."
+          echo "Publishing @hopline/llms@${VERSION} with tag '${CHANNEL}'..."
           cd sdk/packages/llms
           TARBALL=$(bun pm pack --destination "$RUNNER_TEMP/sdk-npm-packs" --quiet)
           npm publish "$RUNNER_TEMP/sdk-npm-packs/$(basename "$TARBALL")" --tag "$CHANNEL" --access public
 
-      - name: Publish @cline/agents
+      - name: Publish @hopline/agents
         if: steps.check_commits.outputs.skip != 'true'
         env:
           NPM_CONFIG_PROVENANCE: "true"
           CHANNEL: ${{ steps.channel.outputs.channel }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          echo "Publishing @cline/agents@${VERSION} with tag '${CHANNEL}'..."
+          echo "Publishing @hopline/agents@${VERSION} with tag '${CHANNEL}'..."
           cd sdk/packages/agents
           TARBALL=$(bun pm pack --destination "$RUNNER_TEMP/sdk-npm-packs" --quiet)
           npm publish "$RUNNER_TEMP/sdk-npm-packs/$(basename "$TARBALL")" --tag "$CHANNEL" --access public
 
-      - name: Publish @cline/core
+      - name: Publish @hopline/core
         if: steps.check_commits.outputs.skip != 'true'
         env:
           NPM_CONFIG_PROVENANCE: "true"
           CHANNEL: ${{ steps.channel.outputs.channel }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          echo "Publishing @cline/core@${VERSION} with tag '${CHANNEL}'..."
+          echo "Publishing @hopline/core@${VERSION} with tag '${CHANNEL}'..."
           cd sdk/packages/core
           TARBALL=$(bun pm pack --destination "$RUNNER_TEMP/sdk-npm-packs" --quiet)
           npm publish "$RUNNER_TEMP/sdk-npm-packs/$(basename "$TARBALL")" --tag "$CHANNEL" --access public
 
-      - name: Publish @cline/sdk
+      - name: Publish @hopline/sdk
         if: steps.check_commits.outputs.skip != 'true'
         env:
           NPM_CONFIG_PROVENANCE: "true"
           CHANNEL: ${{ steps.channel.outputs.channel }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          echo "Publishing @cline/sdk@${VERSION} with tag '${CHANNEL}'..."
+          echo "Publishing @hopline/sdk@${VERSION} with tag '${CHANNEL}'..."
           cd sdk/packages/sdk
           TARBALL=$(bun pm pack --destination "$RUNNER_TEMP/sdk-npm-packs" --quiet)
           npm publish "$RUNNER_TEMP/sdk-npm-packs/$(basename "$TARBALL")" --tag "$CHANNEL" --access public
 
-      - name: Publish @cline/ui
+      - name: Publish @hopline/ui
         if: steps.check_commits.outputs.skip != 'true'
         env:
           NPM_CONFIG_PROVENANCE: "true"
           CHANNEL: ${{ steps.channel.outputs.channel }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          echo "Publishing @cline/ui@${VERSION} with tag '${CHANNEL}'..."
+          echo "Publishing @hopline/ui@${VERSION} with tag '${CHANNEL}'..."
           cd sdk/packages/ui
           TARBALL=$(bun pm pack --destination "$RUNNER_TEMP/sdk-npm-packs" --quiet)
           npm publish "$RUNNER_TEMP/sdk-npm-packs/$(basename "$TARBALL")" --tag "$CHANNEL" --access public
@@ -259,7 +259,7 @@ jobs:
             if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
               echo "Tag already exists locally: ${TAG}"
             else
-              git tag -a "${TAG}" -m "@cline/${PKG}@${VERSION}"
+              git tag -a "${TAG}" -m "@hopline/${PKG}@${VERSION}"
               echo "Created tag: ${TAG}"
             fi
 
@@ -336,12 +336,12 @@ jobs:
           CHANNEL: ${{ steps.channel.outputs.channel }}
         run: |
           echo "Published SDK packages with tag '${CHANNEL}':"
-          echo "  - @cline/shared@${VERSION}"
-          echo "  - @cline/llms@${VERSION}"
-          echo "  - @cline/agents@${VERSION}"
-          echo "  - @cline/core@${VERSION}"
-          echo "  - @cline/sdk@${VERSION}"
-          echo "  - @cline/ui@${VERSION}"
+          echo "  - @hopline/shared@${VERSION}"
+          echo "  - @hopline/llms@${VERSION}"
+          echo "  - @hopline/agents@${VERSION}"
+          echo "  - @hopline/core@${VERSION}"
+          echo "  - @hopline/sdk@${VERSION}"
+          echo "  - @hopline/ui@${VERSION}"
           if [ "$CHANNEL" = "latest" ]; then
             echo "Created git tags:"
             echo "  - sdk/shared/v${VERSION}"
@@ -360,12 +360,12 @@ jobs:
           token: ${{ secrets.SLACK_RELEASE_BOT_TOKEN }}
           payload: |
             channel: "C0APVKGGZFC"
-            text: "Cline SDK v${{ steps.version.outputs.version }}"
+            text: "Hopline SDK v${{ steps.version.outputs.version }}"
             blocks:
               - type: "section"
                 text:
                   type: "mrkdwn"
-                  text: "Cline SDK v${{ steps.version.outputs.version }}"
+                  text: "Hopline SDK v${{ steps.version.outputs.version }}"
               - type: "section"
                 text:
                   type: "mrkdwn"
@@ -373,4 +373,4 @@ jobs:
               - type: "context"
                 elements:
                   - type: "mrkdwn"
-                    text: "<https://www.npmjs.com/package/@cline/sdk/v/${{ steps.version.outputs.version }}|View on npm>${{ steps.prev_tag.outputs.prev_tag != '' && format(' | Full Changelog: https://github.com/{0}/compare/{1}...sdk/sdk/v{2}', github.repository, steps.prev_tag.outputs.prev_tag, steps.version.outputs.version) || '' }}"
+                    text: "<https://www.npmjs.com/package/@hopline/sdk/v/${{ steps.version.outputs.version }}|View on npm>${{ steps.prev_tag.outputs.prev_tag != '' && format(' | Full Changelog: https://github.com/{0}/compare/{1}...sdk/sdk/v{2}', github.repository, steps.prev_tag.outputs.prev_tag, steps.version.outputs.version) || '' }}"

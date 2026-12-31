@@ -1,6 +1,6 @@
 "use client";
 
-import { Switch } from "@cline/ui";
+import { Switch } from "@hopline/ui";
 import {
 	Bot,
 	Code,
@@ -64,13 +64,13 @@ const SECTION_DESCRIPTION_KEYS: Record<CustomizationSection, string> = {
 };
 
 const sectionCommands: Record<CustomizationSection, string> = {
-	Rules: "cline config rules",
-	Hooks: "cline config hooks",
-	MCP: "cline mcp install",
-	Skills: "cline skill",
-	Agents: "cline config agents",
-	Plugins: "cline plugin",
-	Tools: "cline config tools",
+	Rules: "hopline config rules",
+	Hooks: "hopline config hooks",
+	MCP: "hopline mcp install",
+	Skills: "hopline skill",
+	Agents: "hopline config agents",
+	Plugins: "hopline plugin",
+	Tools: "hopline config tools",
 };
 
 type RuleItem = {
@@ -879,7 +879,7 @@ export function CustomizationSectionView({
 	const { projectRules, globalRules } = useMemo(() => {
 		const normalizedRoot = normalizePath(workspaceRoot).replace(/\/+$/, "");
 		const workspaceRuleRoots = workspaceRoot
-			? [`${normalizedRoot}/.clinerules`, `${normalizedRoot}/.cline/rules`]
+			? [`${normalizedRoot}/.hoplinerules`, `${normalizedRoot}/.hopline/rules`]
 			: [];
 		const project: RuleItem[] = [];
 		const global: RuleItem[] = [];
@@ -909,7 +909,7 @@ export function CustomizationSectionView({
 			if (
 				normalizedRoot &&
 				normalized.startsWith(`${normalizedRoot}/`) &&
-				normalized.includes("/.clinerules/hooks")
+				normalized.includes("/.hoplinerules/hooks")
 			) {
 				project.push(hook);
 			} else {
@@ -929,7 +929,7 @@ export function CustomizationSectionView({
 				plugin.source === "workspace-plugin" ||
 				(normalizedRoot &&
 					normalized.startsWith(`${normalizedRoot}/`) &&
-					(normalized.includes("/.cline/plugins") ||
+					(normalized.includes("/.hopline/plugins") ||
 						normalized.includes("/.agents/plugins")))
 			) {
 				project.push(plugin);
@@ -1008,7 +1008,7 @@ export function CustomizationSectionView({
 		],
 		[globalPlugins, projectPlugins],
 	);
-	const clinePlugins = useMemo(
+	const hoplinePlugins = useMemo(
 		() => scopedPlugins.filter(({ plugin }) => plugin.agentPlugin !== true),
 		[scopedPlugins],
 	);
@@ -1224,7 +1224,7 @@ export function CustomizationSectionView({
 					</h3>
 					<ScopeBadge scope={te(scope === "Global" ? "settingsProviders.extensions.scopeGlobal" : "settingsProviders.extensions.scopeProject")} />
 					<Badge variant="outline" className="shrink-0 text-muted-foreground">
-						{plugin.agentPlugin === true ? te("settingsProviders.extensions.agentPlugin") : te("settingsProviders.extensions.clinePlugin")}
+						{plugin.agentPlugin === true ? te("settingsProviders.extensions.agentPlugin") : te("settingsProviders.extensions.hoplinePlugin")}
 					</Badge>
 					{context?.matchedEntries?.length ? (
 						<Badge variant="outline" className="shrink-0 text-muted-foreground">{te("settingsProviders.extensions.marketplace")}</Badge>
@@ -1696,12 +1696,12 @@ export function CustomizationSectionView({
 
 					<div className="mb-6">
 						<h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-							{te("settingsProviders.extensions.clinePluginsHeading", { count: clinePlugins.length })}
+							{te("settingsProviders.extensions.hoplinePluginsHeading", { count: hoplinePlugins.length })}
 						</h3>
 						<div className="flex flex-col gap-3">
-							{clinePlugins.map((plugin) => renderPluginCard(plugin))}
-							{clinePlugins.length === 0 && (
-								<p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">{te("settingsProviders.extensions.noClinePlugins")}</p>
+							{hoplinePlugins.map((plugin) => renderPluginCard(plugin))}
+							{hoplinePlugins.length === 0 && (
+								<p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">{te("settingsProviders.extensions.noHoplinePlugins")}</p>
 							)}
 						</div>
 					</div>

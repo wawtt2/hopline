@@ -1,7 +1,7 @@
 import type {
 	GatewayProviderContext,
 	GatewayStreamRequest,
-} from "@cline/shared";
+} from "@hopline/shared";
 import type { CallSettings } from "ai";
 import {
 	getModelReasoningControls,
@@ -30,7 +30,7 @@ export interface PortableReasoningWire {
  * them.
  */
 const VERBATIM_REASONING_ADAPTERS = new Set<AiSdkProviderOptionsTarget>([
-	"cline",
+	"hopline",
 	"openai",
 	"openai-compatible",
 ]);

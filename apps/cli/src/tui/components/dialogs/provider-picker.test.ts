@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ProviderSettingsManager } from "@cline/core";
+import { ProviderSettingsManager } from "@hopline/core";
 import { afterEach, describe, expect, it } from "vitest";
 import {
 	getPersistedProviderApiKey,
@@ -77,7 +77,7 @@ describe("saveManualProviderApiKey", () => {
 	});
 
 	function createManager(): ProviderSettingsManager {
-		const dir = mkdtempSync(join(tmpdir(), "cline-cli-provider-picker-"));
+		const dir = mkdtempSync(join(tmpdir(), "hopline-cli-provider-picker-"));
 		tempDirs.push(dir);
 		return new ProviderSettingsManager({
 			filePath: join(dir, "providers.json"),
@@ -95,20 +95,20 @@ describe("saveManualProviderApiKey", () => {
 			},
 		});
 
-		await saveManualProviderApiKey(manager, "cline", "manual-api-key");
+		await saveManualProviderApiKey(manager, "hopline", "manual-api-key");
 
 		const settings = manager.getProviderSettings("cline");
 		expect(settings?.apiKey).toBe("manual-api-key");
 		expect(settings?.auth?.accessToken).toBeUndefined();
 		expect(settings?.auth?.refreshToken).toBeUndefined();
 		expect(settings?.auth?.accountId).toBe("acct_123");
-		expect(getPersistedProviderApiKey("cline", settings)).toBe(
+		expect(getPersistedProviderApiKey("hopline", settings)).toBe(
 			"manual-api-key",
 		);
-		expect(isProviderConfigured("cline", settings)).toBe(true);
+		expect(isProviderConfigured("hopline", settings)).toBe(true);
 	});
 
-	it("saves cline-pass keys to the shared cline auth storage entry", async () => {
+	it("saves cline-pass keys to the shared hopline auth storage entry", async () => {
 		const manager = createManager();
 		manager.saveProviderSettings({
 			provider: "cline",
@@ -120,17 +120,17 @@ describe("saveManualProviderApiKey", () => {
 
 		await saveManualProviderApiKey(manager, "cline-pass", "manual-api-key");
 
-		// cline-pass inherits auth storage from the "cline" entry, so the key
+		// cline-pass inherits auth storage from the "hopline" entry, so the key
 		// must land there and the stale tokens must be gone for both providers.
-		const clineSettings = manager.getProviderSettings("cline");
-		expect(clineSettings?.apiKey).toBe("manual-api-key");
-		expect(clineSettings?.auth?.accessToken).toBeUndefined();
+		const hoplineSettings = manager.getProviderSettings("cline");
+		expect(hoplineSettings?.apiKey).toBe("manual-api-key");
+		expect(hoplineSettings?.auth?.accessToken).toBeUndefined();
 
-		const clinePassSettings = manager.getProviderSettings("cline-pass");
-		expect(getPersistedProviderApiKey("cline-pass", clinePassSettings)).toBe(
+		const hoplinePassSettings = manager.getProviderSettings("cline-pass");
+		expect(getPersistedProviderApiKey("cline-pass", hoplinePassSettings)).toBe(
 			"manual-api-key",
 		);
-		expect(isProviderConfigured("cline-pass", clinePassSettings)).toBe(true);
+		expect(isProviderConfigured("cline-pass", hoplinePassSettings)).toBe(true);
 	});
 
 	it("clears stale credentials copied into a direct cline-pass entry", async () => {
@@ -143,7 +143,7 @@ describe("saveManualProviderApiKey", () => {
 			},
 		});
 		// Provider switching copies the merged settings (including auth) into
-		// a direct cline-pass entry, which shadows the shared "cline" entry.
+		// a direct cline-pass entry, which shadows the shared "hopline" entry.
 		manager.saveProviderSettings({
 			provider: "cline-pass",
 			apiKey: "stale-copied-key",
@@ -155,9 +155,9 @@ describe("saveManualProviderApiKey", () => {
 
 		await saveManualProviderApiKey(manager, "cline-pass", "manual-api-key");
 
-		const clinePassSettings = manager.getProviderSettings("cline-pass");
-		expect(clinePassSettings?.auth?.accessToken).toBeUndefined();
-		expect(getPersistedProviderApiKey("cline-pass", clinePassSettings)).toBe(
+		const hoplinePassSettings = manager.getProviderSettings("cline-pass");
+		expect(hoplinePassSettings?.auth?.accessToken).toBeUndefined();
+		expect(getPersistedProviderApiKey("cline-pass", hoplinePassSettings)).toBe(
 			"manual-api-key",
 		);
 	});

@@ -1,17 +1,17 @@
-import { EmptyRequest, StringRequest } from "@shared/proto/cline/common"
-import { UpdateSettingsRequest } from "@shared/proto/cline/state"
+import { EmptyRequest, StringRequest } from "@shared/proto/hopline/common"
+import { UpdateSettingsRequest } from "@shared/proto/hopline/state"
 import { Mode } from "@shared/storage/types"
 import { VSCodeCheckbox } from "@vscode/webview-ui-toolkit/react"
 import { CloudIcon, MonitorIcon, Sparkles } from "lucide-react"
 import { useEffect, useState } from "react"
-import { useClineAuth } from "@/context/ClineAuthContext"
+import { useHoplineAuth } from "@/context/HoplineAuthContext"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { useClinePassPromo } from "@/hooks/useClinePassPromo"
 import { CloudServiceClient, StateServiceClient } from "@/services/grpc-client"
 import { TargetButton } from "../../cloud/TaskTargetPanel"
 import { TabButton } from "../../mcp/configuration/McpConfigurationView"
 import ApiOptions from "../ApiOptions"
-import ClineModelPicker from "../ClineModelPicker"
+import HoplineModelPicker from "../HoplineModelPicker"
 import Section from "../Section"
 import { syncModeConfigurations } from "../utils/providerUtils"
 import { useApiConfigurationHandlers } from "../utils/useApiConfigurationHandlers"
@@ -22,11 +22,11 @@ interface ApiConfigurationSectionProps {
 }
 
 const ApiConfigurationSection = ({ renderSectionHeader, initialModelTab }: ApiConfigurationSectionProps) => {
-	const { cloudSessionsEnabled, cloudTaskTarget, currentCloudTask, clineMessages, mode } = useExtensionState()
+	const { cloudSessionsEnabled, cloudTaskTarget, currentCloudTask, hoplineMessages, mode } = useExtensionState()
 	const showCloud = !!cloudSessionsEnabled || !!currentCloudTask
 	// Open on the settings for where the chat view is about to run (or is running) a task.
 	const [target, setTarget] = useState<"local" | "cloud">(() =>
-		currentCloudTask || (cloudSessionsEnabled && clineMessages.length === 0 && cloudTaskTarget?.target === "cloud")
+		currentCloudTask || (cloudSessionsEnabled && hoplineMessages.length === 0 && cloudTaskTarget?.target === "cloud")
 			? "cloud"
 			: "local",
 	)
@@ -143,8 +143,8 @@ const LocalModelSettings = ({
 }
 
 const CloudModelSettings = () => {
-	const { nextCloudModelId, cloudModelId, currentCloudTask, clinePassSubscribed } = useExtensionState()
-	const { activeOrganization } = useClineAuth()
+	const { nextCloudModelId, cloudModelId, currentCloudTask, hoplinePassSubscribed } = useExtensionState()
+	const { activeOrganization } = useHoplineAuth()
 	const { isClinePassEnabled, openSubscribePage } = useClinePassPromo()
 	const includeClinePass = isClinePassEnabled && !activeOrganization
 	const runningModelId = currentCloudTask ? cloudModelId : undefined
@@ -161,8 +161,8 @@ const CloudModelSettings = () => {
 	return (
 		<>
 			<p className="text-xs m-0 text-(--vscode-descriptionForeground)">
-				Cloud tasks run in an isolated sandbox on a Cline model. Usage-Billing models use Cline credits
-				{includeClinePass ? ", ClinePass models use your subscription," : ""} and ClineFree models are free with limited
+				Cloud tasks run in an isolated sandbox on a Hopline model. Usage-Billing models use Hopline credits
+				{includeClinePass ? ", ClinePass models use your subscription," : ""} and HoplineFree models are free with limited
 				usage. This model is separate from your local Plan and Act models.
 			</p>
 			{runningModelId && (
@@ -170,10 +170,10 @@ const CloudModelSettings = () => {
 					The current cloud task runs on <code>{runningModelId}</code>. A model change applies to the next cloud task.
 				</p>
 			)}
-			<ClineModelPicker
+			<HoplineModelPicker
 				cloudSelection={{
 					includeClinePass,
-					clinePassNotice: clinePassSubscribed === false && (
+					hoplinePassNotice: hoplinePassSubscribed === false && (
 						<div className="flex items-start gap-2 rounded-sm bg-[var(--vscode-textBlockQuote-background)] px-2.5 py-2 mb-1.5">
 							<Sparkles className="size-3.5 shrink-0 mt-0.5 text-[var(--vscode-charts-yellow)]" />
 							<div className="grow text-xs text-description">

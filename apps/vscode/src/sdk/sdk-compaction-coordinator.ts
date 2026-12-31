@@ -22,14 +22,14 @@
 //
 // Before this, the VSCode button sent the literal text "/compact" to the model,
 // which the SDK does not treat as a runtime command, so the model improvised a
-// fake "Conversation Summary" instead of compacting (CLINE-2503).
+// fake "Conversation Summary" instead of compacting (HOPLINE-2503).
 
-import type { Message as SdkMessage } from "@cline/llms"
-import type { ClineCompactionInfo, ClineMessage } from "@shared/ExtensionMessage"
+import type { Message as SdkMessage } from "@hopline/llms"
+import type { HoplineCompactionInfo, HoplineMessage } from "@shared/ExtensionMessage"
 import type { Mode } from "@shared/storage/types"
 import type { StateManager } from "@/core/storage/StateManager"
 import { Logger } from "@/shared/services/Logger"
-import { assertClineProviderAvailable, ClineProviderRemovedError } from "./cline-provider-gate"
+import { assertHoplineProviderAvailable, HoplineProviderRemovedError } from "./hopline-provider-gate"
 import { buildCompactionMessage, parseCompactionNoticeMetadata } from "./message-translator"
 import { compactSessionMessages } from "./sdk-compaction"
 import type { SdkMessageCoordinator } from "./sdk-message-coordinator"
@@ -41,7 +41,7 @@ import { prepareTaskResumeStartInput } from "./sdk-task-resume"
 import type { SdkSessionHost } from "./session-host"
 
 const COMPACTION_FAILURE_MESSAGE = "Couldn't compact the conversation. Please try again."
-const COMPACTION_UNSUPPORTED_MESSAGE = "Compaction is not supported by this runtime yet. Please update Cline and try again."
+const COMPACTION_UNSUPPORTED_MESSAGE = "Compaction is not supported by this runtime yet. Please update Hopline and try again."
 const COMPACTION_TURN_RUNNING_MESSAGE =
 	"Cannot compact while a response is in progress. Try again once the current turn finishes."
 
@@ -132,7 +132,7 @@ export class SdkCompactionCoordinator {
 		} catch (error) {
 			Logger.error("[SdkController] compactTask failed:", error)
 			this.emitInfo(
-				error instanceof ClineProviderRemovedError ? error.message : COMPACTION_FAILURE_MESSAGE,
+				error instanceof HoplineProviderRemovedError ? error.message : COMPACTION_FAILURE_MESSAGE,
 				displayedTaskId,
 			)
 			await this.options.postStateToWebview()
@@ -168,7 +168,7 @@ export class SdkCompactionCoordinator {
 
 			const resumeStart = await prepareTaskResumeStartInput(this.options, taskId)
 			// This path starts its own host, bypassing startNewSession.
-			assertClineProviderAvailable(resumeStart.config.providerId)
+			assertHoplineProviderAvailable(resumeStart.config.providerId)
 			if (this.options.sessions.getActiveSession() || this.options.getDisplayedTaskId() !== taskId) {
 				Logger.log(`[SdkController] compactTask: Target changed before resuming ${taskId}; cancelling`)
 				return
@@ -230,7 +230,7 @@ export class SdkCompactionCoordinator {
 
 		// The SDK reports the compaction's token/message counters through its
 		// status notices; capture the terminal one for the final divider.
-		let noticeInfo: ClineCompactionInfo | undefined
+		let noticeInfo: HoplineCompactionInfo | undefined
 		try {
 			const result = await compactSessionMessages({
 				config: {
@@ -297,7 +297,7 @@ export class SdkCompactionCoordinator {
 	}
 
 	/** Append or update-in-place (same ts) the compaction divider row. */
-	private emitCompactionRow(info: ClineCompactionInfo, ts: number, sessionId: string): void {
+	private emitCompactionRow(info: HoplineCompactionInfo, ts: number, sessionId: string): void {
 		const targetSessionId = this.getTargetSessionId()
 		if (targetSessionId !== sessionId) {
 			Logger.warn(`[SdkController] compactTask: skipped compaction row for inactive session ${sessionId}`)
@@ -315,7 +315,7 @@ export class SdkCompactionCoordinator {
 			Logger.warn(`[SdkController] compactTask: skipped info for inactive session ${sessionId}`)
 			return
 		}
-		const infoMessage: ClineMessage = {
+		const infoMessage: HoplineMessage = {
 			ts: Date.now(),
 			type: "say",
 			say: "info",

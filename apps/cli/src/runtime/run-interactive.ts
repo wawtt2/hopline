@@ -6,18 +6,18 @@ import {
 	setPlanActModeGlobally,
 	setToolAutoApproveGlobally,
 	type UserInstructionConfigService,
-} from "@cline/core";
-import { formatModeSwitchNotice } from "@cline/shared";
+} from "@hopline/core";
+import { formatModeSwitchNotice } from "@hopline/shared";
 import type { CliMigrationNotice } from "../kanban-migration/notice";
 import { logCliError } from "../logging/errors";
 import { exportHistorySession } from "../session/history-export";
 import { deleteSession } from "../session/session";
 import {
-	loadClineAccountSnapshot,
+	loadHoplineAccountSnapshot,
 	loadIndividualSubscriptionPlans,
 	onProviderChange,
-	switchClineAccount,
-} from "../tui/cline-account";
+	switchHoplineAccount,
+} from "../tui/hopline-account";
 import type {
 	InteractiveConfigItem,
 	LoadInteractiveConfigDataOptions,
@@ -25,15 +25,15 @@ import type {
 import {
 	type InteractiveSlashCommand,
 	listInteractiveSlashCommands,
-	resolveClineWelcomeLine,
+	resolveHoplineWelcomeLine,
 } from "../tui/interactive-welcome";
 import { disableOpenTuiGraphicsProbe } from "../tui/opentui-env";
 import type { QueuedPromptItem, TuiStartupTarget } from "../tui/types";
 import { type ChatCommandState, chatCommandHost } from "../utils/chat-commands";
-import { isClineProviderRemoved } from "../utils/cline-provider-stage";
+import { isHoplineProviderRemoved } from "../utils/hopline-provider-stage";
 import { applyCliCompactionMode } from "../utils/compaction-mode";
 import {
-	shouldZeroClineFreeModelCost,
+	shouldZeroHoplineFreeModelCost,
 	zeroCliAgentEventCost,
 	zeroCliUsageCost,
 } from "../utils/free-model-cost";
@@ -155,16 +155,16 @@ export async function resumeInteractiveSession(
 	>,
 	sessionId: string,
 ) {
-	const previousAgentResume = process.env.CLINE_HOOK_AGENT_RESUME;
-	process.env.CLINE_HOOK_AGENT_RESUME = "1";
+	const previousAgentResume = process.env.HOPLINE_HOOK_AGENT_RESUME;
+	process.env.HOPLINE_HOOK_AGENT_RESUME = "1";
 	let messages: Awaited<ReturnType<typeof sessionRuntime.resumeSession>>;
 	try {
 		messages = await sessionRuntime.resumeSession(sessionId);
 	} catch (error) {
 		if (previousAgentResume === undefined) {
-			delete process.env.CLINE_HOOK_AGENT_RESUME;
+			delete process.env.HOPLINE_HOOK_AGENT_RESUME;
 		} else {
-			process.env.CLINE_HOOK_AGENT_RESUME = previousAgentResume;
+			process.env.HOPLINE_HOOK_AGENT_RESUME = previousAgentResume;
 		}
 		throw error;
 	}
@@ -184,8 +184,8 @@ export async function runInteractive(
 	userInstructionService?: UserInstructionConfigService,
 	resumeSessionId?: string,
 	options?: {
-		clineApiBaseUrl?: string;
-		clineProviderSettings?: ProviderSettings;
+		hoplineApiBaseUrl?: string;
+		hoplineProviderSettings?: ProviderSettings;
 		startupTarget?: TuiStartupTarget;
 		initialPrompt?: string;
 		initialNotice?: CliMigrationNotice;
@@ -333,9 +333,9 @@ export async function runInteractive(
 			if (modeChangePromise) {
 				await modeChangePromise;
 			}
-			// A retired Cline provider has no session; the mode applies once the
+			// A retired Hopline provider has no session; the mode applies once the
 			// user picks another provider.
-			if (!isClineProviderRemoved(config.providerId)) {
+			if (!isHoplineProviderRemoved(config.providerId)) {
 				await sessionRuntime.ensureReady();
 			}
 			const from = config.mode;
@@ -544,27 +544,27 @@ export async function runInteractive(
 		loadAdditionalSlashCommands,
 		subscribeAdditionalSlashCommands,
 		loadWelcomeLine: async () =>
-			await resolveClineWelcomeLine({
+			await resolveHoplineWelcomeLine({
 				config,
-				clineApiBaseUrl: options?.clineApiBaseUrl,
-				clineProviderSettings: options?.clineProviderSettings,
+				hoplineApiBaseUrl: options?.hoplineApiBaseUrl,
+				hoplineProviderSettings: options?.hoplineProviderSettings,
 			}),
-		loadClineAccount: async () =>
-			await loadClineAccountSnapshot({
+		loadHoplineAccount: async () =>
+			await loadHoplineAccountSnapshot({
 				config,
-				clineApiBaseUrl: options?.clineApiBaseUrl,
+				hoplineApiBaseUrl: options?.hoplineApiBaseUrl,
 			}),
 		loadIndividualSubscriptionPlans: async () =>
 			await loadIndividualSubscriptionPlans({
 				config,
-				clineApiBaseUrl: options?.clineApiBaseUrl,
-				clineProviderSettings: options?.clineProviderSettings,
+				hoplineApiBaseUrl: options?.hoplineApiBaseUrl,
+				hoplineProviderSettings: options?.hoplineProviderSettings,
 			}),
-		switchClineAccount: async (organizationId) =>
-			await switchClineAccount({
+		switchHoplineAccount: async (organizationId) =>
+			await switchHoplineAccount({
 				config,
 				organizationId,
-				clineApiBaseUrl: options?.clineApiBaseUrl,
+				hoplineApiBaseUrl: options?.hoplineApiBaseUrl,
 			}),
 		loadConfigData: configDataLoader.loadConfigData,
 		onToggleConfigItem,
@@ -616,7 +616,7 @@ export async function runInteractive(
 
 				input = chatCommandResult.input;
 				commandOutput = chatCommandResult.commandOutput;
-				zeroTurnCost = await shouldZeroClineFreeModelCost(config);
+				zeroTurnCost = await shouldZeroHoplineFreeModelCost(config);
 				zeroCurrentTurnCost = zeroTurnCost;
 				const {
 					prompt: userInput,
@@ -804,13 +804,13 @@ export async function runInteractive(
 		},
 		onAccountChange: async () => {
 			await sessionRuntime.ensureReady();
-			await loadClineAccountSnapshot({
+			await loadHoplineAccountSnapshot({
 				config,
-				clineApiBaseUrl: options?.clineApiBaseUrl,
+				hoplineApiBaseUrl: options?.hoplineApiBaseUrl,
 			}).catch((error) => {
 				logCliError(
 					config.logger,
-					"Cline account refresh after account change failed",
+					"Hopline account refresh after account change failed",
 					{ error },
 				);
 			});
@@ -818,7 +818,7 @@ export async function runInteractive(
 		},
 		// resumeSession initializes the manager and starts the selected session
 		// directly. Ensuring a session first would mint an empty history entry
-		// when the TUI was launched through `cline history`.
+		// when the TUI was launched through `hopline history`.
 		onResumeSession: async (sessionId: string) =>
 			await resumeInteractiveSession(sessionRuntime, sessionId),
 		onExportHistorySession: async (sessionId, format) =>
@@ -864,8 +864,8 @@ export async function runInteractive(
 	if (
 		!loadDeferredInitialMessages &&
 		options?.startupTarget !== "history" &&
-		// A blocked Cline provider waits for a provider change; the notice explains.
-		!isClineProviderRemoved(config.providerId)
+		// A blocked Hopline provider waits for a provider change; the notice explains.
+		!isHoplineProviderRemoved(config.providerId)
 	) {
 		setTimeout(() => {
 			void sessionRuntime.ensureReady().catch((error) => {
@@ -896,14 +896,14 @@ export async function runInteractive(
 			prepareTerminalForPostTuiOutput();
 		}
 		writeln(
-			"The shared Cline Hub was updated by another Cline installation. Updating this CLI…",
+			"The shared Hopline Hub was updated by another Hopline installation. Updating this CLI…",
 		);
 		const { checkForUpdates } = await import("../commands/update");
 		const exitCode = await checkForUpdates({ includeKanban: false });
 		writeln(
 			exitCode === 0
-				? "Start cline again to reconnect to the updated Hub."
-				: "Update did not complete. Run 'cline update' manually, then start cline again.",
+				? "Start hopline again to reconnect to the updated Hub."
+				: "Update did not complete. Run 'hopline update' manually, then start hopline again.",
 		);
 	}
 }

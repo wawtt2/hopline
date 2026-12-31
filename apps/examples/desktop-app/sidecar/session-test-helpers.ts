@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { trustWorkspace } from "@cline/shared/storage";
+import { trustWorkspace } from "@hopline/shared/storage";
 import { afterEach, beforeEach, vi } from "vitest";
 import type { SidecarContext } from "./types";
 
@@ -51,15 +51,15 @@ export function localSessionManager(
 const handoffOptInDataDirs: string[] = [];
 
 export function enableCloudHandoffGates(): void {
-	const dataDir = mkdtempSync(join(tmpdir(), "cline-handoff-optin-"));
+	const dataDir = mkdtempSync(join(tmpdir(), "hopline-handoff-optin-"));
 	handoffOptInDataDirs.push(dataDir);
-	process.env.CLINE_DATA_DIR = dataDir;
-	process.env.CLINE_CODE_CLOUD_AGENTS = "1";
+	process.env.HOPLINE_DATA_DIR = dataDir;
+	process.env.HOPLINE_CODE_CLOUD_AGENTS = "1";
 }
 
 export function cleanupCloudHandoffGates(): void {
-	delete process.env.CLINE_CODE_CLOUD_AGENTS;
-	delete process.env.CLINE_DATA_DIR;
+	delete process.env.HOPLINE_CODE_CLOUD_AGENTS;
+	delete process.env.HOPLINE_DATA_DIR;
 	for (const dataDir of handoffOptInDataDirs.splice(0)) {
 		rmSync(dataDir, { recursive: true, force: true });
 	}
@@ -69,12 +69,12 @@ export function cleanupCloudHandoffGates(): void {
 export function useIsolatedTrustList(trusted: string[] = []): void {
 	let dataDir = "";
 	beforeEach(() => {
-		dataDir = mkdtempSync(join(tmpdir(), "cline-trust-list-"));
-		process.env.CLINE_DATA_DIR = dataDir;
+		dataDir = mkdtempSync(join(tmpdir(), "hopline-trust-list-"));
+		process.env.HOPLINE_DATA_DIR = dataDir;
 		for (const workspacePath of trusted) trustWorkspace(workspacePath);
 	});
 	afterEach(() => {
-		delete process.env.CLINE_DATA_DIR;
+		delete process.env.HOPLINE_DATA_DIR;
 		rmSync(dataDir, { recursive: true, force: true });
 	});
 }

@@ -6,10 +6,10 @@ import {
 	ProviderClientSchema,
 	ProviderProtocolSchema,
 	type ProviderSettingsObjectPatch,
-} from "@cline/shared";
+} from "@hopline/shared";
 import { z } from "zod";
 import { getProviderAuthHandler } from "../../../auth/provider-auth-registry";
-import { fetchClineRecommendedModels } from "../../../services/llms/cline-recommended-models";
+import { fetchHoplineRecommendedModels } from "../../../services/llms/hopline-recommended-models";
 import { ProviderSettingsSchema } from "../../../services/llms/provider-settings";
 import { clearLegacyProviderCredentials } from "../../../services/providers/legacy-provider-credentials";
 import {
@@ -128,7 +128,7 @@ export async function handleProviderCommand(
 						}),
 						{
 							loadLatest:
-								input.providerId === "cline" &&
+								input.providerId === "hopline" &&
 								input.includeCloudModels === true,
 						},
 					),
@@ -137,7 +137,7 @@ export async function handleProviderCommand(
 			case "providers.models.recommended": {
 				z.object({}).strict().parse(payload);
 				return okReply(envelope, {
-					...(await fetchClineRecommendedModels({
+					...(await fetchHoplineRecommendedModels({
 						providerSettingsManager: manager,
 					})),
 				});
@@ -148,8 +148,8 @@ export async function handleProviderCommand(
 					getProviderAuthHandler(input.providerId)?.storageProviderId ??
 					input.providerId;
 				const stored = manager.getProviderSettings(storageProviderId);
-				const previous = storageProviderId === "cline" ? stored : undefined;
-				// A pasted key replaces browser sign-in, including shared Cline Pass auth.
+				const previous = storageProviderId === "hopline" ? stored : undefined;
+				// A pasted key replaces browser sign-in, including shared Hopline Pass auth.
 				if (
 					input.apiKey?.trim() &&
 					getProviderAuthHandler(input.providerId) &&
@@ -172,7 +172,7 @@ export async function handleProviderCommand(
 				}
 				const saved = await saveLocalProviderSettings(manager, input);
 				if (!saved.enabled) {
-					// Cline Pass stores its credentials under "cline"; removing just the
+					// Hopline Pass stores its credentials under "hopline"; removing just the
 					// visible provider would leave the shared account signed in.
 					if (storageProviderId !== saved.providerId) {
 						await saveLocalProviderSettings(manager, {
@@ -187,13 +187,13 @@ export async function handleProviderCommand(
 				// Ordinary preferences must not reset cloud views. Compare credentials
 				// so hosts can react specifically to sign-in, sign-out, or a key change.
 				const current =
-					storageProviderId === "cline"
-						? manager.getProviderSettings("cline")
+					storageProviderId === "hopline"
+						? manager.getProviderSettings("hopline")
 						: undefined;
 				return okReply(envelope, {
 					...saved,
-					clineCredentialsChanged:
-						storageProviderId === "cline" &&
+					hoplineCredentialsChanged:
+						storageProviderId === "hopline" &&
 						(previous?.apiKey !== current?.apiKey ||
 							!isDeepStrictEqual(previous?.auth, current?.auth)),
 				});

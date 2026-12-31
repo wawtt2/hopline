@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { clineProviderCapabilities } from "../../utils/cline-provider-stage";
+import { hoplineProviderCapabilities } from "../../utils/hopline-provider-stage";
 import { isCloudSessionsEnabled } from "./cloud-sessions";
 
 describe("isCloudSessionsEnabled", () => {
-	const optedIn = { CLINE_CLOUD_SESSIONS: "1" };
+	const optedIn = { HOPLINE_CLOUD_SESSIONS: "1" };
 
-	it("follows the opt-in without a Cline provider stage", () => {
+	it("follows the opt-in without a Hopline provider stage", () => {
 		expect(
-			isCloudSessionsEnabled(optedIn, clineProviderCapabilities(undefined)),
+			isCloudSessionsEnabled(optedIn, hoplineProviderCapabilities(undefined)),
 		).toBe(true);
 		expect(
-			isCloudSessionsEnabled({}, clineProviderCapabilities(undefined)),
+			isCloudSessionsEnabled({}, hoplineProviderCapabilities(undefined)),
 		).toBe(false);
 	});
 
@@ -20,7 +20,7 @@ describe("isCloudSessionsEnabled", () => {
 		"removed",
 	] as const)("stops new cloud sessions in the %s stage", (stage) => {
 		expect(
-			isCloudSessionsEnabled(optedIn, clineProviderCapabilities({ stage })),
+			isCloudSessionsEnabled(optedIn, hoplineProviderCapabilities({ stage })),
 		).toBe(false);
 	});
 });

@@ -1,7 +1,7 @@
-import { cancelLocalModelPull, clearPublicModelsCatalogCache, LOCAL_RUNTIME_BACKENDS, startLocalModelPull } from "@cline/core"
-import { isLocalRuntime, LOCAL_RUNTIMES } from "@cline/shared"
-import { Empty } from "@shared/proto/cline/common"
-import { LocalModelAction, type UpdateLocalModelRequest } from "@shared/proto/cline/models"
+import { cancelLocalModelPull, clearPublicModelsCatalogCache, LOCAL_RUNTIME_BACKENDS, startLocalModelPull } from "@hopline/core"
+import { isLocalRuntime, LOCAL_RUNTIMES } from "@hopline/shared"
+import { Empty } from "@shared/proto/hopline/common"
+import { LocalModelAction, type UpdateLocalModelRequest } from "@shared/proto/hopline/models"
 import type { Controller } from ".."
 import { sendLocalModelPullProgress } from "./subscribeToLocalModelPulls"
 
@@ -18,7 +18,7 @@ export async function updateLocalModel(_controller: Controller, request: UpdateL
 	const backend = LOCAL_RUNTIME_BACKENDS[runtime]
 	if (request.action === LocalModelAction.START_LOCAL_RUNTIME) {
 		if (!backend.isLocal()) {
-			throw new Error(`Cline can only start ${LOCAL_RUNTIMES[runtime].name} on this computer.`)
+			throw new Error(`Hopline can only start ${LOCAL_RUNTIMES[runtime].name} on this computer.`)
 		}
 		if (!(await backend.start())) {
 			throw new Error(`${LOCAL_RUNTIMES[runtime].name} didn't respond in time. Try opening it yourself.`)

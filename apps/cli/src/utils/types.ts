@@ -7,8 +7,8 @@ import type {
 	SessionLineage,
 	SessionManifest,
 	ToolPolicy,
-} from "@cline/core";
-import type { Message } from "@cline/shared";
+} from "@hopline/core";
+import type { Message } from "@hopline/shared";
 
 export type CliOutputMode = "text" | "json";
 export type CliAgentMode = AgentMode;

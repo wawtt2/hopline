@@ -1,11 +1,11 @@
 import {
 	type ConfiguredTelemetryHandle,
-	createClineTelemetryServiceConfig,
+	createHoplineTelemetryServiceConfig,
 	createConfiguredTelemetryHandle,
 	type ITelemetryService,
 	type TelemetryMetadata,
 	type TelemetryProperties,
-} from "@cline/core"
+} from "@hopline/core"
 import * as os from "os"
 import { StateManager } from "@/core/storage/StateManager"
 import { HostProvider } from "@/hosts/host-provider"
@@ -33,13 +33,13 @@ export function createVscodeSdkTelemetryHandle(options: CreateVscodeSdkTelemetry
 	const sdkHandle =
 		options.telemetryHandle ??
 		createConfiguredTelemetryHandle({
-			...createClineTelemetryServiceConfig({
+			...createHoplineTelemetryServiceConfig({
 				metadata: {
 					extension_version: ExtensionRegistryInfo.version,
 					// VscodeTelemetryPolicyService replaces these with the authoritative
 					// getHostVersion values before any event is emitted. "unknown" surfaces
 					// a failed host version lookup instead of mislabeling the host as VSCode.
-					cline_type: "unknown",
+					hopline_type: "unknown",
 					platform: "unknown",
 					platform_version: "unknown",
 					os_type: process.platform,
@@ -215,8 +215,8 @@ export class VscodeTelemetryPolicyService implements ITelemetryService {
 		try {
 			const hostVersion = await HostProvider.env.getHostVersion({})
 			return {
-				...(hostVersion.clineVersion ? { host_plugin_version: hostVersion.clineVersion } : {}),
-				...(hostVersion.clineType ? { cline_type: hostVersion.clineType } : {}),
+				...(hostVersion.hoplineVersion ? { host_plugin_version: hostVersion.hoplineVersion } : {}),
+				...(hostVersion.hoplineType ? { hopline_type: hostVersion.hoplineType } : {}),
 				...(hostVersion.platform ? { platform: hostVersion.platform } : {}),
 				...(hostVersion.version ? { platform_version: hostVersion.version } : {}),
 			}
@@ -232,7 +232,7 @@ export class VscodeTelemetryPolicyService implements ITelemetryService {
 	}
 
 	// One rule for every event and metric, required or not: nothing is
-	// sent unless both the editor's telemetry and Cline's own setting allow it.
+	// sent unless both the editor's telemetry and Hopline's own setting allow it.
 	private isTelemetryAllowed(): boolean {
 		return this.hostTelemetryEnabled && StateManager.get().getGlobalSettingsKey("telemetrySetting") !== "disabled"
 	}

@@ -21,7 +21,7 @@ const providerModels = {
 };
 
 const providerOptions = [
-	{ value: "cline", name: "Cline" },
+	{ value: "hopline", name: "Hopline" },
 	{ value: "openrouter", name: "OpenRouter" },
 ];
 
@@ -36,18 +36,18 @@ const organizationOption: SessionConfigOption = {
 
 describe("buildProviderConfigOption", () => {
 	it("builds the provider selector from the current provider", () => {
-		const option = buildProviderConfigOption("cline", providerOptions);
+		const option = buildProviderConfigOption("hopline", providerOptions);
 
 		expect(option).toMatchObject({
 			type: "select",
 			id: "provider",
-			currentValue: "cline",
+			currentValue: "hopline",
 			options: providerOptions,
 		});
 	});
 
 	it("uses a custom category instead of a spec-reserved one", () => {
-		const option = buildProviderConfigOption("cline", providerOptions);
+		const option = buildProviderConfigOption("hopline", providerOptions);
 
 		expect(option.category).toBe(PROVIDER_CONFIG_CATEGORY);
 		expect(ACP_RESERVED_CATEGORIES).not.toContain(option.category);

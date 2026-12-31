@@ -6,8 +6,8 @@ import {
 	SessionSource,
 	type ToolApprovalRequest,
 	type ToolApprovalResult,
-} from "@cline/core";
-import type { AgentTool, Message } from "@cline/shared";
+} from "@hopline/core";
+import type { AgentTool, Message } from "@hopline/shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChatCommandState } from "../../utils/chat-commands";
 import type { Config } from "../../utils/types";
@@ -27,7 +27,7 @@ const featureFlags = vi.hoisted(() => ({
 }));
 
 vi.mock("../../utils/feature-flags", () => ({
-	CLINE_PROVIDER_STAGE_FLAG: "cli-cline-provider-stage",
+	HOPLINE_PROVIDER_STAGE_FLAG: "cli-hopline-provider-stage",
 	getCliFeatureFlagsService: () => ({
 		getCacheSnapshot: () => ({
 			flagsPayload: { featureFlags: featureFlags.value },
@@ -283,19 +283,19 @@ describe("createInteractiveSessionRuntime", () => {
 		expect(manager.dispose).toHaveBeenCalledTimes(1);
 	});
 
-	it("blocks a removed Cline provider before starting, then starts after a provider change", async () => {
-		featureFlags.value = { "cli-cline-provider-stage": "removed" };
+	it("blocks a removed Hopline provider before starting, then starts after a provider change", async () => {
+		featureFlags.value = { "cli-hopline-provider-stage": "removed" };
 		const manager = makeManager();
 		manager.get.mockResolvedValue(undefined);
 		manager.getAccumulatedUsage.mockResolvedValue(undefined);
 		const config = { ...createConfig(), providerId: "cline" };
 		const runtime = await makeRuntime(manager, { config });
-		const { ClineProviderRemovedError } = await import(
-			"../../utils/cline-provider-stage"
+		const { HoplineProviderRemovedError } = await import(
+			"../../utils/hopline-provider-stage"
 		);
 
 		await expect(runtime.ensureReady()).rejects.toBeInstanceOf(
-			ClineProviderRemovedError,
+			HoplineProviderRemovedError,
 		);
 		expect(manager.start).not.toHaveBeenCalled();
 
@@ -305,14 +305,14 @@ describe("createInteractiveSessionRuntime", () => {
 		await runtime.cleanup();
 	});
 
-	it("checks a removed Cline provider before tearing down the live session", async () => {
+	it("checks a removed Hopline provider before tearing down the live session", async () => {
 		const manager = makeManager();
 		manager.get.mockResolvedValue(undefined);
 		manager.getAccumulatedUsage.mockResolvedValue(undefined);
 		const config = createConfig();
 		const runtime = await makeRuntime(manager, { config });
 		await runtime.ensureReady();
-		featureFlags.value = { "cli-cline-provider-stage": "removed" };
+		featureFlags.value = { "cli-hopline-provider-stage": "removed" };
 		config.providerId = "cline-pass";
 		manager.get.mockImplementation(async (id: string) =>
 			id === "other" ? createManifest("other") : undefined,
@@ -322,21 +322,21 @@ describe("createInteractiveSessionRuntime", () => {
 		]);
 
 		await expect(runtime.restartWithMessages([])).rejects.toThrow(
-			"Cline credits and ClinePass ended on",
+			"Hopline credits and ClinePass ended on",
 		);
 		await expect(runtime.resetForNewSession()).rejects.toThrow(
-			"Cline credits and ClinePass ended on",
+			"Hopline credits and ClinePass ended on",
 		);
 		await expect(runtime.resumeSession("other")).rejects.toThrow(
-			"Cline credits and ClinePass ended on",
+			"Hopline credits and ClinePass ended on",
 		);
 		expect(manager.stop).not.toHaveBeenCalled();
 		expect(runtime.getActiveSessionId()).toBe("session-1");
 		await runtime.cleanup();
 	});
 
-	it("keeps Cline usable in the warning stage", async () => {
-		featureFlags.value = { "cli-cline-provider-stage": "warning" };
+	it("keeps Hopline usable in the warning stage", async () => {
+		featureFlags.value = { "cli-hopline-provider-stage": "warning" };
 		const manager = makeManager();
 		manager.get.mockResolvedValue(undefined);
 		manager.getAccumulatedUsage.mockResolvedValue(undefined);
@@ -965,7 +965,7 @@ describe("createInteractiveSessionRuntime", () => {
 			...createConfig(),
 			providerId: "cline",
 			modelId: "anthropic/claude-sonnet-4.6",
-			apiKey: "cline-key",
+			apiKey: "hopline-key",
 		};
 		const messages: Message[] = [
 			{ role: "user", content: [{ type: "text", text: "hello" }] },
@@ -980,7 +980,7 @@ describe("createInteractiveSessionRuntime", () => {
 				config: expect.objectContaining({
 					providerId: "cline",
 					modelId: "anthropic/claude-sonnet-4.6",
-					apiKey: "cline-key",
+					apiKey: "hopline-key",
 				}),
 			}),
 		);

@@ -4,7 +4,7 @@ import {
 	LOCAL_RUNTIMES,
 	type LocalModelsStatus,
 	type LocalRuntime,
-} from "@cline/shared/browser";
+} from "@hopline/shared/browser";
 import { Check, Copy, Download, Loader2, Play, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";

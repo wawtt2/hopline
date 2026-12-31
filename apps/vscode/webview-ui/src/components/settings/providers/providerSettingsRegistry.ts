@@ -1,4 +1,4 @@
-import type { ProviderListing } from "@shared/proto/cline/models"
+import type { ProviderListing } from "@shared/proto/hopline/models"
 import type { GenericProviderSettingsProps } from "./GenericProviderSettings"
 
 type GenericProviderSettingsConfig = Omit<GenericProviderSettingsProps, "currentMode" | "isPopup" | "showModelOptions">
@@ -14,7 +14,7 @@ const CUSTOM_PROVIDER_SETTINGS_IDS = new Set([
 	"asksage",
 	"bedrock",
 	"claude-code",
-	"cline",
+	"hopline",
 	"cline-pass",
 	"dify",
 	"hicap",

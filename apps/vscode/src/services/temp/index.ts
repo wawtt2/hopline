@@ -1,1 +1,1 @@
-export { ClineTempManager } from "./ClineTempManager"
+export { HoplineTempManager } from "./HoplineTempManager"

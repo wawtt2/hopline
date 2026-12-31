@@ -8,8 +8,8 @@ import ProviderSetupView from "../ProviderSetupView"
 
 vi.mock("@/context/ExtensionStateContext", () => ({ useExtensionState: vi.fn() }))
 const handleSignIn = vi.fn()
-vi.mock("@/context/ClineAuthContext", () => ({
-	useClineSignIn: () => ({ isLoginLoading: false, authStatusMessage: null, handleSignIn }),
+vi.mock("@/context/HoplineAuthContext", () => ({
+	useHoplineSignIn: () => ({ isLoginLoading: false, authStatusMessage: null, handleSignIn }),
 }))
 vi.mock("@/components/settings/ApiOptions", () => ({
 	default: vi.fn(() => <div>Provider configuration</div>),
@@ -35,7 +35,7 @@ const configure = (
 ) => {
 	vi.mocked(useExtensionState).mockReturnValue({
 		apiConfiguration,
-		clineProviderStage: { stage },
+		hoplineProviderStage: { stage },
 		mode: "act",
 		planActSeparateModelsSetting: separate,
 		setShowWelcome,
@@ -54,30 +54,30 @@ describe("ProviderSetupView", () => {
 	it.each(["paused", "warning"] as const)("offers sign-in for existing accounts in the %s stage", (stage) => {
 		configure(undefined, false, stage)
 		render(<ProviderSetupView />)
-		expect(screen.getByText(/Already have a Cline account\?/)).toBeInTheDocument()
+		expect(screen.getByText(/Already have a Hopline account\?/)).toBeInTheDocument()
 		fireEvent.click(screen.getByRole("button", { name: "Sign in" }))
 		expect(handleSignIn).toHaveBeenCalledOnce()
 		expect(screen.queryByText(/sign up|create/i)).not.toBeInTheDocument()
 	})
 
-	it("offers no Cline sign-in after removal", () => {
+	it("offers no Hopline sign-in after removal", () => {
 		configure(undefined, false, "removed")
 		render(<ProviderSetupView />)
 		expect(screen.queryByRole("button", { name: "Sign in" })).not.toBeInTheDocument()
-		expect(screen.queryByText(/Already have a Cline account/)).not.toBeInTheDocument()
+		expect(screen.queryByText(/Already have a Hopline account/)).not.toBeInTheDocument()
 	})
 
-	it.each([undefined, "cline", "cline-pass"] as const)("requires an external provider instead of %s", (provider) => {
+	it.each([undefined, "hopline", "cline-pass"] as const)("requires an external provider instead of %s", (provider) => {
 		configure({ planModeApiProvider: provider, actModeApiProvider: provider })
 		render(<ProviderSetupView />)
 
-		expect(screen.getByRole("heading", { name: "Welcome to Cline" })).toBeInTheDocument()
+		expect(screen.getByRole("heading", { name: "Welcome to Hopline" })).toBeInTheDocument()
 		expect(screen.getByText("Connect a model provider to get started.")).toBeInTheDocument()
 		expect(ApiOptions).toHaveBeenLastCalledWith(
 			expect.objectContaining({ isOnboarding: true, showModelOptions: true }),
 			expect.anything(),
 		)
-		expect(screen.queryByText(/ClinePass|Login to Cline|Get Started for Free/)).not.toBeInTheDocument()
+		expect(screen.queryByText(/ClinePass|Login to Hopline|Get Started for Free/)).not.toBeInTheDocument()
 		fireEvent.click(screen.getByRole("button", { name: "Continue" }))
 		expect(StateServiceClient.setWelcomeViewCompleted).not.toHaveBeenCalled()
 	})

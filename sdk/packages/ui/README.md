@@ -1,6 +1,6 @@
-# `@cline/ui`
+# `@hopline/ui`
 
-Shared visual foundations and reusable React presentation primitives for Cline
+Shared visual foundations and reusable React presentation primitives for Hopline
 web products. The package lets teams adopt the same semantic theme and agent
 chat language without adopting another product's routes, state, or runtime.
 
@@ -14,29 +14,29 @@ component examples, boundaries, and release status.
 ## Install
 
 ```bash
-bun add --exact @cline/ui
+bun add --exact @hopline/ui
 ```
 
-Use `@cline/ui@nightly` only for deliberate previews. Monorepo consumers use
-`"@cline/ui": "workspace:*"` instead.
+Use `@hopline/ui@nightly` only for deliberate previews. Monorepo consumers use
+`"@hopline/ui": "workspace:*"` instead.
 
 ## Entry points
 
 | Import | Contents | Runtime requirement |
 | --- | --- | --- |
-| `@cline/ui` | Reusable React primitives exported from [`components/index.ts`](./components/index.ts) | React 18.3 or 19 and Tailwind v4 |
-| `@cline/ui/components.css` | Styles, namespaced Tailwind mappings, and source registration for the root React primitives | Tailwind v4 and theme tokens |
-| `@cline/ui/theme/palette.css` | Cline-owned light/dark solid and alpha color scales | CSS |
-| `@cline/ui/theme/tokens.css` | Light/dark custom properties only | CSS |
-| `@cline/ui/theme/scoped-tokens.css` | Light/dark custom properties scoped to `.cline-ui-theme` | CSS |
-| `@cline/ui/theme/theme.css` | Tailwind v4 semantic mapping and dark variant | Tailwind v4 |
-| `@cline/ui/components/markdown.css` | Optional framework-neutral Markdown and Streamdown treatment | Theme tokens |
-| `@cline/ui/theme/base.css` | Optional document, Markdown, scrollbar, selection, and cursor styles | Tailwind v4 |
-| `@cline/ui/theme/index.css` | Complete theme: tokens, Tailwind mapping, and base styles | Tailwind v4 |
-| `@cline/ui/components/agent-chat` | Conversation, message, reasoning, action, and tool-activity React primitives | React 18.3 or 19 |
-| `@cline/ui/components/agent-chat.css` | Framework-neutral styles for the agent-chat primitives | Theme tokens |
-| `@cline/ui/components/message-scroller` | Shadcn message scrolling, turn anchors, visibility hooks, and centered scroll controls | React 19 |
-| `@cline/ui/components/message-scroller.css` | Framework-neutral scroller styles (also included in `components.css`) | Theme tokens |
+| `@hopline/ui` | Reusable React primitives exported from [`components/index.ts`](./components/index.ts) | React 18.3 or 19 and Tailwind v4 |
+| `@hopline/ui/components.css` | Styles, namespaced Tailwind mappings, and source registration for the root React primitives | Tailwind v4 and theme tokens |
+| `@hopline/ui/theme/palette.css` | Hopline-owned light/dark solid and alpha color scales | CSS |
+| `@hopline/ui/theme/tokens.css` | Light/dark custom properties only | CSS |
+| `@hopline/ui/theme/scoped-tokens.css` | Light/dark custom properties scoped to `.hopline-ui-theme` | CSS |
+| `@hopline/ui/theme/theme.css` | Tailwind v4 semantic mapping and dark variant | Tailwind v4 |
+| `@hopline/ui/components/markdown.css` | Optional framework-neutral Markdown and Streamdown treatment | Theme tokens |
+| `@hopline/ui/theme/base.css` | Optional document, Markdown, scrollbar, selection, and cursor styles | Tailwind v4 |
+| `@hopline/ui/theme/index.css` | Complete theme: tokens, Tailwind mapping, and base styles | Tailwind v4 |
+| `@hopline/ui/components/agent-chat` | Conversation, message, reasoning, action, and tool-activity React primitives | React 18.3 or 19 |
+| `@hopline/ui/components/agent-chat.css` | Framework-neutral styles for the agent-chat primitives | Theme tokens |
+| `@hopline/ui/components/message-scroller` | Shadcn message scrolling, turn anchors, visibility hooks, and centered scroll controls | React 19 |
+| `@hopline/ui/components/message-scroller.css` | Framework-neutral scroller styles (also included in `components.css`) | Theme tokens |
 
 `@shadcn/react` is pinned to 0.3.1 with a Bun dependency patch in
 `patches/@shadcn%2Freact@0.3.1.patch`. The patch consumes anchors from loaded
@@ -53,7 +53,7 @@ The dedicated entry point requires React 19; see the
 transcript outline examples.
 
 `SessionStatus` uses semantic tone colors by default. Set
-`--cline-ui-session-status-color` on the component to override its dot color
+`--hopline-ui-session-status-color` on the component to override its dot color
 for a host-specific status palette.
 
 The package also provides `SectionHeading`, `DetailList`/`DetailListItem`,
@@ -94,7 +94,7 @@ are 1.75rem, 2rem, 2.25rem, and 2.5rem respectively; icon buttons are square.
 See the [button sizing table](./ADOPTION.md#buttons).
 
 ```tsx
-import { Button, IconButton } from "@cline/ui";
+import { Button, IconButton } from "@hopline/ui";
 
 <Button size="sm" tone="accent" variant="primary">
 	Continue
@@ -125,7 +125,7 @@ appearance; explicit `disabled` keeps the unavailable appearance.
 `AgentHeroHeading` renders the shared cycling “What would you like to …?”
 welcome heading and respects reduced-motion preferences.
 
-`AgentWelcomeHero` renders the interactive Cline bot and grid used on agent
+`AgentWelcomeHero` renders the interactive Hopline bot and grid used on agent
 welcome surfaces. It supports bot-only and grid-only compositions and becomes
 static when reduced motion is requested.
 
@@ -162,7 +162,7 @@ Existing consumers can keep `text-destructive` for error text and
 mapping uses `--error-text` for destructive text and `--destructive` (the
 `--error-solid` alias) for backgrounds, borders, and rings. The label stays
 white through `--destructive-foreground`. Opacity modifiers, interaction
-variants, and the namespaced `cline-ui` utilities follow the same mapping.
+variants, and the namespaced `hopline-ui` utilities follow the same mapping.
 Framework-neutral CSS should use `--error-text` for readable error text.
 
 For a Tailwind v4 app, import framework and consumer dependencies first:
@@ -171,42 +171,42 @@ For a Tailwind v4 app, import framework and consumer dependencies first:
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/geist-mono";
 @import "tailwindcss";
-@import "@cline/ui/theme/index.css";
+@import "@hopline/ui/theme/index.css";
 ```
 
 An app that only needs framework-neutral values can import:
 
 ```css
-@import "@cline/ui/theme/tokens.css";
+@import "@hopline/ui/theme/tokens.css";
 ```
 
 For an embedded surface, import scoped tokens and optional Markdown styles:
 
 ```css
-@import "@cline/ui/theme/scoped-tokens.css";
-@import "@cline/ui/components.css";
-@import "@cline/ui/components/markdown.css";
+@import "@hopline/ui/theme/scoped-tokens.css";
+@import "@hopline/ui/components.css";
+@import "@hopline/ui/components/markdown.css";
 ```
 
 ```tsx
-<section className="cline-ui-theme">
-	<div className="cline-markdown">...</div>
+<section className="hopline-ui-theme">
+	<div className="hopline-markdown">...</div>
 </section>
 ```
 
 Dark values activate when `.dark` is on the wrapper or an ancestor.
 
-Embedded hosts should not import `@cline/ui/theme/theme.css`; it intentionally
-maps generic Tailwind names such as `bg-background` for Cline-owned surfaces.
+Embedded hosts should not import `@hopline/ui/theme/theme.css`; it intentionally
+maps generic Tailwind names such as `bg-background` for Hopline-owned surfaces.
 
 The theme follows the standard shadcn semantic contract (`--background`,
 `--foreground`, `--card`, `--primary`, `--border`, `--ring`, charts, and
 sidebar surfaces) and Tailwind theme names. This means shadcn components and
-normal Tailwind utilities inherit Cline defaults without custom adapters.
+normal Tailwind utilities inherit Hopline defaults without custom adapters.
 
 Theme authors work through three layers:
 
-1. Cline-owned 12-step solid and alpha palettes: Slate as `--neutral-*`,
+1. Hopline-owned 12-step solid and alpha palettes: Slate as `--neutral-*`,
    Iris as `--accent-*`, Vermilion as `--error-*`, Emerald as `--success-*`, Amber
    as `--warning-*`, and Sky as `--info-*`.
 2. Readable visual roles such as `--surface-1`, `--text-2`, `--border-1`, and
@@ -219,7 +219,7 @@ Tailwind exposes the role and compatibility layers, but intentionally does not
 register every raw palette step. Brand artwork may use the separate
 `--brand-*` colors.
 
-Iris, Vermilion, and Emerald use Cline brand OKLCH scales. Neutral scales
+Iris, Vermilion, and Emerald use Hopline brand OKLCH scales. Neutral scales
 began with Radix Colors 3.0.0 under the included MIT license. Solid colors are
 authored; alpha counterparts are generated to reproduce those colors over each
 mode's `--neutral-1` within 3/255 per sRGB channel. This equivalence applies over
@@ -246,8 +246,8 @@ In the application's global CSS, import the component styles after at least the
 theme tokens:
 
 ```css
-@import "@cline/ui/theme/tokens.css";
-@import "@cline/ui/components/agent-chat.css";
+@import "@hopline/ui/theme/tokens.css";
+@import "@hopline/ui/components/agent-chat.css";
 ```
 
 Then import the React components:
@@ -274,7 +274,7 @@ import {
 	WorkActivity,
 	WorkActivityContent,
 	WorkActivityTrigger,
-} from "@cline/ui/components/agent-chat";
+} from "@hopline/ui/components/agent-chat";
 ```
 
 `Conversation` owns sticky scrolling, `Message` owns role presentation,
@@ -285,11 +285,11 @@ rows behind a "Worked for 4m 12s and made 14 tool calls" summary, and the
 smaller action, empty-state, detail, and code primitives fill out common
 transcript states.
 
-For assistant Markdown, `@cline/ui/components/markdown` exports the shared
+For assistant Markdown, `@hopline/ui/components/markdown` exports the shared
 Streamdown configuration — `markdownCodeHighlighter` (lazy Shiki with GitHub
 light/dark themes), `agentMarkdownControls`, and the opt-in
 `createLazyMermaidPlugin` / `agentMarkdownControlsWithMermaid` pair — and
-`@cline/ui/components/markdown.css` carries the matching chat styling (quiet
+`@hopline/ui/components/markdown.css` carries the matching chat styling (quiet
 single-box code blocks with a hover copy control, chat-scale headings, table
 cards). The Mermaid plugin dynamically imports the renderer only after a
 `mermaid` fence is encountered and enforces strict security for model-authored
@@ -299,7 +299,7 @@ and (when enabling diagrams) `mermaid` installed as optional peer dependencies.
 Products keep their own `<Streamdown>` wrapper for link and image policy.
 
 Hosts that want a native-looking diagram block register
-`createMermaidRenderer()` from `@cline/ui/components/mermaid-block` through
+`createMermaidRenderer()` from `@hopline/ui/components/mermaid-block` through
 `<Streamdown plugins={{ renderers: [createMermaidRenderer()] }} />` instead of
 the `mermaid` diagram plugin (Streamdown consults `renderers` first, so the
 built-in block is skipped). The block shows the diagram's filename in its
@@ -315,7 +315,7 @@ PNG exports are opaque (filled with the surface color), rendered at 2x-3x
 (following the device pixel ratio, not Streamdown's fixed 5x), and capped at
 4096px on the longest edge, re-encoding smaller if needed, so they stay under
 the ~5 MiB image attachment limit. The pure naming, theming, and
-sizing logic lives in `@cline/ui/components/mermaid-diagram` (DOM-free).
+sizing logic lives in `@hopline/ui/components/mermaid-diagram` (DOM-free).
 
 Give
 each conversation a bounded height through an explicit height or a complete
@@ -328,7 +328,7 @@ a live anchor inside the SVG, and Streamdown injects that SVG with
 product supplies. The plugin therefore runs `neutralizeDiagramLinks` over
 rendered output: navigable `href` / `xlink:href` / `target` attributes are
 removed, and an http(s) destination is preserved on the attribute exported as
-`DIAGRAM_LINK_HREF_ATTRIBUTE` (`data-cline-diagram-href`). Diagram links are
+`DIAGRAM_LINK_HREF_ATTRIBUTE` (`data-hopline-diagram-href`). Diagram links are
 inert by default; a host that wants them clickable should read that attribute
 and route the destination through its own link policy. Treat them as untrusted:
 a diagram's visible label is authored independently of its destination, so
@@ -351,31 +351,31 @@ menus, data formatting, and session behavior. See the session-row section in
 Run the interactive component catalog from the repository root:
 
 ```bash
-bun -F @cline/ui storybook
+bun -F @hopline/ui storybook
 ```
 
 Then open `http://localhost:6006`. Build the static catalog with:
 
 ```bash
-bun -F @cline/ui build-storybook
+bun -F @hopline/ui build-storybook
 ```
 
 In the repository's agent sandbox, bind to a forwarded host and unused port:
 
 ```bash
-bun -F @cline/ui storybook -- --host 0.0.0.0 --port 3490 --exact-port
+bun -F @hopline/ui storybook -- --host 0.0.0.0 --port 3490 --exact-port
 ```
 
 The catalog includes the theme foundations and representative agent-chat
 states in light, dark, desktop, and narrow viewports.
 
-Storybook currently runs from a Cline monorepo checkout. It is not hosted or
+Storybook currently runs from a Hopline monorepo checkout. It is not hosted or
 included in the npm package; deployment can be added once the catalog and
 ownership model settle.
 
 ## Layering and compatibility
 
-- Import the Cline theme after Tailwind so its default typography values win.
+- Import the Hopline theme after Tailwind so its default typography values win.
 - Import `components/markdown.css` after either token entry point.
 - Import `agent-chat.css` after theme tokens.
 - Override `:root` or `.dark` after package imports for deliberate product
@@ -389,9 +389,9 @@ ownership model settle.
 
 ## Releases
 
-`@cline/ui` is released with the SDK packages and shares their version. The
+`@hopline/ui` is released with the SDK packages and shares their version. The
 `sdk-publish.yml` workflow (or `bun release sdk` locally) publishes it after
-`@cline/sdk`: production releases use the npm `latest` tag and nightly builds
+`@hopline/sdk`: production releases use the npm `latest` tag and nightly builds
 use `nightly`. See [Publishing](../../CONTRIBUTING.md#publishing).
 
 Earlier standalone releases used `0.1.0` and `0.2.0-next.N`. The SDK moved to
@@ -413,7 +413,7 @@ consumers:
 Consumers on `0.2.0-next.9` can retain existing props. Adopt the callback
 explicitly to enable catalog refresh.
 
-Monorepo consumers retain `workspace:*`; rebuild with `bun -F @cline/ui build`
+Monorepo consumers retain `workspace:*`; rebuild with `bun -F @hopline/ui build`
 and restart the consuming app. External consumers should pin an exact version,
 commit their lockfile, and update deliberately. The package is ESM and its
 React components target browser applications. A complete Tailwind theme also
@@ -426,9 +426,9 @@ request's context tokens. See [context usage](./ADOPTION.md#context-usage).
 
 ### UX verification reports
 
-`AgentUxVerification` renders the shared `UxVerificationReport` contract from `@cline/shared/browser` as an evidence carousel. It supports passed/failed/blocked checks, titles, observations, thumbnails, keyboard navigation and optional slideshow. Pass `state="running"` while verification runs, then `state="completed"` with its report. Invalid output or `state="error"` displays a failure state rather than a success count.
+`AgentUxVerification` renders the shared `UxVerificationReport` contract from `@hopline/shared/browser` as an evidence carousel. It supports passed/failed/blocked checks, titles, observations, thumbnails, keyboard navigation and optional slideshow. Pass `state="running"` while verification runs, then `state="completed"` with its report. Invalid output or `state="error"` displays a failure state rather than a success count.
 
-Inline screenshots use the existing safe Blob renderer. Hosts can supply `renderScreenshot(check, className, presentation)` to resolve authenticated asset references, and `onExpandScreenshot(check)` to open their focus-managed image viewer. The component owns no transport or upload client. Its styles ship in `@cline/ui/components.css`; see the **Agent/UX verification** Storybook stories.
+Inline screenshots use the existing safe Blob renderer. Hosts can supply `renderScreenshot(check, className, presentation)` to resolve authenticated asset references, and `onExpandScreenshot(check)` to open their focus-managed image viewer. The component owns no transport or upload client. Its styles ship in `@hopline/ui/components.css`; see the **Agent/UX verification** Storybook stories.
 
 When the carousel has focus, Left/Right switch slides and Space toggles slideshow playback without scrolling the page. Arrow navigation pauses playback. Space on a focused button retains that button’s normal action.
 

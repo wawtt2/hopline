@@ -8,17 +8,17 @@ import {
 	type ProviderSettings,
 	type ProviderSettingsManager,
 	saveProviderOAuthCredentials,
-} from "@cline/core";
-import { clineProviderStageTitle } from "@cline/shared";
+} from "@hopline/core";
+import { hoplineProviderStageTitle } from "@hopline/shared";
 import { Command } from "commander";
 import React from "react";
 import { disableOpenTuiGraphicsProbe } from "../tui/opentui-env";
 import {
 	CHOOSE_ANOTHER_PROVIDER,
-	clineProviderRemovedMessage,
-	getClineProviderStage,
-	isClineProviderRemoved,
-} from "../utils/cline-provider-stage";
+	hoplineProviderRemovedMessage,
+	getHoplineProviderStage,
+	isHoplineProviderRemoved,
+} from "../utils/hopline-provider-stage";
 import open from "../utils/open";
 import {
 	getPersistedProviderApiKey,
@@ -403,14 +403,14 @@ export async function runAuthCommand(input: AuthCommandInput): Promise<number> {
 		typeof input.azureApiVersion === "string";
 
 	if (hasQuickSetupFlags) {
-		// Quick setup makes the provider active, which a retired Cline provider
-		// cannot be. Signing in (`cline auth cline`) still works.
+		// Quick setup makes the provider active, which a retired Hopline provider
+		// cannot be. Signing in (`hopline auth hopline`) still works.
 		if (
-			isClineProviderRemoved(
+			isHoplineProviderRemoved(
 				normalizeAuthProviderId(input.explicitProvider ?? ""),
 			)
 		) {
-			input.io.writeErr(clineProviderRemovedMessage());
+			input.io.writeErr(hoplineProviderRemovedMessage());
 			return 1;
 		}
 		if (!input.explicitProvider?.trim()) {
@@ -447,13 +447,13 @@ export async function runAuthProviderCommand(
 ): Promise<number> {
 	if (!isOAuthProvider(providerId)) {
 		io.writeErr(
-			`provider "${providerId}" does not support OAuth login (supported: cline, openai-codex, oca)`,
+			`provider "${providerId}" does not support OAuth login (supported: hopline, openai-codex, oca)`,
 		);
 		return 1;
 	}
-	// A retired Cline provider can sign in (for remote config) but must not
+	// A retired Hopline provider can sign in (for remote config) but must not
 	// become the active provider.
-	const removed = isClineProviderRemoved(providerId);
+	const removed = isHoplineProviderRemoved(providerId);
 	try {
 		const settings = await loginAndSaveProviderOAuthCredentials(
 			providerSettingsManager,
@@ -469,7 +469,7 @@ export async function runAuthProviderCommand(
 		);
 		if (removed) {
 			io.writeln(
-				`${clineProviderStageTitle("removed", getClineProviderStage())}, so ${providerId} was not made your active provider. ${CHOOSE_ANOTHER_PROVIDER}.`,
+				`${hoplineProviderStageTitle("removed", getHoplineProviderStage())}, so ${providerId} was not made your active provider. ${CHOOSE_ANOTHER_PROVIDER}.`,
 			);
 		}
 		return 0;

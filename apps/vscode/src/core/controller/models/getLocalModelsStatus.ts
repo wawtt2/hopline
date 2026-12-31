@@ -1,6 +1,6 @@
-import { getLocalModelsStatus as readLocalModelsStatus } from "@cline/core"
-import { isLocalRuntime } from "@cline/shared"
-import { String as ProtoString, type StringRequest } from "@shared/proto/cline/common"
+import { getLocalModelsStatus as readLocalModelsStatus } from "@hopline/core"
+import { isLocalRuntime } from "@hopline/shared"
+import { String as ProtoString, type StringRequest } from "@shared/proto/hopline/common"
 import type { Controller } from ".."
 
 /**

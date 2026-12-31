@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto"
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import * as os from "node:os"
 import path from "node:path"
-import { CloudCreationUnconfirmedError, type CloudModel } from "@cline/core/cloud"
-import { CLINE_DEFAULT_MODEL_ID } from "@cline/shared"
+import { CloudCreationUnconfirmedError, type CloudModel } from "@hopline/core/cloud"
+import { HOPLINE_DEFAULT_MODEL_ID } from "@hopline/shared"
 import { CLOUD_CREATION_UNCONFIRMED_ERROR_CODE, type CloudSessionStatus } from "@shared/cloud/cloud-sessions"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { HostProvider } from "@/hosts/host-provider"
@@ -13,7 +13,7 @@ import {
 	type CloudSessionRecord,
 	type CreateCloudSessionInput,
 } from "@/services/cloud/CloudSessionsService"
-import { ClineError } from "@/services/error/ClineError"
+import { HoplineError } from "@/services/error/HoplineError"
 import type { McpHub } from "@/services/mcp/McpHub"
 import { getButtonConfigFromState } from "../../webview-ui/src/components/chat/chat-view/shared/buttonConfig"
 import { CloudSessionHost } from "./cloud-session-host"
@@ -48,7 +48,7 @@ const record: CloudSessionRecord = {
 	id: "ses-stale",
 	status: "active",
 	sandboxUrl: "",
-	repoContext: { repoUrl: "https://github.com/cline/fixture", branch: "main" },
+	repoContext: { repoUrl: "https://github.com/hopline/fixture", branch: "main" },
 	metadata: { modelId: "fixture-model", taskId: "tsk-stale" },
 	createdAt: new Date(0).toISOString(),
 	updatedAt: new Date(0).toISOString(),
@@ -57,7 +57,7 @@ const record: CloudSessionRecord = {
 /** In-memory global state shared by coordinators that stand in for one extension install. */
 function makeStateManager(globalState: Record<string, unknown> = {}) {
 	return {
-		getApiConfiguration: () => ({ actModeApiProvider: "cline", actModeClineModelId: "fixture-model" }),
+		getApiConfiguration: () => ({ actModeApiProvider: "cline", actModeHoplineModelId: "fixture-model" }),
 		getGlobalSettingsKey: () => "act",
 		getGlobalStateKey: (key: string) => globalState[key],
 		setGlobalState: (key: string, value: unknown) => {
@@ -97,7 +97,7 @@ function makeCoordinator(overrides: Partial<SdkCloudSessionCoordinatorOptions> =
 				apiKey: "fixture-key",
 				cwd: "/workspace",
 				workspaceRoot: "/workspace",
-				systemPrompt: "normal Cline guidance",
+				systemPrompt: "normal Hopline guidance",
 				enableTools: true,
 				enableSpawnAgent: false,
 				enableAgentTeams: false,
@@ -132,7 +132,7 @@ function makeCoordinator(overrides: Partial<SdkCloudSessionCoordinatorOptions> =
 }
 
 describe("SdkCloudSessionCoordinator ownership", () => {
-	it("starts the sandbox in Act with the Act-mode Cline model while the local UI is in Plan mode", async () => {
+	it("starts the sandbox in Act with the Act-mode Hopline model while the local UI is in Plan mode", async () => {
 		const host = { status: "idle", readMessages: async () => [], dispose: async () => {} } as unknown as CloudSessionHost
 		vi.spyOn(CloudSessionHost, "connect").mockResolvedValue(host)
 		const startNewSession = vi.fn(async () => ({ sdkHost: host, startResult: { sessionId: record.id } }))
@@ -142,9 +142,9 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 				...makeStateManager(),
 				getApiConfiguration: () => ({
 					actModeApiProvider: "cline",
-					actModeClineModelId: "act-cloud-model",
+					actModeHoplineModelId: "act-cloud-model",
 					planModeApiProvider: "cline",
-					planModeClineModelId: "plan-local-model",
+					planModeHoplineModelId: "plan-local-model",
 				}),
 				getGlobalSettingsKey: () => "plan",
 			} as never,
@@ -168,7 +168,7 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 		await coordinator.dispose()
 	})
 
-	it("starts the sandbox on the cloud model picked in Settings over the Act-mode Cline model", async () => {
+	it("starts the sandbox on the cloud model picked in Settings over the Act-mode Hopline model", async () => {
 		const host = { status: "idle", readMessages: async () => [], dispose: async () => {} } as unknown as CloudSessionHost
 		vi.spyOn(CloudSessionHost, "connect").mockResolvedValue(host)
 		const { coordinator, cloudSessions } = makeCoordinator({
@@ -211,7 +211,7 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 			.mocked(options.messages.appendAndEmit)
 			.mock.calls.flatMap(([messages]) => messages.filter((message) => message.say === "cloud_provisioning"))
 		expect(rows.map((row) => JSON.parse(row.text!))).toEqual(
-			["starting", "cloning_repo", "agent_starting"].map((phase) => ({ phase, repo: "cline/fixture", branch: "main" })),
+			["starting", "cloning_repo", "agent_starting"].map((phase) => ({ phase, repo: "hopline/fixture", branch: "main" })),
 		)
 		expect(new Set(rows.map((row) => row.ts)).size).toBe(1)
 		await coordinator.dispose()
@@ -699,7 +699,7 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 		const { coordinator, cloudSessions, options } = makeCoordinator({
 			stateManager: {
 				...makeStateManager(),
-				getApiConfiguration: () => ({ actModeApiProvider: "cline", actModeClineModelId: "local/retired" }),
+				getApiConfiguration: () => ({ actModeApiProvider: "cline", actModeHoplineModelId: "local/retired" }),
 			} as never,
 			sessions: {
 				startNewSession: vi.fn(async () => ({ sdkHost: host, startResult: { sessionId: record.id } })),
@@ -709,7 +709,7 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 			loadCloudModels: () => catalog.promise,
 		})
 
-		// Until the catalog is known, the local Cline model is assumed to be offered.
+		// Until the catalog is known, the local Hopline model is assumed to be offered.
 		const shown = coordinator.getCloudModelId()
 		expect(shown).toBe("local/retired")
 		const start = coordinator.beginCloudTask({ prompt: "test", repoUrl: record.repoContext.repoUrl! })()
@@ -725,15 +725,15 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 		// The catalog is for the next task: once the displayed task is gone the composer offers the default.
 		await vi.waitFor(() => expect(options.postStateToWebview).toHaveBeenCalled())
 		options.setTask(undefined)
-		expect(coordinator.getCloudModelId()).toBe(CLINE_DEFAULT_MODEL_ID)
+		expect(coordinator.getCloudModelId()).toBe(HOPLINE_DEFAULT_MODEL_ID)
 		await coordinator.dispose()
 	})
 
-	it("falls back to the local model and Cline's default when the cloud catalog cannot load, without refetching", async () => {
+	it("falls back to the local model and Hopline's default when the cloud catalog cannot load, without refetching", async () => {
 		const loadCloudModels = vi.fn(async (): Promise<CloudModel[]> => {
 			throw new Error("offline")
 		})
-		let apiConfig: Record<string, unknown> = { actModeApiProvider: "cline", actModeClineModelId: "local/model" }
+		let apiConfig: Record<string, unknown> = { actModeApiProvider: "cline", actModeHoplineModelId: "local/model" }
 		const { coordinator, options } = makeCoordinator({
 			stateManager: { ...makeStateManager(), getApiConfiguration: () => apiConfig } as never,
 			getAccountScope: () => "user-1:",
@@ -744,19 +744,19 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 		await vi.waitFor(() => expect(loadCloudModels).toHaveBeenCalledTimes(1))
 		expect(coordinator.nextCloudModelId()).toBe("local/model")
 		// The local ClinePass provider's free models don't run in the cloud.
-		apiConfig = { actModeApiProvider: "cline-pass", actModeClinePassModelId: "cline-free/local" }
-		expect(coordinator.nextCloudModelId()).toBe(CLINE_DEFAULT_MODEL_ID)
+		apiConfig = { actModeApiProvider: "cline-pass", actModeHoplinePassModelId: "hopline-free/local" }
+		expect(coordinator.nextCloudModelId()).toBe(HOPLINE_DEFAULT_MODEL_ID)
 		apiConfig = { actModeApiProvider: "anthropic" }
-		expect(coordinator.nextCloudModelId()).toBe(CLINE_DEFAULT_MODEL_ID)
+		expect(coordinator.nextCloudModelId()).toBe(HOPLINE_DEFAULT_MODEL_ID)
 		expect(loadCloudModels).toHaveBeenCalledTimes(1)
 		expect(options.postStateToWebview).not.toHaveBeenCalled()
 		await coordinator.dispose()
 	})
 
-	it("starts from the saved or local model the catalog offers, else ClinePass for a local ClinePass user, else Cline's default", async () => {
+	it("starts from the saved or local model the catalog offers, else ClinePass for a local ClinePass user, else Hopline's default", async () => {
 		const catalog = deferred<CloudModel[]>()
 		const globalState: Record<string, unknown> = { cloudModelId: "usage/retired-pick" }
-		let apiConfig: Record<string, unknown> = { actModeApiProvider: "cline-pass", actModeClinePassModelId: "cline-free/local" }
+		let apiConfig: Record<string, unknown> = { actModeApiProvider: "cline-pass", actModeHoplinePassModelId: "hopline-free/local" }
 		const { coordinator, options } = makeCoordinator({
 			stateManager: { ...makeStateManager(globalState), getApiConfiguration: () => apiConfig } as never,
 			getAccountScope: () => "user-1:",
@@ -780,20 +780,20 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 		expect(coordinator.nextCloudModelId()).toBe("usage/model")
 		delete globalState.cloudModelId
 
-		apiConfig = { actModeApiProvider: "cline-pass", actModeClinePassModelId: "cline-pass/local" }
+		apiConfig = { actModeApiProvider: "cline-pass", actModeHoplinePassModelId: "cline-pass/local" }
 		expect(coordinator.nextCloudModelId()).toBe("cline-pass/local")
-		apiConfig = { actModeApiProvider: "cline", actModeClineModelId: "usage/model" }
+		apiConfig = { actModeApiProvider: "cline", actModeHoplineModelId: "usage/model" }
 		expect(coordinator.nextCloudModelId()).toBe("usage/model")
-		apiConfig = { actModeApiProvider: "cline", actModeClineModelId: "usage/retired" }
-		expect(coordinator.nextCloudModelId()).toBe(CLINE_DEFAULT_MODEL_ID)
+		apiConfig = { actModeApiProvider: "cline", actModeHoplineModelId: "usage/retired" }
+		expect(coordinator.nextCloudModelId()).toBe(HOPLINE_DEFAULT_MODEL_ID)
 		apiConfig = { actModeApiProvider: "anthropic" }
-		expect(coordinator.nextCloudModelId()).toBe(CLINE_DEFAULT_MODEL_ID)
+		expect(coordinator.nextCloudModelId()).toBe(HOPLINE_DEFAULT_MODEL_ID)
 		await coordinator.dispose()
 	})
 
-	it("sends a local ClinePass user without a plan to Cline's default instead of a ClinePass model", async () => {
+	it("sends a local ClinePass user without a plan to Hopline's default instead of a ClinePass model", async () => {
 		const plan = deferred<boolean | undefined>()
-		let apiConfig: Record<string, unknown> = { actModeApiProvider: "cline-pass", actModeClinePassModelId: "cline-free/local" }
+		let apiConfig: Record<string, unknown> = { actModeApiProvider: "cline-pass", actModeHoplinePassModelId: "hopline-free/local" }
 		const { coordinator, options } = makeCoordinator({
 			stateManager: { ...makeStateManager(), getApiConfiguration: () => apiConfig } as never,
 			getAccountScope: () => "user-1:",
@@ -810,12 +810,12 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 		// With the plan unknown, the ClinePass default stands.
 		expect(coordinator.nextCloudModelId()).toBe("cline-pass/first")
 		plan.resolve(false)
-		await vi.waitFor(() => expect(coordinator.clinePassSubscribed()).toBe(false))
-		expect(coordinator.nextCloudModelId()).toBe(CLINE_DEFAULT_MODEL_ID)
+		await vi.waitFor(() => expect(coordinator.hoplinePassSubscribed()).toBe(false))
+		expect(coordinator.nextCloudModelId()).toBe(HOPLINE_DEFAULT_MODEL_ID)
 		expect(options.postStateToWebview).toHaveBeenCalledTimes(2)
 		// A lapsed plan keeps even an offered local ClinePass model out of the cloud.
-		apiConfig = { actModeApiProvider: "cline-pass", actModeClinePassModelId: "cline-pass/local" }
-		expect(coordinator.nextCloudModelId()).toBe(CLINE_DEFAULT_MODEL_ID)
+		apiConfig = { actModeApiProvider: "cline-pass", actModeHoplinePassModelId: "cline-pass/local" }
+		expect(coordinator.nextCloudModelId()).toBe(HOPLINE_DEFAULT_MODEL_ID)
 		await coordinator.dispose()
 	})
 
@@ -825,7 +825,7 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 		const { coordinator, options } = makeCoordinator({
 			stateManager: {
 				...makeStateManager(),
-				getApiConfiguration: () => ({ actModeApiProvider: "cline-pass", actModeClinePassModelId: "cline-free/local" }),
+				getApiConfiguration: () => ({ actModeApiProvider: "cline-pass", actModeHoplinePassModelId: "hopline-free/local" }),
 			} as never,
 			getAccountScope: () => "user-1:",
 			loadCloudModels: async () => [{ id: "cline-pass/first", name: "First", catalogId: "cline-pass" }],
@@ -833,24 +833,24 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 		})
 
 		coordinator.nextCloudModelId()
-		await vi.waitFor(() => expect(coordinator.clinePassSubscribed()).toBe(false))
+		await vi.waitFor(() => expect(coordinator.hoplinePassSubscribed()).toBe(false))
 		await vi.waitFor(() => expect(options.postStateToWebview).toHaveBeenCalledTimes(2))
 
 		// A fresh answer is not re-asked.
-		await coordinator.refreshClinePassSubscription()
+		await coordinator.refreshHoplinePassSubscription()
 		expect(checkClinePassSubscription).toHaveBeenCalledTimes(1)
 
 		// A stale answer is, and the same answer doesn't re-post state.
 		vi.spyOn(Date, "now").mockReturnValue(Date.now() + 120_000)
-		await coordinator.refreshClinePassSubscription()
+		await coordinator.refreshHoplinePassSubscription()
 		expect(checkClinePassSubscription).toHaveBeenCalledTimes(2)
 		expect(options.postStateToWebview).toHaveBeenCalledTimes(2)
 
 		// The user subscribed in the browser: the notice clears and the default follows.
 		subscribed = true
 		vi.spyOn(Date, "now").mockReturnValue(Date.now() + 240_000)
-		await coordinator.refreshClinePassSubscription()
-		expect(coordinator.clinePassSubscribed()).toBe(true)
+		await coordinator.refreshHoplinePassSubscription()
+		expect(coordinator.hoplinePassSubscribed()).toBe(true)
 		expect(coordinator.nextCloudModelId()).toBe("cline-pass/first")
 		expect(options.postStateToWebview).toHaveBeenCalledTimes(3)
 		await coordinator.dispose()
@@ -860,7 +860,7 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 		const { coordinator } = makeCoordinator({
 			stateManager: {
 				...makeStateManager(),
-				getApiConfiguration: () => ({ actModeApiProvider: "cline-pass", actModeClinePassModelId: "cline-pass/local" }),
+				getApiConfiguration: () => ({ actModeApiProvider: "cline-pass", actModeHoplinePassModelId: "cline-pass/local" }),
 			} as never,
 			getAccountScope: () => "user-1:org-1",
 			loadCloudModels: async () => [{ id: "usage/model", name: "Usage", catalogId: "cline" }],
@@ -868,8 +868,8 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 		})
 
 		coordinator.nextCloudModelId()
-		await vi.waitFor(() => expect(coordinator.clinePassSubscribed()).toBe(false))
-		await vi.waitFor(() => expect(coordinator.nextCloudModelId()).toBe(CLINE_DEFAULT_MODEL_ID))
+		await vi.waitFor(() => expect(coordinator.hoplinePassSubscribed()).toBe(false))
+		await vi.waitFor(() => expect(coordinator.nextCloudModelId()).toBe(HOPLINE_DEFAULT_MODEL_ID))
 		await coordinator.dispose()
 	})
 
@@ -881,7 +881,7 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 
 		await coordinator.openCloudTask(withoutTaskId.id)
 
-		expect(options.getTask()?.messageStateHandler.getClineMessages().at(-1)?.text).toBe(
+		expect(options.getTask()?.messageStateHandler.getHoplineMessages().at(-1)?.text).toBe(
 			`Could not connect to this cloud session: Cloud session ${withoutTaskId.id} has no canonical task id.`,
 		)
 		expect(connect).not.toHaveBeenCalled()
@@ -898,7 +898,7 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 			const connect = vi.spyOn(CloudSessionHost, "connect")
 			await coordinator.openCloudTask(expired.id)
 			expect(connect).not.toHaveBeenCalled()
-			const messages = options.getTask()!.messageStateHandler.getClineMessages()
+			const messages = options.getTask()!.messageStateHandler.getHoplineMessages()
 			await coordinator.dispose()
 			return messages
 		}
@@ -910,7 +910,7 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 			expect(notice.say).toBe("info")
 			expect(notice.text).toContain("retired after 24 hours without activity")
 			expect(notice.text).toContain("saved here to read")
-			expect(notice.text).toContain("start a new cloud task on cline/fixture (main)")
+			expect(notice.text).toContain("start a new cloud task on hopline/fixture (main)")
 		})
 
 		it("does not present the last archived response as a completed task", async () => {
@@ -953,7 +953,7 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 			cloudSessions.getHistory.mockResolvedValue(null)
 			vi.spyOn(CloudSessionHost, "connect").mockRejectedValue(new Error("Unexpected server response: 410"))
 			await coordinator.openCloudTask(record.id)
-			const messages = options.getTask()!.messageStateHandler.getClineMessages()
+			const messages = options.getTask()!.messageStateHandler.getHoplineMessages()
 			expect(messages).toHaveLength(1)
 			expect(messages[0].say).toBe("info")
 			expect(messages[0].text).toContain("retired after 24 hours")
@@ -969,7 +969,7 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 			cloudSessions.getHistory.mockResolvedValue(null)
 			vi.spyOn(CloudSessionHost, "connect").mockRejectedValue(new Error("Unexpected server response: 410"))
 			await coordinator.openCloudTask(record.id)
-			const messages = options.getTask()!.messageStateHandler.getClineMessages()
+			const messages = options.getTask()!.messageStateHandler.getHoplineMessages()
 			expect(messages).toHaveLength(1)
 			expect(messages[0].say).toBe("info")
 			expect(messages[0].text).toContain("retired after 24 hours")
@@ -985,7 +985,7 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 			vi.spyOn(CloudSessionHost, "connect").mockRejectedValue(new Error("Unexpected server response: 404"))
 			await coordinator.openCloudTask(record.id)
 			expect(options.getTask()?.taskId).toBe(record.id)
-			expect(options.getTask()!.messageStateHandler.getClineMessages()[0].text).toContain("was deleted")
+			expect(options.getTask()!.messageStateHandler.getHoplineMessages()[0].text).toContain("was deleted")
 			expect(options.invalidateHistoryCache).toHaveBeenCalled()
 			expect(await coordinator.findHistoryRecord(record.id)).toBeUndefined()
 			await coordinator.dispose()
@@ -1212,7 +1212,7 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 			// The resume notice is brought in front of History; a plain open leaves navigation to the caller.
 			expect(options.showChatView).toHaveBeenCalledTimes(recordStatus === "suspended" ? 1 : 0)
 			expect(connect).toHaveBeenCalledOnce()
-			const shown = JSON.stringify(options.getTask()?.messageStateHandler.getClineMessages())
+			const shown = JSON.stringify(options.getTask()?.messageStateHandler.getHoplineMessages())
 			expect(shown).toContain("original prompt")
 			expect(shown).not.toContain("failed to start")
 			await coordinator.dispose()
@@ -1393,7 +1393,7 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 		})
 		cloudSessions.listSessions.mockResolvedValue([record])
 		await coordinator.openCloudTask(record.id)
-		expect(options.getTask()?.messageStateHandler.getClineMessages().at(-1)?.ask).toBe(
+		expect(options.getTask()?.messageStateHandler.getHoplineMessages().at(-1)?.ask).toBe(
 			status === "completed" ? "resume_completed_task" : "resume_task",
 		)
 		expect(options.setTurnPhase).toHaveBeenLastCalledWith(
@@ -1687,7 +1687,7 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 
 		const result = await coordinator.beginCloudTask({
 			prompt: "test",
-			repoUrl: "https://github.com/cline/fixture",
+			repoUrl: "https://github.com/hopline/fixture",
 		})()
 
 		expect(result).toBeUndefined()
@@ -1708,7 +1708,7 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 
 		const starting = coordinator.beginCloudTask({
 			prompt: "test",
-			repoUrl: "https://github.com/cline/fixture",
+			repoUrl: "https://github.com/hopline/fixture",
 		})()
 		await provisioned.promise
 		expect(coordinator.cancelPendingStart()).toBe(true)
@@ -1759,7 +1759,7 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 			throw new Error("unreachable")
 		})
 
-		const starting = coordinator.beginCloudTask({ prompt: "test", repoUrl: "https://github.com/cline/fixture" })()
+		const starting = coordinator.beginCloudTask({ prompt: "test", repoUrl: "https://github.com/hopline/fixture" })()
 		await provisioned.promise
 		coordinator.cancelPendingStart()
 
@@ -1783,7 +1783,7 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 			postedStatuses.push(coordinator.getCurrentTaskInfo()?.status)
 		})
 
-		const input = { prompt: "test", images: ["img"], repoUrl: "https://github.com/cline/fixture", branch: "main" }
+		const input = { prompt: "test", images: ["img"], repoUrl: "https://github.com/hopline/fixture", branch: "main" }
 		const starting = coordinator.beginCloudTask(input)()
 		await provisioned.promise
 		expect(coordinator.getCurrentTaskInfo()?.status).toBe("provisioning")
@@ -1807,7 +1807,7 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 		const ask = emitted.find((message) => message.type === "ask" && message.ask === "api_req_failed")
 		expect(ask).toBeDefined()
 		if (!ask) throw new Error("Missing cloud creation recovery marker")
-		const error = ClineError.parse(ask.text)
+		const error = HoplineError.parse(ask.text)
 		expect(error?._error.code).toBe(CLOUD_CREATION_UNCONFIRMED_ERROR_CODE)
 		expect(error?.message).toContain("History")
 		expect(error?.message).toContain("https://example.test/agents")
@@ -1836,7 +1836,7 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 			throw new Error("unreachable")
 		})
 
-		const starting = coordinator.beginCloudTask({ prompt: "test", repoUrl: "https://github.com/cline/fixture" })()
+		const starting = coordinator.beginCloudTask({ prompt: "test", repoUrl: "https://github.com/hopline/fixture" })()
 		await provisioned.promise
 		coordinator.cancelPendingStart()
 		await starting
@@ -1847,7 +1847,7 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 	it("defeats a start that is claimed but not yet running when the user cancels first", async () => {
 		const { coordinator, cloudSessions } = makeCoordinator()
 
-		const run = coordinator.beginCloudTask({ prompt: "test", repoUrl: "https://github.com/cline/fixture" })
+		const run = coordinator.beginCloudTask({ prompt: "test", repoUrl: "https://github.com/hopline/fixture" })
 		expect(coordinator.cancelPendingStart()).toBe(true)
 
 		expect(await run()).toBeUndefined()

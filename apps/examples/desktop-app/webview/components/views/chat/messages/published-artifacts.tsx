@@ -1,13 +1,13 @@
 "use client";
 
-import { SUPPORTED_IMAGE_MEDIA_TYPES } from "@cline/shared/browser";
+import { SUPPORTED_IMAGE_MEDIA_TYPES } from "@hopline/shared/browser";
 import {
 	Carousel,
 	CarouselContent,
 	CarouselItem,
 	CarouselNext,
 	CarouselPrevious,
-} from "@cline/ui";
+} from "@hopline/ui";
 import type { ReactNode } from "react";
 import { useLocale } from "@/contexts/locale-context";
 import { en, zhCN } from "@/lib/i18n-ext/chat-sessions";

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { CLINE_DEFAULT_MODEL_ID } from "@cline/shared/browser";
+import { HOPLINE_DEFAULT_MODEL_ID } from "@hopline/shared/browser";
 import {
 	act,
 	Fragment,
@@ -13,7 +13,7 @@ import { WorkspaceProvider } from "@/contexts/workspace-context";
 import { getInitialChatConfig } from "@/hooks/chat-session/constants";
 import { PromptDraftCache, usePromptDraft } from "@/hooks/use-prompt-draft";
 import type { ChatSessionStatus } from "@/lib/chat-schema";
-import { clineProviderCapabilities as realCapabilities } from "@/lib/cline-provider-stage";
+import { hoplineProviderCapabilities as realCapabilities } from "@/lib/hopline-provider-stage";
 import { desktopClient } from "@/lib/desktop-client";
 import {
 	MODEL_SELECTION_STORAGE_KEY,
@@ -105,7 +105,7 @@ vi.mock("@/lib/provider-model-catalog", () => ({
 	subscribeToProviderCatalogInvalidation:
 		subscribeToProviderCatalogInvalidationMock,
 	subscribeToProviderModels: subscribeToProviderModelsMock,
-	VOICE_INPUT_SETTINGS_CHANGED_EVENT: "cline:test-voice-input-settings-changed",
+	VOICE_INPUT_SETTINGS_CHANGED_EVENT: "hopline:test-voice-input-settings-changed",
 }));
 
 vi.mock("@/lib/streaming-transcription", () => ({
@@ -118,7 +118,7 @@ const stageFlags = vi.hoisted(() => ({
 }));
 vi.mock("@/hooks/use-feature-flags", () => ({
 	useFeatureFlags: () => ({
-		clineProviderStage: stageFlags.stage,
+		hoplineProviderStage: stageFlags.stage,
 		capabilities: realCapabilities(stageFlags.stage),
 	}),
 }));
@@ -141,8 +141,8 @@ beforeEach(() => {
 	loadProviderModelCatalogMock.mockReset().mockResolvedValue({
 		providers: [],
 		enabledProviderIds: ["cline"],
-		providerModels: { cline: ["test-model"] },
-		providerReasoningModels: { cline: [] },
+		providerModels: { hopline: ["test-model"] },
+		providerReasoningModels: { hopline: [] },
 		voiceInput: null,
 	});
 	loadProviderModelsMock.mockReset().mockResolvedValue([]);
@@ -173,9 +173,9 @@ afterEach(async () => {
 });
 
 const workspaceValue = {
-	workspaceRoot: "/workspace/cline",
-	workspaces: ["/workspace/cline"],
-	listWorkspaces: vi.fn(async () => ["/workspace/cline"]),
+	workspaceRoot: "/workspace/hopline",
+	workspaces: ["/workspace/hopline"],
+	listWorkspaces: vi.fn(async () => ["/workspace/hopline"]),
 	refreshWorkspaces: vi.fn(async () => undefined),
 	switchWorkspace: vi.fn(async () => true),
 	pickWorkspaceDirectory: vi.fn(async () => null),
@@ -194,8 +194,8 @@ function providerCatalog(
 	return {
 		providers: [],
 		enabledProviderIds: ["cline"],
-		providerModels: { cline: ["test-model"] },
-		providerReasoningModels: { cline: [] },
+		providerModels: { hopline: ["test-model"] },
+		providerReasoningModels: { hopline: [] },
 		voiceInput,
 	};
 }
@@ -250,7 +250,7 @@ async function renderVoiceComposer({
 				<WorkspaceProvider value={workspaceValue}>
 					<ChatInputBar
 						environmentId="local"
-						workspaceRoot="/workspace/cline"
+						workspaceRoot="/workspace/hopline"
 						readOnly={readOnly}
 						placeholder={placeholder}
 						cloudHandoffAvailable={cloudHandoffAvailable}
@@ -460,7 +460,7 @@ describe("ChatInputBar", () => {
 			if (name !== "list_plugin_commands") return { runtimeCommands: [] };
 			if (!available) throw new Error("hub connection lost");
 			return {
-				workspacePath: "/workspace/cline",
+				workspacePath: "/workspace/hopline",
 				status: "ready",
 				commands: [{ name: "restored", description: "Recovered command" }],
 			};
@@ -710,7 +710,7 @@ describe("ChatInputBar", () => {
 			model: "text-only",
 		});
 		await act(async () => {
-			subscribeToProviderModelsMock.mock.calls.at(-1)?.[0]("cline", [
+			subscribeToProviderModelsMock.mock.calls.at(-1)?.[0]("hopline", [
 				{ id: "text-only", name: "Text only", inputModalities: ["text"] },
 			]);
 		});
@@ -867,7 +867,7 @@ describe("ChatInputBar", () => {
 		loadProviderModelCatalogMock.mockResolvedValue({
 			...providerCatalog(null),
 			providerModelDetails: {
-				cline: [
+				hopline: [
 					{ id: "test-model", name: "Text only", inputModalities: ["text"] },
 				],
 			},
@@ -947,7 +947,7 @@ describe("ChatInputBar", () => {
 		expect(withCloudHandoffSlashCommand(commands, true)).toEqual([
 			{
 				name: "cloud",
-				description: "Continue this local session in Cline Cloud",
+				description: "Continue this local session in Hopline Cloud",
 			},
 			{ name: "fork", description: "Fork" },
 		]);
@@ -1013,18 +1013,18 @@ describe("ChatInputBar", () => {
 	it("allows cloud image and model selection without replacing local defaults", async () => {
 		loadProviderModelCatalogMock.mockResolvedValue({
 			providers: [],
-			enabledProviderIds: ["cline", "cline-pass", "cline-cloud"],
+			enabledProviderIds: ["cline", "cline-pass", "hopline-cloud"],
 			providerNames: {
-				cline: "Cline Usage-Billing",
+				hopline: "Hopline Usage-Billing",
 				"cline-pass": "ClinePass",
-				"cline-cloud": "ClineFree",
+				"hopline-cloud": "HoplineFree",
 			},
 			providerModels: {
 				"cline-pass": ["cline-pass/pass-model"],
-				"cline-cloud": ["cline-cloud/free-model"],
-				cline: ["cline-test", "cline-alt"],
+				"hopline-cloud": ["hopline-cloud/free-model"],
+				hopline: ["hopline-test", "hopline-alt"],
 			},
-			providerReasoningModels: { anthropic: [], cline: [] },
+			providerReasoningModels: { anthropic: [], hopline: [] },
 		});
 		const localSelection = {
 			lastProvider: "anthropic",
@@ -1079,7 +1079,7 @@ describe("ChatInputBar", () => {
 						promptsInQueue={[]}
 						provider="anthropic"
 						reasoningEffort="low"
-						repoUrl="https://github.com/cline/cline"
+						repoUrl="https://github.com/wawtt2/hopline"
 						status="idle"
 						summary={{ toolCalls: 0, tokensIn: 0, tokensOut: 0 }}
 						thinking
@@ -1091,7 +1091,7 @@ describe("ChatInputBar", () => {
 		});
 
 		await vi.waitFor(() => {
-			expect(onProviderChange).toHaveBeenCalledWith("cline");
+			expect(onProviderChange).toHaveBeenCalledWith("hopline");
 		});
 		const initialCatalogLoads = loadProviderModelCatalogMock.mock.calls.length;
 		const catalogInvalidated =
@@ -1109,7 +1109,7 @@ describe("ChatInputBar", () => {
 		const providerModelsListener =
 			subscribeToProviderModelsMock.mock.calls[0]?.[0];
 		await act(async () => {
-			providerModelsListener?.("cline", [
+			providerModelsListener?.("hopline", [
 				{ id: "local-only-model", name: "Local only" },
 			]);
 		});
@@ -1121,7 +1121,7 @@ describe("ChatInputBar", () => {
 			container.querySelector<HTMLInputElement>('input[type="file"]')?.accept,
 		).toBe("image/*");
 		expect(container.querySelector("#git-branch-btn")).toBeNull();
-		expect(container.textContent).toContain("cline/cline / feature/cloud");
+		expect(container.textContent).toContain("hopline/hopline / feature/cloud");
 		expect(
 			container.querySelector<HTMLButtonElement>(
 				'[aria-label="Model and provider"]',
@@ -1148,25 +1148,25 @@ describe("ChatInputBar", () => {
 		expect(loadProviderModelsMock).not.toHaveBeenCalled();
 		const alternateModel = Array.from(
 			container.querySelectorAll<HTMLButtonElement>(
-				".cline-ui-search-combobox__option",
+				".hopline-ui-search-combobox__option",
 			),
-		).find((button) => button.textContent?.includes("cline-alt"));
+		).find((button) => button.textContent?.includes("hopline-alt"));
 		expect(alternateModel).not.toBeUndefined();
 		expect(container.textContent).not.toContain("Local only");
 		await act(async () => alternateModel?.click());
-		expect(onModelChange).toHaveBeenCalledWith("cline-alt");
+		expect(onModelChange).toHaveBeenCalledWith("hopline-alt");
 		expect(readModelSelectionStorageFromWindow("cloud")).toEqual({
 			lastProvider: "cline",
-			lastModelByProvider: { cline: "cline-alt" },
+			lastModelByProvider: { hopline: "hopline-alt" },
 		});
 		for (const [label, model] of [
 			["ClinePass", "cline-pass/pass-model"],
-			["ClineFree", "cline-cloud/free-model"],
+			["HoplineFree", "hopline-cloud/free-model"],
 		]) {
 			await act(async () =>
 				container
 					.querySelector<HTMLButtonElement>(
-						'[aria-label="Provider: Cline Usage-Billing"]',
+						'[aria-label="Provider: Hopline Usage-Billing"]',
 					)
 					?.click(),
 			);
@@ -1188,27 +1188,27 @@ describe("ChatInputBar", () => {
 	});
 
 	it.each([
-		["an offered model", "cline-test", true, "cline-pass", undefined],
+		["an offered model", "hopline-test", true, "cline-pass", undefined],
 		[
 			"a local ClinePass free model",
-			"cline-free/free-model",
+			"hopline-free/free-model",
 			true,
 			"cline-pass",
 			"cline-pass/first-pass",
 		],
 		[
-			"an unoffered model for a local Cline user",
+			"an unoffered model for a local Hopline user",
 			"cline-pass/retired",
 			true,
-			"cline",
-			CLINE_DEFAULT_MODEL_ID,
+			"hopline",
+			HOPLINE_DEFAULT_MODEL_ID,
 		],
 		[
 			"a local ClinePass model on an organization account",
 			"cline-pass/retired",
 			false,
 			"cline-pass",
-			CLINE_DEFAULT_MODEL_ID,
+			HOPLINE_DEFAULT_MODEL_ID,
 		],
 	])("starts a new cloud chat on %s", async (_label, model, hasPass, localProvider, expected) => {
 		window.localStorage.clear();
@@ -1222,14 +1222,14 @@ describe("ChatInputBar", () => {
 		loadProviderModelCatalogMock.mockResolvedValue({
 			providers: [],
 			enabledProviderIds: hasPass
-				? ["cline", "cline-pass", "cline-cloud"]
-				: ["cline", "cline-cloud"],
+				? ["cline", "cline-pass", "hopline-cloud"]
+				: ["hopline", "hopline-cloud"],
 			providerModels: {
-				cline: ["cline-test", CLINE_DEFAULT_MODEL_ID],
+				hopline: ["hopline-test", HOPLINE_DEFAULT_MODEL_ID],
 				"cline-pass": hasPass
 					? ["cline-pass/first-pass", "cline-pass/second-pass"]
 					: [],
-				"cline-cloud": ["cline-cloud/free-model"],
+				"hopline-cloud": ["hopline-cloud/free-model"],
 			},
 			providerReasoningModels: {},
 		});
@@ -1378,7 +1378,7 @@ describe("ChatInputBar", () => {
 		});
 		expect(onSend).not.toHaveBeenCalled();
 
-		await render("https://github.com/cline/cline");
+		await render("https://github.com/wawtt2/hopline");
 		expect(sendButton?.disabled).toBe(true);
 		await act(async () =>
 			promptInput?.dispatchEvent(
@@ -1397,7 +1397,7 @@ describe("ChatInputBar", () => {
 		expect(onSend).toHaveBeenCalledWith("Continue in cloud");
 
 		onSend.mockClear();
-		await render("https://github.com/cline/cline", "", [
+		await render("https://github.com/wawtt2/hopline", "", [
 			{ id: "image-1", name: "image.png", isImage: true },
 		]);
 		const imageOnlySendButton = container.querySelector<HTMLButtonElement>(
@@ -1413,9 +1413,9 @@ describe("ChatInputBar", () => {
 			root.render(
 				<WorkspaceProvider
 					value={{
-						workspaceRoot: "/workspace/cline",
-						workspaces: ["/workspace/cline"],
-						listWorkspaces: vi.fn(async () => ["/workspace/cline"]),
+						workspaceRoot: "/workspace/hopline",
+						workspaces: ["/workspace/hopline"],
+						listWorkspaces: vi.fn(async () => ["/workspace/hopline"]),
 						refreshWorkspaces: vi.fn(async () => undefined),
 						switchWorkspace: vi.fn(async () => true),
 						pickWorkspaceDirectory: vi.fn(async () => null),
@@ -1714,7 +1714,7 @@ describe("ChatInputBar", () => {
 		],
 		[
 			new DOMException("Permission denied", "NotAllowedError"),
-			"Check the microphone permission for Cline and try again.",
+			"Check the microphone permission for Hopline and try again.",
 		],
 	])("shows speech failures in chat with a configured model: %s", async (error, description) => {
 		loadProviderModelCatalogMock.mockResolvedValue(
@@ -1755,7 +1755,7 @@ describe("ChatInputBar", () => {
 
 		await act(async () => {
 			window.dispatchEvent(
-				new Event("cline:test-voice-input-settings-changed"),
+				new Event("hopline:test-voice-input-settings-changed"),
 			);
 		});
 		expect(loadProviderModelCatalogMock).toHaveBeenCalledTimes(3);
@@ -1841,7 +1841,7 @@ describe("ChatInputBar", () => {
 		);
 		await act(async () => {
 			window.dispatchEvent(
-				new Event("cline:test-voice-input-settings-changed"),
+				new Event("hopline:test-voice-input-settings-changed"),
 			);
 		});
 		await vi.waitFor(() =>
@@ -1860,8 +1860,8 @@ describe("ChatInputBar", () => {
 		loadProviderModelCatalogMock.mockResolvedValue({
 			providers: [],
 			enabledProviderIds: ["cline"],
-			providerModels: { cline: ["test-model"] },
-			providerReasoningModels: { cline: ["test-model"] },
+			providerModels: { hopline: ["test-model"] },
+			providerReasoningModels: { hopline: ["test-model"] },
 		});
 		const onReasoningChange = vi.fn();
 		const render = async (status: ChatSessionStatus) => {
@@ -1869,9 +1869,9 @@ describe("ChatInputBar", () => {
 				root.render(
 					<WorkspaceProvider
 						value={{
-							workspaceRoot: "/workspace/cline",
-							workspaces: ["/workspace/cline"],
-							listWorkspaces: vi.fn(async () => ["/workspace/cline"]),
+							workspaceRoot: "/workspace/hopline",
+							workspaces: ["/workspace/hopline"],
+							listWorkspaces: vi.fn(async () => ["/workspace/hopline"]),
 							refreshWorkspaces: vi.fn(async () => undefined),
 							switchWorkspace: vi.fn(async () => true),
 							pickWorkspaceDirectory: vi.fn(async () => null),
@@ -1917,12 +1917,12 @@ describe("ChatInputBar", () => {
 
 		await render("idle");
 		await vi.waitFor(() => {
-			expect(loadProviderModelsMock).toHaveBeenCalledWith("cline");
+			expect(loadProviderModelsMock).toHaveBeenCalledWith("hopline");
 		});
 		const providerModelsListener =
 			subscribeToProviderModelsMock.mock.calls[0]?.[0];
 		await act(async () => {
-			providerModelsListener?.("cline", [
+			providerModelsListener?.("hopline", [
 				{ id: "test-model", name: "Refreshed model", supportsReasoning: true },
 			]);
 		});
@@ -2021,7 +2021,7 @@ describe("ChatInputBar", () => {
 
 		expect(workspaceTrigger?.disabled).toBe(true);
 		expect(workspaceTrigger?.className).toContain("max-[560px]:size-7");
-		expect(workspaceTrigger?.textContent).toContain("cline");
+		expect(workspaceTrigger?.textContent).toContain("hopline");
 		expect(workspaceTrigger?.textContent).toContain("main");
 		const workspaceFooterSlot =
 			workspaceTrigger?.parentElement?.parentElement?.parentElement;
@@ -2052,17 +2052,17 @@ describe("ChatInputBar", () => {
 		loadProviderModelCatalogMock.mockResolvedValue({
 			providers: [],
 			enabledProviderIds: ["cline"],
-			providerModels: { cline: ["test-model"] },
-			providerReasoningModels: { cline: ["test-model"] },
+			providerModels: { hopline: ["test-model"] },
+			providerReasoningModels: { hopline: ["test-model"] },
 		});
 		const onReasoningChange = vi.fn();
 		await act(async () => {
 			root.render(
 				<WorkspaceProvider
 					value={{
-						workspaceRoot: "/workspace/cline",
-						workspaces: ["/workspace/cline"],
-						listWorkspaces: vi.fn(async () => ["/workspace/cline"]),
+						workspaceRoot: "/workspace/hopline",
+						workspaces: ["/workspace/hopline"],
+						listWorkspaces: vi.fn(async () => ["/workspace/hopline"]),
 						refreshWorkspaces: vi.fn(async () => undefined),
 						switchWorkspace: vi.fn(async () => true),
 						pickWorkspaceDirectory: vi.fn(async () => null),
@@ -2138,7 +2138,7 @@ describe("ChatInputBar", () => {
 			JSON.parse(
 				window.localStorage.getItem(REASONING_SELECTION_STORAGE_KEY) ?? "{}",
 			),
-		).toEqual({ cline: "high" });
+		).toEqual({ hopline: "high" });
 	});
 
 	it.each([
@@ -2148,12 +2148,12 @@ describe("ChatInputBar", () => {
 		loadProviderModelCatalogMock.mockResolvedValue({
 			providers: [],
 			enabledProviderIds: ["cline"],
-			providerModels: { cline: ["test-model"] },
-			providerReasoningModels: { cline: ["test-model"] },
+			providerModels: { hopline: ["test-model"] },
+			providerReasoningModels: { hopline: ["test-model"] },
 		});
 		window.localStorage.setItem(
 			REASONING_SELECTION_STORAGE_KEY,
-			JSON.stringify({ cline: remembered, anthropic: "high" }),
+			JSON.stringify({ hopline: remembered, anthropic: "high" }),
 		);
 		const onReasoningChange = vi.fn();
 		await act(async () => {
@@ -2209,11 +2209,11 @@ describe("ChatInputBar", () => {
 	it("applies the new provider's remembered thinking level when switching providers", async () => {
 		loadProviderModelCatalogMock.mockResolvedValue({
 			providers: [],
-			enabledProviderIds: ["anthropic", "cline"],
-			providerModels: { anthropic: ["claude-test"], cline: ["test-model"] },
+			enabledProviderIds: ["anthropic", "hopline"],
+			providerModels: { anthropic: ["claude-test"], hopline: ["test-model"] },
 			providerReasoningModels: {
 				anthropic: ["claude-test"],
-				cline: ["test-model"],
+				hopline: ["test-model"],
 			},
 		});
 		window.localStorage.setItem(
@@ -2260,7 +2260,7 @@ describe("ChatInputBar", () => {
 				);
 			});
 
-		await renderBar("cline", "test-model");
+		await renderBar("hopline", "test-model");
 		await vi.waitFor(() => {
 			expect(
 				container.querySelector<HTMLButtonElement>(
@@ -2283,8 +2283,8 @@ describe("ChatInputBar", () => {
 		loadProviderModelCatalogMock.mockResolvedValue({
 			providers: [],
 			enabledProviderIds: ["cline", "ollama"],
-			providerModels: { cline: ["test-model"], ollama: ["local-model"] },
-			providerReasoningModels: { cline: ["test-model"], ollama: [] },
+			providerModels: { hopline: ["test-model"], ollama: ["local-model"] },
+			providerReasoningModels: { hopline: ["test-model"], ollama: [] },
 		});
 		const onReasoningChange = vi.fn();
 		const renderBar = (provider: string, model: string) =>
@@ -2326,7 +2326,7 @@ describe("ChatInputBar", () => {
 				);
 			});
 
-		await renderBar("cline", "test-model");
+		await renderBar("hopline", "test-model");
 		await vi.waitFor(() => {
 			expect(
 				container.querySelector<HTMLButtonElement>(
@@ -2360,9 +2360,9 @@ describe("ChatInputBar", () => {
 			root.render(
 				<WorkspaceProvider
 					value={{
-						workspaceRoot: "/workspace/cline",
-						workspaces: ["/workspace/cline"],
-						listWorkspaces: vi.fn(async () => ["/workspace/cline"]),
+						workspaceRoot: "/workspace/hopline",
+						workspaces: ["/workspace/hopline"],
+						listWorkspaces: vi.fn(async () => ["/workspace/hopline"]),
 						refreshWorkspaces: vi.fn(async () => undefined),
 						switchWorkspace: vi.fn(async () => true),
 						pickWorkspaceDirectory: vi.fn(async () => null),
@@ -2539,9 +2539,9 @@ describe("ChatInputBar", () => {
 			root.render(
 				<WorkspaceProvider
 					value={{
-						workspaceRoot: "/workspace/cline",
-						workspaces: ["/workspace/cline"],
-						listWorkspaces: vi.fn(async () => ["/workspace/cline"]),
+						workspaceRoot: "/workspace/hopline",
+						workspaces: ["/workspace/hopline"],
+						listWorkspaces: vi.fn(async () => ["/workspace/hopline"]),
 						refreshWorkspaces: vi.fn(async () => undefined),
 						switchWorkspace: vi.fn(async () => true),
 						pickWorkspaceDirectory: vi.fn(async () => null),
@@ -2622,7 +2622,7 @@ describe("ChatInputBar", () => {
 			MODEL_SELECTION_STORAGE_KEY,
 			JSON.stringify({
 				lastProvider: "cline",
-				lastModelByProvider: { cline: "test-model" },
+				lastModelByProvider: { hopline: "test-model" },
 			}),
 		);
 		loadProviderModelCatalogMock.mockResolvedValue({
@@ -2638,9 +2638,9 @@ describe("ChatInputBar", () => {
 			root.render(
 				<WorkspaceProvider
 					value={{
-						workspaceRoot: "/workspace/cline",
-						workspaces: ["/workspace/cline"],
-						listWorkspaces: vi.fn(async () => ["/workspace/cline"]),
+						workspaceRoot: "/workspace/hopline",
+						workspaces: ["/workspace/hopline"],
+						listWorkspaces: vi.fn(async () => ["/workspace/hopline"]),
 						refreshWorkspaces: vi.fn(async () => undefined),
 						switchWorkspace: vi.fn(async () => true),
 						pickWorkspaceDirectory: vi.fn(async () => null),
@@ -2696,7 +2696,7 @@ describe("ChatInputBar", () => {
 			),
 		).toEqual({
 			lastProvider: "cline",
-			lastModelByProvider: { cline: "test-model" },
+			lastModelByProvider: { hopline: "test-model" },
 		});
 
 		// An explicit pick in the model dropdown DOES update the remembered
@@ -2715,7 +2715,7 @@ describe("ChatInputBar", () => {
 		).toEqual({
 			lastProvider: "openrouter",
 			lastModelByProvider: {
-				cline: "test-model",
+				hopline: "test-model",
 				openrouter: "user-picked-model",
 			},
 		});
@@ -2723,12 +2723,12 @@ describe("ChatInputBar", () => {
 		window.localStorage.removeItem(MODEL_SELECTION_STORAGE_KEY);
 	});
 
-	it("renders the cline model picker with recommended and free sections", async () => {
+	it("renders the hopline model picker with recommended and free sections", async () => {
 		loadProviderModelCatalogMock.mockResolvedValue({
 			providers: [],
 			enabledProviderIds: ["cline"],
 			providerModels: {
-				cline: [
+				hopline: [
 					"anthropic/claude-opus-5",
 					"deepseek/deepseek-v4-flash",
 					"zzz/other-model",
@@ -2736,7 +2736,7 @@ describe("ChatInputBar", () => {
 			},
 			// Tier data arrives on the models themselves, stamped by the SDK.
 			providerModelDetails: {
-				cline: [
+				hopline: [
 					{
 						id: "anthropic/claude-opus-5",
 						name: "Claude Opus 5",
@@ -2752,8 +2752,8 @@ describe("ChatInputBar", () => {
 					{ id: "zzz/other-model", name: "Other Model" },
 				],
 			},
-			providerNames: { cline: "Cline" },
-			providerReasoningModels: { cline: [] },
+			providerNames: { hopline: "Hopline" },
+			providerReasoningModels: { hopline: [] },
 		});
 
 		await act(async () => {
@@ -2799,7 +2799,7 @@ describe("ChatInputBar", () => {
 			'[aria-label^="Provider:"]',
 		);
 		await vi.waitFor(() => {
-			expect(providerTrigger?.textContent).toContain("Cline");
+			expect(providerTrigger?.textContent).toContain("Hopline");
 		});
 		const modelTrigger = container.querySelector<HTMLButtonElement>(
 			'[aria-label^="Model:"]',
@@ -2810,14 +2810,14 @@ describe("ChatInputBar", () => {
 		await act(async () => modelTrigger?.click());
 		// Opening re-fetches so the tiers reflect the current feed.
 		expect(loadProviderModelsMock).toHaveBeenCalledTimes(2);
-		expect(loadProviderModelsMock).toHaveBeenLastCalledWith("cline");
+		expect(loadProviderModelsMock).toHaveBeenLastCalledWith("hopline");
 		const panel = document.querySelector('[role="dialog"]');
 		expect(panel?.textContent).toContain("Recommended");
 		expect(panel?.textContent).toContain("Free");
 		expect(panel?.textContent).toContain("All models");
 		expect(panel?.textContent).toContain("Most intelligent model");
 		expect(
-			panel?.querySelector(".cline-ui-search-combobox__badge")?.textContent,
+			panel?.querySelector(".hopline-ui-search-combobox__badge")?.textContent,
 		).toBe("NEW");
 		// Featured entries lead; the rest of the catalog follows.
 		const optionLabels = [
@@ -2829,20 +2829,20 @@ describe("ChatInputBar", () => {
 	});
 
 	it.each([
-		[undefined, ["Cline", "Cline Pass", "Set up another provider"]],
-		// The saved Cline choice stays so its send fails visibly instead of switching.
-		[{ stage: "removed" as const }, ["Cline", "Set up another provider"]],
+		[undefined, ["Hopline", "Hopline Pass", "Set up another provider"]],
+		// The saved Hopline choice stays so its send fails visibly instead of switching.
+		[{ stage: "removed" as const }, ["Hopline", "Set up another provider"]],
 	])("opens model settings from the provider picker's set-up row (stage %o)", async (stage, expected) => {
 		stageFlags.stage = stage;
 		loadProviderModelCatalogMock.mockResolvedValue({
 			providers: [],
 			enabledProviderIds: ["cline", "cline-pass"],
 			providerModels: {
-				cline: ["anthropic/claude-opus-5"],
+				hopline: ["anthropic/claude-opus-5"],
 				"cline-pass": ["anthropic/claude-opus-5"],
 			},
 			providerModelDetails: {},
-			providerNames: { cline: "Cline", "cline-pass": "Cline Pass" },
+			providerNames: { hopline: "Hopline", "cline-pass": "Hopline Pass" },
 			providerReasoningModels: {},
 		});
 		const onOpenModelSettings = vi.fn();
@@ -2890,21 +2890,21 @@ describe("ChatInputBar", () => {
 			'[aria-label^="Provider:"]',
 		);
 		await vi.waitFor(() => {
-			expect(providerTrigger?.textContent).toContain("Cline");
+			expect(providerTrigger?.textContent).toContain("Hopline");
 		});
 
 		await act(async () => providerTrigger?.click());
 		const panel = document.querySelector('[role="dialog"]');
 		const options = [...(panel?.querySelectorAll('[role="option"]') ?? [])];
-		// Both Cline entries list (one sign-in configures both); the set-up
+		// Both Hopline entries list (one sign-in configures both); the set-up
 		// row trails the real providers.
 		expect(options.map((option) => option.textContent)).toEqual(expected);
 
 		await act(async () => (options.at(-1) as HTMLButtonElement).click());
 		expect(onOpenModelSettings).toHaveBeenCalledTimes(1);
 		expect(onProviderChange).not.toHaveBeenCalled();
-		// The row is an action, not a selection: the trigger still shows Cline.
-		expect(providerTrigger?.textContent).toContain("Cline");
+		// The row is an action, not a selection: the trigger still shows Hopline.
+		expect(providerTrigger?.textContent).toContain("Hopline");
 		expect(document.querySelector('[role="dialog"]')).toBeNull();
 	});
 
@@ -2972,11 +2972,11 @@ describe("ChatInputBar", () => {
 				onProviderChange,
 			};
 			await renderComposer({ ...props, status: "running" });
-			await act(async () => selectChatModel("cline", "test-model"));
-			expect(onProviderChange).not.toHaveBeenCalledWith("cline");
+			await act(async () => selectChatModel("hopline", "test-model"));
+			expect(onProviderChange).not.toHaveBeenCalledWith("hopline");
 
 			await renderComposer({ ...props, status: "idle" });
-			expect(onProviderChange).toHaveBeenCalledWith("cline");
+			expect(onProviderChange).toHaveBeenCalledWith("hopline");
 			expect(onModelChange).toHaveBeenCalledWith("test-model");
 		});
 
@@ -2989,7 +2989,7 @@ describe("ChatInputBar", () => {
 				providers: [],
 				enabledProviderIds: ["cline", "cline-pass"],
 				providerModels: {
-					cline: ["test-model"],
+					hopline: ["test-model"],
 					"cline-pass": [
 						"openai/gpt-5",
 						"google/gemini-flash",
@@ -3011,8 +3011,8 @@ describe("ChatInputBar", () => {
 						{ id: "legacy/stale-model", name: "Stale Legacy" },
 					],
 				},
-				providerNames: { cline: "Cline", "cline-pass": "ClinePass" },
-				providerReasoningModels: { cline: [], "cline-pass": [] },
+				providerNames: { hopline: "Hopline", "cline-pass": "ClinePass" },
+				providerReasoningModels: { hopline: [], "cline-pass": [] },
 			});
 		});
 
@@ -3036,12 +3036,12 @@ describe("ChatInputBar", () => {
 				providers: [],
 				enabledProviderIds: ["cline", "cline-pass"],
 				providerModels: {
-					cline: ["test-model"],
+					hopline: ["test-model"],
 					"cline-pass": [flash.id],
 				},
 				providerModelDetails: { "cline-pass": [flash] },
-				providerNames: { cline: "Cline", "cline-pass": "ClinePass" },
-				providerReasoningModels: { cline: [], "cline-pass": [] },
+				providerNames: { hopline: "Hopline", "cline-pass": "ClinePass" },
+				providerReasoningModels: { hopline: [], "cline-pass": [] },
 			});
 		}
 
@@ -3196,7 +3196,7 @@ describe("ChatInputBar", () => {
 				MODEL_SELECTION_STORAGE_KEY,
 				JSON.stringify({
 					lastProvider: "cline",
-					lastModelByProvider: { cline: "test-model", "cline-pass": kimi.id },
+					lastModelByProvider: { hopline: "test-model", "cline-pass": kimi.id },
 				}),
 			);
 			const onModelChange = vi.fn();
@@ -3264,7 +3264,7 @@ describe("ChatInputBar", () => {
 				MODEL_SELECTION_STORAGE_KEY,
 				JSON.stringify({
 					lastProvider: "cline",
-					lastModelByProvider: { cline: "test-model" },
+					lastModelByProvider: { hopline: "test-model" },
 				}),
 			);
 			const onModelChange = vi.fn();
@@ -3352,7 +3352,7 @@ describe("ChatInputBar", () => {
 			await renderComposer({
 				executionTarget: "cloud",
 				hasActiveSession: true,
-				model: "cline-cloud/claude-sonnet-4.6",
+				model: "hopline-cloud/claude-sonnet-4.6",
 				onModelChange,
 				provider: "cline",
 			});
@@ -3363,7 +3363,7 @@ describe("ChatInputBar", () => {
 			);
 			await vi.waitFor(() => {
 				expect(modelTrigger?.textContent).toContain(
-					"cline-cloud/claude-sonnet-4.6",
+					"hopline-cloud/claude-sonnet-4.6",
 				);
 			});
 		});
@@ -3374,7 +3374,7 @@ describe("ChatInputBar", () => {
 				JSON.stringify({
 					lastProvider: "cline",
 					lastModelByProvider: {
-						cline: "test-model",
+						hopline: "test-model",
 						"cline-pass": "legacy/stale-model",
 					},
 				}),
@@ -3393,11 +3393,11 @@ describe("ChatInputBar", () => {
 			);
 			await act(async () => providerTrigger?.click());
 			const panel = document.querySelector('[role="dialog"]');
-			const clinePassOption = [
+			const hoplinePassOption = [
 				...(panel?.querySelectorAll<HTMLButtonElement>('[role="option"]') ??
 					[]),
 			].find((option) => option.textContent?.includes("ClinePass"));
-			await act(async () => clinePassOption?.click());
+			await act(async () => hoplinePassOption?.click());
 
 			expect(onProviderChange).toHaveBeenCalledWith("cline-pass");
 			// The hidden remembered model is not restored; the selection falls
@@ -3410,7 +3410,7 @@ describe("ChatInputBar", () => {
 			).toEqual({
 				lastProvider: "cline-pass",
 				lastModelByProvider: {
-					cline: "test-model",
+					hopline: "test-model",
 					"cline-pass": "openai/gpt-5",
 				},
 			});
@@ -3428,9 +3428,9 @@ describe("ChatInputBar", () => {
 			root.render(
 				<WorkspaceProvider
 					value={{
-						workspaceRoot: "/workspace/cline",
-						workspaces: ["/workspace/cline"],
-						listWorkspaces: vi.fn(async () => ["/workspace/cline"]),
+						workspaceRoot: "/workspace/hopline",
+						workspaces: ["/workspace/hopline"],
+						listWorkspaces: vi.fn(async () => ["/workspace/hopline"]),
 						refreshWorkspaces: vi.fn(async () => undefined),
 						switchWorkspace: vi.fn(async () => true),
 						pickWorkspaceDirectory: vi.fn(async () => null),
@@ -3490,7 +3490,7 @@ describe("ChatInputBar", () => {
 		};
 
 		await act(async () => {
-			subscribeToProviderModelsMock.mock.calls.at(-1)?.[0]("cline", [
+			subscribeToProviderModelsMock.mock.calls.at(-1)?.[0]("hopline", [
 				{
 					id: "test-model",
 					name: "Test model",
@@ -3565,9 +3565,9 @@ describe("ChatInputBar token ring", () => {
 			root.render(
 				<WorkspaceProvider
 					value={{
-						workspaceRoot: "/workspace/cline",
-						workspaces: ["/workspace/cline"],
-						listWorkspaces: vi.fn(async () => ["/workspace/cline"]),
+						workspaceRoot: "/workspace/hopline",
+						workspaces: ["/workspace/hopline"],
+						listWorkspaces: vi.fn(async () => ["/workspace/hopline"]),
 						refreshWorkspaces: vi.fn(async () => undefined),
 						switchWorkspace: vi.fn(async () => true),
 						pickWorkspaceDirectory: vi.fn(async () => null),
@@ -3712,7 +3712,7 @@ describe("ChatInputBar token ring", () => {
 		expect(ring?.getAttribute("height")).toBe("22");
 		expect(ring?.getAttribute("width")).toBe("22");
 		const progressCircle = trigger?.querySelector(
-			"circle.stroke-cline-ui-error-text",
+			"circle.stroke-hopline-ui-error-text",
 		);
 		expect(progressCircle?.getAttribute("stroke-width")).toBe("4");
 		const circumference = 2 * Math.PI * 8.5;
@@ -3734,7 +3734,7 @@ describe("ChatInputBar token ring", () => {
 			1000,
 		);
 		expect(
-			belowWarning?.querySelector("circle.stroke-cline-ui-primary"),
+			belowWarning?.querySelector("circle.stroke-hopline-ui-primary"),
 		).not.toBeNull();
 
 		const warning = await renderTokenUsage(
@@ -3742,7 +3742,7 @@ describe("ChatInputBar token ring", () => {
 			1000,
 		);
 		expect(
-			warning?.querySelector("circle.stroke-cline-ui-warning-text"),
+			warning?.querySelector("circle.stroke-hopline-ui-warning-text"),
 		).not.toBeNull();
 
 		const critical = await renderTokenUsage(
@@ -3750,7 +3750,7 @@ describe("ChatInputBar token ring", () => {
 			1000,
 		);
 		expect(
-			critical?.querySelector("circle.stroke-cline-ui-error-text"),
+			critical?.querySelector("circle.stroke-hopline-ui-error-text"),
 		).not.toBeNull();
 	});
 
@@ -3784,11 +3784,11 @@ describe("ChatInputBar token ring", () => {
 		const outputSegment = panel?.querySelector<HTMLElement>(
 			'[data-token-kind="output"]',
 		);
-		expect(uncachedSegment?.classList.contains("bg-cline-ui-primary")).toBe(
+		expect(uncachedSegment?.classList.contains("bg-hopline-ui-primary")).toBe(
 			true,
 		);
 		expect(uncachedSegment?.style.width).toBe("37.5%");
-		expect(cachedSegment?.classList.contains("bg-cline-ui-primary/60")).toBe(
+		expect(cachedSegment?.classList.contains("bg-hopline-ui-primary/60")).toBe(
 			true,
 		);
 		expect(cachedSegment?.style.backgroundImage).toContain("linear-gradient");
@@ -3810,7 +3810,7 @@ describe("ChatInputBar token ring", () => {
 			128_000,
 		);
 		const progressCircle = trigger?.querySelector(
-			"circle.stroke-cline-ui-error-text",
+			"circle.stroke-hopline-ui-error-text",
 		);
 		expect(progressCircle?.getAttribute("stroke-dashoffset")).toBe("0");
 	});
@@ -3840,9 +3840,9 @@ describe("ChatInputBar compact layout", () => {
 				root.render(
 					<WorkspaceProvider
 						value={{
-							workspaceRoot: "/workspace/cline",
-							workspaces: ["/workspace/cline"],
-							listWorkspaces: vi.fn(async () => ["/workspace/cline"]),
+							workspaceRoot: "/workspace/hopline",
+							workspaces: ["/workspace/hopline"],
+							listWorkspaces: vi.fn(async () => ["/workspace/hopline"]),
 							refreshWorkspaces: vi.fn(async () => undefined),
 							switchWorkspace: vi.fn(async () => true),
 							pickWorkspaceDirectory: vi.fn(async () => null),

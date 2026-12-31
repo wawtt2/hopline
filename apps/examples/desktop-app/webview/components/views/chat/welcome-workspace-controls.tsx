@@ -1,7 +1,7 @@
 "use client";
 
-import { isChatWorkspacePath } from "@cline/shared/browser";
-import { Switch } from "@cline/ui";
+import { isChatWorkspacePath } from "@hopline/shared/browser";
+import { Switch } from "@hopline/ui";
 import {
 	Check,
 	FilePlus2,

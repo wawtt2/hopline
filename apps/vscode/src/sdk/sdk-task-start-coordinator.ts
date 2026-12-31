@@ -1,14 +1,14 @@
-import { getProviderAuthStorageId } from "@cline/core"
-import { createSessionId } from "@cline/shared"
-import { CLINE_ACCOUNT_AUTH_ERROR_MESSAGE } from "@shared/ClineAccount"
-import type { ClineMessage } from "@shared/ExtensionMessage"
+import { getProviderAuthStorageId } from "@hopline/core"
+import { createSessionId } from "@hopline/shared"
+import { HOPLINE_ACCOUNT_AUTH_ERROR_MESSAGE } from "@shared/HoplineAccount"
+import type { HoplineMessage } from "@shared/ExtensionMessage"
 import type { HistoryItem } from "@shared/HistoryItem"
 import type { Settings } from "@shared/storage/state-keys"
 import type { Mode } from "@shared/storage/types"
 import type { StateManager } from "@/core/storage/StateManager"
 import { Logger } from "@/shared/services/Logger"
 import { isDirectory } from "@/utils/fs"
-import { ClineProviderRemovedError, isClineProviderRemoved, taskErrorText } from "./cline-provider-gate"
+import { HoplineProviderRemovedError, isHoplineProviderRemoved, taskErrorText } from "./hopline-provider-gate"
 import { PROVIDER_FAILURE_ERROR_TYPE, PROVIDER_FAILURE_PHASE, type ProviderFailureTelemetry } from "./provider-failure-telemetry"
 import type { SdkMessageCoordinator } from "./sdk-message-coordinator"
 import type { SdkSessionConfigBuilder } from "./sdk-session-config-builder"
@@ -22,8 +22,8 @@ type StartInput = Parameters<VscodeSessionHost["start"]>[0]
 type InitialMessages = StartInput["initialMessages"]
 type SessionConfig = Awaited<ReturnType<SdkSessionConfigBuilder["build"]>>
 
-function usesClineAccountAuth(providerId: string): boolean {
-	return getProviderAuthStorageId(providerId) === "cline"
+function usesHoplineAccountAuth(providerId: string): boolean {
+	return getProviderAuthStorageId(providerId) === "hopline"
 }
 
 export interface SdkTaskStartCoordinatorOptions {
@@ -53,9 +53,9 @@ export interface SdkTaskStartCoordinatorOptions {
 	createTempSessionHost: () => Promise<SdkSessionHost>
 	loadInitialMessages: (reader: SdkSessionHost, taskId: string) => Promise<unknown[] | undefined>
 	resolveContextMentions: (text: string) => Promise<string>
-	isClineManagedProviderActive: () => boolean
-	emitClineAuthError: (task?: string) => void
-	/** A start was refused before any session existed (retired Cline provider). */
+	isHoplineManagedProviderActive: () => boolean
+	emitHoplineAuthError: (task?: string) => void
+	/** A start was refused before any session existed (retired Hopline provider). */
 	onStartBlocked: (task: TaskProxy, input: { prompt: string; images?: string[]; files?: string[] }) => void
 	captureProviderApiError?: (event: ProviderFailureTelemetry) => void
 	postStateToWebview: () => Promise<void>
@@ -100,14 +100,14 @@ export class SdkTaskStartCoordinator {
 					`[SdkController] Session config: provider=${config.providerId}, model=${config.modelId}, hasApiKey=${!!config.apiKey}`,
 				)
 
-				// Runs before the Cline auth check, so a retired provider never prompts for sign-in.
-				if (isClineProviderRemoved(config.providerId)) {
+				// Runs before the Hopline auth check, so a retired provider never prompts for sign-in.
+				if (isHoplineProviderRemoved(config.providerId)) {
 					// Show the prompt as the task so the error renders as a chat row, not as the task text.
 					const blockedId = createSessionId()
 					const blockedTask = this.createAndSetTask(blockedId)
 					const taskTs = this.emitInitialTaskMessage(blockedId, prompt ?? "", images, files)
 					// The webview keys messages by ts, so the error needs a later one.
-					this.handleInitError(new ClineProviderRemovedError(), blockedId, taskTs + 1)
+					this.handleInitError(new HoplineProviderRemovedError(), blockedId, taskTs + 1)
 					// Nothing is running: settle the streaming phase set for this start, so the
 					// chat offers Retry / Start New Task instead of an endless Thinking + Cancel.
 					this.options.onStartBlocked(blockedTask, { prompt: prompt ?? "", images, files })
@@ -115,13 +115,13 @@ export class SdkTaskStartCoordinator {
 					return undefined
 				}
 
-				if (usesClineAccountAuth(config.providerId) && !config.apiKey) {
+				if (usesHoplineAccountAuth(config.providerId) && !config.apiKey) {
 					Logger.warn(
-						`[SdkController] ${config.providerId} provider selected but no Cline auth token — emitting auth error`,
+						`[SdkController] ${config.providerId} provider selected but no Hopline auth token — emitting auth error`,
 					)
 					// No task/session id exists yet, so this preflight auth UI path is
 					// intentionally not recorded as task-joinable provider error telemetry.
-					this.options.emitClineAuthError(prompt)
+					this.options.emitHoplineAuthError(prompt)
 					return undefined
 				}
 
@@ -258,7 +258,7 @@ export class SdkTaskStartCoordinator {
 		// AND images/files) arrives from the extension. Omitting them left the
 		// optimistic message unconfirmed forever, so it was re-injected into the
 		// transcript even after "New Task" cleared it (#12924).
-		const taskMessage: ClineMessage = {
+		const taskMessage: HoplineMessage = {
 			ts: Date.now(),
 			type: "say",
 			say: "task",
@@ -278,8 +278,8 @@ export class SdkTaskStartCoordinator {
 		const errorDetails =
 			error instanceof Error ? `${error.name}: ${error.message}\n${error.stack?.substring(0, 500)}` : String(error)
 		Logger.error(`[SdkController] Failed to init task: ${errorDetails}`)
-		;(globalThis as Record<string, unknown>).__cline_last_init_error = errorDetails
-		;(globalThis as Record<string, unknown>).__cline_last_init_error_raw = error
+		;(globalThis as Record<string, unknown>).__hopline_last_init_error = errorDetails
+		;(globalThis as Record<string, unknown>).__hopline_last_init_error_raw = error
 		this.options.messages.appendAndEmit(
 			[
 				{
@@ -298,14 +298,14 @@ export class SdkTaskStartCoordinator {
 		Logger.error("[SdkController] Failed to reinit task:", error)
 
 		const reinitErrorMsg = error instanceof Error ? error.message : String(error)
-		const isClineAuthReinit =
-			this.options.isClineManagedProviderActive() &&
-			(reinitErrorMsg.includes(CLINE_ACCOUNT_AUTH_ERROR_MESSAGE) ||
+		const isHoplineAuthReinit =
+			this.options.isHoplineManagedProviderActive() &&
+			(reinitErrorMsg.includes(HOPLINE_ACCOUNT_AUTH_ERROR_MESSAGE) ||
 				reinitErrorMsg.toLowerCase().includes("missing api key") ||
 				reinitErrorMsg.toLowerCase().includes("unauthorized"))
 
-		if (isClineAuthReinit) {
-			this.options.emitClineAuthError()
+		if (isHoplineAuthReinit) {
+			this.options.emitHoplineAuthError()
 			return
 		}
 

@@ -10,12 +10,12 @@ import {
 	resolveProductionHubOwnerContext,
 	resolveSharedHubOwnerContext,
 	stopLocalHubServerGracefully,
-} from "@cline/core";
+} from "@hopline/core";
 import {
 	formatUptime,
 	type PluginStatusRecord,
-	resolveClineBuildEnv,
-} from "@cline/shared";
+	resolveHoplineBuildEnv,
+} from "@hopline/shared";
 import { Command, InvalidArgumentError } from "commander";
 import { version as cliVersion } from "../../package.json";
 import { createDashboardCommand } from "./dashboard-command";
@@ -40,7 +40,7 @@ interface HubEnsureCommandOptions extends Partial<HubOptions> {
 	loginShellPath?: boolean;
 }
 
-const HUB_DISCOVERY_PATH_ENV = "CLINE_HUB_DISCOVERY_PATH";
+const HUB_DISCOVERY_PATH_ENV = "HOPLINE_HUB_DISCOVERY_PATH";
 // A frozen Hub accepts the connection but never answers its health check.
 const HUB_PROBE_TIMEOUT_MS = 3_000;
 
@@ -94,7 +94,7 @@ function formatHubUptimeFromStartedAt(
 }
 
 function resolveCliHubOwnerContext() {
-	return resolveClineBuildEnv() === "production"
+	return resolveHoplineBuildEnv() === "production"
 		? resolveProductionHubOwnerContext()
 		: resolveSharedHubOwnerContext();
 }
@@ -309,7 +309,7 @@ export function createHubCommand(
 					discovery.url,
 					discovery.authToken,
 					cmdOptions.reason ??
-						(draining ? "cline hub drain" : "cline hub drain --off"),
+						(draining ? "hopline hub drain" : "hopline hub drain --off"),
 					{ off: !draining },
 				);
 				if (!ok) {
@@ -345,7 +345,7 @@ export function createHubCommand(
 					const drained = await requestHubDrain(
 						discovery.url,
 						discovery.authToken,
-						"cline hub upgrade",
+						"hopline hub upgrade",
 					).catch(() => false);
 					// An aborted upgrade must hand the hub back: leaving it
 					// draining refuses all new mutating work until a restart.
@@ -356,7 +356,7 @@ export function createHubCommand(
 						await requestHubDrain(
 							discovery.url,
 							discovery.authToken,
-							"cline hub upgrade aborted",
+							"hopline hub upgrade aborted",
 							{ off: true },
 						).catch(() => false);
 					};

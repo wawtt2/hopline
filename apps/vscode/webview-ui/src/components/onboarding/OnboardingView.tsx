@@ -1,12 +1,12 @@
-import { isLocalRuntime } from "@cline/shared/browser"
+import { isLocalRuntime } from "@hopline/shared/browser"
 import { buildModelInfoNameMap, type ModelInfo, openAiModelInfoSafeDefaults, resolveClinePassModelInfo } from "@shared/api"
-import type { OnboardingModel, OnboardingModelGroup } from "@shared/cline/onboarding"
-import { StringRequest } from "@shared/proto/cline/common"
-import type { OpenRouterModelInfo } from "@shared/proto/index.cline"
+import type { OnboardingModel, OnboardingModelGroup } from "@shared/hopline/onboarding"
+import { StringRequest } from "@shared/proto/hopline/common"
+import type { OpenRouterModelInfo } from "@shared/proto/index.hopline"
 import { VSCodeLink } from "@vscode/webview-ui-toolkit/react"
 import { AlertCircleIcon, CircleCheckIcon, CircleIcon, ListIcon, LoaderCircleIcon, ZapIcon } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import ClineLogoWhite from "@/assets/ClineLogoWhite"
+import HoplineLogoWhite from "@/assets/HoplineLogoWhite"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -21,11 +21,11 @@ import LocalModelsSection from "../settings/sections/LocalModelsSection"
 import { getModeSpecificFields } from "../settings/utils/providerUtils"
 import { useApiConfigurationHandlers } from "../settings/utils/useApiConfigurationHandlers"
 import WelcomeView from "../welcome/WelcomeView"
-import { setPendingClinePassSubscribe } from "./clinePassSubscribe"
+import { setPendingClinePassSubscribe } from "./hoplinePassSubscribe"
 import {
-	CLINEPASS_GROUP,
+	HOPLINEPASS_GROUP,
 	getCapabilities,
-	getClineUIOnboardingGroups,
+	getHoplineUIOnboardingGroups,
 	getOnboardingGroupDisplayName,
 	getPriceRange,
 	getSpeedLabel,
@@ -74,7 +74,7 @@ type ModelSelectionProps = {
 
 function getModelGroupKey(userType: ModelSelectionProps["userType"]): keyof OnboardingModelsByGroup {
 	if (userType === NEW_USER_TYPE.CLINE_PASS) {
-		return "clinePass"
+		return "hoplinePass"
 	}
 	return userType === NEW_USER_TYPE.FREE ? "free" : "power"
 }
@@ -172,7 +172,7 @@ const ModelSelection = ({
 		<div className="flex flex-col w-full items-center px-2">
 			<div className="flex w-full max-w-lg flex-col gap-6 my-4">
 				{modelGroups.map((group) => {
-					const isClinePassGroup = group.group === CLINEPASS_GROUP
+					const isClinePassGroup = group.group === HOPLINEPASS_GROUP
 					return (
 						<div className="flex flex-col gap-3" key={group.group}>
 							<h4
@@ -371,10 +371,10 @@ const OnboardingStepContent = ({
 const OnboardingViewContent = ({ onboardingModels }: { onboardingModels: OnboardingModelGroup }) => {
 	const { handleFieldsChange } = useApiConfigurationHandlers()
 	const { openRouterModels, hideSettings, hideAccount, setShowWelcome, apiConfiguration, mode } = useExtensionState()
-	// Only Use with Cline sets the provider, so finishing before it would leave Cline without one.
+	// Only Use with Hopline sets the provider, so finishing before it would leave Hopline without one.
 	const localModelChosen = isLocalRuntime(getModeSpecificFields(apiConfiguration, mode).apiProvider)
-	const { models: clineModels } = useProviderModels("cline")
-	const { commitSelection } = useProviderConfig("cline")
+	const { models: hoplineModels } = useProviderModels("hopline")
+	const { commitSelection } = useProviderConfig("hopline")
 	const loginAttemptIdRef = useRef(0)
 	const loginLoadingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 	const viewedPageTelemetryKeysRef = useRef<Set<string>>(new Set())
@@ -386,9 +386,9 @@ const OnboardingViewContent = ({ onboardingModels }: { onboardingModels: Onboard
 	const [selectedModelId, setSelectedModelId] = useState("")
 	const [searchTerm, setSearchTerm] = useState("")
 
-	const models = useMemo(() => getClineUIOnboardingGroups(onboardingModels), [onboardingModels])
+	const models = useMemo(() => getHoplineUIOnboardingGroups(onboardingModels), [onboardingModels])
 	// Gate on models so a fallback/empty response can't route users into the dead-end empty step.
-	const showClinePass = models.clinePass.length > 0
+	const showClinePass = models.hoplinePass.length > 0
 	const userTypeSelections = useMemo(() => getUserTypeSelections(showClinePass), [showClinePass])
 	// ClinePass model IDs (e.g. "cline-pass/glm-5.2") aren't keyed in openRouterModels,
 	// so resolve their info via the slug-based lookup used by ClinePassProvider.
@@ -400,7 +400,7 @@ const OnboardingViewContent = ({ onboardingModels }: { onboardingModels: Onboard
 
 	useEffect(() => {
 		setSearchTerm("")
-		const groupKey = userType === NEW_USER_TYPE.CLINE_PASS ? "clinePass" : userType === NEW_USER_TYPE.POWER ? "power" : "free"
+		const groupKey = userType === NEW_USER_TYPE.CLINE_PASS ? "hoplinePass" : userType === NEW_USER_TYPE.POWER ? "power" : "free"
 		// ClinePass must stay within its curated list (never fall back to a free/OpenRouter model
 		// under the cline-pass provider). Free/Frontier fall back to free if their group is empty.
 		const modelGroup = userType === NEW_USER_TYPE.CLINE_PASS ? models[groupKey][0] : (models[groupKey][0] ?? models.free[0])
@@ -468,17 +468,17 @@ const OnboardingViewContent = ({ onboardingModels }: { onboardingModels: Onboard
 			const isClinePassModel = selectedModelId.startsWith("cline-pass/")
 			if (modelSelected) {
 				if (userType === NEW_USER_TYPE.CLINE_PASS && isClinePassModel) {
-					const clinePassModelInfo = resolveClinePassModelInfo(selectedModelId, openRouterModelsByName)
+					const hoplinePassModelInfo = resolveClinePassModelInfo(selectedModelId, openRouterModelsByName)
 					await handleFieldsChange({
 						planModeClinePassModelId: selectedModelId,
 						actModeClinePassModelId: selectedModelId,
-						planModeClinePassModelInfo: clinePassModelInfo,
-						actModeClinePassModelInfo: clinePassModelInfo,
+						planModeClinePassModelInfo: hoplinePassModelInfo,
+						actModeClinePassModelInfo: hoplinePassModelInfo,
 						planModeApiProvider: "cline-pass",
 						actModeApiProvider: "cline-pass",
 					})
 				} else if (userType !== NEW_USER_TYPE.CLINE_PASS) {
-					const selectedModelInfo = clineModels[selectedModelId] ??
+					const selectedModelInfo = hoplineModels[selectedModelId] ??
 						onboardingModelById.get(selectedModelId)?.info ?? {
 							...openAiModelInfoSafeDefaults,
 							name: selectedModelId,
@@ -496,10 +496,10 @@ const OnboardingViewContent = ({ onboardingModels }: { onboardingModels: Onboard
 					])
 
 					await handleFieldsChange({
-						planModeClineModelId: selectedModelId,
-						actModeClineModelId: selectedModelId,
-						planModeClineModelInfo: selectedModelInfo,
-						actModeClineModelInfo: selectedModelInfo,
+						planModeHoplineModelId: selectedModelId,
+						actModeHoplineModelId: selectedModelId,
+						planModeHoplineModelInfo: selectedModelInfo,
+						actModeHoplineModelInfo: selectedModelInfo,
 						planModeApiProvider: "cline",
 						actModeApiProvider: "cline",
 					})
@@ -532,7 +532,7 @@ const OnboardingViewContent = ({ onboardingModels }: { onboardingModels: Onboard
 			selectedModelId,
 			openRouterModels,
 			openRouterModelsByName,
-			clineModels,
+			hoplineModels,
 			onboardingModelById,
 			commitSelection,
 			setShowWelcome,
@@ -636,7 +636,7 @@ const OnboardingViewContent = ({ onboardingModels }: { onboardingModels: Onboard
 	return (
 		<div className="fixed inset-0 p-0 flex flex-col w-full">
 			<div className="h-full px-5 xs:mx-10 overflow-auto flex flex-col gap-4 items-center justify-center">
-				<ClineLogoWhite className="size-16 flex-shrink-0" />
+				<HoplineLogoWhite className="size-16 flex-shrink-0" />
 				<h2 className="text-lg font-semibold p-0 flex-shrink-0">{stepDisplayInfo.title}</h2>
 				{stepNumber === 2 && (
 					<div className="flex w-full max-w-lg flex-col gap-6 my-4 items-center ">
@@ -649,7 +649,7 @@ const OnboardingViewContent = ({ onboardingModels }: { onboardingModels: Onboard
 
 				<div className="flex-1 w-full flex max-w-lg overflow-y-auto min-h-0">
 					<OnboardingStepContent
-						models={Object.keys(clineModels).length > 0 ? clineModels : openRouterModels}
+						models={Object.keys(hoplineModels).length > 0 ? hoplineModels : openRouterModels}
 						onboardingModels={models}
 						onSelectModel={onModelClick}
 						onSelectUserType={onUserTypeClick}
@@ -694,7 +694,7 @@ const OnboardingViewContent = ({ onboardingModels }: { onboardingModels: Onboard
 						<div className="items-center justify-center flex text-sm text-foreground gap-2 mb-3 text-pretty">
 							<AlertCircleIcon className="shrink-0 size-2" />{" "}
 							{currentPage === "local_models" && !localModelChosen
-								? "Choose Use with Cline on a model to continue"
+								? "Choose Use with Hopline on a model to continue"
 								: "You can change this later in settings"}
 						</div>
 					)}

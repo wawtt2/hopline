@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import * as LlmsModels from "@cline/llms";
+import * as LlmsModels from "@hopline/llms";
 import type {
 	AddProviderActionRequest,
 	ITelemetryService,
@@ -11,13 +11,13 @@ import type {
 	ProviderModel,
 	SaveProviderSettingsActionRequest,
 	VoiceInputSelection,
-} from "@cline/shared";
+} from "@hopline/shared";
 import {
 	isTranscriptionModel,
 	MODEL_TOOL_NAMES,
 	resolveProviderApiKeyOptional,
 	resolveProviderLocalCli,
-} from "@cline/shared";
+} from "@hopline/shared";
 import { createOAuthClientCallbacks } from "../../auth/client";
 import {
 	getProviderAuthHandler,
@@ -26,10 +26,10 @@ import {
 	saveProviderOAuthCredentials,
 } from "../../auth/provider-auth-registry";
 import {
-	applyClineFeaturedModels,
-	getCachedClineRecommendedModels,
-	peekClineRecommendedModels,
-} from "../../services/llms/cline-recommended-models";
+	applyHoplineFeaturedModels,
+	getCachedHoplineRecommendedModels,
+	peekHoplineRecommendedModels,
+} from "../../services/llms/hopline-recommended-models";
 import {
 	getLiveModelsCatalog,
 	isPrivateModelCatalogProvider,
@@ -62,7 +62,7 @@ import { isProviderSettingsUsable } from "./provider-readiness";
 
 export { ensureCustomProvidersLoaded } from "./local-provider-registry";
 
-const CLINE_PROVIDER_ID = "cline";
+const HOPLINE_PROVIDER_ID = "hopline";
 const CLINE_PASS_PROVIDER_ID = "cline-pass";
 
 export interface ListLocalProvidersOptions {
@@ -195,7 +195,7 @@ async function resolveProviderModelMap(
 		providerId,
 		{
 			loadLatestOnInit: shouldLoadLiveCatalog || options.loadLatest,
-			includeClineCloudModels: options.loadLatest,
+			includeHoplineCloudModels: options.loadLatest,
 			loadPrivateOnAuth: true,
 			// Endpoint-owned catalogs (LiteLLM, Baseten, Ollama, custom
 			// `modelsSourceUrl` providers, ...) have no bundled fallback, so a
@@ -963,7 +963,7 @@ export async function listLocalProviders(
 	// feed, else the bundled fallback). This keeps even the very first picker
 	// paint after a cold boot sectioned; the per-provider model-list path
 	// (getLocalProviderModels) then refreshes with live feed data.
-	const featuredData = peekClineRecommendedModels();
+	const featuredData = peekHoplineRecommendedModels();
 
 	const providerEntries = await Promise.all(
 		ids.map(
@@ -972,15 +972,15 @@ export async function listLocalProviders(
 					LlmsModels.getProvider(id),
 					LlmsModels.getModelsForProvider(id),
 				]);
-				const modelList = applyClineFeaturedModels(
+				const modelList = applyHoplineFeaturedModels(
 					id,
 					toSortedProviderModels(registeredModels),
 					featuredData,
 				);
 				const directSettings = state.providers[id]?.settings;
 				// Providers that store their credentials under another provider
-				// (ClinePass signs in as "cline") are enabled whenever that
-				// provider is: one Cline sign-in configures both, so both must
+				// (ClinePass signs in as "hopline") are enabled whenever that
+				// provider is: one Hopline sign-in configures both, so both must
 				// show wherever `enabled` gates a picker.
 				const storageProviderId = getProviderAuthHandler(id)?.storageProviderId;
 				const sharedSettings =
@@ -1092,19 +1092,19 @@ export async function getLocalProviderModels(
 	const id = providerId.trim();
 	const modelMap = await resolveProviderModelMap(id, config, options);
 	let models = toSortedProviderModels(modelMap);
-	if (id === CLINE_PROVIDER_ID || id === CLINE_PASS_PROVIDER_ID) {
+	if (id === HOPLINE_PROVIDER_ID || id === CLINE_PASS_PROVIDER_ID) {
 		// Stamp the recommended-feed tiers onto the list so every client's
 		// picker gets Recommended/Free/Subscribed data without fetching and
 		// joining the feed itself. A miss only means models without tier
 		// decoration.
-		models = applyClineFeaturedModels(
+		models = applyHoplineFeaturedModels(
 			id,
 			models,
-			await getCachedClineRecommendedModels(
+			await getCachedHoplineRecommendedModels(
 				options?.loadLatest
 					? {
 							catalogLoader: () =>
-								getLiveModelsCatalog({ includeClineCloudModels: true }),
+								getLiveModelsCatalog({ includeHoplineCloudModels: true }),
 						}
 					: undefined,
 			),
@@ -1552,7 +1552,7 @@ export async function loginAndSaveLocalProviderOAuthCredentials(
 	});
 }
 
-export function resolveLocalClineAuthToken(
+export function resolveLocalHoplineAuthToken(
 	settings: ProviderSettings | undefined,
 ): string | undefined {
 	const token = settings?.auth?.accessToken?.trim() || settings?.apiKey?.trim();

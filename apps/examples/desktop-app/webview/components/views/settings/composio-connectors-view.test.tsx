@@ -401,7 +401,7 @@ describe("installed connectors", () => {
 		mocks.invoke.mockImplementation(
 			(command: string) =>
 				new Promise((resolve) => {
-					if (command === "cline_account") resolveMe = resolve;
+					if (command === "hopline_account") resolveMe = resolve;
 					else resolve({});
 				}),
 		);
@@ -424,7 +424,7 @@ describe("installed connectors", () => {
 		);
 	});
 
-	it("offers Cline sign-in when connectors are unavailable and the user is signed out", async () => {
+	it("offers Hopline sign-in when connectors are unavailable and the user is signed out", async () => {
 		mocks.configured = false;
 		mocks.invoke.mockResolvedValue({
 			signedIn: false,
@@ -438,7 +438,7 @@ describe("installed connectors", () => {
 			),
 		);
 		expect(container.textContent).toContain(
-			"Sign in to Cline to use connectors",
+			"Sign in to Hopline to use connectors",
 		);
 		expect(container.textContent).not.toContain("Browse");
 		expect(
@@ -472,7 +472,7 @@ describe("installed connectors", () => {
 			),
 		);
 		expect(container.textContent).toContain(
-			"Sign in to Cline to use connectors",
+			"Sign in to Hopline to use connectors",
 		);
 		expect(button("Sign in")).toBeDefined();
 		expect(button("Create account")).toBeUndefined();

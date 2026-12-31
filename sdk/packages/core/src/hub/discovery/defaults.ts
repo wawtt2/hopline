@@ -1,15 +1,15 @@
 import {
-	CLINE_HUB_DEV_PORT,
-	CLINE_HUB_PORT,
-	resolveClineBuildEnv,
-} from "@cline/shared";
+	HOPLINE_HUB_DEV_PORT,
+	HOPLINE_HUB_PORT,
+	resolveHoplineBuildEnv,
+} from "@hopline/shared";
 
-const HUB_HOST_ENV = "CLINE_HUB_HOST";
-const HUB_PORT_ENV = "CLINE_HUB_PORT";
-const HUB_PATHNAME_ENV = "CLINE_HUB_PATHNAME";
+const HUB_HOST_ENV = "HOPLINE_HUB_HOST";
+const HUB_PORT_ENV = "HOPLINE_HUB_PORT";
+const HUB_PATHNAME_ENV = "HOPLINE_HUB_PATHNAME";
 
 export const DEFAULT_HUB_HOST = "127.0.0.1";
-export const DEFAULT_HUB_PORT = CLINE_HUB_PORT;
+export const DEFAULT_HUB_PORT = HOPLINE_HUB_PORT;
 export const DEFAULT_HUB_PATHNAME = "/hub";
 
 export interface HubEndpointOverrides {
@@ -24,8 +24,8 @@ export interface ResolveHubDefaultsOptions {
 }
 
 function fallbackHubPort(options: ResolveHubDefaultsOptions): number {
-	return resolveClineBuildEnv(options) === "development"
-		? CLINE_HUB_DEV_PORT
+	return resolveHoplineBuildEnv(options) === "development"
+		? HOPLINE_HUB_DEV_PORT
 		: DEFAULT_HUB_PORT;
 }
 

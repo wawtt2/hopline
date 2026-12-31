@@ -2,7 +2,7 @@ import type {
 	HubEventEnvelope,
 	HubReplyEnvelope,
 	MessageWithMetadata,
-} from "@cline/shared";
+} from "@hopline/shared";
 import { describe, expect, it, vi } from "vitest";
 import { HubCommandError } from "../hub/client/index";
 import { toHubSessionRecord } from "../hub/server/hub-session-records";
@@ -28,7 +28,7 @@ const record: CloudSessionRecord = {
 	id: "ses-outer",
 	status: "ready",
 	sandboxUrl: "",
-	repoContext: { repoUrl: "https://github.com/cline/test", branch: "main" },
+	repoContext: { repoUrl: "https://github.com/hopline/test", branch: "main" },
 	metadata: { modelId: "model", taskId: "inner" },
 	createdAt: "2026-01-01T00:00:00Z",
 	updatedAt: "2026-01-01T00:00:00Z",
@@ -397,7 +397,7 @@ describe("CloudSessionController neutral host contract", () => {
 		try {
 			await f.controller.create({
 				modelId: "model",
-				repoUrl: "https://github.com/cline/test",
+				repoUrl: "https://github.com/hopline/test",
 			});
 			await f.controller.listForDiscovery();
 			getOrganization.mockImplementationOnce(
@@ -517,7 +517,7 @@ describe("CloudSessionController neutral host contract", () => {
 		try {
 			await f.controller.create({
 				modelId: "model",
-				repoUrl: "https://github.com/cline/test",
+				repoUrl: "https://github.com/hopline/test",
 			});
 			expect(await f.controller.listForDiscovery()).toHaveLength(1);
 			organizationId = initialOrganization ? undefined : "org-two";
@@ -813,7 +813,7 @@ describe("CloudSessionController neutral host contract", () => {
 			updatedAt: "2026-07-20T10:00:00.000Z",
 			workspaceRoot: "/workspace/repo",
 			cwd: "/workspace/repo",
-			provider: "cline",
+			provider: "hopline",
 			model: "model",
 			enableTools: true,
 			enableSpawn: false,
@@ -1740,7 +1740,7 @@ describe("CloudSessionController neutral host contract", () => {
 				(c) => c.command === "session.create",
 			)!.payload as { sessionConfig: { systemPrompt: string } };
 			const prompt = sessionConfig.systemPrompt;
-			expect(prompt).toContain("branch `cline/inner`");
+			expect(prompt).toContain("branch `hopline/inner`");
 			expect(prompt).toContain("never commit directly to the default branch");
 			expect(prompt).toContain("Do not force-push or amend commits");
 			expect(prompt.includes("SAVE YOUR WORK")).toBe(autoPush);
@@ -1772,7 +1772,7 @@ describe("CloudSessionController neutral host contract", () => {
 			const { sessionConfig } = f.commands.find(
 				(c) => c.command === "session.create",
 			)!.payload as { sessionConfig: { systemPrompt: string } };
-			expect(sessionConfig.systemPrompt).toContain("branch `cline/inner`");
+			expect(sessionConfig.systemPrompt).toContain("branch `hopline/inner`");
 			expect(
 				sessionConfig.systemPrompt.includes(CLOUD_COMPUTER_USE_PROMPT),
 			).toBe(expected);
@@ -1965,7 +1965,7 @@ describe("seeded cloud handoff controller", () => {
 		id: "ses-seeded",
 		status: "ready",
 		sandboxUrl: "",
-		repoContext: { repoUrl: "https://github.com/cline/repo", branch: "main" },
+		repoContext: { repoUrl: "https://github.com/hopline/repo", branch: "main" },
 		metadata: { modelId: "model" },
 		createdAt: "2026-01-01",
 		updatedAt: "2026-01-01",
@@ -2095,7 +2095,7 @@ describe("seeded cloud handoff controller", () => {
 					{
 						id: 1,
 						name: "repo",
-						fullName: "cline/repo",
+						fullName: "hopline/repo",
 						url: record.repoContext.repoUrl!,
 						defaultBranch: "main",
 					},
@@ -2532,7 +2532,7 @@ describe("seeded cloud handoff controller", () => {
 			"network",
 		);
 		await f.controller.prepareHandoffRepository(
-			"https://github.com/cline/repo.git",
+			"https://github.com/hopline/repo.git",
 		);
 		await f.controller.dispose();
 	});

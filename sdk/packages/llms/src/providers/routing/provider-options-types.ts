@@ -1,11 +1,11 @@
 import type {
 	GatewayProviderContext,
 	GatewayStreamRequest,
-} from "@cline/shared";
+} from "@hopline/shared";
 import type { ProviderOptionsPatch } from "./utils";
 
 export type AiSdkProviderOptionsTarget =
-	| "cline"
+	| "hopline"
 	| "openai"
 	| "openai-compatible"
 	| "anthropic"
@@ -61,9 +61,9 @@ export function inferProviderOptionsTarget(
 	providerId: string,
 ): AiSdkProviderOptionsTarget {
 	switch (providerId) {
-		case "cline":
+		case "hopline":
 		case "cline-pass":
-			return "cline";
+			return "hopline";
 		case "openai-native":
 			return "openai";
 		case "anthropic":

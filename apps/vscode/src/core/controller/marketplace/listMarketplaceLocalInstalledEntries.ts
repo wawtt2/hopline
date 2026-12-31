@@ -1,5 +1,5 @@
-import type { EmptyRequest } from "@shared/proto/cline/common"
-import type { MarketplaceLocalInstalledEntries } from "@shared/proto/cline/marketplace"
+import type { EmptyRequest } from "@shared/proto/hopline/common"
+import type { MarketplaceLocalInstalledEntries } from "@shared/proto/hopline/marketplace"
 import type { Controller } from "../index"
 import { listLocalMarketplaceInstalledEntries } from "./marketplace-helpers"
 

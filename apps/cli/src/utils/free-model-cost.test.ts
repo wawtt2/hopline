@@ -1,22 +1,22 @@
-import type { AgentEvent } from "@cline/core";
-import { setClineClientIdentity } from "@cline/shared";
+import type { AgentEvent } from "@hopline/core";
+import { setHoplineClientIdentity } from "@hopline/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { registerClineClientIdentity } from "./cline-client-identity";
+import { registerHoplineClientIdentity } from "./hopline-client-identity";
 import {
-	clearClineFreeModelCostCache,
-	shouldZeroClineFreeModelCost,
+	clearHoplineFreeModelCostCache,
+	shouldZeroHoplineFreeModelCost,
 	zeroCliAgentEventCost,
 	zeroCliUsageCost,
 } from "./free-model-cost";
 
 afterEach(() => {
-	clearClineFreeModelCostCache();
-	setClineClientIdentity(undefined);
+	clearHoplineFreeModelCostCache();
+	setHoplineClientIdentity(undefined);
 	vi.unstubAllGlobals();
 });
 
-describe("shouldZeroClineFreeModelCost", () => {
-	it("uses the Cline free model list", async () => {
+describe("shouldZeroHoplineFreeModelCost", () => {
+	it("uses the Hopline free model list", async () => {
 		const fetchMock = vi.fn(
 			async (_input: Parameters<typeof fetch>[0], _init?: RequestInit) => {
 				return new Response(
@@ -30,15 +30,15 @@ describe("shouldZeroClineFreeModelCost", () => {
 		vi.stubGlobal("fetch", fetchMock);
 
 		await expect(
-			shouldZeroClineFreeModelCost({
+			shouldZeroHoplineFreeModelCost({
 				providerId: "cline",
 				modelId: "deepseek/deepseek-v4-flash",
-				baseUrl: "https://cline.test/api/v1",
+				baseUrl: "https://hopline.test/api/v1",
 			}),
 		).resolves.toBe(true);
 
 		expect(fetchMock.mock.calls[0]?.[0]).toBe(
-			"https://cline.test/api/v1/ai/cline/recommended-models",
+			"https://hopline.test/api/v1/ai/cline/recommended-models",
 		);
 	});
 
@@ -52,26 +52,26 @@ describe("shouldZeroClineFreeModelCost", () => {
 			},
 		);
 		vi.stubGlobal("fetch", fetchMock);
-		registerClineClientIdentity("cline-cli");
+		registerHoplineClientIdentity("hopline-cli");
 
-		await shouldZeroClineFreeModelCost({
+		await shouldZeroHoplineFreeModelCost({
 			providerId: "cline",
 			modelId: "deepseek/deepseek-v4-flash",
-			baseUrl: "https://cline.test/api/v1",
+			baseUrl: "https://hopline.test/api/v1",
 		});
 
 		expect(fetchMock.mock.calls[0]?.[1]?.headers).toMatchObject({
-			"X-CLIENT-TYPE": "cline-cli",
+			"X-CLIENT-TYPE": "hopline-cli",
 		});
 	});
 
-	it("matches cline-free model ids from the free endpoint bucket exactly", async () => {
+	it("matches hopline-free model ids from the free endpoint bucket exactly", async () => {
 		vi.stubGlobal(
 			"fetch",
 			vi.fn(async () => {
 				return new Response(
 					JSON.stringify({
-						free: [{ id: "cline-free/deepseek-v4-flash" }],
+						free: [{ id: "hopline-free/deepseek-v4-flash" }],
 					}),
 					{ status: 200, headers: { "content-type": "application/json" } },
 				);
@@ -79,31 +79,31 @@ describe("shouldZeroClineFreeModelCost", () => {
 		);
 
 		await expect(
-			shouldZeroClineFreeModelCost({
+			shouldZeroHoplineFreeModelCost({
 				providerId: "cline",
-				modelId: "cline-free/deepseek-v4-flash",
-				baseUrl: "https://cline.test/api/v1",
+				modelId: "hopline-free/deepseek-v4-flash",
+				baseUrl: "https://hopline.test/api/v1",
 			}),
 		).resolves.toBe(true);
 
 		await expect(
-			shouldZeroClineFreeModelCost({
+			shouldZeroHoplineFreeModelCost({
 				providerId: "cline-pass",
 				modelId: "deepseek-v4-flash",
-				baseUrl: "https://cline.test/api/v1",
+				baseUrl: "https://hopline.test/api/v1",
 			}),
 		).resolves.toBe(false);
 	});
 
-	it("does not zero non-Cline providers", async () => {
+	it("does not zero non-Hopline providers", async () => {
 		const fetchMock = vi.fn();
 		vi.stubGlobal("fetch", fetchMock);
 
 		await expect(
-			shouldZeroClineFreeModelCost({
+			shouldZeroHoplineFreeModelCost({
 				providerId: "openrouter",
 				modelId: "deepseek/deepseek-v4-flash",
-				baseUrl: "https://cline.test/api/v1",
+				baseUrl: "https://hopline.test/api/v1",
 			}),
 		).resolves.toBe(false);
 		expect(fetchMock).not.toHaveBeenCalled();
@@ -123,19 +123,19 @@ describe("shouldZeroClineFreeModelCost", () => {
 		);
 
 		await expect(
-			shouldZeroClineFreeModelCost({
+			shouldZeroHoplineFreeModelCost({
 				providerId: "cline-pass",
 				modelId: "deepseek/deepseek-v4-flash",
-				baseUrl: "https://cline.test/api/v1",
+				baseUrl: "https://hopline.test/api/v1",
 			}),
 		).resolves.toBe(true);
 
 		// subscription (cline-pass/...) models are not in the free bucket
 		await expect(
-			shouldZeroClineFreeModelCost({
+			shouldZeroHoplineFreeModelCost({
 				providerId: "cline-pass",
 				modelId: "cline-pass/glm-5.1",
-				baseUrl: "https://cline.test/api/v1",
+				baseUrl: "https://hopline.test/api/v1",
 			}),
 		).resolves.toBe(false);
 	});
@@ -154,10 +154,10 @@ describe("shouldZeroClineFreeModelCost", () => {
 		);
 
 		await expect(
-			shouldZeroClineFreeModelCost({
+			shouldZeroHoplineFreeModelCost({
 				providerId: "cline",
 				modelId: "acme/deepseek-v4-flash",
-				baseUrl: "https://cline.test/api/v1",
+				baseUrl: "https://hopline.test/api/v1",
 			}),
 		).resolves.toBe(false);
 	});
@@ -177,17 +177,17 @@ describe("shouldZeroClineFreeModelCost", () => {
 		vi.stubGlobal("fetch", fetchMock);
 
 		await expect(
-			shouldZeroClineFreeModelCost({
+			shouldZeroHoplineFreeModelCost({
 				providerId: "cline",
 				modelId: "deepseek/deepseek-v4-flash",
-				baseUrl: "https://cline.test/api/v1",
+				baseUrl: "https://hopline.test/api/v1",
 			}),
 		).resolves.toBe(false);
 		await expect(
-			shouldZeroClineFreeModelCost({
+			shouldZeroHoplineFreeModelCost({
 				providerId: "cline",
 				modelId: "deepseek/deepseek-v4-flash",
-				baseUrl: "https://cline.test/api/v1",
+				baseUrl: "https://hopline.test/api/v1",
 			}),
 		).resolves.toBe(true);
 		expect(fetchMock).toHaveBeenCalledTimes(2);

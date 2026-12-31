@@ -1,15 +1,15 @@
 /**
  * macOS Notification Plugin Example
  *
- * Sends a Notification Center alert when a Cline run completes successfully.
+ * Sends a Notification Center alert when a Hopline run completes successfully.
  *
  * CLI usage:
- *   cline plugin install https://github.com/cline/cline/blob/main/sdk/examples/plugins/mac-notify.ts --cwd .
- *   cline -i "Run the test suite"
+ *   hopline plugin install https://github.com/wawtt2/hopline/blob/main/sdk/examples/plugins/mac-notify.ts --cwd .
+ *   hopline -i "Run the test suite"
  */
 
 import { execFile } from "node:child_process";
-import type { AgentPlugin, AgentRunResult } from "@cline/core";
+import type { AgentPlugin, AgentRunResult } from "@hopline/core";
 
 function quoteAppleScriptString(value: string): string {
 	return `"${value
@@ -58,7 +58,7 @@ const plugin: AgentPlugin = {
 			if (result.status !== "completed") {
 				return;
 			}
-			sendMacNotification("Cline session completed", summarizeResult(result));
+			sendMacNotification("Hopline session completed", summarizeResult(result));
 		},
 	},
 };

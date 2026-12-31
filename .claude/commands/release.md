@@ -1,1 +1,1 @@
-../../.clinerules/workflows/release.md
+../../.hoplinerules/workflows/release.md

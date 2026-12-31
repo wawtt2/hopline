@@ -2,7 +2,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { clineProviderCapabilities as realCapabilities } from "@/lib/cline-provider-stage";
+import { hoplineProviderCapabilities as realCapabilities } from "@/lib/hopline-provider-stage";
 
 const mocks = vi.hoisted(() => ({
 	configured: true,
@@ -25,7 +25,7 @@ vi.mock("@/lib/use-composio-connections", () => ({
 }));
 vi.mock("@/hooks/use-feature-flags", () => ({
 	useFeatureFlags: () => ({
-		clineProviderStage: mocks.stage,
+		hoplineProviderStage: mocks.stage,
 		capabilities: realCapabilities(mocks.stage),
 	}),
 }));
@@ -115,7 +115,7 @@ describe("Marketplace directory", () => {
 			container.querySelector('input[aria-label="Search marketplace"]'),
 		).not.toBeNull();
 	});
-	it("hides connectors in the removed Cline provider stage", async () => {
+	it("hides connectors in the removed Hopline provider stage", async () => {
 		mocks.stage = { stage: "removed" };
 		await render();
 		expect(connectorFilter()).toBeUndefined();

@@ -10,34 +10,34 @@
 		"forceConsistentCasingInFileNames": true,
 		"resolveJsonModule": true,
 		"paths": {
-			"@cline/agents": ["./packages/agents/src/index.ts"],
-			"@cline/agents/*": [
+			"@hopline/agents": ["./packages/agents/src/index.ts"],
+			"@hopline/agents/*": [
 				"./packages/agents/src/*",
 				"./packages/agents/src/*/index.ts"
 			],
-			"@cline/cline-hub": ["./apps/cline-hub/src/server.ts"],
-			"@cline/core": ["./packages/core/src/index.ts"],
-			"@cline/core/hub": ["./packages/core/src/hub/index.ts"],
-			"@cline/core/hub/daemon-entry": [
+			"@hopline/hopline-hub": ["./apps/hopline-hub/src/server.ts"],
+			"@hopline/core": ["./packages/core/src/index.ts"],
+			"@hopline/core/hub": ["./packages/core/src/hub/index.ts"],
+			"@hopline/core/hub/daemon-entry": [
 				"./packages/core/src/hub/daemon/entry.ts"
 			],
-			"@cline/core/telemetry": [
+			"@hopline/core/telemetry": [
 				"./packages/core/src/services/telemetry/index.ts"
 			],
-			"@cline/core/*": [
+			"@hopline/core/*": [
 				"./packages/core/src/*",
 				"./packages/core/src/*/index.ts"
 			],
-			"@cline/llms": ["./packages/llms/src/index.ts"],
-			"@cline/llms/browser": ["./packages/llms/src/index.browser.ts"],
-			"@cline/sdk": ["./packages/sdk/src/index.ts"],
-			"@cline/shared": ["./packages/shared/src/index.ts"],
-			"@cline/shared/automation": ["./packages/shared/src/automation/index.ts"],
-			"@cline/shared/browser": ["./packages/shared/src/index.browser.ts"],
-			"@cline/shared/db": ["./packages/shared/src/db/index.ts"],
-			"@cline/shared/storage": ["./packages/shared/src/storage/index.ts"],
-			"@cline/shared/types": ["./packages/shared/src/types/index.ts"],
-			"@cline/shared/*": [
+			"@hopline/llms": ["./packages/llms/src/index.ts"],
+			"@hopline/llms/browser": ["./packages/llms/src/index.browser.ts"],
+			"@hopline/sdk": ["./packages/sdk/src/index.ts"],
+			"@hopline/shared": ["./packages/shared/src/index.ts"],
+			"@hopline/shared/automation": ["./packages/shared/src/automation/index.ts"],
+			"@hopline/shared/browser": ["./packages/shared/src/index.browser.ts"],
+			"@hopline/shared/db": ["./packages/shared/src/db/index.ts"],
+			"@hopline/shared/storage": ["./packages/shared/src/storage/index.ts"],
+			"@hopline/shared/types": ["./packages/shared/src/types/index.ts"],
+			"@hopline/shared/*": [
 				"./packages/shared/src/*",
 				"./packages/shared/src/*/index.ts"
 			]

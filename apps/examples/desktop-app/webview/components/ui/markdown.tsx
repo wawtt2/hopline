@@ -1,11 +1,11 @@
-import { agentComposerTokenClassName } from "@cline/ui";
+import { agentComposerTokenClassName } from "@hopline/ui";
 import {
 	agentMarkdownControls,
 	DIAGRAM_LINK_HREF_ATTRIBUTE,
 	markdownCodeHighlighter,
-} from "@cline/ui/components/markdown";
-import { createMermaidRenderer } from "@cline/ui/components/mermaid-block";
-import type { MermaidModuleLoader } from "@cline/ui/components/mermaid-diagram";
+} from "@hopline/ui/components/markdown";
+import { createMermaidRenderer } from "@hopline/ui/components/mermaid-block";
+import type { MermaidModuleLoader } from "@hopline/ui/components/mermaid-diagram";
 import { cjk } from "@streamdown/cjk";
 import type {
 	ComponentProps,
@@ -67,7 +67,7 @@ export function MarkdownLinkSafetyModal({
 				<AlertDialogHeader>
 					<AlertDialogTitle>Open external link?</AlertDialogTitle>
 					<AlertDialogDescription>
-						You are about to leave Cline and visit this address.
+						You are about to leave Hopline and visit this address.
 					</AlertDialogDescription>
 				</AlertDialogHeader>
 				<div className="max-h-32 overflow-y-auto wrap-break-word rounded-md bg-muted p-3 font-mono text-sm">
@@ -320,7 +320,7 @@ const markdownComponents = {
 /**
  * Diagram links never reach {@link SafeMarkdownLink}: Streamdown injects the
  * rendered Mermaid SVG with `dangerouslySetInnerHTML`, so React component
- * overrides do not apply inside it. `@cline/ui` strips the navigable href from
+ * overrides do not apply inside it. `@hopline/ui` strips the navigable href from
  * those anchors and leaves the destination on
  * {@link DIAGRAM_LINK_HREF_ATTRIBUTE}, so they cannot navigate the webview on
  * their own. Re-attach them here to the same confirmation the deceptive-link
@@ -424,7 +424,7 @@ export const MemoizedMarkdown = memo(
 			>
 				<Streamdown
 					allowedTags={remarkPlugins ? chipTokenAllowedTags : undefined}
-					className={cn("cline-markdown", classNames)}
+					className={cn("hopline-markdown", classNames)}
 					components={remarkPlugins ? chipTokenComponents : markdownComponents}
 					controls={agentMarkdownControls}
 					dir="auto"

@@ -1,31 +1,31 @@
-import { AccountServiceClient } from "@cline-grpc/account"
-import { BrowserServiceClient } from "@cline-grpc/browser"
-import { CheckpointsServiceClient } from "@cline-grpc/checkpoints"
-import { CommandsServiceClient } from "@cline-grpc/commands"
-import { FileServiceClient } from "@cline-grpc/file"
-import { McpServiceClient } from "@cline-grpc/mcp"
-import { ModelsServiceClient } from "@cline-grpc/models"
-import { SlashServiceClient } from "@cline-grpc/slash"
-import { StateServiceClient } from "@cline-grpc/state"
-import { TaskServiceClient } from "@cline-grpc/task"
-import { UiServiceClient } from "@cline-grpc/ui"
-import { WebServiceClient } from "@cline-grpc/web"
+import { AccountServiceClient } from "@hopline-grpc/account"
+import { BrowserServiceClient } from "@hopline-grpc/browser"
+import { CheckpointsServiceClient } from "@hopline-grpc/checkpoints"
+import { CommandsServiceClient } from "@hopline-grpc/commands"
+import { FileServiceClient } from "@hopline-grpc/file"
+import { McpServiceClient } from "@hopline-grpc/mcp"
+import { ModelsServiceClient } from "@hopline-grpc/models"
+import { SlashServiceClient } from "@hopline-grpc/slash"
+import { StateServiceClient } from "@hopline-grpc/state"
+import { TaskServiceClient } from "@hopline-grpc/task"
+import { UiServiceClient } from "@hopline-grpc/ui"
+import { WebServiceClient } from "@hopline-grpc/web"
 import { credentials } from "@grpc/grpc-js"
 import { promisify } from "util"
 
 const serviceRegistry = {
-	"cline.AccountService": AccountServiceClient,
-	"cline.BrowserService": BrowserServiceClient,
-	"cline.CheckpointsService": CheckpointsServiceClient,
-	"cline.CommandsService": CommandsServiceClient,
-	"cline.FileService": FileServiceClient,
-	"cline.McpService": McpServiceClient,
-	"cline.ModelsService": ModelsServiceClient,
-	"cline.SlashService": SlashServiceClient,
-	"cline.StateService": StateServiceClient,
-	"cline.TaskService": TaskServiceClient,
-	"cline.UiService": UiServiceClient,
-	"cline.WebService": WebServiceClient,
+	"hopline.AccountService": AccountServiceClient,
+	"hopline.BrowserService": BrowserServiceClient,
+	"hopline.CheckpointsService": CheckpointsServiceClient,
+	"hopline.CommandsService": CommandsServiceClient,
+	"hopline.FileService": FileServiceClient,
+	"hopline.McpService": McpServiceClient,
+	"hopline.ModelsService": ModelsServiceClient,
+	"hopline.SlashService": SlashServiceClient,
+	"hopline.StateService": StateServiceClient,
+	"hopline.TaskService": TaskServiceClient,
+	"hopline.UiService": UiServiceClient,
+	"hopline.WebService": WebServiceClient,
 } as const
 
 export type ServiceClients = {

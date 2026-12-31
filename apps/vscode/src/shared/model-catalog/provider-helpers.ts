@@ -15,6 +15,8 @@ const SDK_PROVIDER_ID_TO_LEGACY_API_PROVIDER: Partial<Record<string, ApiProvider
 	nousResearch: "nousResearch",
 	nousresearch: "nousResearch",
 	"openai-compatible": "openai",
+	// Renamed SDK/catalog id; legacy ApiConfiguration spelling stays `cline`.
+	hopline: "cline",
 } satisfies Partial<Record<string, ApiProvider>>
 
 export function toLegacyApiProvider(providerId: string): ApiProvider {

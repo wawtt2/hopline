@@ -115,20 +115,20 @@ describe("parseRolloutAssignment", () => {
 });
 
 describe("identity prefix", () => {
-	it("maps the nightly manifest name to the cline-nightly namespace", () => {
-		expect(idPrefix("cline-nightly")).toBe("cline-nightly");
+	it("maps the nightly manifest name to the hopline-nightly namespace", () => {
+		expect(idPrefix("hopline-nightly")).toBe("hopline-nightly");
 	});
 
-	it("maps everything else (stable claude-dev, unknown, missing) to cline", () => {
-		expect(idPrefix("claude-dev")).toBe("cline");
-		expect(idPrefix("some-fork")).toBe("cline");
-		expect(idPrefix(undefined)).toBe("cline");
+	it("maps everything else (stable hopline, unknown, missing) to hopline", () => {
+		expect(idPrefix("hopline")).toBe("hopline");
+		expect(idPrefix("some-fork")).toBe("hopline");
+		expect(idPrefix(undefined)).toBe("hopline");
 	});
 
 	it("derives the setting section and context key from the prefix", () => {
-		expect(settingSection("cline")).toBe("cline.rollout");
-		expect(settingSection("cline-nightly")).toBe("cline-nightly.rollout");
-		expect(bundleContextKey("cline")).toBe("cline.sdkBundle");
-		expect(bundleContextKey("cline-nightly")).toBe("cline-nightly.sdkBundle");
+		expect(settingSection("hopline")).toBe("hopline.rollout");
+		expect(settingSection("hopline-nightly")).toBe("hopline-nightly.rollout");
+		expect(bundleContextKey("hopline")).toBe("hopline.sdkBundle");
+		expect(bundleContextKey("hopline-nightly")).toBe("hopline-nightly.sdkBundle");
 	});
 });

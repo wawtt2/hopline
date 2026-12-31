@@ -5,7 +5,7 @@ import {
 	type LocalModelRow,
 	type LocalModelsStatus,
 	type LocalRuntime,
-} from "@cline/shared";
+} from "@hopline/shared";
 
 const FIT_LABELS: Record<LocalModelFit, string> = {
 	great: "runs well",

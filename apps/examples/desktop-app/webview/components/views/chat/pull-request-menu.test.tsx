@@ -14,13 +14,13 @@ vi.mock("@/lib/desktop-client", () => ({
 	openExternalUrl,
 }));
 const data: PullRequestStatus = {
-	repository: "cline/cline",
+	repository: "hopline/hopline",
 	branch: "feature",
-	createUrl: "https://github.com/cline/cline/compare/main...feature?expand=1",
+	createUrl: "https://github.com/wawtt2/hopline/compare/main...feature?expand=1",
 	pullRequest: {
 		number: 42,
 		title: "Feature",
-		url: "https://github.com/cline/cline/pull/42",
+		url: "https://github.com/wawtt2/hopline/pull/42",
 		state: "OPEN",
 		isDraft: false,
 		mergeable: "CONFLICTING",
@@ -31,7 +31,7 @@ const data: PullRequestStatus = {
 			{
 				name: "Tests",
 				state: "failure",
-				url: "https://github.com/cline/cline/actions/runs/1",
+				url: "https://github.com/wawtt2/hopline/actions/runs/1",
 			},
 		],
 	},

@@ -9,7 +9,7 @@ const rootDir = resolve(import.meta.dir, "../../..");
 
 // Directories compile.assets embeds unchanged in every compiled CLI.
 export const CLI_EMBEDDED_INPUT_LISTS = {
-	dashboard: resolve(rootDir, "apps/cline-hub/dist/webview-inputs.json"),
+	dashboard: resolve(rootDir, "apps/hopline-hub/dist/webview-inputs.json"),
 	"plugin runtime": PLUGIN_RUNTIME_INPUTS,
 };
 

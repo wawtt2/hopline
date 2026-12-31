@@ -1,15 +1,15 @@
-import { resolveClineAppUrl } from "@cline/shared/browser"
-import type { UsageTransaction as ClineAccountUsageTransaction, PaymentTransaction } from "@shared/ClineAccount"
-import { isClineInternalTester } from "@shared/internal/account"
-import type { UserOrganization } from "@shared/proto/cline/account"
-import { EmptyRequest } from "@shared/proto/cline/common"
+import { resolveHoplineAppUrl } from "@hopline/shared/browser"
+import type { UsageTransaction as HoplineAccountUsageTransaction, PaymentTransaction } from "@shared/HoplineAccount"
+import { isHoplineInternalTester } from "@shared/internal/account"
+import type { UserOrganization } from "@shared/proto/hopline/account"
+import { EmptyRequest } from "@shared/proto/hopline/common"
 import { VSCodeButton, VSCodeDivider, VSCodeDropdown, VSCodeOption, VSCodeTag } from "@vscode/webview-ui-toolkit/react"
 import { LoaderCircleIcon } from "lucide-react"
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useInterval } from "react-use"
 import { CloudGitHubCard } from "@/components/cloud/CloudGitHubCard"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { type ClineUser, handleSignOut, useClineAuth } from "@/context/ClineAuthContext"
+import { type HoplineUser, handleSignOut, useHoplineAuth } from "@/context/HoplineAuthContext"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { AccountServiceClient } from "@/services/grpc-client"
 import ViewHeader from "../common/ViewHeader"
@@ -19,45 +19,45 @@ import { AccountWelcomeView } from "./AccountWelcomeView"
 import { ClinePassCard } from "./ClinePassCard"
 import { CreditBalance } from "./CreditBalance"
 import CreditsHistoryTable from "./CreditsHistoryTable"
-import { convertProtoUsageTransactions, getClineUris, getMainRole } from "./helpers"
+import { convertProtoUsageTransactions, getHoplineUris, getMainRole } from "./helpers"
 import { RemoteConfigToggle } from "./RemoteConfigToggle"
 
 type AccountViewProps = {
-	clineUser: ClineUser | null
+	hoplineUser: HoplineUser | null
 	organizations: UserOrganization[] | null
 	activeOrganization: UserOrganization | null
 	onDone: () => void
 }
 
-type ClineAccountViewProps = {
-	clineUser: ClineUser
+type HoplineAccountViewProps = {
+	hoplineUser: HoplineUser
 	userOrganizations: UserOrganization[] | null
 	activeOrganization: UserOrganization | null
-	clineEnv: "Production" | "Staging" | "Local"
+	hoplineEnv: "Production" | "Staging" | "Local"
 }
 
 type CachedData = {
 	balance: number | null
-	usageData: ClineAccountUsageTransaction[]
+	usageData: HoplineAccountUsageTransaction[]
 	paymentsData: PaymentTransaction[]
 	lastFetchTime: number
 }
 
-const ClineEnvOptions = ["Production", "Staging", "Local"] as const
+const HoplineEnvOptions = ["Production", "Staging", "Local"] as const
 
-const AccountView = ({ onDone, clineUser, organizations, activeOrganization }: AccountViewProps) => {
+const AccountView = ({ onDone, hoplineUser, organizations, activeOrganization }: AccountViewProps) => {
 	const { environment } = useExtensionState()
 
 	return (
 		<div className="fixed inset-0 flex flex-col overflow-hidden">
 			<ViewHeader environment={environment} onDone={onDone} showEnvironmentSuffix title="Account" />
 			<div className="grow flex flex-col px-5 overflow-y-auto">
-				{clineUser?.uid ? (
-					<ClineAccountView
+				{hoplineUser?.uid ? (
+					<HoplineAccountView
 						activeOrganization={activeOrganization}
-						clineEnv={environment === "local" ? "Local" : environment === "staging" ? "Staging" : "Production"}
-						clineUser={clineUser}
-						key={clineUser.uid}
+						hoplineEnv={environment === "local" ? "Local" : environment === "staging" ? "Staging" : "Production"}
+						hoplineUser={hoplineUser}
+						key={hoplineUser.uid}
 						userOrganizations={organizations}
 					/>
 				) : (
@@ -68,14 +68,14 @@ const AccountView = ({ onDone, clineUser, organizations, activeOrganization }: A
 	)
 }
 
-const ClineAccountView = ({ clineUser, userOrganizations, activeOrganization, clineEnv }: ClineAccountViewProps) => {
-	const { email, displayName, appBaseUrl, uid } = clineUser
+const HoplineAccountView = ({ hoplineUser, userOrganizations, activeOrganization, hoplineEnv }: HoplineAccountViewProps) => {
+	const { email, displayName, appBaseUrl, uid } = hoplineUser
 	const { remoteConfigSettings, environment, cloudSessionsEnabled } = useExtensionState()
 
 	// Determine if dropdown should be locked by remote config
 	const isLockedByRemoteConfig = Object.keys(remoteConfigSettings || {}).length > 0
 
-	const { accountSwitch, accountSwitchError, switchOrganization } = useClineAuth()
+	const { accountSwitch, accountSwitchError, switchOrganization } = useHoplineAuth()
 	const dropdownValue = activeOrganization?.organizationId || uid
 	const [isLoading, setIsLoading] = useState(false)
 
@@ -83,9 +83,9 @@ const ClineAccountView = ({ clineUser, userOrganizations, activeOrganization, cl
 	const creditRequest = useRef<object | null>(null)
 	const activeAccount = useRef(dropdownValue)
 	activeAccount.current = dropdownValue
-	const isClineTester = useMemo(() => (email ? isClineInternalTester(email) : false), [email])
-	const clineUrl = appBaseUrl || "https://app.cline.bot"
-	const privacySettingsUrl = resolveClineAppUrl(clineUser.dataPrivacyPath, clineUrl)
+	const isHoplineTester = useMemo(() => (email ? isHoplineInternalTester(email) : false), [email])
+	const hoplineUrl = appBaseUrl || "https://app.cline.bot"
+	const privacySettingsUrl = resolveHoplineAppUrl(hoplineUser.dataPrivacyPath, hoplineUrl)
 
 	const fetchCreditBalance = useCallback(
 		async (accountId: string) => {
@@ -209,7 +209,7 @@ const ClineAccountView = ({ clineUser, userOrganizations, activeOrganization, cl
 
 				<div className="w-full flex gap-2 flex-col min-[225px]:flex-row">
 					<div className="w-full min-[225px]:w-1/2">
-						<VSCodeButtonLink appearance="primary" className="w-full" href={getClineUris(clineUrl, "dashboard").href}>
+						<VSCodeButtonLink appearance="primary" className="w-full" href={getHoplineUris(hoplineUrl, "dashboard").href}>
 							Dashboard
 						</VSCodeButtonLink>
 					</div>
@@ -233,7 +233,7 @@ const ClineAccountView = ({ clineUser, userOrganizations, activeOrganization, cl
 
 				<CreditBalance
 					balance={balance}
-					creditUrl={getClineUris(clineUrl, "credits", dropdownValue === uid ? "account" : "organization")}
+					creditUrl={getHoplineUris(hoplineUrl, "credits", dropdownValue === uid ? "account" : "organization")}
 					fetchCreditBalance={() => fetchCreditBalance(dropdownValue)}
 					isLoading={isLoading || !!accountSwitch}
 					lastFetchTime={lastFetchTime}
@@ -253,21 +253,21 @@ const ClineAccountView = ({ clineUser, userOrganizations, activeOrganization, cl
 				</div>
 
 				{/* Hide environment switching UI when in self-hosted mode */}
-				{isClineTester && environment !== "selfHosted" && (
+				{isHoplineTester && environment !== "selfHosted" && (
 					<div className="w-full gap-1 items-end">
 						<VSCodeDivider className="w-full my-3" />
-						<div className="text-sm font-semibold">Cline Environment</div>
+						<div className="text-sm font-semibold">Hopline Environment</div>
 						<VSCodeDropdown
 							className="w-full mt-1"
-							currentValue={clineEnv}
+							currentValue={hoplineEnv}
 							onChange={async (e) => {
 								const target = e.target as HTMLSelectElement
 								if (target?.value) {
 									const value = target.value as "Local" | "Staging" | "Production"
-									updateSetting("clineEnv", value.toLowerCase())
+									updateSetting("hoplineEnv", value.toLowerCase())
 								}
 							}}>
-							{ClineEnvOptions.map((env) => (
+							{HoplineEnvOptions.map((env) => (
 								<VSCodeOption key={env} value={env}>
 									{env}
 								</VSCodeOption>

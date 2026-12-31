@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-	buildClinePostHogClient: vi.fn(() => ({ kind: "posthog-client" })),
+	buildHoplinePostHogClient: vi.fn(() => ({ kind: "posthog-client" })),
 	getAllFlagsAndPayloads: vi.fn(
 		async (): Promise<Record<string, unknown>> => ({ featureFlags: {} }),
 	),
@@ -28,9 +28,9 @@ const mocks = vi.hoisted(() => ({
 	getCacheSnapshot: vi.fn((): Record<string, unknown> => ({})),
 }));
 
-vi.mock("@cline/core", async () => {
+vi.mock("@hopline/core", async () => {
 	const actual =
-		await vi.importActual<typeof import("@cline/core")>("@cline/core");
+		await vi.importActual<typeof import("@hopline/core")>("@hopline/core");
 	return {
 		...actual,
 		// Two known flags keep the snapshot assertions meaningful even as the
@@ -53,8 +53,8 @@ vi.mock("@cline/core", async () => {
 	};
 });
 
-vi.mock("@cline/core/services/feature-flags/posthog", () => ({
-	buildClinePostHogClient: mocks.buildClinePostHogClient,
+vi.mock("@hopline/core/services/feature-flags/posthog", () => ({
+	buildHoplinePostHogClient: mocks.buildHoplinePostHogClient,
 	PostHogFeatureFlagsProvider: mocks.PostHogFeatureFlagsProvider,
 }));
 
@@ -73,11 +73,11 @@ import {
 
 const originalApiKey = process.env.TELEMETRY_SERVICE_API_KEY;
 const originalIsTest = process.env.IS_TEST;
-const originalDataDir = process.env.CLINE_DATA_DIR;
+const originalDataDir = process.env.HOPLINE_DATA_DIR;
 let tempDataDir: string;
 
 function accountContextPath(): string {
-	return join(tempDataDir, "cache", "feature-flags-account.cline-code.json");
+	return join(tempDataDir, "cache", "feature-flags-account.hopline-code.json");
 }
 
 beforeEach(() => {
@@ -89,7 +89,7 @@ beforeEach(() => {
 	delete process.env.E2E_TEST;
 	// Account context persists under the data dir; sandbox it per test.
 	tempDataDir = mkdtempSync(join(tmpdir(), "desktop-ff-test-"));
-	process.env.CLINE_DATA_DIR = tempDataDir;
+	process.env.HOPLINE_DATA_DIR = tempDataDir;
 });
 
 afterEach(() => {
@@ -104,9 +104,9 @@ afterEach(() => {
 		process.env.IS_TEST = originalIsTest;
 	}
 	if (originalDataDir === undefined) {
-		delete process.env.CLINE_DATA_DIR;
+		delete process.env.HOPLINE_DATA_DIR;
 	} else {
-		process.env.CLINE_DATA_DIR = originalDataDir;
+		process.env.HOPLINE_DATA_DIR = originalDataDir;
 	}
 	rmSync(tempDataDir, { recursive: true, force: true });
 });
@@ -116,7 +116,7 @@ describe("getDesktopFeatureFlagsService", () => {
 		process.env.TELEMETRY_SERVICE_API_KEY = "phc_key";
 		getDesktopFeatureFlagsService();
 		expect(mocks.PostHogFeatureFlagsProvider).toHaveBeenCalledTimes(1);
-		expect(mocks.buildClinePostHogClient).toHaveBeenCalledWith("phc_key");
+		expect(mocks.buildHoplinePostHogClient).toHaveBeenCalledWith("phc_key");
 		expect(mocks.NoOpFeatureFlagsProvider).not.toHaveBeenCalled();
 	});
 
@@ -145,9 +145,9 @@ describe("getDesktopFeatureFlagsService", () => {
 });
 
 describe("feature flags context", () => {
-	it("defaults to the machine distinct ID under the cline-code client name", () => {
+	it("defaults to the machine distinct ID under the hopline-code client name", () => {
 		const context = getDesktopFeatureFlagsContext();
-		expect(context.clientName).toBe("cline-code");
+		expect(context.clientName).toBe("hopline-code");
 		expect(context.distinctId).toBe("machine-distinct-id");
 	});
 
@@ -302,7 +302,7 @@ describe("buildFeatureFlagsSnapshot", () => {
 	});
 });
 
-describe("Cline provider stage", () => {
+describe("Hopline provider stage", () => {
 	function wrappedProvider() {
 		process.env.TELEMETRY_SERVICE_API_KEY = "phc_key";
 		return (
@@ -325,7 +325,7 @@ describe("Cline provider stage", () => {
 		});
 		await wrappedProvider().getAllFlagsAndPayloads({ flagKeys });
 		expect(mocks.getAllFlagsAndPayloads).toHaveBeenCalledWith({
-			flagKeys: ["ext-cline-pass", "code-cline-provider-stage"],
+			flagKeys: ["ext-cline-pass", "code-hopline-provider-stage"],
 		});
 		expect(flagKeys).toEqual(["ext-cline-pass"]);
 	});
@@ -339,19 +339,19 @@ describe("Cline provider stage", () => {
 		}
 	});
 
-	it("pins the Cline provider stage to removed regardless of the PostHog flag", () => {
+	it("pins the Hopline provider stage to removed regardless of the PostHog flag", () => {
 		for (const variant of ["paused", "warning", "removed", false, undefined]) {
 			mocks.getCacheSnapshot.mockReturnValue({
 				flagsPayload: {
-					featureFlags: { "code-cline-provider-stage": variant },
+					featureFlags: { "code-hopline-provider-stage": variant },
 					featureFlagPayloads: {
-						"code-cline-provider-stage": JSON.stringify({ title: "Heads up" }),
+						"code-hopline-provider-stage": JSON.stringify({ title: "Heads up" }),
 					},
 				},
 			});
 			expect(
 				buildFeatureFlagsSnapshot(getDesktopFeatureFlagsService())
-					.clineProviderStage,
+					.hoplineProviderStage,
 			).toEqual({ stage: "removed" });
 		}
 	});
@@ -397,7 +397,7 @@ describe("disposeDesktopFeatureFlagsService", () => {
 
 describe("cloud agents gate", () => {
 	beforeEach(() => {
-		delete process.env.CLINE_CODE_CLOUD_AGENTS;
+		delete process.env.HOPLINE_CODE_CLOUD_AGENTS;
 	});
 
 	// The provider stage is pinned to "removed" in this fork, so cloud agents
@@ -409,7 +409,7 @@ describe("cloud agents gate", () => {
 		expect(isCloudAgentsEnabled()).toBe(false);
 		expect(mocks.getBooleanFlagEnabled).not.toHaveBeenCalled();
 
-		process.env.CLINE_CODE_CLOUD_AGENTS = "1";
+		process.env.HOPLINE_CODE_CLOUD_AGENTS = "1";
 		expect(isCloudAgentsEnabled()).toBe(false);
 		expect(mocks.getBooleanFlagEnabled).not.toHaveBeenCalled();
 	});

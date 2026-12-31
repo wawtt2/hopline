@@ -1,4 +1,4 @@
-import type { AgentExtension, AgentTool } from "@cline/shared";
+import type { AgentExtension, AgentTool } from "@hopline/shared";
 import { loadRulesForSystemPromptFromWatcher } from "../../runtime/safety/rules";
 import {
 	createSkillsTool,
@@ -238,7 +238,7 @@ export function createUserInstructionPlugin(
 	].filter((value): value is "rules" | "tools" | "commands" => Boolean(value));
 
 	return {
-		name: "cline-user-instructions",
+		name: "hopline-user-instructions",
 		manifest: {
 			capabilities,
 		},
@@ -247,7 +247,7 @@ export function createUserInstructionPlugin(
 
 			if (options.includeRules) {
 				api.registerRule({
-					id: "cline-user-instructions:rules",
+					id: "hopline-user-instructions:rules",
 					source: "user-instruction-watcher",
 					content: () => loadRulesForSystemPromptFromWatcher(options.watcher),
 				});

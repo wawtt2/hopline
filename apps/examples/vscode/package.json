@@ -1,10 +1,10 @@
 {
-	"name": "@cline/vscode",
-	"displayName": "Cline Chat",
-	"description": "Autonomous coding agent right in your IDE, capable of creating/editing files, running commands, using the browser, and more with your permission every step of the way. Backed by the Cline CLI runtime.",
+	"name": "@hopline/vscode",
+	"displayName": "Hopline Chat",
+	"description": "Autonomous coding agent right in your IDE, capable of creating/editing files, running commands, using the browser, and more with your permission every step of the way. Backed by the Hopline CLI runtime.",
 	"version": "0.0.0",
 	"private": true,
-	"publisher": "cline",
+	"publisher": "hopline",
 	"icon": "src/webview/public/icon.png",
 	"license": "Apache-2.0",
 	"engines": {
@@ -17,24 +17,24 @@
 	"contributes": {
 		"commands": [
 			{
-				"command": "clineVscode.openChat",
-				"title": "Cline: Open Chat in Editor"
+				"command": "hoplineVscode.openChat",
+				"title": "Hopline: Open Chat in Editor"
 			}
 		],
 		"viewsContainers": {
 			"activitybar": [
 				{
-					"id": "cline",
-					"title": "Cline",
+					"id": "hopline",
+					"title": "Hopline",
 					"icon": "src/webview/public/icon.svg"
 				}
 			]
 		},
 		"views": {
-			"cline": [
+			"hopline": [
 				{
 					"type": "webview",
-					"id": "clineVscode.chatView",
+					"id": "hoplineVscode.chatView",
 					"name": "Chat",
 					"icon": "src/webview/public/icon.svg"
 				}
@@ -51,9 +51,9 @@
 	},
 	"dependencies": {
 		"@ai-sdk/react": "^4.0.139",
-		"@cline/core": "workspace:*",
-		"@cline/llms": "workspace:*",
-		"@cline/shared": "workspace:*",
+		"@hopline/core": "workspace:*",
+		"@hopline/llms": "workspace:*",
+		"@hopline/shared": "workspace:*",
 		"ai": "^7.0.136"
 	},
 	"devDependencies": {

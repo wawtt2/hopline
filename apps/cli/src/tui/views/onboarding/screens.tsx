@@ -7,9 +7,9 @@ import type {
 	ProviderLocalCli,
 } from "../../../utils/local-cli";
 import {
-	ClineModelPicker,
-	type ClineModelPickerEntry,
-} from "../../components/model-selector/cline-model-picker";
+	HoplineModelPicker,
+	type HoplineModelPickerEntry,
+} from "../../components/model-selector/hopline-model-picker";
 import {
 	type SearchableItem,
 	SearchableList,
@@ -248,7 +248,7 @@ export function OnboardingDeviceCodeScreen(props: {
 import type {
 	ProviderConfigFieldKey,
 	ProviderConfigFieldRequirement,
-} from "@cline/core";
+} from "@hopline/core";
 
 const DEFAULT_FIELD_LABELS: Partial<Record<ProviderConfigFieldKey, string>> = {
 	apiKey: "API key",
@@ -476,9 +476,9 @@ export function OnboardingProviderPickerScreen(props: {
 	);
 }
 
-export function OnboardingClineModelScreen(props: {
-	clineEntries: ClineModelPickerEntry[];
-	clineModelSelected: number;
+export function OnboardingHoplineModelScreen(props: {
+	hoplineEntries: HoplineModelPickerEntry[];
+	hoplineModelSelected: number;
 	compact: boolean;
 	contentWidth: number;
 	mouse: MouseTrackerState;
@@ -498,9 +498,9 @@ export function OnboardingClineModelScreen(props: {
 				You can change this anytime
 			</text>
 
-			<ClineModelPicker
-				entries={props.clineEntries}
-				selected={props.clineModelSelected}
+			<HoplineModelPicker
+				entries={props.hoplineEntries}
+				selected={props.hoplineModelSelected}
 				loading={props.recommendedLoading}
 			/>
 
@@ -894,7 +894,7 @@ export function OnboardingMainMenuScreen(props: {
 				marginTop={1}
 			>
 				<text fg={defaultFg}>
-					<strong>Welcome to Cline</strong>
+					<strong>Welcome to Hopline</strong>
 				</text>
 				<text fg="gray" marginTop={1}>
 					{props.menuNote || "Connect a model provider to get started."}

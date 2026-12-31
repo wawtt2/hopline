@@ -1,13 +1,13 @@
 @layer components {
-	.cline-ui-detail-list {
-		--cline-ui-detail-list-padding: 0.75rem;
-		--cline-ui-detail-list-gap: 0.75rem;
-		container: cline-ui-detail-list / inline-size;
+	.hopline-ui-detail-list {
+		--hopline-ui-detail-list-padding: 0.75rem;
+		--hopline-ui-detail-list-gap: 0.75rem;
+		container: hopline-ui-detail-list / inline-size;
 		box-sizing: border-box;
 		width: 100%;
 		min-width: 0;
 		margin: 0;
-		padding: 0 var(--cline-ui-detail-list-padding);
+		padding: 0 var(--hopline-ui-detail-list-padding);
 		box-shadow: 0 0 0 1px var(--border);
 		border-radius: var(--radius-lg);
 		background: var(--card);
@@ -18,13 +18,13 @@
 		letter-spacing: var(--text-sm--letter-spacing);
 		white-space: normal;
 	}
-	.cline-ui-detail-list__header {
+	.hopline-ui-detail-list__header {
 		display: grid;
-		grid-template-columns: var(--cline-ui-detail-list-columns);
+		grid-template-columns: var(--hopline-ui-detail-list-columns);
 		align-items: center;
-		gap: var(--cline-ui-detail-list-gap);
-		margin-inline: calc(-1 * var(--cline-ui-detail-list-padding));
-		padding: 0.625rem var(--cline-ui-detail-list-padding);
+		gap: var(--hopline-ui-detail-list-gap);
+		margin-inline: calc(-1 * var(--hopline-ui-detail-list-padding));
+		padding: 0.625rem var(--hopline-ui-detail-list-padding);
 		box-shadow: 0 1px 0 var(--border);
 		border-radius: inherit;
 		border-end-start-radius: 0;
@@ -34,29 +34,29 @@
 		font-weight: var(--font-weight-medium);
 		line-height: var(--text-xs--line-height);
 	}
-	.cline-ui-detail-list__header > :is(dt, dd) {
+	.hopline-ui-detail-list__header > :is(dt, dd) {
 		min-width: 0;
 		margin: 0;
 		overflow-wrap: anywhere;
 	}
-	@container cline-ui-detail-list (width <= 48rem) {
-		.cline-ui-detail-list__header {
+	@container hopline-ui-detail-list (width <= 48rem) {
+		.hopline-ui-detail-list__header {
 			display: none;
 		}
 	}
 
-	.cline-ui-detail-list
-		> .cline-ui-detail-list-item:not([hidden])
-		~ .cline-ui-detail-list-item:not([hidden]) {
+	.hopline-ui-detail-list
+		> .hopline-ui-detail-list-item:not([hidden])
+		~ .hopline-ui-detail-list-item:not([hidden]) {
 		box-shadow: 0 -1px 0 0 var(--border);
 	}
 	@media (forced-colors: active) {
-		.cline-ui-detail-list {
+		.hopline-ui-detail-list {
 			outline: 1px solid CanvasText;
 		}
 	}
 }
 
-.cline-ui-detail-list[hidden]:not([hidden="until-found"]) {
+.hopline-ui-detail-list[hidden]:not([hidden="until-found"]) {
 	display: none;
 }

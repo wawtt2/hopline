@@ -3,7 +3,7 @@ import type {
 	CloudBranchListResult,
 	CloudModel,
 	CloudRepositoryOption,
-} from "@cline/core/cloud";
+} from "@hopline/core/cloud";
 import type { ChoiceContext } from "@opentui-ui/dialog";
 import { useDialogKeyboard } from "@opentui-ui/dialog/react";
 import { useEffect, useMemo, useState } from "react";
@@ -23,7 +23,7 @@ const SETUP_OPTIONS: Record<
 	{ value: CloudSetupAction; label: string }[]
 > = {
 	sign_in: [
-		{ value: "sign_in", label: "Sign in to Cline" },
+		{ value: "sign_in", label: "Sign in to Hopline" },
 		{ value: "local", label: "Stay local" },
 	],
 	github: [
@@ -76,14 +76,14 @@ export function CloudSetupContent(
 
 	const steps = [
 		{
-			label: "Sign in to Cline",
+			label: "Sign in to Hopline",
 			done: stage !== "sign_in",
 			current: stage === "sign_in",
 		},
 		{
 			label:
 				stage === "no_repos"
-					? "Give Cline access to a repository"
+					? "Give Hopline access to a repository"
 					: "Connect GitHub",
 			done: false,
 			current: stage !== "sign_in",
@@ -94,10 +94,10 @@ export function CloudSetupContent(
 	return (
 		<box flexDirection="column" paddingX={1} gap={1}>
 			<text fg={palette.act}>
-				<strong>Run Cline in the cloud</strong>
+				<strong>Run Hopline in the cloud</strong>
 			</text>
 			<text fg="gray">
-				Cline works on a GitHub repository in an isolated sandbox and keeps
+				Hopline works on a GitHub repository in an isolated sandbox and keeps
 				going after you close the terminal.
 			</text>
 			<box flexDirection="column">
@@ -335,7 +335,7 @@ export function CloudRepoPickerContent(
 
 	return (
 		<box flexDirection="column" gap={1}>
-			<text>Run in Cline Cloud</text>
+			<text>Run in Hopline Cloud</text>
 			<box paddingX={1}>
 				{mode === "branches" && repo ? (
 					<text>
@@ -372,7 +372,7 @@ export function CloudRepoPickerContent(
 			<text fg="gray">
 				{mode === "repos"
 					? `GitHub connected · ${repositories.length} ${repositories.length === 1 ? "repository" : "repositories"} accessible`
-					: "Cline works on a new branch made from this one."}
+					: "Hopline works on a new branch made from this one."}
 			</text>
 			<text fg="gray">
 				Type to search, ↑/↓ navigate, Enter to select, Tab to{" "}
@@ -388,20 +388,20 @@ export const CLOUD_MODEL_PROVIDERS: {
 	name: string;
 }[] = [
 	{ id: "cline-pass", name: "ClinePass" },
-	{ id: "cline", name: "Cline Usage-Billing" },
-	{ id: "cline-cloud", name: "ClineFree" },
+	{ id: "cline", name: "Hopline Usage-Billing" },
+	{ id: "hopline-cloud", name: "HoplineFree" },
 ];
 
-/** ClinePass/ClineFree names are raw `cline-pass/...` ids; drop the catalog prefix. */
+/** ClinePass/HoplineFree names are raw `cline-pass/...` ids; drop the catalog prefix. */
 export function cloudModelLabel(model: CloudModel): string {
-	return model.name.replace(/^cline-(pass|cloud)\//, "");
+	return model.name.replace(/^(cline-pass|hopline-cloud)\//, "");
 }
 
 /** Status bar form, matching the local "ClinePass: model" display. */
 export function cloudModelStatusName(model: CloudModel): string {
 	if (model.catalogId === "cline") return model.name;
 	const provider = CLOUD_MODEL_PROVIDERS.find((p) => p.id === model.catalogId);
-	return `${provider?.name ?? "Cline"}: ${cloudModelLabel(model)}`;
+	return `${provider?.name ?? "Hopline"}: ${cloudModelLabel(model)}`;
 }
 
 export function CloudModelPickerContent(
@@ -570,7 +570,7 @@ export function CloudModelPickerContent(
 			<ProviderRow
 				providerName={
 					providers.find((provider) => provider.id === providerId)?.name ??
-					"Cline"
+					"Hopline"
 				}
 				focused={false}
 			/>

@@ -32,13 +32,13 @@
 			"maxBudget": 6000
 		}
 	},
-	"actModeApiProvider": "cline",
-	"planModeApiProvider": "cline",
-	"actModeClineModelId": "anthropic/claude-sonnet-4.6",
-	"planModeClineModelId": "anthropic/claude-sonnet-4.6",
+	"actModeApiProvider": "hopline",
+	"planModeApiProvider": "hopline",
+	"actModeHoplineModelId": "anthropic/claude-sonnet-4.6",
+	"planModeHoplineModelId": "anthropic/claude-sonnet-4.6",
 	"openAiHeaders": {},
 	"sapAiCoreUseOrchestrationMode": true,
 	"ocaMode": "internal",
-	"globalClineRulesToggles": {},
+	"globalHoplineRulesToggles": {},
 	"globalWorkflowToggles": {}
 }

@@ -3,7 +3,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { clineProviderCapabilities as realCapabilities } from "@/lib/cline-provider-stage";
+import { hoplineProviderCapabilities as realCapabilities } from "@/lib/hopline-provider-stage";
 import { RoutineSchedulesContent } from "./routine-view";
 
 const { invoke, subscribe, flags } = vi.hoisted(() => ({
@@ -13,7 +13,7 @@ const { invoke, subscribe, flags } = vi.hoisted(() => ({
 }));
 vi.mock("@/hooks/use-feature-flags", () => ({
 	useFeatureFlags: () => ({
-		clineProviderStage: flags.stage,
+		hoplineProviderStage: flags.stage,
 		capabilities: realCapabilities(flags.stage),
 	}),
 }));
@@ -148,7 +148,7 @@ describe("schedule execution updates", () => {
 		await mount();
 		expect(container.textContent).toContain("pending");
 		const error =
-			"Unauthorized: Re-authenticate your Cline account.\nRequest ID: example";
+			"Unauthorized: Re-authenticate your Hopline account.\nRequest ID: example";
 		invoke.mockResolvedValue(overview("failed", error));
 
 		await act(async () => handlers.get("schedule.execution_failed")?.());
@@ -278,7 +278,7 @@ describe("schedule execution updates", () => {
 	});
 });
 
-describe("Cline provider stage", () => {
+describe("Hopline provider stage", () => {
 	function providerInput() {
 		const label = Array.from(document.querySelectorAll("label")).find(
 			(element) => element.textContent === "Provider",
@@ -297,8 +297,8 @@ describe("Cline provider stage", () => {
 	}
 
 	it.each([
-		[undefined, "cline"],
-		[{ stage: "warning" as const }, "cline"],
+		[undefined, "hopline"],
+		[{ stage: "warning" as const }, "hopline"],
 		[{ stage: "removed" as const }, ""],
 	])("defaults new routines for stage %o to %s", async (stage, provider) => {
 		flags.stage = stage;
@@ -339,7 +339,7 @@ describe("Cline provider stage", () => {
 		).toBe(false);
 	});
 
-	it("keeps an existing Cline schedule's provider in the removed stage", async () => {
+	it("keeps an existing Hopline schedule's provider in the removed stage", async () => {
 		flags.stage = { stage: "removed" };
 		await mount();
 		await act(async () =>
@@ -350,6 +350,6 @@ describe("Cline provider stage", () => {
 				?.click(),
 		);
 		await act(async () => vi.advanceTimersByTimeAsync(0));
-		expect(providerInput()).toBe("cline");
+		expect(providerInput()).toBe("hopline");
 	});
 });

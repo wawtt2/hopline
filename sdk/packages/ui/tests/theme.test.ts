@@ -241,8 +241,8 @@ function contrastRatio(first: number[], second: number[]): number {
 	return (Math.max(...values) + 0.05) / (Math.min(...values) + 0.05);
 }
 
-describe("@cline/ui theme contract", () => {
-	it("owns complete Cline brand and Radix solid and alpha palettes", () => {
+describe("@hopline/ui theme contract", () => {
+	it("owns complete Hopline brand and Radix solid and alpha palettes", () => {
 		const palette = read("palette.css");
 		const light = block(palette, ":root");
 		const dark = block(palette, ".dark");
@@ -276,8 +276,8 @@ describe("@cline/ui theme contract", () => {
 		const root = block(tokens, ":root");
 		const dark = block(tokens, ".dark");
 
-		expect(tokens).toContain('@import "@cline/ui/theme/palette.css";');
-		expect(tokens).not.toContain("--cline-");
+		expect(tokens).toContain('@import "@hopline/ui/theme/palette.css";');
+		expect(tokens).not.toContain("--hopline-");
 		for (const token of [
 			...visualRoleTokens,
 			...statusRoleTokens,
@@ -394,9 +394,9 @@ describe("@cline/ui theme contract", () => {
 		expect(rules).toHaveLength(5);
 		expect(rules.every((rule) => !rule.selector.includes(":root"))).toBe(true);
 		expect(rules.every((rule) => rule.selector !== ".dark")).toBe(true);
-		expect(scoped).toContain(".cline-ui-theme");
-		expect(scoped).toContain(".dark .cline-ui-theme");
-		expect(scoped).toContain(".cline-ui-theme.dark");
+		expect(scoped).toContain(".hopline-ui-theme");
+		expect(scoped).toContain(".dark .hopline-ui-theme");
+		expect(scoped).toContain(".hopline-ui-theme.dark");
 		expect(scoped).toContain("--background: var(--surface-1);");
 		const globalRules = [
 			...topLevelRules(read("palette.css")),
@@ -441,29 +441,29 @@ describe("@cline/ui theme contract", () => {
 			expect(theme).toContain(`--color-${token}: var(--${token});`);
 			expect(componentTheme).toMatch(
 				new RegExp(
-					`--color-cline-ui-${token}:\\s*var\\(\\s*--${token}\\s*\\);`,
+					`--color-hopline-ui-${token}:\\s*var\\(\\s*--${token}\\s*\\);`,
 				),
 			);
 		}
 		expect(theme).not.toMatch(
 			/--color-(?:neutral|accent|error|success|warning|info)-(?:a)?\d+:/,
 		);
-		expect(componentTheme).toContain("@custom-variant cline-ui-dark");
+		expect(componentTheme).toContain("@custom-variant hopline-ui-dark");
 		expect(componentTheme).not.toContain("@custom-variant dark ");
 		expect(componentTheme).toContain(
-			"--font-weight-cline-ui-medium: var(--font-weight-medium);",
+			"--font-weight-hopline-ui-medium: var(--font-weight-medium);",
 		);
-		expect(componentTheme).toContain("--text-cline-ui-xs: var(--text-xs);");
-		expect(componentTheme).toContain("--text-cline-ui-md: var(--text-md);");
-		expect(componentTheme).toContain("--radius-cline-ui-lg: var(--radius-lg);");
+		expect(componentTheme).toContain("--text-hopline-ui-xs: var(--text-xs);");
+		expect(componentTheme).toContain("--text-hopline-ui-md: var(--text-md);");
+		expect(componentTheme).toContain("--radius-hopline-ui-lg: var(--radius-lg);");
 		expect(componentTheme).not.toMatch(
-			/--color-cline-ui-(?:neutral|accent|error|success|warning|info)-(?:a)?\d+:/,
+			/--color-hopline-ui-(?:neutral|accent|error|success|warning|info)-(?:a)?\d+:/,
 		);
 		expect(components).toContain('@import "./theme/component-theme.css";');
 		expect(base).toContain(
-			'@import "@cline/ui/components/markdown.css" layer(components);',
+			'@import "@hopline/ui/components/markdown.css" layer(components);',
 		);
-		expect(markdown).toContain(":is(.markdown, .cline-markdown)");
+		expect(markdown).toContain(":is(.markdown, .hopline-markdown)");
 		expect(markdown).not.toContain("@apply");
 		expect(markdown).not.toContain("@layer");
 		expect(base).toContain("--scrollbar-thumb");
@@ -471,14 +471,14 @@ describe("@cline/ui theme contract", () => {
 		expect(base).not.toContain("#__next");
 		expect(base).not.toContain("@source");
 		expect(index).toBe(
-			'@import "@cline/ui/theme/tokens.css";\n@import "@cline/ui/theme/theme.css";\n@import "@cline/ui/theme/base.css";\n',
+			'@import "@hopline/ui/theme/tokens.css";\n@import "@hopline/ui/theme/theme.css";\n@import "@hopline/ui/theme/base.css";\n',
 		);
 	});
 
 	it("keeps destructive text and fill utilities compatible", async () => {
 		for (const [file, prefix, dark] of [
 			["theme.css", "", "dark"],
-			["component-theme.css", "cline-ui-", "cline-ui-dark"],
+			["component-theme.css", "hopline-ui-", "hopline-ui-dark"],
 		]) {
 			for (const [candidate, property, token] of [
 				[`text-${prefix}destructive`, "color", "error-text"],
@@ -532,8 +532,8 @@ describe("@cline/ui theme contract", () => {
 				new RegExp(`(?<![a-z0-9-])${utility}(?![a-z0-9-])`),
 			);
 		}
-		expect(componentSources).not.toMatch(/(?<!cline-ui-)dark:/);
-		expect(componentSources).toContain("cline-ui-dark:");
+		expect(componentSources).not.toMatch(/(?<!hopline-ui-)dark:/);
+		expect(componentSources).toContain("hopline-ui-dark:");
 	});
 
 	it("uses status roles in shared components", () => {

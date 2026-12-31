@@ -137,14 +137,14 @@ export interface ConfigPluginSection {
 export function getConfigPluginSections(
 	items: readonly InteractiveConfigItem[],
 ): ConfigPluginSection[] {
-	const clinePlugins = items.filter((item) => item.agentPlugin !== true);
+	const hoplinePlugins = items.filter((item) => item.agentPlugin !== true);
 	const agentPlugins = items.filter((item) => item.agentPlugin === true);
 	return [
-		...(clinePlugins.length > 0
+		...(hoplinePlugins.length > 0
 			? [
 					{
-						label: `Cline Plugins (${clinePlugins.length})`,
-						items: clinePlugins,
+						label: `Hopline Plugins (${hoplinePlugins.length})`,
+						items: hoplinePlugins,
 					},
 				]
 			: []),

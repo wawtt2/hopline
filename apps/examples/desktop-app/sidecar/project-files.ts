@@ -1,6 +1,6 @@
 import { closeSync, openSync, readdirSync, readSync, statSync } from "node:fs";
 import { isAbsolute, join, posix, relative } from "node:path";
-import type { RemoteEnvironmentService } from "@cline/core";
+import type { RemoteEnvironmentService } from "@hopline/core";
 import type { SessionRuntimeBinding, SidecarContext } from "./types";
 
 // Project explorer backing for the desktop app: one directory level per
@@ -181,7 +181,7 @@ export async function listProjectEntries(
 	assertInsideRoot(root, path, true);
 	const result = await requireRemote(ctx).run(environmentId, {
 		command: "sh",
-		args: ["-c", REMOTE_LIST_SCRIPT, "cline-list-project-entries", path],
+		args: ["-c", REMOTE_LIST_SCRIPT, "hopline-list-project-entries", path],
 	});
 	return { environmentId, ...parseRemoteListing(path, result.stdout) };
 }

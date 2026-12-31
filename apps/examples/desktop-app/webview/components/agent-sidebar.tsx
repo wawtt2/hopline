@@ -4,7 +4,7 @@ import {
 	AgentSessionOverview,
 	AgentSessionRow,
 	AgentSessionRowEditor,
-} from "@cline/ui";
+} from "@hopline/ui";
 
 import {
 	ArrowLeft,
@@ -47,7 +47,7 @@ import {
 	useState,
 } from "react";
 import { AppUpdateIndicator } from "@/components/app-update-indicator";
-import { ClineLogo } from "@/components/cline-logo";
+import { HoplineLogo } from "@/components/hopline-logo";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -375,7 +375,7 @@ export function AgentSidebar({
 	const { user, activeOrganization } = useAccount();
 	const { displayName, email } = user || {};
 	const username = displayName?.split(" ")?.[0] || email?.split("@")?.[0];
-	const accountName = username?.trim() || "Cline Desktop";
+	const accountName = username?.trim() || "Hopline Desktop";
 	const accountScope = user
 		? (activeOrganization?.name ?? t("common.personal"))
 		: undefined;
@@ -941,7 +941,7 @@ export function AgentSidebar({
 						>
 							<HoverCardTrigger asChild>
 								<button
-									aria-label={t("common.clineHome")}
+									aria-label={t("common.hoplineHome")}
 									className={cn(
 										"flex size-8 shrink-0 items-center justify-center rounded-md text-sidebar-foreground hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
 										isCollapsed && "size-9",
@@ -950,7 +950,7 @@ export function AgentSidebar({
 									title={t("common.home")}
 									type="button"
 								>
-									<ClineLogo className="size-5" />
+									<HoplineLogo className="size-5" />
 								</button>
 							</HoverCardTrigger>
 							<HoverCardContent
@@ -982,7 +982,7 @@ export function AgentSidebar({
 											)}
 										/>
 										<span className="font-medium">
-											Cline Hub @{hubPort(hubStatus?.url ?? null) ?? "unknown"}
+											Hopline Hub @{hubPort(hubStatus?.url ?? null) ?? "unknown"}
 										</span>
 									</div>
 									{hubStatus && !hubStatus.connected && (

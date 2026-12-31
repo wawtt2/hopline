@@ -1,5 +1,5 @@
 import {
-	completeClineDeviceAuth,
+	completeHoplineDeviceAuth,
 	getProviderConfigFields,
 	isLocalAuthProvider,
 	isOAuthProvider,
@@ -9,13 +9,13 @@ import {
 	ProviderSettingsManager,
 	saveLocalProviderOAuthCredentials,
 	saveLocalProviderSettings,
-	startClineDeviceAuth,
-} from "@cline/core";
-import { getClineEnvironmentConfig } from "@cline/shared";
+	startHoplineDeviceAuth,
+} from "@hopline/core";
+import { getHoplineEnvironmentConfig } from "@hopline/shared";
 import type { ChoiceContext } from "@opentui-ui/dialog";
 import { useDialogKeyboard } from "@opentui-ui/dialog/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { isClineProviderRemoved } from "../../../utils/cline-provider-stage";
+import { isHoplineProviderRemoved } from "../../../utils/hopline-provider-stage";
 import {
 	checkLocalCliInstalled,
 	type LocalCliStatus,
@@ -405,7 +405,7 @@ export function ClinePassSubscriptionContent(
 ) {
 	const subscriptionUrl = useMemo(
 		() =>
-			buildClinePassSubscriptionPageUrl(getClineEnvironmentConfig().appBaseUrl),
+			buildClinePassSubscriptionPageUrl(getHoplineEnvironmentConfig().appBaseUrl),
 		[],
 	);
 
@@ -807,9 +807,9 @@ export function OAuthLoginContent(
 		const manager = new ProviderSettingsManager();
 		const existing = manager.getProviderSettings(providerId);
 		const apiBaseUrl =
-			existing?.baseUrl?.trim() || getClineEnvironmentConfig().apiBaseUrl;
+			existing?.baseUrl?.trim() || getHoplineEnvironmentConfig().apiBaseUrl;
 
-		startClineDeviceAuth()
+		startHoplineDeviceAuth()
 			.then((result) => {
 				if (!isActiveAuthAttempt(attempt)) return;
 				setDeviceUserCode(result.userCode);
@@ -817,7 +817,7 @@ export function OAuthLoginContent(
 					result.verificationUriComplete || result.verificationUri,
 				);
 
-				completeClineDeviceAuth({
+				completeHoplineDeviceAuth({
 					deviceCode: result.deviceCode,
 					expiresInSeconds: result.expiresInSeconds,
 					pollIntervalSeconds: result.pollIntervalSeconds,
@@ -831,7 +831,7 @@ export function OAuthLoginContent(
 							providerId,
 							existing,
 							credentials,
-							{ setLastUsed: !isClineProviderRemoved(providerId) },
+							{ setLastUsed: !isHoplineProviderRemoved(providerId) },
 						);
 						resolve(true);
 					})
@@ -1025,7 +1025,7 @@ export function OAuthApiKeyInputContent(
 			{saveError && <text fg="red">{saveError}</text>}
 
 			<text fg="gray">
-				Use an API key from your Cline dashboard instead of OAuth login. This
+				Use an API key from your Hopline dashboard instead of OAuth login. This
 				replaces any saved login tokens.
 			</text>
 

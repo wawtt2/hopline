@@ -1,4 +1,4 @@
-import type { MessageWithMetadata } from "@cline/shared";
+import type { MessageWithMetadata } from "@hopline/shared";
 import { describe, expect, it, vi } from "vitest";
 import {
 	CloudCreationUnconfirmedError,
@@ -14,7 +14,7 @@ const REMOTE_SESSION: CloudSessionRecord = {
 	id: "ses-outer",
 	status: "ready",
 	sandboxUrl: "https://pod.example/hub",
-	repoContext: { repoUrl: "https://github.com/cline/test" },
+	repoContext: { repoUrl: "https://github.com/hopline/test" },
 	metadata: { modelId: "anthropic/claude-sonnet-5" },
 	createdAt: "2026-08-05T10:00:00.000Z",
 	updatedAt: "2026-08-05T10:01:00.000Z",
@@ -103,7 +103,7 @@ describe("CloudSessionApi", () => {
 		});
 		await api.create({
 			modelId: "model",
-			repoUrl: "https://github.com/cline/test",
+			repoUrl: "https://github.com/hopline/test",
 			sandboxType,
 		});
 		const body = JSON.parse(String(fetch.mock.calls[0]?.[1]?.body));
@@ -259,24 +259,24 @@ describe("CloudSessionApi", () => {
 
 		await api.create({
 			modelId: "anthropic/claude-sonnet-5",
-			repoUrl: "https://github.com/cline/test",
+			repoUrl: "https://github.com/hopline/test",
 			branch: "feature/login-fix",
 		});
 		await api.create({
 			modelId: "anthropic/claude-sonnet-5",
-			repoUrl: "https://github.com/cline/test",
+			repoUrl: "https://github.com/hopline/test",
 		});
 
 		expect(bodies[0]).toMatchObject({
 			modelId: "anthropic/claude-sonnet-5",
-			repoUrl: "https://github.com/cline/test",
+			repoUrl: "https://github.com/hopline/test",
 			branch: "feature/login-fix",
-			title: expect.stringMatching(/^__cline_create_request__:/),
+			title: expect.stringMatching(/^__hopline_create_request__:/),
 		});
 		expect(bodies[1]).toMatchObject({
 			modelId: "anthropic/claude-sonnet-5",
-			repoUrl: "https://github.com/cline/test",
-			title: expect.stringMatching(/^__cline_create_request__:/),
+			repoUrl: "https://github.com/hopline/test",
+			title: expect.stringMatching(/^__hopline_create_request__:/),
 		});
 		expect(bodies[1]).not.toHaveProperty("branch");
 	});
@@ -361,7 +361,7 @@ describe("CloudSessionApi", () => {
 
 			const created = await api.create({
 				modelId: "anthropic/claude-sonnet-5",
-				repoUrl: "https://github.com/cline/test",
+				repoUrl: "https://github.com/hopline/test",
 			});
 			expect(created).toMatchObject({
 				sessionId: "ses-1",
@@ -482,7 +482,7 @@ describe("CloudSessionApi", () => {
 		await expect(
 			api.create({
 				modelId: "anthropic/claude-sonnet-5",
-				repoUrl: "https://github.com/cline/test",
+				repoUrl: "https://github.com/hopline/test",
 			}),
 		).resolves.toMatchObject({
 			sessionId: "ses-recovered",
@@ -542,7 +542,7 @@ describe("CloudSessionApi", () => {
 			const creating = api
 				.create({
 					modelId: "anthropic/claude-sonnet-5",
-					repoUrl: "https://github.com/cline/test",
+					repoUrl: "https://github.com/hopline/test",
 				})
 				.catch((error) => error);
 			await vi.advanceTimersByTimeAsync(100);
@@ -652,7 +652,7 @@ describe("CloudSessionApi", () => {
 								{
 									...REMOTE_SESSION,
 									id: "ses-other-process",
-									title: "__cline_create_request__:other-request",
+									title: "__hopline_create_request__:other-request",
 									createdAt: now,
 									updatedAt: now,
 								},
@@ -680,7 +680,7 @@ describe("CloudSessionApi", () => {
 					data: [
 						{
 							...REMOTE_SESSION,
-							title: "__cline_create_request__:request-a",
+							title: "__hopline_create_request__:request-a",
 						},
 					],
 				}),
@@ -691,7 +691,7 @@ describe("CloudSessionApi", () => {
 				id: "ses-outer",
 				title: undefined,
 				metadata: expect.objectContaining({
-					createRequestTitle: "__cline_create_request__:request-a",
+					createRequestTitle: "__hopline_create_request__:request-a",
 				}),
 			}),
 		]);
@@ -707,7 +707,7 @@ describe("CloudSessionApi", () => {
 		});
 
 		const error = await api
-			.create({ modelId: "model", repoUrl: "https://github.com/cline/test" })
+			.create({ modelId: "model", repoUrl: "https://github.com/hopline/test" })
 			.catch((caught) => caught);
 
 		expect(error).toBeInstanceOf(CloudSessionError);
@@ -729,8 +729,8 @@ describe("CloudSessionApi", () => {
 		const error = await api
 			.create({
 				modelId: "model",
-				repoUrl: "https://github.com/cline/test",
-				organizationId: "org-cline-bot",
+				repoUrl: "https://github.com/hopline/test",
+				organizationId: "org-hopline-bot",
 			})
 			.catch((caught) => caught);
 
@@ -760,10 +760,10 @@ describe("CloudSessionApi", () => {
 					data: [
 						{
 							id: 42,
-							name: "cline",
-							full_name: "cline/cline",
-							html_url: "https://github.com/cline/cline",
-							clone_url: "https://github.com/cline/cline.git",
+							name: "hopline",
+							full_name: "hopline/hopline",
+							html_url: "https://github.com/wawtt2/hopline",
+							clone_url: "https://github.com/wawtt2/hopline.git",
 							default_branch: "main",
 						},
 					],
@@ -777,9 +777,9 @@ describe("CloudSessionApi", () => {
 			repositories: [
 				{
 					id: 42,
-					name: "cline",
-					fullName: "cline/cline",
-					url: "https://github.com/cline/cline",
+					name: "hopline",
+					fullName: "hopline/hopline",
+					url: "https://github.com/wawtt2/hopline",
 					defaultBranch: "main",
 				},
 			],
@@ -880,14 +880,14 @@ describe("CloudSessionApi", () => {
 			},
 		});
 
-		expect(await api.listRepositories("org-cline-bot")).toMatchObject({
+		expect(await api.listRepositories("org-hopline-bot")).toMatchObject({
 			connected: true,
 			connectUrl: "https://app.example/dashboard/organization/integrations",
 		});
-		await api.listBranches(42, "org-cline-bot");
+		await api.listBranches(42, "org-hopline-bot");
 		expect(requestedPaths).toEqual([
-			"/api/v1/organizations/org-cline-bot/integrations/github/repositories",
-			"/api/v1/organizations/org-cline-bot/integrations/github/repositories/42/branches",
+			"/api/v1/organizations/org-hopline-bot/integrations/github/repositories",
+			"/api/v1/organizations/org-hopline-bot/integrations/github/repositories/42/branches",
 		]);
 	});
 
@@ -895,10 +895,10 @@ describe("CloudSessionApi", () => {
 		const now = new Date().toISOString();
 		const record = (id: string, createdAt: string) => ({
 			id,
-			title: "__cline_create_request__:same-request",
+			title: "__hopline_create_request__:same-request",
 			status: "running",
 			sandboxUrl: `pod-${id}`,
-			repoContext: { repoUrl: "https://github.com/cline/test" },
+			repoContext: { repoUrl: "https://github.com/hopline/test" },
 			metadata: { modelId: "anthropic/claude-sonnet-5" },
 			createdAt,
 			updatedAt: createdAt,
@@ -921,7 +921,7 @@ describe("CloudSessionApi", () => {
 		const input = {
 			requestId: "same-request",
 			modelId: "anthropic/claude-sonnet-5",
-			repoUrl: "https://github.com/cline/test",
+			repoUrl: "https://github.com/hopline/test",
 		};
 
 		const error = await api.create(input).catch((caught) => caught);
@@ -972,7 +972,7 @@ describe("CloudSessionApi", () => {
 		});
 
 		const error = await api
-			.create({ modelId: "model", repoUrl: "https://github.com/cline/test" })
+			.create({ modelId: "model", repoUrl: "https://github.com/hopline/test" })
 			.catch((caught) => caught);
 
 		expect(error).toBeInstanceOf(CloudSessionError);
@@ -1001,7 +1001,7 @@ describe("CloudSessionApi", () => {
 		await expect(
 			api.create({
 				modelId: "anthropic/claude-sonnet-5",
-				repoUrl: "https://github.com/cline/test",
+				repoUrl: "https://github.com/hopline/test",
 			}),
 		).rejects.toThrow(/invalid branch/);
 		expect(listRequests).toBe(0);
@@ -1053,7 +1053,7 @@ describe("seeded cloud provisioning recovery", () => {
 		id: "ses-seeded",
 		status: "ready",
 		sandboxUrl: "",
-		repoContext: { repoUrl: "https://github.com/cline/repo", branch: "main" },
+		repoContext: { repoUrl: "https://github.com/hopline/repo", branch: "main" },
 		metadata: { modelId: "model" },
 		createdAt: "2026-01-01",
 		updatedAt: "2026-01-01",
@@ -1303,7 +1303,7 @@ describe("seeded cloud provisioning recovery", () => {
 		const persist = vi.fn(async () => {});
 		const fetch = vi.fn(async () =>
 			response([
-				{ ...record, title: "__cline_create_request__:handoff:source:sha" },
+				{ ...record, title: "__hopline_create_request__:handoff:source:sha" },
 			]),
 		);
 		const api = createApi(fetch);
@@ -1339,7 +1339,7 @@ describe("seeded cloud provisioning recovery", () => {
 							{
 								...record,
 								status: "failed",
-								title: "__cline_create_request__:handoff:source:sha",
+								title: "__hopline_create_request__:handoff:source:sha",
 							},
 						]
 					: [],
@@ -1432,7 +1432,7 @@ describe("seeded cloud provisioning recovery", () => {
 		const api = createApi(async (_url, init) => {
 			methods.push(init?.method ?? "GET");
 			return response([
-				{ ...record, title: "__cline_create_request__:handoff:source:sha" },
+				{ ...record, title: "__hopline_create_request__:handoff:source:sha" },
 			]);
 		});
 		await expect(

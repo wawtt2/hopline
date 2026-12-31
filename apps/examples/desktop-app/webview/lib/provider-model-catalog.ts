@@ -1,11 +1,11 @@
 "use client";
 
-import type { CloudModel } from "@cline/core/cloud";
+import type { CloudModel } from "@hopline/core/cloud";
 import {
 	isChatCompatibleModel,
 	isTranscriptionModel,
 	type ProviderAuthInfo,
-} from "@cline/shared/browser";
+} from "@hopline/shared/browser";
 import { desktopClient } from "@/lib/desktop-client";
 import { isProviderConnected } from "@/lib/provider-connection";
 import type {
@@ -157,7 +157,7 @@ export function buildProviderModelCatalog(
 // boot issues a single round-trip instead of one per consumer.
 const PROVIDER_CATALOG_CACHE_TTL_MS = 5_000;
 export const VOICE_INPUT_SETTINGS_CHANGED_EVENT =
-	"cline:voice-input-settings-changed";
+	"hopline:voice-input-settings-changed";
 
 let providerCatalogCache: {
 	fetchedAt: number;
@@ -335,13 +335,13 @@ export async function loadProviderModelCatalog(options?: {
 				(provider.modelList ?? []).map((model) => [model.id, model] as const),
 			),
 		);
-		// Cloud catalogs are billing choices on the same Cline transport. Only
+		// Cloud catalogs are billing choices on the same Hopline transport. Only
 		// the account-scoped cloud response determines which models are offered.
 		return buildProviderModelCatalog(
 			Object.entries({
-				cline: "Cline Usage-Billing",
+				hopline: "Hopline Usage-Billing",
 				"cline-pass": "ClinePass",
-				"cline-cloud": "ClineFree",
+				"hopline-cloud": "HoplineFree",
 			}).map(([id, name]) => ({
 				id,
 				name,

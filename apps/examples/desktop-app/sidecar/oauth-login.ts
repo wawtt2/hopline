@@ -1,13 +1,13 @@
-import type { ProviderSettingsManager } from "@cline/core";
+import type { ProviderSettingsManager } from "@hopline/core";
 import {
-	completeClineDeviceAuth,
+	completeHoplineDeviceAuth,
 	getProviderAuthStorageId,
 	loginLocalProvider,
 	markLocalProviderEnabled,
 	saveLocalProviderOAuthCredentials,
-	startClineDeviceAuth,
-} from "@cline/core";
-import { getClineEnvironmentConfig } from "@cline/shared";
+	startHoplineDeviceAuth,
+} from "@hopline/core";
+import { getHoplineEnvironmentConfig } from "@hopline/shared";
 
 export class OAuthLoginCancelledError extends Error {
 	constructor(providerId: string) {
@@ -35,7 +35,7 @@ export type OAuthLoginDependencies = {
 };
 
 /**
- * Cline account providers sign in with the WorkOS device-code grant, whose
+ * Hopline account providers sign in with the WorkOS device-code grant, whose
  * browser page asks the user to confirm a short code. `loginLocalProvider`
  * runs that flow but discards the code, so use the split helpers instead and
  * surface the code through `onUserCode` for the UI to display.
@@ -50,17 +50,17 @@ async function loginProviderForDesktop(
 	if (providerId !== "cline" && providerId !== "cline-pass") {
 		return loginLocalProvider(providerId, existing, openUrl);
 	}
-	const device = await startClineDeviceAuth({ signal });
+	const device = await startHoplineDeviceAuth({ signal });
 	signal?.throwIfAborted();
 	onUserCode?.(device.userCode);
 	openUrl(device.verificationUriComplete ?? device.verificationUri);
-	return completeClineDeviceAuth({
+	return completeHoplineDeviceAuth({
 		signal,
 		deviceCode: device.deviceCode,
 		expiresInSeconds: device.expiresInSeconds,
 		pollIntervalSeconds: device.pollIntervalSeconds,
 		apiBaseUrl:
-			existing?.baseUrl?.trim() || getClineEnvironmentConfig().apiBaseUrl,
+			existing?.baseUrl?.trim() || getHoplineEnvironmentConfig().apiBaseUrl,
 		provider: providerId,
 	});
 }

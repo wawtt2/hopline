@@ -10,9 +10,9 @@ const mocks = vi.hoisted(() => ({
 	settings: new Map<string, Record<string, unknown>>(),
 	refresh: vi.fn(),
 }));
-vi.mock("@cline/core", async () => {
+vi.mock("@hopline/core", async () => {
 	const actual =
-		await vi.importActual<typeof import("@cline/core")>("@cline/core");
+		await vi.importActual<typeof import("@hopline/core")>("@hopline/core");
 	return {
 		...actual,
 		ProviderSettingsManager: class {
@@ -224,8 +224,8 @@ describe("SSH session credentials and history", () => {
 	});
 
 	it("never reads a same-ID local transcript when starting or forking remotely", async () => {
-		const directory = mkdtempSync(join(tmpdir(), "cline-remote-fork-"));
-		vi.stubEnv("CLINE_SESSION_DATA_DIR", directory);
+		const directory = mkdtempSync(join(tmpdir(), "hopline-remote-fork-"));
+		vi.stubEnv("HOPLINE_SESSION_DATA_DIR", directory);
 		try {
 			mkdirSync(join(directory, "shared-id"));
 			writeFileSync(

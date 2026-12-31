@@ -4,13 +4,13 @@ import {
 	getLocalModelsStatus,
 	LOCAL_RUNTIME_BACKENDS,
 	startLocalModelPull,
-} from "@cline/core";
+} from "@hopline/core";
 import {
 	isLocalRuntime,
 	LOCAL_MODEL_PULL_PROGRESS_EVENT,
 	LOCAL_RUNTIMES,
 	type LocalRuntime,
-} from "@cline/shared";
+} from "@hopline/shared";
 import { broadcastEvent } from "./context";
 import type { SidecarContext } from "./types";
 
@@ -79,7 +79,7 @@ export async function handleLocalModelsCommand(
 		case "start_local_runtime":
 			if (!backend.isLocal()) {
 				throw new Error(
-					`Cline can only start ${LOCAL_RUNTIMES[runtime].name} on this computer.`,
+					`Hopline can only start ${LOCAL_RUNTIMES[runtime].name} on this computer.`,
 				);
 			}
 			return { started: await backend.start() };

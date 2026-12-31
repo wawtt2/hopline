@@ -8,10 +8,10 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { SessionNotFoundError } from "@cline/core";
-import { resolveClineDir, setClineDir } from "@cline/shared/storage";
+import { SessionNotFoundError } from "@hopline/core";
+import { resolveHoplineDir, setHoplineDir } from "@hopline/shared/storage";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ClineProviderRemovedError } from "../webview/lib/cline-provider-stage";
+import { HoplineProviderRemovedError } from "../webview/lib/hopline-provider-stage";
 import { materializeUserFiles } from "./attachments";
 import {
 	buildSessionConnectionUpdate,
@@ -50,7 +50,7 @@ const stageFlags = vi.hoisted(() => ({
 	refresh: vi.fn(
 		async (): Promise<{
 			flags: Record<string, never>;
-			clineProviderStage?: { stage: "paused" | "warning" | "removed" };
+			hoplineProviderStage?: { stage: "paused" | "warning" | "removed" };
 		}> => ({ flags: {} }),
 	),
 }));
@@ -62,13 +62,12 @@ beforeEach(() => stageFlags.refresh.mockResolvedValue({ flags: {} }));
 const removedStage = () =>
 	stageFlags.refresh.mockResolvedValue({
 		flags: {},
-		clineProviderStage: { stage: "removed" },
+		hoplineProviderStage: { stage: "removed" },
 	});
 
-describe("Cline provider removed stage", () => {
+describe("Hopline provider removed stage", () => {
 	it.each([
-		"cline",
-		"cline-pass",
+		"cline", "cline-pass",
 	])("rejects new %s tasks before starting a runtime", async (provider) => {
 		removedStage();
 		const start = vi.fn();
@@ -78,7 +77,7 @@ describe("Cline provider removed stage", () => {
 		} as unknown as SidecarContext;
 		await expect(
 			handleChatSessionCommand(ctx, { action: "start", config: { provider } }),
-		).rejects.toBeInstanceOf(ClineProviderRemovedError);
+		).rejects.toBeInstanceOf(HoplineProviderRemovedError);
 		expect(start).not.toHaveBeenCalled();
 	});
 
@@ -103,7 +102,7 @@ describe("Cline provider removed stage", () => {
 				sessionId: "saved",
 				prompt,
 			}),
-		).rejects.toBeInstanceOf(ClineProviderRemovedError);
+		).rejects.toBeInstanceOf(HoplineProviderRemovedError);
 		expect(send).not.toHaveBeenCalled();
 		expect(session).toEqual(before);
 	});
@@ -129,7 +128,7 @@ describe("Cline provider removed stage", () => {
 				prompt: "hi",
 				config: { provider: "cline" },
 			}),
-		).rejects.toBeInstanceOf(ClineProviderRemovedError);
+		).rejects.toBeInstanceOf(HoplineProviderRemovedError);
 		expect(stop).not.toHaveBeenCalled();
 		expect(start).not.toHaveBeenCalled();
 		expect(session.config.provider).toBe("anthropic");
@@ -148,11 +147,11 @@ describe("Cline provider removed stage", () => {
 				sessionId: "saved",
 				prompt: "resume",
 			}),
-		).rejects.toBeInstanceOf(ClineProviderRemovedError);
+		).rejects.toBeInstanceOf(HoplineProviderRemovedError);
 		expect(get).toHaveBeenCalledWith("saved");
 	});
 
-	it("blocks checkpoint restore with a Cline provider", async () => {
+	it("blocks checkpoint restore with a Hopline provider", async () => {
 		removedStage();
 		const restore = vi.fn();
 		const ctx = {
@@ -166,7 +165,7 @@ describe("Cline provider removed stage", () => {
 				checkpointRunCount: 1,
 				config: { provider: "cline", cwd: "/workspace" },
 			}),
-		).rejects.toBeInstanceOf(ClineProviderRemovedError);
+		).rejects.toBeInstanceOf(HoplineProviderRemovedError);
 		expect(restore).not.toHaveBeenCalled();
 	});
 });
@@ -175,8 +174,8 @@ const { createContextCompactionPrepareTurnMock } = vi.hoisted(() => ({
 	createContextCompactionPrepareTurnMock: vi.fn(),
 }));
 
-vi.mock("@cline/core", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@cline/core")>();
+vi.mock("@hopline/core", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@hopline/core")>();
 	createContextCompactionPrepareTurnMock.mockImplementation(
 		actual.createContextCompactionPrepareTurn,
 	);
@@ -299,12 +298,12 @@ describe("starting SSH sessions", () => {
 	});
 
 	it.each([
-		["warning", "cline"],
+		["warning", "hopline"],
 		["removed", "anthropic"],
 	] as const)("allows the %s stage with %s", async (stage, provider) => {
 		stageFlags.refresh.mockResolvedValue({
 			flags: {},
-			clineProviderStage: { stage },
+			hoplineProviderStage: { stage },
 		});
 		const { ctx, config, start } = setup();
 		await handleChatSessionCommand(ctx, {
@@ -537,8 +536,8 @@ describe("pathless session starts", () => {
 					compaction: { enabled: true },
 				});
 				expect(input.localRuntime?.extensionContext?.client).toMatchObject({
-					name: "cline-desktop",
-					platform: "Cline Desktop",
+					name: "hopline-desktop",
+					platform: "Hopline Desktop",
 				});
 				expect(input.localRuntime?.extensionContext?.user).toEqual({
 					distinctId: "account-1",
@@ -548,8 +547,8 @@ describe("pathless session starts", () => {
 				return {
 					sessionId: "session-pathless",
 					manifest: {
-						cwd: "/home/host/.cline/data/workspaces/chat",
-						workspace_root: "/home/host/.cline/data/workspaces/chat",
+						cwd: "/home/host/.hopline/data/workspaces/chat",
+						workspace_root: "/home/host/.hopline/data/workspaces/chat",
 					},
 					manifestPath: "/tmp/session-pathless.json",
 					messagesPath: "/tmp/session-pathless.messages.json",
@@ -586,13 +585,13 @@ describe("pathless session starts", () => {
 
 		expect(result).toEqual({
 			sessionId: "session-pathless",
-			cwd: "/home/host/.cline/data/workspaces/chat",
-			workspaceRoot: "/home/host/.cline/data/workspaces/chat",
+			cwd: "/home/host/.hopline/data/workspaces/chat",
+			workspaceRoot: "/home/host/.hopline/data/workspaces/chat",
 			environmentId: "local",
 		});
 		expect(ctx.liveSessions.get("session-pathless")?.config).toMatchObject({
-			cwd: "/home/host/.cline/data/workspaces/chat",
-			workspaceRoot: "/home/host/.cline/data/workspaces/chat",
+			cwd: "/home/host/.hopline/data/workspaces/chat",
+			workspaceRoot: "/home/host/.hopline/data/workspaces/chat",
 		});
 	});
 });
@@ -1212,9 +1211,9 @@ describe("session forks", () => {
 
 	it("allows a workspace restore after a queued turn completes through the event stream", async () => {
 		const sessionId = `queued-turn-session-${Date.now()}`;
-		const dataDir = mkdtempSync(join(tmpdir(), "cline-queued-restore-"));
-		const originalDataDir = process.env.CLINE_SESSION_DATA_DIR;
-		process.env.CLINE_SESSION_DATA_DIR = dataDir;
+		const dataDir = mkdtempSync(join(tmpdir(), "hopline-queued-restore-"));
+		const originalDataDir = process.env.HOPLINE_SESSION_DATA_DIR;
+		process.env.HOPLINE_SESSION_DATA_DIR = dataDir;
 		try {
 			const restore = vi.fn(async () => ({
 				sessionId,
@@ -1282,9 +1281,9 @@ describe("session forks", () => {
 			expect(restore).toHaveBeenCalledTimes(1);
 		} finally {
 			if (originalDataDir === undefined) {
-				delete process.env.CLINE_SESSION_DATA_DIR;
+				delete process.env.HOPLINE_SESSION_DATA_DIR;
 			} else {
-				process.env.CLINE_SESSION_DATA_DIR = originalDataDir;
+				process.env.HOPLINE_SESSION_DATA_DIR = originalDataDir;
 			}
 			rmSync(dataDir, { force: true, recursive: true });
 		}
@@ -1478,10 +1477,10 @@ describe("first-send connection updates", () => {
 		"queue",
 	] as const)("forwards file attachments for %s delivery", async (delivery) => {
 		const { ctx, send, sessionId } = createContext();
-		const previousSessionDataDir = process.env.CLINE_SESSION_DATA_DIR;
+		const previousSessionDataDir = process.env.HOPLINE_SESSION_DATA_DIR;
 		const testSessionDataDir = join(
 			tmpdir(),
-			`cline-desktop-attachments-${Date.now()}-${delivery ?? "immediate"}`,
+			`hopline-desktop-attachments-${Date.now()}-${delivery ?? "immediate"}`,
 		);
 		let sentFileContent: string | undefined;
 		send.mockImplementation(async (input?: unknown) => {
@@ -1493,7 +1492,7 @@ describe("first-send connection updates", () => {
 		});
 
 		try {
-			process.env.CLINE_SESSION_DATA_DIR = testSessionDataDir;
+			process.env.HOPLINE_SESSION_DATA_DIR = testSessionDataDir;
 			await handleChatSessionCommand(ctx, {
 				action: "send",
 				sessionId,
@@ -1524,9 +1523,9 @@ describe("first-send connection updates", () => {
 			}
 		} finally {
 			if (previousSessionDataDir === undefined) {
-				delete process.env.CLINE_SESSION_DATA_DIR;
+				delete process.env.HOPLINE_SESSION_DATA_DIR;
 			} else {
-				process.env.CLINE_SESSION_DATA_DIR = previousSessionDataDir;
+				process.env.HOPLINE_SESSION_DATA_DIR = previousSessionDataDir;
 			}
 			rmSync(testSessionDataDir, { recursive: true, force: true });
 		}
@@ -1534,14 +1533,14 @@ describe("first-send connection updates", () => {
 
 	it("deletes materialized attachments when a queued prompt is removed", async () => {
 		const { ctx, send, sessionId } = createContext();
-		const previousSessionDataDir = process.env.CLINE_SESSION_DATA_DIR;
+		const previousSessionDataDir = process.env.HOPLINE_SESSION_DATA_DIR;
 		const testSessionDataDir = join(
 			tmpdir(),
-			`cline-desktop-attachments-remove-${Date.now()}`,
+			`hopline-desktop-attachments-remove-${Date.now()}`,
 		);
 
 		try {
-			process.env.CLINE_SESSION_DATA_DIR = testSessionDataDir;
+			process.env.HOPLINE_SESSION_DATA_DIR = testSessionDataDir;
 			const queue: Array<{
 				id: string;
 				prompt: string;
@@ -1615,9 +1614,9 @@ describe("first-send connection updates", () => {
 			).toBe(0);
 		} finally {
 			if (previousSessionDataDir === undefined) {
-				delete process.env.CLINE_SESSION_DATA_DIR;
+				delete process.env.HOPLINE_SESSION_DATA_DIR;
 			} else {
-				process.env.CLINE_SESSION_DATA_DIR = previousSessionDataDir;
+				process.env.HOPLINE_SESSION_DATA_DIR = previousSessionDataDir;
 			}
 			rmSync(testSessionDataDir, { recursive: true, force: true });
 		}
@@ -1625,14 +1624,14 @@ describe("first-send connection updates", () => {
 
 	it("deletes tracked attachments when a session is reset", async () => {
 		const { ctx, sessionId } = createContext();
-		const previousSessionDataDir = process.env.CLINE_SESSION_DATA_DIR;
+		const previousSessionDataDir = process.env.HOPLINE_SESSION_DATA_DIR;
 		const testSessionDataDir = join(
 			tmpdir(),
-			`cline-desktop-attachments-reset-${Date.now()}`,
+			`hopline-desktop-attachments-reset-${Date.now()}`,
 		);
 
 		try {
-			process.env.CLINE_SESSION_DATA_DIR = testSessionDataDir;
+			process.env.HOPLINE_SESSION_DATA_DIR = testSessionDataDir;
 			const [queuedFile] = materializeUserFiles(sessionId, [
 				{ name: "queued.txt", content: "q" },
 			]) as string[];
@@ -1656,9 +1655,9 @@ describe("first-send connection updates", () => {
 			expect(ctx.liveSessions.has(sessionId)).toBe(false);
 		} finally {
 			if (previousSessionDataDir === undefined) {
-				delete process.env.CLINE_SESSION_DATA_DIR;
+				delete process.env.HOPLINE_SESSION_DATA_DIR;
 			} else {
-				process.env.CLINE_SESSION_DATA_DIR = previousSessionDataDir;
+				process.env.HOPLINE_SESSION_DATA_DIR = previousSessionDataDir;
 			}
 			rmSync(testSessionDataDir, { recursive: true, force: true });
 		}
@@ -1666,14 +1665,14 @@ describe("first-send connection updates", () => {
 
 	it("preserves tracked attachments across re-attach", async () => {
 		const { ctx, sessionId } = createContext();
-		const previousSessionDataDir = process.env.CLINE_SESSION_DATA_DIR;
+		const previousSessionDataDir = process.env.HOPLINE_SESSION_DATA_DIR;
 		const testSessionDataDir = join(
 			tmpdir(),
-			`cline-desktop-attachments-attach-${Date.now()}`,
+			`hopline-desktop-attachments-attach-${Date.now()}`,
 		);
 
 		try {
-			process.env.CLINE_SESSION_DATA_DIR = testSessionDataDir;
+			process.env.HOPLINE_SESSION_DATA_DIR = testSessionDataDir;
 			const [queuedFile] = materializeUserFiles(sessionId, [
 				{ name: "queued.txt", content: "q" },
 			]) as string[];
@@ -1702,9 +1701,9 @@ describe("first-send connection updates", () => {
 			).toEqual([queuedFile]);
 		} finally {
 			if (previousSessionDataDir === undefined) {
-				delete process.env.CLINE_SESSION_DATA_DIR;
+				delete process.env.HOPLINE_SESSION_DATA_DIR;
 			} else {
-				process.env.CLINE_SESSION_DATA_DIR = previousSessionDataDir;
+				process.env.HOPLINE_SESSION_DATA_DIR = previousSessionDataDir;
 			}
 			rmSync(testSessionDataDir, { recursive: true, force: true });
 		}
@@ -1863,12 +1862,12 @@ describe("first-send connection updates", () => {
 
 	it("restores the previous provider runtime when replacement startup fails", async () => {
 		const { ctx, send, sessionId, start, stop } = createContext();
-		const previousKanbanDataDir = process.env.CLINE_KANBAN_DATA_DIR;
+		const previousKanbanDataDir = process.env.HOPLINE_KANBAN_DATA_DIR;
 		const testKanbanDataDir = join(
 			tmpdir(),
-			`cline-provider-rollback-${process.pid}`,
+			`hopline-provider-rollback-${process.pid}`,
 		);
-		process.env.CLINE_KANBAN_DATA_DIR = testKanbanDataDir;
+		process.env.HOPLINE_KANBAN_DATA_DIR = testKanbanDataDir;
 		start
 			.mockRejectedValueOnce(new Error("Codex bootstrap failed"))
 			.mockResolvedValueOnce({ sessionId });
@@ -1905,15 +1904,15 @@ describe("first-send connection updates", () => {
 			await handleChatSessionCommand(ctx, {
 				action: "send",
 				sessionId,
-				prompt: "continue with Cline",
+				prompt: "continue with Hopline",
 				config: { ...baseConfig },
 			});
 			expect(send).toHaveBeenCalledOnce();
 		} finally {
 			if (previousKanbanDataDir === undefined) {
-				delete process.env.CLINE_KANBAN_DATA_DIR;
+				delete process.env.HOPLINE_KANBAN_DATA_DIR;
 			} else {
-				process.env.CLINE_KANBAN_DATA_DIR = previousKanbanDataDir;
+				process.env.HOPLINE_KANBAN_DATA_DIR = previousKanbanDataDir;
 			}
 			rmSync(testKanbanDataDir, { recursive: true, force: true });
 		}
@@ -1922,12 +1921,12 @@ describe("first-send connection updates", () => {
 	it("restores the previous provider when replacement label sync fails", async () => {
 		const { ctx, send, sessionId, start, stop, updateSessionConnection } =
 			createContext();
-		const previousKanbanDataDir = process.env.CLINE_KANBAN_DATA_DIR;
+		const previousKanbanDataDir = process.env.HOPLINE_KANBAN_DATA_DIR;
 		const testKanbanDataDir = join(
 			tmpdir(),
-			`cline-provider-label-rollback-${process.pid}`,
+			`hopline-provider-label-rollback-${process.pid}`,
 		);
-		process.env.CLINE_KANBAN_DATA_DIR = testKanbanDataDir;
+		process.env.HOPLINE_KANBAN_DATA_DIR = testKanbanDataDir;
 		try {
 			updateSessionConnection
 				.mockRejectedValueOnce(new Error("manifest write failed"))
@@ -1972,16 +1971,16 @@ describe("first-send connection updates", () => {
 			await handleChatSessionCommand(ctx, {
 				action: "send",
 				sessionId,
-				prompt: "continue with Cline",
+				prompt: "continue with Hopline",
 				config: { ...baseConfig },
 			});
 			expect(send).toHaveBeenCalledOnce();
 			expect(start).toHaveBeenCalledTimes(2);
 		} finally {
 			if (previousKanbanDataDir === undefined) {
-				delete process.env.CLINE_KANBAN_DATA_DIR;
+				delete process.env.HOPLINE_KANBAN_DATA_DIR;
 			} else {
-				process.env.CLINE_KANBAN_DATA_DIR = previousKanbanDataDir;
+				process.env.HOPLINE_KANBAN_DATA_DIR = previousKanbanDataDir;
 			}
 			rmSync(testKanbanDataDir, { recursive: true, force: true });
 		}
@@ -2450,7 +2449,7 @@ describe("workspace metadata prewarming", () => {
 			.fn<(cwd: string) => Promise<string>>()
 			.mockImplementationOnce(async () => await firstResult)
 			.mockResolvedValueOnce("fresh metadata");
-		const cwd = "/tmp/cline-desktop-prewarm-reuse";
+		const cwd = "/tmp/hopline-desktop-prewarm-reuse";
 
 		prewarmWorkspaceMetadata(cwd, load);
 		const consumed = consumeWorkspaceMetadata(cwd, load);
@@ -2469,7 +2468,7 @@ describe("workspace metadata prewarming", () => {
 			.fn<(cwd: string) => Promise<string>>()
 			.mockRejectedValueOnce(new Error("git unavailable"))
 			.mockResolvedValueOnce("recovered metadata");
-		const cwd = "/tmp/cline-desktop-prewarm-retry";
+		const cwd = "/tmp/hopline-desktop-prewarm-retry";
 
 		prewarmWorkspaceMetadata(cwd, load);
 		await expect(consumeWorkspaceMetadata(cwd, load)).rejects.toThrow(
@@ -2484,8 +2483,8 @@ describe("workspace metadata prewarming", () => {
 	it("keeps different workspaces in separate single-flight entries", () => {
 		const load = vi.fn(async (cwd: string) => `metadata for ${cwd}`);
 
-		prewarmWorkspaceMetadata("/tmp/cline-desktop-prewarm-a", load);
-		prewarmWorkspaceMetadata("/tmp/cline-desktop-prewarm-b", load);
+		prewarmWorkspaceMetadata("/tmp/hopline-desktop-prewarm-a", load);
+		prewarmWorkspaceMetadata("/tmp/hopline-desktop-prewarm-b", load);
 
 		expect(load).toHaveBeenCalledTimes(2);
 	});
@@ -2495,7 +2494,7 @@ describe("workspace metadata prewarming", () => {
 			.fn<(cwd: string) => Promise<string>>()
 			.mockResolvedValueOnce("startup metadata")
 			.mockResolvedValueOnce("current metadata");
-		const cwd = "/tmp/cline-desktop-prewarm-expired";
+		const cwd = "/tmp/hopline-desktop-prewarm-expired";
 
 		prewarmWorkspaceMetadata(cwd, load, () => 0);
 		await expect(
@@ -2511,19 +2510,19 @@ describe("workspace metadata prewarming", () => {
 
 describe("runtime slash command expansion on send", () => {
 	const tempRoots: string[] = [];
-	let originalClineDir: string;
+	let originalHoplineDir: string;
 	beforeEach(() => {
-		originalClineDir = resolveClineDir();
+		originalHoplineDir = resolveHoplineDir();
 		const settingsRoot = mkdtempSync(
 			join(tmpdir(), "desktop-command-settings-"),
 		);
 		tempRoots.push(settingsRoot);
-		setClineDir(settingsRoot);
+		setHoplineDir(settingsRoot);
 	});
 
 	afterEach(() => {
 		vi.restoreAllMocks();
-		setClineDir(originalClineDir);
+		setHoplineDir(originalHoplineDir);
 		for (const dir of tempRoots) {
 			rmSync(dir, { recursive: true, force: true });
 		}
@@ -2539,7 +2538,7 @@ describe("runtime slash command expansion on send", () => {
 	function createWorkspaceWithSkill(): string {
 		const workspace = mkdtempSync(join(tmpdir(), "desktop-slash-send-"));
 		tempRoots.push(workspace);
-		const skillDir = join(workspace, ".cline", "skills", "desktop-send-skill");
+		const skillDir = join(workspace, ".hopline", "skills", "desktop-send-skill");
 		mkdirSync(skillDir, { recursive: true });
 		writeFileSync(
 			join(skillDir, "SKILL.md"),
@@ -2548,7 +2547,7 @@ name: desktop-send-skill
 ---
 Follow the desktop send skill instructions.`,
 		);
-		const workflowsDir = join(workspace, ".cline", "workflows");
+		const workflowsDir = join(workspace, ".hopline", "workflows");
 		mkdirSync(workflowsDir, { recursive: true });
 		writeFileSync(
 			join(workflowsDir, "desktop-send-workflow.md"),
@@ -2743,7 +2742,7 @@ Follow the desktop send workflow instructions.`,
 			prompt: "/desktop-send-skill write the docs",
 		});
 
-		const skillDir = join(workspace, ".cline", "skills", "desktop-send-skill");
+		const skillDir = join(workspace, ".hopline", "skills", "desktop-send-skill");
 		// The yolo preset has no skills tool, so textual expansion is the only
 		// way the instructions reach the model.
 		expect(send).toHaveBeenCalledWith(
@@ -2834,7 +2833,7 @@ Follow the desktop send workflow instructions.`,
 		true,
 	])("expands a user /cloud workflow (Cloud sessions enabled: %s)", async (enabled) => {
 		const workspace = createWorkspaceWithSkill();
-		const workflowsDir = join(workspace, ".cline", "workflows");
+		const workflowsDir = join(workspace, ".hopline", "workflows");
 		writeFileSync(
 			join(workflowsDir, "cloud.md"),
 			`---
@@ -2845,7 +2844,7 @@ Follow the user cloud workflow instructions.`,
 		const { ctx, send, sessionId } = createContext(workspace);
 
 		if (enabled) enableCloudHandoffGates();
-		else process.env.CLINE_CODE_CLOUD_AGENTS = "0";
+		else process.env.HOPLINE_CODE_CLOUD_AGENTS = "0";
 		await handleChatSessionCommand(ctx, {
 			action: "send",
 			sessionId,

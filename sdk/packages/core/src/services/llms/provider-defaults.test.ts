@@ -1,4 +1,4 @@
-import { getGeneratedModelsForProvider } from "@cline/llms";
+import { getGeneratedModelsForProvider } from "@hopline/llms";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	clearLiveModelsCatalogCache,
@@ -110,7 +110,7 @@ describe("resolveProviderConfig", () => {
 			}),
 		);
 
-		const resolved = await resolveProviderConfig("cline", {
+		const resolved = await resolveProviderConfig("hopline", {
 			loadLatestOnInit: true,
 			failOnError: false,
 			cacheTtlMs: 0,
@@ -121,7 +121,7 @@ describe("resolveProviderConfig", () => {
 		);
 	});
 
-	it("includes Cline Cloud models only for explicit cloud callers", async () => {
+	it("includes Hopline Cloud models only for explicit cloud callers", async () => {
 		vi.stubGlobal(
 			"fetch",
 			vi.fn(async (input: string | URL | Request) => {
@@ -132,7 +132,7 @@ describe("resolveProviderConfig", () => {
 					JSON.stringify({
 						clineCloud: [
 							{
-								id: "cline-cloud/cloud-only",
+								id: "hopline-cloud/cloud-only",
 								name: "Cloud Only",
 							},
 						],
@@ -142,21 +142,21 @@ describe("resolveProviderConfig", () => {
 			}),
 		);
 
-		const local = await resolveProviderConfig("cline", {
+		const local = await resolveProviderConfig("hopline", {
 			loadLatestOnInit: true,
 			failOnError: false,
 		});
-		const cloud = await resolveProviderConfig("cline", {
+		const cloud = await resolveProviderConfig("hopline", {
 			loadLatestOnInit: true,
-			includeClineCloudModels: true,
+			includeHoplineCloudModels: true,
 			failOnError: false,
 		});
 
-		expect(local?.knownModels).not.toHaveProperty("cline-cloud/cloud-only");
-		expect(cloud?.knownModels).toHaveProperty("cline-cloud/cloud-only");
+		expect(local?.knownModels).not.toHaveProperty("hopline-cloud/cloud-only");
+		expect(cloud?.knownModels).toHaveProperty("hopline-cloud/cloud-only");
 	});
 
-	it("filters image-output models from the merged Cline catalog", async () => {
+	it("filters image-output models from the merged Hopline catalog", async () => {
 		vi.stubGlobal(
 			"fetch",
 			vi.fn(async () => {
@@ -187,15 +187,14 @@ describe("resolveProviderConfig", () => {
 			}),
 		);
 
-		const resolved = await resolveProviderConfig(
-			"cline",
+		const resolved = await resolveProviderConfig("hopline",
 			{
 				loadLatestOnInit: true,
 				failOnError: false,
 				cacheTtlMs: 0,
 			},
 			{
-				providerId: "cline",
+				providerId: "hopline",
 				modelId: "vendor/live-chat-model",
 				knownModels: {
 					"vendor/custom-image-model": {
@@ -227,7 +226,7 @@ describe("resolveProviderConfig", () => {
 		).toBeUndefined();
 	});
 
-	it("uses only live Cline recommended models for ClinePass when live models are found", async () => {
+	it("uses only live Hopline recommended models for ClinePass when live models are found", async () => {
 		const fetchMock = vi.fn(async (url: string) => {
 			if (url === "https://models.test/api.json") {
 				return new Response(
@@ -328,7 +327,7 @@ describe("resolveProviderConfig", () => {
 							name: "vendor/live-pass-model",
 						},
 					],
-					free: [{ id: "cline-free/live-free-model" }],
+					free: [{ id: "hopline-free/live-free-model" }],
 				}),
 				{
 					status: 200,
@@ -350,16 +349,16 @@ describe("resolveProviderConfig", () => {
 		// even when a free model has a newer release date.
 		expect(Object.keys(resolved?.knownModels ?? {})).toEqual([
 			"cline-pass/live-pass-model",
-			"cline-free/live-free-model",
+			"hopline-free/live-free-model",
 		]);
-		expect(resolved?.knownModels?.["cline-free/live-free-model"]).toMatchObject(
+		expect(resolved?.knownModels?.["hopline-free/live-free-model"]).toMatchObject(
 			{
-				id: "cline-free/live-free-model",
+				id: "hopline-free/live-free-model",
 				name: "Live Free Model (free)",
 			},
 		);
 		expect(
-			resolved?.knownModels?.["cline-free/live-free-model"]?.pricing,
+			resolved?.knownModels?.["hopline-free/live-free-model"]?.pricing,
 		).toEqual({
 			input: 0,
 			output: 0,
@@ -368,7 +367,7 @@ describe("resolveProviderConfig", () => {
 		});
 	});
 
-	it("adds cline-free models from the recommended endpoint to the Cline catalog", async () => {
+	it("adds hopline-free models from the recommended endpoint to the Hopline catalog", async () => {
 		const fetchMock = vi.fn(async (url: string) => {
 			if (url === "https://models.test/api.json") {
 				return new Response(
@@ -401,7 +400,7 @@ describe("resolveProviderConfig", () => {
 				JSON.stringify({
 					free: [
 						{
-							id: "cline-free/live-free-model",
+							id: "hopline-free/live-free-model",
 						},
 					],
 				}),
@@ -413,7 +412,7 @@ describe("resolveProviderConfig", () => {
 		});
 		vi.stubGlobal("fetch", fetchMock);
 
-		const resolved = await resolveProviderConfig("cline", {
+		const resolved = await resolveProviderConfig("hopline", {
 			loadLatestOnInit: true,
 			failOnError: false,
 			cacheTtlMs: 0,
@@ -421,9 +420,9 @@ describe("resolveProviderConfig", () => {
 		});
 
 		expect(fetchMock).toHaveBeenCalledTimes(2);
-		expect(resolved?.knownModels?.["cline-free/live-free-model"]).toMatchObject(
+		expect(resolved?.knownModels?.["hopline-free/live-free-model"]).toMatchObject(
 			{
-				id: "cline-free/live-free-model",
+				id: "hopline-free/live-free-model",
 				name: "Live Free Model (free)",
 				contextWindow: 300_000,
 				maxInputTokens: 250_000,
@@ -482,8 +481,8 @@ describe("resolveProviderConfig", () => {
 		).toBeUndefined();
 	});
 
-	it("prefers Vercel-style Z.ai ids in Cline known models", async () => {
-		const resolved = await resolveProviderConfig("cline");
+	it("prefers Vercel-style Z.ai ids in Hopline known models", async () => {
+		const resolved = await resolveProviderConfig("hopline");
 
 		expect(resolved?.knownModels?.["zai/glm-5.2"]).toMatchObject({
 			id: "zai/glm-5.2",
@@ -494,9 +493,9 @@ describe("resolveProviderConfig", () => {
 		expect(resolved?.knownModels?.["z-ai/glm-5.2"]).toBeUndefined();
 	});
 
-	it("preserves explicit Cline known model overrides for alias ids", async () => {
-		const resolved = await resolveProviderConfig("cline", undefined, {
-			providerId: "cline",
+	it("preserves explicit Hopline known model overrides for alias ids", async () => {
+		const resolved = await resolveProviderConfig("hopline", undefined, {
+			providerId: "hopline",
 			modelId: "z-ai/glm-5.2",
 			knownModels: {
 				"z-ai/glm-5.2": {

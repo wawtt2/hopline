@@ -1,4 +1,4 @@
-import type { ProviderSettings } from "@cline/core";
+import type { ProviderSettings } from "@hopline/core";
 import { describe, expect, it } from "vitest";
 import { isProviderConfigured } from "./provider-auth";
 
@@ -52,15 +52,15 @@ describe("isProviderConfigured", () => {
 		).toBe(true);
 	});
 
-	it("requires an OAuth access token for cline", () => {
+	it("requires an OAuth access token for hopline", () => {
 		expect(
-			isProviderConfigured("cline", {
+			isProviderConfigured("hopline", {
 				provider: "cline",
 			} satisfies ProviderSettings),
 		).toBe(false);
 
 		expect(
-			isProviderConfigured("cline", {
+			isProviderConfigured("hopline", {
 				provider: "cline",
 				auth: { accessToken: "workos:abc" },
 			} satisfies ProviderSettings),

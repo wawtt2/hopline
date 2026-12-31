@@ -1,12 +1,12 @@
 import type { Mode } from "@shared/storage/types"
-import { isClineManagedProvider } from "@shared/utils/cline"
+import { isHoplineManagedProvider } from "@shared/utils/hopline"
 import { useEffect, useState } from "react"
-import ClineLogoWhite from "@/assets/ClineLogoWhite"
-import { ClineAuthStatus } from "@/components/account/ClineAuthStatus"
+import HoplineLogoWhite from "@/assets/HoplineLogoWhite"
+import { HoplineAuthStatus } from "@/components/account/HoplineAuthStatus"
 import { Button } from "@/components/ui/button"
-import { useClineSignIn } from "@/context/ClineAuthContext"
+import { useHoplineSignIn } from "@/context/HoplineAuthContext"
 import { useExtensionState } from "@/context/ExtensionStateContext"
-import { useClineProviderCapabilities } from "@/hooks/useClineProviderCapabilities"
+import { useHoplineProviderCapabilities } from "@/hooks/useHoplineProviderCapabilities"
 import { StateServiceClient } from "@/services/grpc-client"
 import { validateApiConfiguration } from "@/utils/validate"
 import { TabButton } from "../mcp/configuration/McpConfigurationView"
@@ -15,8 +15,8 @@ import ApiOptions from "../settings/ApiOptions"
 const ProviderSetupView = () => {
 	const { apiConfiguration, mode, planActSeparateModelsSetting, setShowWelcome, hideAccount, hideSettings } =
 		useExtensionState()
-	const { canUseClineProvider } = useClineProviderCapabilities()
-	const { isLoginLoading, authStatusMessage, handleSignIn } = useClineSignIn()
+	const { canUseHoplineProvider } = useHoplineProviderCapabilities()
+	const { isLoginLoading, authStatusMessage, handleSignIn } = useHoplineSignIn()
 	const [currentMode, setCurrentMode] = useState<Mode>(mode)
 	const [isSubmitting, setIsSubmitting] = useState(false)
 	const [submitError, setSubmitError] = useState<string>()
@@ -27,7 +27,7 @@ const ProviderSetupView = () => {
 		.map((checkedMode) => {
 			const provider = checkedMode === "plan" ? apiConfiguration?.planModeApiProvider : apiConfiguration?.actModeApiProvider
 			const error =
-				!provider || isClineManagedProvider(provider)
+				!provider || isHoplineManagedProvider(provider)
 					? "Choose a provider."
 					: validateApiConfiguration(checkedMode, apiConfiguration)
 			return error && planActSeparateModelsSetting ? `${checkedMode === "plan" ? "Plan" : "Act"}: ${error}` : error
@@ -73,9 +73,9 @@ const ProviderSetupView = () => {
 	return (
 		<div className="fixed inset-0 overflow-auto px-5 py-8">
 			<div className="mx-auto flex w-full max-w-lg flex-col gap-4">
-				<ClineLogoWhite className="size-16 self-center shrink-0" />
+				<HoplineLogoWhite className="size-16 self-center shrink-0" />
 				<div className="text-center">
-					<h2 className="m-0 text-lg font-semibold">Welcome to Cline</h2>
+					<h2 className="m-0 text-lg font-semibold">Welcome to Hopline</h2>
 					<p className="m-0 mt-1 text-description">Connect a model provider to get started.</p>
 				</div>
 				{planActSeparateModelsSetting && (
@@ -98,10 +98,10 @@ const ProviderSetupView = () => {
 					{isSubmitting ? "Saving..." : "Continue"}
 				</Button>
 				{/* Existing accounts still work until removal; the host closes onboarding on sign-in. */}
-				{canUseClineProvider && (
+				{canUseHoplineProvider && (
 					<>
 						<p className="m-0 text-center text-sm text-description">
-							Already have a Cline account?{" "}
+							Already have a Hopline account?{" "}
 							<button
 								className="cursor-pointer border-0 bg-transparent p-0 text-link hover:underline disabled:cursor-not-allowed disabled:opacity-50"
 								disabled={isLoginLoading}
@@ -110,7 +110,7 @@ const ProviderSetupView = () => {
 								Sign in
 							</button>
 						</p>
-						<ClineAuthStatus message={authStatusMessage} />
+						<HoplineAuthStatus message={authStatusMessage} />
 					</>
 				)}
 			</div>

@@ -1,7 +1,7 @@
 /**
  * Build-time inlining of the telemetry configuration, mirroring the CLI
  * bundle (`apps/cli/bun.mts`). `getTelemetryBuildTimeConfig` in
- * `@cline/shared` reads `process.env.OTEL_*` at runtime, which is always
+ * `@hopline/shared` reads `process.env.OTEL_*` at runtime, which is always
  * empty for a packaged app launched from Finder/the Dock — so the packaged
  * sidecar binary must have these values substituted into the bundle at
  * build time. Vars that are unset at build time inline as "" (telemetry
@@ -16,14 +16,14 @@ const OPTIONAL_SECRET_ENV_VARS = [
 ] as const;
 
 /** Optional build-time overrides for packaged dogfood builds. */
-const OPTIONAL_FEATURE_ENV_VARS = ["CLINE_CODE_CLOUD_AGENTS"] as const;
+const OPTIONAL_FEATURE_ENV_VARS = ["HOPLINE_CODE_CLOUD_AGENTS"] as const;
 
 /**
  * Every env var `getTelemetryBuildTimeConfig` reads
  * (sdk/packages/shared/src/services/telemetry-config.ts). Always inlined,
  * defaulting to "", so a packaged binary never falls back to runtime env.
  * Mirrors BUILD_TIME_INLINED_ENV_VARS in apps/cli/script/compile-binary.ts,
- * which bakes the same set into the bundled Cline CLI (the Hub daemon).
+ * which bakes the same set into the bundled Hopline CLI (the Hub daemon).
  */
 const OTEL_ENV_VARS = [
 	"OTEL_TELEMETRY_ENABLED",

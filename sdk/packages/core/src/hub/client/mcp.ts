@@ -2,8 +2,8 @@ import type {
 	HubCommandInput,
 	HubCommandOutputMap,
 	HubMcpCommandName,
-} from "@cline/shared";
-import { createSessionId } from "@cline/shared";
+} from "@hopline/shared";
+import { createSessionId } from "@hopline/shared";
 import { HubCommandError, type NodeHubClient } from "./index";
 /** Uses the registered local Hub, including when Desktop is viewing a remote workspace. */
 export function createHubMcpApi(client: Pick<NodeHubClient, "command">) {

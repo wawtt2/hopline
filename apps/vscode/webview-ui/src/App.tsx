@@ -1,19 +1,19 @@
-import type { Boolean, EmptyRequest } from "@shared/proto/cline/common"
+import type { Boolean, EmptyRequest } from "@shared/proto/hopline/common"
 import { useCallback, useEffect } from "react"
 import AccountView from "./components/account/AccountView"
 import ChatView from "./components/chat/ChatView"
 import HistoryView from "./components/history/HistoryView"
 import MarketplaceView from "./components/marketplace/MarketplaceView"
 import McpView from "./components/mcp/configuration/McpConfigurationView"
-import { openClinePassSubscriptionIfPending } from "./components/onboarding/clinePassSubscribe"
+import { openClinePassSubscriptionIfPending } from "./components/onboarding/hoplinePassSubscribe"
 import OnboardingView from "./components/onboarding/OnboardingView"
 import ProviderSetupView from "./components/onboarding/ProviderSetupView"
 import SettingsView from "./components/settings/SettingsView"
 import WorkspaceTrustView from "./components/welcome/WorkspaceTrustView"
 import WorktreesView from "./components/worktrees/WorktreesView"
-import { useClineAuth } from "./context/ClineAuthContext"
+import { useHoplineAuth } from "./context/HoplineAuthContext"
 import { useExtensionState } from "./context/ExtensionStateContext"
-import { useClineProviderCapabilities } from "./hooks/useClineProviderCapabilities"
+import { useHoplineProviderCapabilities } from "./hooks/useHoplineProviderCapabilities"
 import { Providers } from "./Providers"
 import { UiServiceClient } from "./services/grpc-client"
 
@@ -43,9 +43,9 @@ const AppContent = () => {
 		closeMarketplaceView,
 		hideAnnouncement,
 	} = useExtensionState()
-	const { canSignUp } = useClineProviderCapabilities()
+	const { canSignUp } = useHoplineProviderCapabilities()
 
-	const { clineUser, organizations, activeOrganization, accountSwitch, accountSwitchError } = useClineAuth()
+	const { hoplineUser, organizations, activeOrganization, accountSwitch, accountSwitchError } = useHoplineAuth()
 
 	const showUpdateAnnouncementModal = useCallback(() => {
 		setShowAnnouncement(true)
@@ -66,12 +66,12 @@ const AppContent = () => {
 	}, [didHydrateState, showWelcome, shouldShowAnnouncement, showAnnouncement, showUpdateAnnouncementModal])
 
 	// Open the ClinePass subscription page once auth completes. Lives here (not in OnboardingView)
-	// because handleAuthCallback unmounts onboarding before the clineUser update arrives.
+	// because handleAuthCallback unmounts onboarding before the hoplineUser update arrives.
 	useEffect(() => {
-		if (clineUser?.uid) {
-			openClinePassSubscriptionIfPending(clineUser.appBaseUrl)
+		if (hoplineUser?.uid) {
+			openClinePassSubscriptionIfPending(hoplineUser.appBaseUrl)
 		}
-	}, [clineUser?.uid, clineUser?.appBaseUrl])
+	}, [hoplineUser?.uid, hoplineUser?.appBaseUrl])
 
 	if (!didHydrateState) {
 		return null
@@ -103,7 +103,7 @@ const AppContent = () => {
 			{showAccount && (
 				<AccountView
 					activeOrganization={activeOrganization}
-					clineUser={clineUser}
+					hoplineUser={hoplineUser}
 					onDone={hideAccount}
 					organizations={organizations}
 				/>

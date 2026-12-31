@@ -1,8 +1,8 @@
-import { EmptyRequest } from "@shared/proto/index.cline"
+import { EmptyRequest } from "@shared/proto/index.hopline"
 import { VSCodeButton, VSCodeLink } from "@vscode/webview-ui-toolkit/react"
 import { useEffect, useRef, useState } from "react"
 import { RemoteConfigToggle } from "@/components/account/RemoteConfigToggle"
-import { useClineAuth } from "@/context/ClineAuthContext"
+import { useHoplineAuth } from "@/context/HoplineAuthContext"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { StateServiceClient } from "@/services/grpc-client"
 import Section from "../Section"
@@ -283,7 +283,7 @@ function PromptUploadingSection() {
 
 export function RemoteConfigSection({ renderSectionHeader }: RemoteConfigSectionProps) {
 	const { remoteConfigSettings, optOutOfRemoteConfig, remoteConfigAvailable } = useExtensionState()
-	const { activeOrganization } = useClineAuth()
+	const { activeOrganization } = useHoplineAuth()
 
 	if (optOutOfRemoteConfig && remoteConfigAvailable) {
 		return (

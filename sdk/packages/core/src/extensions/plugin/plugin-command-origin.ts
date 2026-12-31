@@ -1,4 +1,4 @@
-import type { AgentExtensionCommand } from "@cline/shared";
+import type { AgentExtensionCommand } from "@hopline/shared";
 
 const pluginCommands = new WeakSet<AgentExtensionCommand>();
 

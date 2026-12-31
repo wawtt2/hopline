@@ -1,8 +1,8 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import type * as LlmsProviders from "@cline/llms";
-import type { AgentConfig, AgentEvent, AgentResult } from "@cline/shared";
-import { normalizeUserInput, stripModeNotices } from "@cline/shared";
+import type * as LlmsProviders from "@hopline/llms";
+import type { AgentConfig, AgentEvent, AgentResult } from "@hopline/shared";
+import { normalizeUserInput, stripModeNotices } from "@hopline/shared";
 import { nanoid } from "nanoid";
 import { stripSkillRoots } from "../extensions/config/skill-root";
 import { readSessionHistoryOriginMetadata } from "../session/history-origin";

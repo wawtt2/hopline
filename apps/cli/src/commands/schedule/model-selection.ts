@@ -1,8 +1,8 @@
-import { type ProviderSettings, ProviderSettingsManager } from "@cline/core";
-import { CLINE_DEFAULT_MODEL_ID } from "@cline/shared";
-import { assertClineProviderAvailable } from "../../utils/cline-provider-stage";
+import { type ProviderSettings, ProviderSettingsManager } from "@hopline/core";
+import { HOPLINE_DEFAULT_MODEL_ID } from "@hopline/shared";
+import { assertHoplineProviderAvailable } from "../../utils/hopline-provider-stage";
 
-export const DEFAULT_SCHEDULE_PROVIDER = "cline";
+export const DEFAULT_SCHEDULE_PROVIDER = "hopline";
 
 interface ProviderSettingsReader {
 	getLastUsedProviderSettings(): ProviderSettings | undefined;
@@ -24,7 +24,7 @@ export function resolveScheduleModelSelection(
 	const explicitProvider = trimToUndefined(options.provider);
 	const explicitModel = trimToUndefined(options.model);
 	if (explicitProvider && explicitModel) {
-		assertClineProviderAvailable(explicitProvider);
+		assertHoplineProviderAvailable(explicitProvider);
 		return { provider: explicitProvider, model: explicitModel };
 	}
 
@@ -41,7 +41,7 @@ export function resolveScheduleModelSelection(
 		explicitModel ??
 		trimToUndefined(selectedProviderSettings?.model) ??
 		(provider === DEFAULT_SCHEDULE_PROVIDER
-			? CLINE_DEFAULT_MODEL_ID
+			? HOPLINE_DEFAULT_MODEL_ID
 			: undefined);
 
 	if (!model) {
@@ -50,6 +50,6 @@ export function resolveScheduleModelSelection(
 		);
 	}
 
-	assertClineProviderAvailable(provider);
+	assertHoplineProviderAvailable(provider);
 	return { provider, model };
 }

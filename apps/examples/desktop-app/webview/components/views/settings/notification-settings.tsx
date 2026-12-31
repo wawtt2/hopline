@@ -1,4 +1,4 @@
-import { Switch } from "@cline/ui";
+import { Switch } from "@hopline/ui";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useLocale } from "@/contexts/locale-context";

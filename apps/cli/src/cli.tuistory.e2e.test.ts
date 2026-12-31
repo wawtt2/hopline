@@ -43,23 +43,23 @@ function createCliEnv(
 
 	return {
 		HOME: homeDir,
-		CLINE_DATA_DIR: dataDir,
-		CLINE_DB_DATA_DIR: path.join(dataDir, "db"),
-		CLINE_SESSION_DATA_DIR: sessionDir,
-		CLINE_TEAM_DATA_DIR: teamDir,
-		CLINE_SESSION_BACKEND_MODE: "local",
-		CLINE_PROVIDER_SETTINGS_PATH: path.join(
+		HOPLINE_DATA_DIR: dataDir,
+		HOPLINE_DB_DATA_DIR: path.join(dataDir, "db"),
+		HOPLINE_SESSION_DATA_DIR: sessionDir,
+		HOPLINE_TEAM_DATA_DIR: teamDir,
+		HOPLINE_SESSION_BACKEND_MODE: "local",
+		HOPLINE_PROVIDER_SETTINGS_PATH: path.join(
 			dataDir,
 			"settings",
 			"providers.json",
 		),
-		CLINE_HOOKS_LOG_PATH: path.join(dataDir, "logs", "hooks.jsonl"),
-		CLINE_TELEMETRY_DISABLED: "1",
-		CLINE_NO_AUTO_UPDATE: "1",
+		HOPLINE_HOOKS_LOG_PATH: path.join(dataDir, "logs", "hooks.jsonl"),
+		HOPLINE_TELEMETRY_DISABLED: "1",
+		HOPLINE_NO_AUTO_UPDATE: "1",
 		// Without this, the ClinePass promo dialog renders over the chat view.
 		// The stream-grepping interactive suite doesn't notice the overlay, but
 		// tuistory's screen snapshot reflects what the user actually sees.
-		CLINE_DISABLE_CLINE_PASS_NOTICE: "1",
+		HOPLINE_DISABLE_CLINE_PASS_NOTICE: "1",
 		// The parent vitest process sets CI/VITEST; clear them so the spawned
 		// CLI renders as a real interactive terminal.
 		CI: undefined,
@@ -201,7 +201,7 @@ describe("cli tuistory e2e", () => {
 		expect(await session.text()).not.toContain("←/→ switch tabs");
 	});
 
-	it("launches config view directly with `cline config`", async () => {
+	it("launches config view directly with `hopline config`", async () => {
 		const session = await launchCli(["config"]);
 		await session.waitForText("←/→ switch tabs", {
 			timeout: LAUNCH_TIMEOUT_MS,
@@ -213,8 +213,8 @@ describe("cli tuistory e2e", () => {
 
 	it("dismisses the ClinePass promo with any key and marks it as shown", async () => {
 		// Re-enable the promo dialog that the shared env suppresses.
-		const env = createCliEnv({ CLINE_DISABLE_CLINE_PASS_NOTICE: undefined });
-		const dataDir = env.CLINE_DATA_DIR as string;
+		const env = createCliEnv({ HOPLINE_DISABLE_CLINE_PASS_NOTICE: undefined });
+		const dataDir = env.HOPLINE_DATA_DIR as string;
 		const session = await launchCli([], env);
 
 		await session.waitForText("Try ClinePass", { timeout: LAUNCH_TIMEOUT_MS });
@@ -240,14 +240,14 @@ describe("cli tuistory e2e", () => {
 		await session.waitIdle({ timeout: UI_TIMEOUT_MS });
 		expect(existsSync(markerPath)).toBe(true);
 		expect(readFileSync(markerPath, "utf8")).toContain(
-			'"cline-cli-cline-pass-intro": true',
+			'"hopline-cli-cline-pass-intro": true',
 		);
 	});
 
 	it("asks once before starting in a folder that is not trusted yet", async () => {
 		const env = createCliEnv();
 		const trustPath = path.join(
-			env.CLINE_DATA_DIR as string,
+			env.HOPLINE_DATA_DIR as string,
 			"settings",
 			"trusted-workspaces.json",
 		);

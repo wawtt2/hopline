@@ -3,7 +3,7 @@ import { version } from "../package.json";
 
 const mocks = vi.hoisted(() => ({
 	captureExtensionActivated: vi.fn(),
-	createClineTelemetryServiceConfig: vi.fn((config: unknown) => config),
+	createHoplineTelemetryServiceConfig: vi.fn((config: unknown) => config),
 	createConfiguredTelemetryHandle: vi.fn(),
 	disposeTelemetry: vi.fn(async () => {}),
 	disposeLogger: vi.fn(),
@@ -18,13 +18,13 @@ const logger = {
 };
 const telemetry = { capture: vi.fn() };
 
-vi.mock("@cline/core", async () => {
+vi.mock("@hopline/core", async () => {
 	const actual =
-		await vi.importActual<typeof import("@cline/core")>("@cline/core");
+		await vi.importActual<typeof import("@hopline/core")>("@hopline/core");
 	return {
 		...actual,
 		captureExtensionActivated: mocks.captureExtensionActivated,
-		createClineTelemetryServiceConfig: mocks.createClineTelemetryServiceConfig,
+		createHoplineTelemetryServiceConfig: mocks.createHoplineTelemetryServiceConfig,
 		createConfiguredTelemetryHandle: mocks.createConfiguredTelemetryHandle,
 		identifyAccount: mocks.identifyAccount,
 		ProviderSettingsManager: class {
@@ -63,11 +63,11 @@ describe("desktop observability", () => {
 		const { createDesktopObservability } = await import("./observability");
 		const observability = createDesktopObservability();
 
-		expect(mocks.createClineTelemetryServiceConfig).toHaveBeenCalledWith({
+		expect(mocks.createHoplineTelemetryServiceConfig).toHaveBeenCalledWith({
 			metadata: expect.objectContaining({
 				extension_version: version,
-				cline_type: "desktop",
-				platform: "Cline Desktop",
+				hopline_type: "desktop",
+				platform: "Hopline Desktop",
 				platform_version: version,
 			}),
 		});

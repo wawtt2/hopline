@@ -1,6 +1,6 @@
-import { clineProviderStageTitle } from "@shared/cline-provider-stage"
+import { hoplineProviderStageTitle } from "@shared/hopline-provider-stage"
 import type { Mode } from "@shared/storage/types"
-import { isClineManagedProvider } from "@shared/utils/cline"
+import { isHoplineManagedProvider } from "@shared/utils/hopline"
 import { VSCodeTextField } from "@vscode/webview-ui-toolkit/react"
 import Fuse from "fuse.js"
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react"
@@ -9,7 +9,7 @@ import styled from "styled-components"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { PLATFORM_CONFIG, PlatformType } from "@/config/platform.config"
 import { useExtensionState } from "@/context/ExtensionStateContext"
-import { useClineProviderCapabilities } from "@/hooks/useClineProviderCapabilities"
+import { useHoplineProviderCapabilities } from "@/hooks/useHoplineProviderCapabilities"
 import { useProviderListings } from "@/hooks/useProviderListings"
 import { ClinePassHint } from "./ClinePassHint"
 import { OPENROUTER_MODEL_PICKER_Z_INDEX } from "./OpenRouterModelPicker"
@@ -20,7 +20,7 @@ import { BasetenProvider } from "./providers/BasetenProvider"
 import { BedrockProvider } from "./providers/BedrockProvider"
 import { ClaudeCodeProvider } from "./providers/ClaudeCodeProvider"
 import { ClinePassProvider } from "./providers/ClinePassProvider"
-import { ClineProvider } from "./providers/ClineProvider"
+import { HoplineProvider } from "./providers/HoplineProvider"
 import { DifyProvider } from "./providers/DifyProvider"
 import { GenericProviderSettings } from "./providers/GenericProviderSettings"
 import { GroqProvider } from "./providers/GroqProvider"
@@ -95,13 +95,13 @@ const ApiOptions = ({
 	initialModelTab,
 }: ApiOptionsProps) => {
 	// Use full context state for immediate save payload
-	const { apiConfiguration, remoteConfigSettings, clineProviderStage } = useExtensionState()
-	const clineProviderRemoved = !useClineProviderCapabilities().canUseClineProvider
+	const { apiConfiguration, remoteConfigSettings, hoplineProviderStage } = useExtensionState()
+	const hoplineProviderRemoved = !useHoplineProviderCapabilities().canUseHoplineProvider
 
 	const configuredProvider =
 		currentMode === "plan" ? apiConfiguration?.planModeApiProvider : apiConfiguration?.actModeApiProvider
 	const selectedProvider =
-		isOnboarding && (!configuredProvider || isClineManagedProvider(configuredProvider))
+		isOnboarding && (!configuredProvider || isHoplineManagedProvider(configuredProvider))
 			? ""
 			: configuredProvider || "anthropic"
 	const { providers: catalogProviderListings } = useProviderListings()
@@ -137,7 +137,7 @@ const ApiOptions = ({
 		// instead of a static hand-maintained list.
 		let providers = catalogProviderListings
 			// Selectable in Settings until removal; never offered in onboarding once the flag is on.
-			.filter((provider) => !isClineManagedProvider(provider.id) || (!isOnboarding && !clineProviderRemoved))
+			.filter((provider) => !isHoplineManagedProvider(provider.id) || (!isOnboarding && !hoplineProviderRemoved))
 			.map((provider) => ({
 				value: provider.id,
 				label: provider.name,
@@ -155,7 +155,7 @@ const ApiOptions = ({
 		}
 
 		return providers
-	}, [catalogProviderListings, clineProviderRemoved, isOnboarding, remoteConfigSettings])
+	}, [catalogProviderListings, hoplineProviderRemoved, isOnboarding, remoteConfigSettings])
 
 	const currentProviderLabel = useMemo(() => {
 		return (
@@ -366,7 +366,7 @@ const ApiOptions = ({
 				</ProviderDropdownWrapper>
 			</DropdownContainer>
 
-			{!isPopup && !isOnboarding && !clineProviderRemoved && (
+			{!isPopup && !isOnboarding && !hoplineProviderRemoved && (
 				<ClinePassHint currentMode={currentMode} selectedProvider={selectedProvider} />
 			)}
 
@@ -374,8 +374,8 @@ const ApiOptions = ({
 				<HicapProvider currentMode={currentMode} isPopup={isPopup} showModelOptions={showModelOptions} />
 			)}
 
-			{apiConfiguration && selectedProvider === "cline" && !clineProviderRemoved && (
-				<ClineProvider
+			{apiConfiguration && selectedProvider === "hopline" && !hoplineProviderRemoved && (
+				<HoplineProvider
 					currentMode={currentMode}
 					initialModelTab={initialModelTab}
 					isPopup={isPopup}
@@ -383,13 +383,13 @@ const ApiOptions = ({
 				/>
 			)}
 
-			{apiConfiguration && selectedProvider === "cline-pass" && !clineProviderRemoved && (
+			{apiConfiguration && selectedProvider === "cline-pass" && !hoplineProviderRemoved && (
 				<ClinePassProvider currentMode={currentMode} isPopup={isPopup} showModelOptions={showModelOptions} />
 			)}
 
-			{clineProviderRemoved && isClineManagedProvider(selectedProvider) && (
+			{hoplineProviderRemoved && isHoplineManagedProvider(selectedProvider) && (
 				<p className="text-sm text-description" role="note">
-					{clineProviderStageTitle("removed", clineProviderStage)}. Choose another provider to continue.
+					{hoplineProviderStageTitle("removed", hoplineProviderStage)}. Choose another provider to continue.
 				</p>
 			)}
 

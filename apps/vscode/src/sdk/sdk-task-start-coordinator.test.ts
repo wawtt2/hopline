@@ -2,9 +2,9 @@ import type { HistoryItem } from "@shared/HistoryItem"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { StateManager } from "@/core/storage/StateManager"
 import { featureFlagsService } from "@/services/feature-flags"
-import { CLINE_PROVIDER_REMOVED_MESSAGE } from "@/shared/cline-provider-stage"
+import { HOPLINE_PROVIDER_REMOVED_MESSAGE } from "@/shared/hopline-provider-stage"
 import { isDirectory } from "@/utils/fs"
-import { ClineProviderRemovedError } from "./cline-provider-gate"
+import { HoplineProviderRemovedError } from "./hopline-provider-gate"
 import { PROVIDER_FAILURE_ERROR_TYPE, PROVIDER_FAILURE_PHASE } from "./provider-failure-telemetry"
 import { SdkTaskStartCoordinator, type SdkTaskStartCoordinatorOptions } from "./sdk-task-start-coordinator"
 
@@ -17,7 +17,7 @@ vi.mock("@/shared/services/Logger", () => ({
 }))
 
 vi.mock("@/services/feature-flags", () => ({
-	featureFlagsService: { getClineProviderStage: vi.fn() },
+	featureFlagsService: { getHoplineProviderStage: vi.fn() },
 }))
 
 vi.mock("@/utils/fs", () => ({
@@ -28,8 +28,8 @@ describe("SdkTaskStartCoordinator", () => {
 	beforeEach(() => {
 		vi.clearAllMocks()
 		// clearAllMocks keeps mockReturnValue; reset the stage so it cannot leak between tests.
-		// The real stage is hardcoded to "removed"; default to an open one so unrelated tests keep their Cline fixtures.
-		vi.mocked(featureFlagsService.getClineProviderStage).mockReturnValue({ stage: "paused" })
+		// The real stage is hardcoded to "removed"; default to an open one so unrelated tests keep their Hopline fixtures.
+		vi.mocked(featureFlagsService.getHoplineProviderStage).mockReturnValue({ stage: "paused" })
 		vi.mocked(isDirectory).mockResolvedValue(false)
 	})
 
@@ -138,45 +138,44 @@ describe("SdkTaskStartCoordinator", () => {
 		expect(emitted).not.toHaveProperty("files")
 	})
 
-	it("emits a Cline auth error instead of starting when the cline provider has no token", async () => {
+	it("emits a Hopline auth error instead of starting when the hopline provider has no token", async () => {
 		const { coordinator, options } = makeCoordinator({ config: { providerId: "cline", modelId: "model", apiKey: "" } })
 
 		const sessionId = await coordinator.initTask("needs auth")
 
 		expect(sessionId).toBeUndefined()
-		expect(options.emitClineAuthError).toHaveBeenCalledWith("needs auth")
+		expect(options.emitHoplineAuthError).toHaveBeenCalledWith("needs auth")
 		expect(options.captureProviderApiError).not.toHaveBeenCalled()
 		expect(options.sessions.startNewSession).not.toHaveBeenCalled()
 	})
 
-	it("emits a Cline auth error instead of starting when ClinePass has no token", async () => {
+	it("emits a Hopline auth error instead of starting when ClinePass has no token", async () => {
 		const { coordinator, options } = makeCoordinator({ config: { providerId: "cline-pass", modelId: "model", apiKey: "" } })
 
 		const sessionId = await coordinator.initTask("needs clinepass auth")
 
 		expect(sessionId).toBeUndefined()
-		expect(options.emitClineAuthError).toHaveBeenCalledWith("needs clinepass auth")
+		expect(options.emitHoplineAuthError).toHaveBeenCalledWith("needs clinepass auth")
 		expect(options.captureProviderApiError).not.toHaveBeenCalled()
 		expect(options.sessions.startNewSession).not.toHaveBeenCalled()
 	})
 
 	it.each([
-		"cline",
-		"cline-pass",
+		"cline", "cline-pass",
 	])("blocks new %s tasks after retirement without touching auth or settings, and settles the turn", async (providerId) => {
-		vi.mocked(featureFlagsService.getClineProviderStage).mockReturnValue({ stage: "removed" })
+		vi.mocked(featureFlagsService.getHoplineProviderStage).mockReturnValue({ stage: "removed" })
 		const { coordinator, options, state } = makeCoordinator({ config: { providerId, modelId: "model", apiKey: "" } })
 
 		const sessionId = await coordinator.initTask("new work")
 
 		expect(sessionId).toBeUndefined()
 		expect(options.sessions.startNewSession).not.toHaveBeenCalled()
-		expect(options.emitClineAuthError).not.toHaveBeenCalled()
+		expect(options.emitHoplineAuthError).not.toHaveBeenCalled()
 		// The prompt comes first so the chat renders the error below it, not as the task text.
 		const emitted = options.messages.appendAndEmit.mock.calls.map(([messages]) => messages[0])
 		expect(emitted).toEqual([
 			expect.objectContaining({ say: "task", text: "new work" }),
-			expect.objectContaining({ say: "error", text: CLINE_PROVIDER_REMOVED_MESSAGE }),
+			expect.objectContaining({ say: "error", text: HOPLINE_PROVIDER_REMOVED_MESSAGE }),
 		])
 		expect(emitted[1].ts).toBeGreaterThan(emitted[0].ts)
 		// Without this the chat stays on Thinking + Cancel forever: nothing is running.
@@ -190,8 +189,8 @@ describe("SdkTaskStartCoordinator", () => {
 		)
 	})
 
-	it("keeps Cline tasks available during the warning stage", async () => {
-		vi.mocked(featureFlagsService.getClineProviderStage).mockReturnValue({ stage: "warning" })
+	it("keeps Hopline tasks available during the warning stage", async () => {
+		vi.mocked(featureFlagsService.getHoplineProviderStage).mockReturnValue({ stage: "warning" })
 		const { coordinator, options } = makeCoordinator({ config: { providerId: "cline", modelId: "model", apiKey: "key" } })
 		await coordinator.initTask("still works")
 		expect(options.sessions.startNewSession).toHaveBeenCalled()
@@ -205,7 +204,7 @@ describe("SdkTaskStartCoordinator", () => {
 		const sessionId = await coordinator.initTask("do something")
 
 		expect(sessionId).toBeUndefined()
-		expect(options.emitClineAuthError).not.toHaveBeenCalled()
+		expect(options.emitHoplineAuthError).not.toHaveBeenCalled()
 		expect(options.captureProviderApiError).toHaveBeenCalledWith({
 			sessionId: state.task?.taskId,
 			error,
@@ -303,31 +302,31 @@ describe("SdkTaskStartCoordinator", () => {
 		expect(options.sessionConfigBuilder.build).toHaveBeenCalledWith({ cwd: "/workspace", mode: "act" })
 	})
 
-	it("shows retirement guidance, not Cline sign-in, when a resume is blocked", async () => {
+	it("shows retirement guidance, not Hopline sign-in, when a resume is blocked", async () => {
 		const { coordinator, options } = makeCoordinator({
 			config: { providerId: "cline-pass", modelId: "model", apiKey: "key" },
 		})
-		options.isClineManagedProviderActive.mockReturnValue(true)
+		options.isHoplineManagedProviderActive.mockReturnValue(true)
 		// The lifecycle owns the check; see sdk-session-lifecycle.test.ts.
-		options.sessions.startNewSession.mockRejectedValue(new ClineProviderRemovedError())
+		options.sessions.startNewSession.mockRejectedValue(new HoplineProviderRemovedError())
 
 		await coordinator.reinitExistingTaskFromId("task-1")
 
-		expect(options.emitClineAuthError).not.toHaveBeenCalled()
+		expect(options.emitHoplineAuthError).not.toHaveBeenCalled()
 		expect(options.messages.emitSessionEvents).toHaveBeenCalledWith(
-			[expect.objectContaining({ text: CLINE_PROVIDER_REMOVED_MESSAGE })],
+			[expect.objectContaining({ text: HOPLINE_PROVIDER_REMOVED_MESSAGE })],
 			expect.anything(),
 		)
 	})
 
-	it("emits Cline auth errors when reinitialization fails due auth", async () => {
+	it("emits Hopline auth errors when reinitialization fails due auth", async () => {
 		const { coordinator, options } = makeCoordinator()
 		options.sessionConfigBuilder.build.mockRejectedValue(new Error("missing api key"))
-		options.isClineManagedProviderActive.mockReturnValue(true)
+		options.isHoplineManagedProviderActive.mockReturnValue(true)
 
 		await coordinator.reinitExistingTaskFromId("task-1")
 
-		expect(options.emitClineAuthError).toHaveBeenCalledWith()
+		expect(options.emitHoplineAuthError).toHaveBeenCalledWith()
 		expect(options.messages.emitSessionEvents).not.toHaveBeenCalled()
 	})
 })
@@ -403,8 +402,8 @@ function makeCoordinator(input: Partial<MakeCoordinatorInput> = {}) {
 		createTempSessionHost: vi.fn().mockResolvedValue(tempHost),
 		loadInitialMessages: vi.fn().mockResolvedValue([{ role: "user", content: "hello" }]),
 		resolveContextMentions: vi.fn(async (text: string) => `resolved: ${text}`),
-		isClineManagedProviderActive: vi.fn(() => false),
-		emitClineAuthError: vi.fn(),
+		isHoplineManagedProviderActive: vi.fn(() => false),
+		emitHoplineAuthError: vi.fn(),
 		onStartBlocked: vi.fn(),
 		captureProviderApiError: vi.fn(),
 		postStateToWebview: vi.fn().mockResolvedValue(undefined),
@@ -430,8 +429,8 @@ function makeCoordinator(input: Partial<MakeCoordinatorInput> = {}) {
 		createTempSessionHost: ReturnType<typeof vi.fn>
 		loadInitialMessages: ReturnType<typeof vi.fn>
 		resolveContextMentions: ReturnType<typeof vi.fn>
-		isClineManagedProviderActive: ReturnType<typeof vi.fn>
-		emitClineAuthError: ReturnType<typeof vi.fn>
+		isHoplineManagedProviderActive: ReturnType<typeof vi.fn>
+		emitHoplineAuthError: ReturnType<typeof vi.fn>
 		onStartBlocked: ReturnType<typeof vi.fn>
 		captureProviderApiError: ReturnType<typeof vi.fn>
 		postStateToWebview: ReturnType<typeof vi.fn>

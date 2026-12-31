@@ -1,6 +1,6 @@
 "use client";
 
-import { isChatWorkspacePath } from "@cline/shared/browser";
+import { isChatWorkspacePath } from "@hopline/shared/browser";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { normalizeTitle } from "@/components/utils";
 import { toast } from "@/hooks/use-toast";
@@ -1234,11 +1234,11 @@ export function useSessionHistory({
 		};
 
 		window.addEventListener(
-			"cline:session-title-updated",
+			"hopline:session-title-updated",
 			handleTitleUpdated as EventListener,
 		);
 		window.addEventListener(
-			"cline:session-deleted",
+			"hopline:session-deleted",
 			handleSessionDeleted as EventListener,
 		);
 		const unsubscribeTransportDelete = desktopClient.subscribe(
@@ -1255,7 +1255,7 @@ export function useSessionHistory({
 					return;
 				}
 				handleSessionDeleted(
-					new CustomEvent("cline:session-deleted", {
+					new CustomEvent("hopline:session-deleted", {
 						detail: { sessionId, environmentId: eventEnvironmentId(payload) },
 					}),
 				);
@@ -1402,11 +1402,11 @@ export function useSessionHistory({
 		);
 		return () => {
 			window.removeEventListener(
-				"cline:session-title-updated",
+				"hopline:session-title-updated",
 				handleTitleUpdated as EventListener,
 			);
 			window.removeEventListener(
-				"cline:session-deleted",
+				"hopline:session-deleted",
 				handleSessionDeleted as EventListener,
 			);
 			unsubscribeTransportDelete();
@@ -1565,7 +1565,7 @@ export function useSessionHistory({
 					sourceSession.environmentId,
 				);
 				window.dispatchEvent(
-					new CustomEvent("cline:session-title-updated", {
+					new CustomEvent("hopline:session-title-updated", {
 						detail: {
 							sessionId: sourceSession.sessionId,
 							environmentId: sourceSession.environmentId,
@@ -1744,7 +1744,7 @@ export function useSessionHistory({
 				}
 				onDeleteSession?.(sourceSession.sessionId, sourceSession.environmentId);
 				window.dispatchEvent(
-					new CustomEvent("cline:session-deleted", {
+					new CustomEvent("hopline:session-deleted", {
 						detail: {
 							sessionId: sourceSession.sessionId,
 							environmentId: sourceSession.environmentId,
