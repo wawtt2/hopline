@@ -61,8 +61,44 @@ export const en: Record<string, string> = {
 	"chatSessions.bubble.forkSession": "Fork session",
 	"chatSessions.bubble.forkTitle":
 		"Fork session - copy full message history into a new session",
+	"chatSessions.bubble.turnTokensTitle":
+		"This turn: ↑{input} ↓{output} tokens across {requests} model calls",
 	// Reasoning / tool approval
 	"chatSessions.reasoning.redacted": "[redacted]",
+	"chatSessions.reasoning.thinking": "Thinking",
+	"chatSessions.reasoning.thoughtFor": "Thought for {seconds}s",
+	"chatSessions.activity.thinking": "Thinking...",
+	"chatSessions.activity.compacting": "Compacting context...",
+	"chatSessions.activity.autoCompacting": "Auto-compacting context...",
+	"chatSessions.activity.reconnecting": "Reconnecting to Cline Hub...",
+	"chatSessions.activity.importedHistorySummary":
+		"Summarizing the imported {tool} history...",
+	// Context window usage ring
+	"chatSessions.contextWindow.title": "Context window",
+	"chatSessions.contextWindow.trigger":
+		"Context window: {used} of {window} tokens used ({percent}%)",
+	"chatSessions.contextWindow.hover":
+		"Context window: {used} / {window} ({percent}%)",
+	"chatSessions.contextWindow.inputTokens": "Input tokens",
+	"chatSessions.contextWindow.outputTokens": "Output tokens",
+	"chatSessions.contextWindow.cachedTokens": "Cached tokens",
+	"chatSessions.contextWindow.cost": "Cost",
+	"chatSessions.contextWindow.unknownTitle": "Context window unknown",
+	"chatSessions.contextWindow.unknownDescription":
+		"The server did not report a context window for this model. Set one manually so the ring and auto-compaction have a limit to work with.",
+	"chatSessions.contextWindow.manualLabel": "Manual context window",
+	"chatSessions.contextWindow.manualPlaceholder": "e.g. 128K",
+	"chatSessions.contextWindow.manualPresets": "Common context windows",
+	"chatSessions.contextWindow.manualHint":
+		"Pick a preset, or type a number in K units (e.g. 128 = 128K, 1M = 1,000,000). Used only while the server reports no window. Auto-compaction triggers at 90% of this value.",
+	"chatSessions.contextWindow.manualClear": "Clear",
+	"chatSessions.contextWindow.authoritativeNote":
+		"Reported by the server/catalog — editing is disabled.",
+	"chatSessions.contextWindow.manualBadge": "Manual",
+	"chatSessions.transport.loadingSession": "Loading session...",
+	"chatSessions.transport.connecting": "Connecting chat...",
+	"chatSessions.transport.reconnecting": "Reconnecting chat...",
+	"chatSessions.transport.unavailable": "Chat backend unavailable",
 	"chatSessions.approval.title": "Tool approval required",
 	"chatSessions.approval.description":
 		"Review each tool call and approve or reject it before execution.",
@@ -377,7 +413,40 @@ export const zhCN: Record<string, string> = {
 	"chatSessions.bubble.restoreCheckpoint": "恢复检查点",
 	"chatSessions.bubble.forkSession": "分支会话",
 	"chatSessions.bubble.forkTitle": "分支会话 — 将完整消息历史复制到新会话",
+	"chatSessions.bubble.turnTokensTitle":
+		"本轮对话：↑{input} ↓{output} Token，共 {requests} 次模型调用",
 	"chatSessions.reasoning.redacted": "[已隐藏]",
+	"chatSessions.reasoning.thinking": "思考中",
+	"chatSessions.reasoning.thoughtFor": "思考了 {seconds} 秒",
+	"chatSessions.activity.thinking": "思考中...",
+	"chatSessions.activity.compacting": "正在压缩上下文...",
+	"chatSessions.activity.autoCompacting": "正在自动压缩上下文...",
+	"chatSessions.activity.reconnecting": "正在重新连接到 Cline Hub...",
+	"chatSessions.activity.importedHistorySummary": "正在总结导入的 {tool} 历史记录...",
+	"chatSessions.contextWindow.title": "上下文窗口",
+	"chatSessions.contextWindow.trigger":
+		"上下文窗口：已使用 {used} / {window} Token（{percent}%）",
+	"chatSessions.contextWindow.hover": "上下文窗口：{used} / {window}（{percent}%）",
+	"chatSessions.contextWindow.inputTokens": "输入 Token",
+	"chatSessions.contextWindow.outputTokens": "输出 Token",
+	"chatSessions.contextWindow.cachedTokens": "缓存 Token",
+	"chatSessions.contextWindow.cost": "费用",
+	"chatSessions.contextWindow.unknownTitle": "上下文窗口未知",
+	"chatSessions.contextWindow.unknownDescription":
+		"服务器未报告此模型的上下文窗口。手动设置一个值，容量环和自动压缩才有可依据的上限。",
+	"chatSessions.contextWindow.manualLabel": "手动上下文窗口",
+	"chatSessions.contextWindow.manualPlaceholder": "例如 128K",
+	"chatSessions.contextWindow.manualPresets": "常用上下文窗口",
+	"chatSessions.contextWindow.manualHint":
+		"可选择预设，或输入以 K 为单位的数字（例如 128 = 128K，1M = 1,000,000）。仅在服务器未报告窗口时使用。自动压缩在达到该值的 90% 时触发。",
+	"chatSessions.contextWindow.manualClear": "清除",
+	"chatSessions.contextWindow.authoritativeNote":
+		"由服务器/目录报告的数值，禁止编辑。",
+	"chatSessions.contextWindow.manualBadge": "手动",
+	"chatSessions.transport.loadingSession": "正在加载会话...",
+	"chatSessions.transport.connecting": "正在连接聊天...",
+	"chatSessions.transport.reconnecting": "正在重新连接聊天...",
+	"chatSessions.transport.unavailable": "聊天后端不可用",
 	"chatSessions.approval.title": "需要工具批准",
 	"chatSessions.approval.description": "执行前请逐个审核工具调用并批准或拒绝。",
 	"chatSessions.approval.request": "请求 {id}",

@@ -2,6 +2,9 @@
 
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLocale } from "@/contexts/locale-context";
+import { createExtTranslate } from "@/lib/i18n-ext/shared";
+import { en, zhCN } from "@/lib/i18n-ext/settings-core";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { ConnectorLogo } from "@/components/views/settings/composio-connectors-view";
 import { COMPOSIO_RECIPES } from "@/lib/composio-recipes";
@@ -40,6 +43,8 @@ export function WhatsNewDialog({
 	onShowAllChanges?: () => void;
 	onOpenConnectors: () => void;
 }) {
+	const { locale } = useLocale();
+	const te = createExtTranslate(en, zhCN)(locale);
 	const spotlight = "spotlight" in release;
 	return (
 		<Dialog onOpenChange={onOpenChange} open={open}>
@@ -57,7 +62,7 @@ export function WhatsNewDialog({
 					style={{ background: HERO_BACKGROUND }}
 				>
 					<p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[oklch(0.88_0.09_315)]">
-						What's new in Cline
+						{te("settingsCore.whatsNewEyebrow")}
 					</p>
 					<DialogTitle className="mt-1.5 text-2xl font-semibold tracking-tight text-white">
 						{release.title}
@@ -90,7 +95,7 @@ export function WhatsNewDialog({
 								type="button"
 								variant="ghost"
 							>
-								See all changes
+								{te("settingsCore.seeAllChanges")}
 								<ArrowRight className="size-3.5" />
 							</Button>
 						) : (
@@ -98,12 +103,12 @@ export function WhatsNewDialog({
 						)}
 						{spotlight ? (
 							<Button onClick={onOpenConnectors} type="button">
-								Open Connectors
+								{te("settingsCore.openConnectors")}
 								<ArrowRight className="size-4" />
 							</Button>
 						) : (
 							<Button onClick={() => onOpenChange(false)} type="button">
-								Get Started
+								{te("settingsCore.getStarted")}
 							</Button>
 						)}
 					</div>
@@ -118,6 +123,8 @@ function ConnectorsSpotlight({
 }: {
 	onOpenConnectors: () => void;
 }) {
+	const { locale } = useLocale();
+	const te = createExtTranslate(en, zhCN)(locale);
 	const recipe = COMPOSIO_RECIPES.find(
 		(candidate) => candidate.id === "organize-your-day",
 	);
@@ -142,8 +149,7 @@ function ConnectorsSpotlight({
 				))}
 			</div>
 			<p className="text-sm leading-relaxed text-muted-foreground">
-				Gmail, Slack, Calendar, Linear, Notion, and hundreds more, in one click.
-				Cline pulls context from them and acts on your behalf.
+				{te("settingsCore.connectorsSpotlightDescription")}
 			</p>
 			{recipe ? (
 				<button
@@ -153,7 +159,7 @@ function ConnectorsSpotlight({
 				>
 					<span className="flex items-center justify-between">
 						<span className="text-[11px] font-medium uppercase tracking-[0.06em] text-muted-foreground">
-							Example
+							{te("settingsCore.example")}
 						</span>
 						<ArrowRight className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
 					</span>

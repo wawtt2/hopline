@@ -4,13 +4,8 @@ import {
 	clineProviderStageNotice,
 	clineProviderStageTitle,
 	isClineProvider,
-	resolveClineProviderStage,
 } from "@cline/shared";
 import type { CliMigrationNotice } from "../kanban-migration/notice";
-import {
-	CLINE_PROVIDER_STAGE_FLAG,
-	getCliFeatureFlagsService,
-} from "./feature-flags";
 
 export {
 	type ClineProviderStage,
@@ -18,15 +13,11 @@ export {
 	resolveClineProviderStage,
 } from "@cline/shared";
 
-export function getClineProviderStage(
-	service = getCliFeatureFlagsService(),
-): ClineProviderStage | undefined {
-	// Read the variant separately: a JSON payload must never enable a false flag.
-	const flags = service.getCacheSnapshot().flagsPayload;
-	return resolveClineProviderStage(
-		flags?.featureFlags?.[CLINE_PROVIDER_STAGE_FLAG],
-		flags?.featureFlagPayloads?.[CLINE_PROVIDER_STAGE_FLAG],
-	);
+export function getClineProviderStage(): ClineProviderStage | undefined {
+	// Fork decision: the Cline account / ClinePass services are retired, so
+	// the stage is pinned to "removed" instead of trusting the upstream
+	// PostHog flag, which may go dark.
+	return { stage: "removed" };
 }
 
 /** Capabilities for the cached CLI stage; see clineProviderCapabilities. */

@@ -142,12 +142,11 @@ export function KeybindingsContent() {
 		// Compare platform-resolved shortcuts so "Cmd+N" clashes with "Mod+N".
 		const key = canonicalAccelerator(draft[id].key);
 		if (!key) return null;
-		return (
-			KEYBINDING_DEFINITIONS.find(
-				(other) =>
-					other.id !== id && canonicalAccelerator(draft[other.id].key) === key,
-			)?.label ?? null
+		const conflicting = KEYBINDING_DEFINITIONS.find(
+			(other) =>
+				other.id !== id && canonicalAccelerator(draft[other.id].key) === key,
 		);
+		return conflicting ? te(conflicting.labelKey) : null;
 	};
 
 	return (
@@ -194,9 +193,9 @@ export function KeybindingsContent() {
 							key={definition.id}
 						>
 							<div className="min-w-0">
-								<p className="text-sm font-medium">{definition.label}</p>
+								<p className="text-sm font-medium">{te(definition.labelKey)}</p>
 								<p className="text-xs text-muted-foreground">
-									{definition.description}
+									{te(definition.descriptionKey)}
 								</p>
 								{conflict ? (
 									<p className="mt-1 text-xs text-destructive">
@@ -212,7 +211,7 @@ export function KeybindingsContent() {
 									>
 										{te("settingsCore.holdSecondsLabel")}
 										<Input
-											aria-label={`${definition.label} ${te("settingsCore.holdTimeSeconds")}`}
+											aria-label={`${te(definition.labelKey)} ${te("settingsCore.holdTimeSeconds")}`}
 											id={`keybinding-hold-${definition.id}`}
 											className="h-8 w-16"
 											min={0}

@@ -24,12 +24,23 @@ export function ReasoningBlock({
 	if (!displayContent) {
 		return null;
 	}
+	// Mirrors formatThoughtLabel in @cline/ui, localized: "Thinking" while
+	// streaming or the duration is unknown, "Thought for Ns" once finished.
+	const label = streaming || durationMilliseconds === undefined
+		? te("chatSessions.reasoning.thinking")
+		: te("chatSessions.reasoning.thoughtFor", {
+				seconds:
+					durationMilliseconds === 0
+						? 0
+						: Math.max(1, Math.round(durationMilliseconds / 1000)),
+			});
 
 	return (
 		<ThinkingBlock
 			className="my-0"
 			durationMilliseconds={durationMilliseconds}
 			isStreaming={streaming}
+			label={label}
 			redacted={redacted}
 		>
 			<MemoizedMarkdown

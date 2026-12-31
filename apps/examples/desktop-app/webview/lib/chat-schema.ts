@@ -24,6 +24,12 @@ export const ChatSessionConfigSchema = z.object({
 	provider: z.string().min(1),
 	providerAuth: ProviderAuthInfoSchema.optional(),
 	model: z.string().min(1),
+	/**
+	 * Manual context-window (input tokens) for the selected model, used only
+	 * when the catalog/endpoint reports none. The sidecar forwards it as
+	 * `providerConfig.maxInputTokens` so compaction thresholds can be derived.
+	 */
+	contextWindowOverride: z.number().int().positive().optional(),
 	mode: z.enum(["act", "plan"]).default("act"),
 	apiKey: z.string(),
 	systemPrompt: z.string().optional(),

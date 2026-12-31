@@ -52,6 +52,7 @@ import type {
 	ToolCallStartEvent,
 	ToolCallUpdateEvent,
 } from "@/hooks/chat-session/types";
+import { useLocale } from "@/contexts/locale-context";
 import { toast } from "@/hooks/use-toast";
 import {
 	type ChatMessage,
@@ -62,6 +63,8 @@ import {
 	type ChatSessionStatus,
 } from "@/lib/chat-schema";
 import { humanizeCloudSessionError } from "@/lib/cloud-session-error";
+import { en, zhCN } from "@/lib/i18n-ext/chat-sessions";
+import { createExtTranslate } from "@/lib/i18n-ext/shared";
 import { appendCappedCommandOutput } from "@/lib/command-output";
 import { readCompactionActivity } from "@/lib/compaction-activity";
 import { desktopClient } from "@/lib/desktop-client";
@@ -610,6 +613,11 @@ function dispatchCoreLog(chunk: string): void {
 // ---------------------------------------------------------------------------
 
 export function useChatSession(environmentId: string) {
+	// Read through a ref so the long-lived stream subscriptions below pick
+	// up a locale switch without resubscribing.
+	const { locale } = useLocale();
+	const localeRef = useRef(locale);
+	localeRef.current = locale;
 	const subscribeToEnvironment = useCallback(
 		(name: string, listener: (payload: unknown) => void) =>
 			desktopClient.subscribe(name, (payload) => {
@@ -2110,6 +2118,7 @@ export function useChatSession(environmentId: string) {
 					// model call; name that wait instead of showing "Thinking...".
 					const summaryActivity = readImportedHistorySummaryActivity(
 						parsed.metadata,
+						localeRef.current,
 					);
 					// The sidecar is re-creating the session on a restarted hub;
 					// hold the turn open with a status instead of an error.
@@ -2117,7 +2126,11 @@ export function useChatSession(environmentId: string) {
 						parsed.metadata as { hubReconnect?: unknown } | undefined
 					)?.hubReconnect;
 					if (hubReconnect === "started") {
-						setActivityLabel("Reconnecting to Cline Hub...");
+						setActivityLabel(
+							createExtTranslate(en, zhCN)(localeRef.current)(
+								"chatSessions.activity.reconnecting",
+							),
+						);
 					} else if (hubReconnect === "finished") {
 						setActivityLabel(null);
 					}
@@ -2132,7 +2145,10 @@ export function useChatSession(environmentId: string) {
 					// this the wait reads as "Thinking...". Name it, and flip the
 					// composer into its compacting state (as /compact already
 					// does) so the placeholder says "Compacting...".
-					const compactionActivity = readCompactionActivity(parsed.metadata);
+					const compactionActivity = readCompactionActivity(
+						parsed.metadata,
+						localeRef.current,
+					);
 					if (compactionActivity) {
 						if (compactionActivity.phase === "started") {
 							setActivityLabel(compactionActivity.label);

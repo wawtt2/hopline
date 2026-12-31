@@ -32,6 +32,12 @@ import {
 	discoverPluginModulePaths,
 	resolveClineDir,
 } from "@cline/shared/storage";
+// Vendored catalog snapshot (see webview/public/marketplace/catalog.json);
+// embedded into the backend bundle so the marketplace works offline and
+// without depending on cline.github.io.
+import vendoredMarketplaceCatalog from "../webview/public/marketplace/catalog.json" with {
+	type: "json",
+};
 import type { JsonRecord } from "./types";
 
 type McpActions = Pick<HubMcpApi, "install" | "delete">;
@@ -95,9 +101,12 @@ type CatalogLoader = () => Promise<unknown>;
 const MAX_OUTPUT_CHARS = 12_000;
 const INSTALL_COMMAND_TIMEOUT_MS = 120_000;
 const OFFICIAL_PLUGINS_REPO = "https://github.com/cline/plugins.git";
-const MARKETPLACE_CATALOG_URL =
-	process.env.CLINE_MARKETPLACE_CATALOG_URL?.trim() ||
-	"https://cline.github.io/marketplace/catalog.json";
+// Remote catalog override only (read per call); by default the vendored
+// snapshot below is served, so no network access (or proxy) is needed for
+// the marketplace.
+function remoteMarketplaceCatalogUrl(): string | undefined {
+	return process.env.CLINE_MARKETPLACE_CATALOG_URL?.trim() || undefined;
+}
 const SECRET_PATTERN =
 	/(api[_ -]?key|access[_ -]?token|refresh[_ -]?token|auth(?:orization)?[_ -]?token|token|secret|password|authorization|credential)/i;
 const SECRET_KEY_VALUE_PATTERN =
@@ -110,7 +119,12 @@ const SECRET_AUTHORIZATION_VALUE_PATTERN =
 export async function fetchMarketplaceCatalog(
 	fetchImpl: CatalogFetch = fetch,
 ): Promise<unknown> {
-	const response = await fetchImpl(MARKETPLACE_CATALOG_URL, {
+	const remoteUrl = remoteMarketplaceCatalogUrl();
+	if (!remoteUrl) {
+		// Return a copy so callers cannot mutate the bundled snapshot.
+		return JSON.parse(JSON.stringify(vendoredMarketplaceCatalog)) as unknown;
+	}
+	const response = await fetchImpl(remoteUrl, {
 		headers: { Accept: "application/json" },
 	});
 	if (!response.ok) {

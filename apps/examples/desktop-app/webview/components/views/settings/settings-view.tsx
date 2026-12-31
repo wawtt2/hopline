@@ -33,6 +33,8 @@ import {
 } from "@/lib/app-icon";
 import { isClineManagedProvider } from "@/lib/cline-provider-stage";
 import { desktopClient } from "@/lib/desktop-client";
+import { createExtTranslate } from "@/lib/i18n-ext/shared";
+import { en, zhCN } from "@/lib/i18n-ext/settings-core";
 import { LOCALES, type Locale } from "@/lib/locale";
 import { readModelSelectionStorageFromWindow } from "@/lib/model-selection";
 import { resetOnboarding } from "@/lib/onboarding";
@@ -125,6 +127,8 @@ export function SettingsView({
 	onOpenSession?: (sessionId: string) => void | Promise<void>;
 }) {
 	const activeNav = section;
+	const { locale } = useLocale();
+	const te = createExtTranslate(en, zhCN)(locale);
 	const { refreshAccount } = useAccount();
 	const [marketplaceInitialFilter, setMarketplaceInitialFilter] =
 		useState<MarketplaceTypeFilter | null>(null);
@@ -290,7 +294,9 @@ export function SettingsView({
 				return true;
 			} catch (error) {
 				const message = error instanceof Error ? error.message : String(error);
-				window.alert(`Failed to save provider settings for ${id}: ${message}`);
+				window.alert(
+					te("settingsCore.saveProviderSettingsFailed", { id, message }),
+				);
 				// The optimistic list update no longer matches disk: resync from
 				// the authoritative catalog. Retry when a concurrent edit
 				// superseded the in-flight response (that edit performs no
@@ -502,7 +508,9 @@ export function SettingsView({
 			setSelectedProviderId(id);
 		} catch (error) {
 			const message = error instanceof Error ? error.message : String(error);
-			window.alert(`Failed to sign in to ${id}: ${message}`);
+			window.alert(
+				te("settingsCore.signInToProviderFailed", { id, message }),
+			);
 		} finally {
 			setOauthSigningProviderId(null);
 		}
@@ -567,9 +575,9 @@ export function SettingsView({
 		>
 			<DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
 				<DialogHeader>
-					<DialogTitle>Add Provider</DialogTitle>
+					<DialogTitle>{te("settingsCore.addProviderTitle")}</DialogTitle>
 					<DialogDescription>
-						Add an OpenAI-compatible provider and choose its available models.
+						{te("settingsCore.addProviderDescription")}
 					</DialogDescription>
 				</DialogHeader>
 				<AddProviderContent
@@ -584,12 +592,14 @@ export function SettingsView({
 
 	const providerContent = providersLoading ? (
 		<div className="flex h-full items-center justify-center">
-			<p className="text-sm text-muted-foreground">Loading providers...</p>
+			<p className="text-sm text-muted-foreground">
+				{te("settingsCore.loadingProviders")}
+			</p>
 		</div>
 	) : providerCatalogError ? (
 		<div className="flex h-full items-center justify-center">
 			<p className="max-w-xl px-4 text-center text-sm text-destructive">
-				Failed to load providers: {providerCatalogError}
+				{te("settingsCore.loadProvidersFailed", { error: providerCatalogError })}
 			</p>
 		</div>
 	) : selectedProvider ? (
@@ -698,17 +708,22 @@ export function SettingsView({
  * light-mode primary (see the [data-cline-accent] blocks in globals.css);
  * violet reads the live brand token so it always matches the default theme.
  */
-const ACCENT_OPTIONS: { id: HubAccent; label: string; swatch: string }[] = [
-	{ id: "violet", label: "Violet", swatch: "var(--brand-violet)" },
-	{ id: "graphite", label: "Graphite", swatch: "oklch(0.27 0.012 248)" },
-	{ id: "cyan", label: "Cyan", swatch: "oklch(0.6 0.12 222)" },
-	{ id: "pink", label: "Pink", swatch: "oklch(0.75 0.1 354)" },
-	{ id: "espresso", label: "Espresso", swatch: "oklch(0.36 0.035 35)" },
-	{ id: "ember", label: "Ember", swatch: "oklch(0.6 0.19 33)" },
+const ACCENT_OPTIONS: {
+	id: HubAccent;
+	labelKey: string;
+	swatch: string;
+}[] = [
+	{ id: "violet", labelKey: "settingsCore.accentViolet", swatch: "var(--brand-violet)" },
+	{ id: "graphite", labelKey: "settingsCore.accentGraphite", swatch: "oklch(0.27 0.012 248)" },
+	{ id: "cyan", labelKey: "settingsCore.accentCyan", swatch: "oklch(0.6 0.12 222)" },
+	{ id: "pink", labelKey: "settingsCore.accentPink", swatch: "oklch(0.75 0.1 354)" },
+	{ id: "espresso", labelKey: "settingsCore.accentEspresso", swatch: "oklch(0.36 0.035 35)" },
+	{ id: "ember", labelKey: "settingsCore.accentEmber", swatch: "oklch(0.6 0.19 33)" },
 ];
 
 function GeneralSettingsContent() {
 	const { locale, setLocale, t } = useLocale();
+	const te = createExtTranslate(en, zhCN)(locale);
 	const [theme, setTheme] = useState<HubTheme>(() => {
 		if (typeof window === "undefined") return "light";
 		return readStoredHubTheme() ?? readSystemHubTheme();
@@ -956,7 +971,7 @@ function GeneralSettingsContent() {
 					<div className="flex shrink-0 items-center gap-2">
 						{ACCENT_OPTIONS.map((option) => (
 							<button
-								aria-label={option.label}
+								aria-label={te(option.labelKey)}
 								aria-pressed={accent === option.id}
 								className={cn(
 									"size-7 rounded-full border border-foreground/10 transition-transform hover:scale-110",
@@ -966,7 +981,7 @@ function GeneralSettingsContent() {
 								key={option.id}
 								onClick={() => updateAccent(option.id)}
 								style={{ backgroundColor: option.swatch }}
-								title={option.label}
+								title={te(option.labelKey)}
 								type="button"
 							/>
 						))}
@@ -1043,18 +1058,20 @@ function GeneralSettingsContent() {
 				</div>
 				<div className="flex py-4 items-center justify-between gap-5 border-b max-[720px]:flex-col max-[720px]:items-stretch max-[720px]:py-4">
 					<div className="flex flex-col gap-1">
-						<p className="text-base font-semibold text-foreground">Telemetry</p>
+						<p className="text-base font-semibold text-foreground">
+							{te("settingsCore.telemetry")}
+						</p>
 						<p className="text-sm text-muted-foreground">
-							Enable error and usage reports to help improve Cline.
+							{te("settingsCore.telemetryDescription")}
 						</p>
 						{telemetryError ? (
 							<p className="mt-2 text-xs text-destructive" role="alert">
-								Failed to update telemetry setting: {telemetryError}
+								{te("settingsCore.telemetryFailed", { error: telemetryError })}
 							</p>
 						) : null}
 					</div>
 					<Switch
-						aria-label="Telemetry"
+						aria-label={te("settingsCore.telemetry")}
 						checked={!telemetryOptOut}
 						disabled={telemetryLoading || telemetrySaving}
 						onCheckedChange={(checked) => void updateTelemetryOptOut(!checked)}
@@ -1063,11 +1080,10 @@ function GeneralSettingsContent() {
 				<div className="flex py-4 items-center justify-between gap-5 border-b max-[720px]:flex-col max-[720px]:items-stretch max-[720px]:py-4">
 					<div className="flex flex-col gap-1">
 						<p className="text-base font-semibold text-foreground">
-							New user experience
+							{te("settingsCore.newUserExperience")}
 						</p>
 						<p className="text-sm text-muted-foreground">
-							Replay the first-run experience new users see when they open Cline
-							for the first time.
+							{te("settingsCore.newUserExperienceDescription")}
 						</p>
 					</div>
 					<Button
@@ -1078,7 +1094,7 @@ function GeneralSettingsContent() {
 						variant="outline"
 					>
 						<RotateCcw className="size-3" />
-						Replay
+						{te("settingsCore.replay")}
 					</Button>
 				</div>
 				<HubPanel />

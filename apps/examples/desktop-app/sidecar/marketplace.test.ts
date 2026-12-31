@@ -9,6 +9,7 @@ import {
 } from "@cline/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+	fetchMarketplaceCatalog,
 	getOfficialPluginInstallPath,
 	installMarketplaceEntry,
 	listMarketplaceInstalledEntries,
@@ -25,6 +26,38 @@ vi.mock(import("@cline/core"), async (importOriginal) => ({
 	installPlugin: vi.fn(),
 }));
 const installPluginMock = vi.mocked(installPlugin);
+
+describe("fetchMarketplaceCatalog", () => {
+	it("serves the vendored catalog by default without any network call", async () => {
+		const fetchImpl = vi.fn();
+		const catalog = (await fetchMarketplaceCatalog(fetchImpl as never)) as {
+			entries: unknown[];
+			counts: { total: number };
+		};
+		expect(fetchImpl).not.toHaveBeenCalled();
+		expect(catalog.entries.length).toBeGreaterThan(100);
+		expect(catalog.counts.total).toBe(catalog.entries.length);
+	});
+
+	it("fetches the remote catalog when CLINE_MARKETPLACE_CATALOG_URL is set", async () => {
+		vi.stubEnv(
+			"CLINE_MARKETPLACE_CATALOG_URL",
+			"https://example.test/catalog.json",
+		);
+		const fetchImpl = vi.fn(async () => ({
+			ok: true,
+			json: async () => ({ version: 1, entries: [] }),
+		}));
+		await expect(fetchMarketplaceCatalog(fetchImpl as never)).resolves.toEqual({
+			version: 1,
+			entries: [],
+		});
+		expect(fetchImpl).toHaveBeenCalledWith(
+			"https://example.test/catalog.json",
+			expect.anything(),
+		);
+	});
+});
 
 const GOAL_ENTRY = {
 	id: "goal",

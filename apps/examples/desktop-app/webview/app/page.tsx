@@ -146,6 +146,12 @@ import {
 	ONBOARDING_RESET_EVENT,
 } from "@/lib/onboarding";
 import { requestPromptInputFocus } from "@/lib/prompt-input-focus";
+import {
+	readContextWindowOverrides,
+	setContextWindowOverride,
+	writeContextWindowOverrides,
+	type ContextWindowOverrides,
+} from "@/lib/context-window-overrides";
 import { isProviderConnected } from "@/lib/provider-connection";
 import {
 	fetchProviderCatalog,
@@ -1985,6 +1991,41 @@ function ChatThreadPane({
 
 	const modelContextWindow =
 		providerModelContextWindows[config.provider.trim()]?.[config.model.trim()];
+	const [manualContextWindows, setManualContextWindows] =
+		useState<ContextWindowOverrides>(() =>
+			typeof window !== "undefined"
+				? readContextWindowOverrides(window.localStorage)
+				: {},
+		);
+	const manualContextWindow =
+		modelContextWindow === undefined
+			? manualContextWindows[config.provider.trim()]?.[config.model.trim()]
+			: undefined;
+	const handleManualContextWindowChange = useCallback(
+		(value: number | undefined) => {
+			const provider = config.provider.trim();
+			const model = config.model.trim();
+			if (!provider || !model) return;
+			setManualContextWindows((current) => {
+				const next = setContextWindowOverride(current, provider, model, value);
+				if (typeof window !== "undefined") {
+					writeContextWindowOverrides(window.localStorage, next);
+				}
+				return next;
+			});
+		},
+		[config.model, config.provider],
+	);
+	// Forward the manual window into the session config only while no
+	// catalog-reported window exists for the selected model; the sidecar
+	// turns it into providerConfig.maxInputTokens for compaction.
+	useEffect(() => {
+		if (config.contextWindowOverride === manualContextWindow) return;
+		setConfig((prev) => ({
+			...prev,
+			contextWindowOverride: manualContextWindow,
+		}));
+	}, [config.contextWindowOverride, manualContextWindow]);
 
 	useEffect(() => {
 		const selected = providerCredentials[config.provider];
@@ -3347,6 +3388,8 @@ function ChatThreadPane({
 			repoUrl={config.repoUrl}
 			model={config.model}
 			modelContextWindow={modelContextWindow}
+			manualContextWindow={manualContextWindow}
+			onManualContextWindowChange={handleManualContextWindowChange}
 			mode={config.mode}
 			promptsInQueue={promptsInQueue}
 			promptDraft={promptDraft}

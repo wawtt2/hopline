@@ -135,6 +135,8 @@ export const en = {
 	"chat.searchModels": "Search models",
 	"chat.modelAndProvider": "Model and provider",
 	"chat.closeModelSelector": "Close model selector",
+	"chat.sessionTotal":
+		"Session total: {input} input + {output} output = {total} tokens",
 
 	"settings.generalDescription":
 		"Manage desktop preferences for this browser and CLI environment.",
@@ -322,6 +324,7 @@ export const zhCN: Record<TranslationKey, string> = {
 	"chat.searchModels": "搜索模型",
 	"chat.modelAndProvider": "模型与提供商",
 	"chat.closeModelSelector": "关闭模型选择器",
+	"chat.sessionTotal": "会话总量：输入 {input} + 输出 {output} = {total} Token",
 
 	"settings.generalDescription": "管理此浏览器和 CLI 环境的桌面偏好。",
 	"settings.language": "语言",

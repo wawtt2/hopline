@@ -1,3 +1,7 @@
+import { en, zhCN } from "./i18n-ext/chat-sessions";
+import { createExtTranslate } from "./i18n-ext/shared";
+import type { Locale } from "./locale";
+
 export type CompactionActivity =
 	| { phase: "started"; label: string }
 	| { phase: "finished" };
@@ -19,7 +23,9 @@ const COMPACTION_KINDS = new Set([
  */
 export function readCompactionActivity(
 	metadata: unknown,
+	locale: Locale = "en",
 ): CompactionActivity | undefined {
+	const te = createExtTranslate(en, zhCN)(locale);
 	if (!metadata || typeof metadata !== "object") return undefined;
 	const record = metadata as Record<string, unknown>;
 	const kind = record.kind ?? record.reason;
@@ -30,10 +36,11 @@ export function readCompactionActivity(
 		case "started":
 			return {
 				phase: "started",
-				label:
+				label: te(
 					kind === "manual_compaction"
-						? "Compacting context..."
-						: "Auto-compacting context...",
+						? "chatSessions.activity.compacting"
+						: "chatSessions.activity.autoCompacting",
+				),
 			};
 		case "completed":
 		case "skipped":

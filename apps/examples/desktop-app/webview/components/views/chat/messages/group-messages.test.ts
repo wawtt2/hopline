@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ChatMessage } from "@/lib/chat-schema";
 import {
 	buildPreviousTimestampMap,
+	buildTurnUsageByMessageId,
 	buildUserRunCountMap,
 	type ChatRenderItem,
 	collapseCompletedWork,
@@ -710,6 +711,39 @@ describe("buildPreviousTimestampMap", () => {
 		// The undated message must not overwrite the running timestamp.
 		expect(map.get(last)).toBe(100);
 	});
+
+describe("buildTurnUsageByMessageId", () => {
+	it("sums a turn's requests onto its last assistant message", () => {
+		const usage = buildTurnUsageByMessageId([
+			makeMessage({ id: "u1", role: "user", content: "hi" }),
+			makeMessage({ id: "a1", meta: { inputTokens: 100, outputTokens: 20 } }),
+			makeMessage({ id: "a2", meta: { inputTokens: 200, outputTokens: 30 } }),
+			makeMessage({ id: "u2", role: "user", content: "again" }),
+			makeMessage({ id: "a3", meta: { inputTokens: 50, outputTokens: 5 } }),
+		]);
+		expect(usage.get("a2")).toEqual({
+			inputTokens: 300,
+			outputTokens: 50,
+			requestCount: 2,
+		});
+		expect(usage.get("a3")).toEqual({
+			inputTokens: 50,
+			outputTokens: 5,
+			requestCount: 1,
+		});
+		expect(usage.has("a1")).toBe(false);
+	});
+
+	it("skips usage-less runs and assistant messages before the first user message", () => {
+		const usage = buildTurnUsageByMessageId([
+			makeMessage({ id: "pre", meta: { inputTokens: 10, outputTokens: 1 } }),
+			makeMessage({ id: "u1", role: "user", content: "hi" }),
+			makeMessage({ id: "a1", content: "no usage reported" }),
+		]);
+		expect(usage.size).toBe(0);
+	});
+});
+
 });
 
 describe("buildUserRunCountMap", () => {

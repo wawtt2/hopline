@@ -30,6 +30,21 @@ describe("readCompactionActivity", () => {
 		).toBe("Auto-compacting context...");
 	});
 
+	it("localizes compaction labels for zh-CN", () => {
+		expect(
+			readCompactionActivity(
+				{ kind: "auto_compaction", phase: "started" },
+				"zh-CN",
+			)?.label,
+		).toBe("正在自动压缩上下文...");
+		expect(
+			readCompactionActivity(
+				{ kind: "manual_compaction", phase: "started" },
+				"zh-CN",
+			)?.label,
+		).toBe("正在压缩上下文...");
+	});
+
 	it("finishes on completed and skipped phases", () => {
 		for (const phase of ["completed", "skipped"]) {
 			expect(

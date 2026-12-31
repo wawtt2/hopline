@@ -204,9 +204,20 @@ async function compactSession(
 		model: {
 			id: modelId,
 			provider: providerId,
-			info: getGeneratedModelsForRuntimeProvider(providerId)[modelId] ?? {
-				id: modelId,
-				maxInputTokens: FALLBACK_MANUAL_COMPACTION_MAX_INPUT_TOKENS,
+			info: {
+				...(getGeneratedModelsForRuntimeProvider(providerId)[modelId] ?? {
+					id: modelId,
+					maxInputTokens: FALLBACK_MANUAL_COMPACTION_MAX_INPUT_TOKENS,
+				}),
+				// A manual context-window override (providerConfig.maxInputTokens)
+				// beats the generated catalog so /compact uses the user's value.
+				...(typeof providerConfig?.maxInputTokens === "number" &&
+				providerConfig.maxInputTokens > 0
+					? {
+							contextWindow: providerConfig.maxInputTokens,
+							maxInputTokens: providerConfig.maxInputTokens,
+						}
+					: {}),
 			},
 		},
 	});
@@ -658,6 +669,25 @@ export function createDesktopMistakeRecovery(
 	};
 }
 
+/**
+ * Merge the webview's manual context-window override into a providerConfig.
+ * Core's `resolveKnownModelsFromConfig` treats `providerConfig.maxInputTokens`
+ * as authoritative for the selected model, which is what gives compaction a
+ * budget when the catalog/endpoint reports no window. Without it, auto
+ * compaction silently disables itself for unknown models.
+ */
+function withContextWindowOverride(
+	providerConfig: Record<string, unknown> | undefined,
+	override: unknown,
+): Record<string, unknown> | undefined {
+	const value =
+		typeof override === "number" && Number.isFinite(override) && override > 0
+			? Math.floor(override)
+			: undefined;
+	if (value === undefined) return providerConfig;
+	return { ...providerConfig, maxInputTokens: value };
+}
+
 function buildCoreSessionConfig(
 	config: JsonRecord,
 	telemetryUser?: SidecarContext["telemetryUser"],
@@ -688,7 +718,10 @@ function buildCoreSessionConfig(
 		apiKey: config.apiKey ?? config.api_key ?? "",
 		baseUrl: config.baseUrl,
 		headers: config.headers,
-		providerConfig: config.providerConfig,
+		providerConfig: withContextWindowOverride(
+			config.providerConfig as Record<string, unknown> | undefined,
+			config.contextWindowOverride,
+		),
 		...(workspaceRoot ? { workspaceRoot } : {}),
 		...(cwd ? { cwd } : {}),
 		systemPrompt: config.systemPrompt ?? config.system_prompt ?? "",
@@ -743,6 +776,10 @@ export function buildSessionConnectionUpdate(
 	const thinkingBudgetTokens = readPositiveInteger(
 		config.thinkingBudgetTokens ?? config.thinking_budget_tokens,
 	);
+	const providerConfig = withContextWindowOverride(
+		config.providerConfig as Record<string, unknown> | undefined,
+		config.contextWindowOverride,
+	);
 	return buildConnectionUpdate({
 		...(providerId ? { providerId } : {}),
 		...(modelId ? { modelId } : {}),
@@ -751,10 +788,9 @@ export function buildSessionConnectionUpdate(
 		...(config.headers && typeof config.headers === "object"
 			? { headers: config.headers as Record<string, string> }
 			: {}),
-		...(config.providerConfig && typeof config.providerConfig === "object"
+		...(providerConfig
 			? {
-					providerConfig:
-						config.providerConfig as SessionConnectionUpdate["providerConfig"],
+					providerConfig: providerConfig as unknown as SessionConnectionUpdate["providerConfig"],
 				}
 			: {}),
 		...(typeof config.thinking === "boolean"

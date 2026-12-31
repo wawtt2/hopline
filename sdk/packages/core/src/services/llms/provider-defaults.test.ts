@@ -615,7 +615,9 @@ describe("resolveProviderConfig", () => {
 				`Bearer ${apiKey}:${tenant}`,
 			]);
 		}
-		expect(fetchMock).toHaveBeenCalledTimes(3);
+		// Three model-list fetches plus one /props context-size probe per
+		// credential set.
+		expect(fetchMock).toHaveBeenCalledTimes(6);
 	});
 
 	it("uses built-in modelsSourceUrl for keyless local provider models", async () => {
@@ -645,6 +647,37 @@ describe("resolveProviderConfig", () => {
 			{ method: "GET", signal: expect.any(AbortSignal) },
 		);
 		expect(Object.keys(resolved?.knownModels ?? {})).toEqual(["local-llama"]);
+	});
+
+	it("borrows the server-reported context size from /props for endpoint-discovered models", async () => {
+		const fetchMock = vi.fn(async (input: unknown) => {
+			const url = String(input);
+			if (url.endsWith("/props")) {
+				return new Response(
+					JSON.stringify({
+						default_generation_settings: { n_ctx: 32768 },
+					}),
+					{ status: 200, headers: { "content-type": "application/json" } },
+				);
+			}
+			return new Response(
+				JSON.stringify({ models: [{ name: "local-llama" }] }),
+				{ status: 200, headers: { "content-type": "application/json" } },
+			);
+		});
+		vi.stubGlobal("fetch", fetchMock);
+
+		const resolved = await resolveProviderConfig(
+			"ollama",
+			{ failOnError: false, cacheTtlMs: 0 },
+			{
+				providerId: "ollama",
+				modelId: "",
+				baseUrl: "http://tailscale-host:11434/v1",
+			},
+		);
+
+		expect(resolved?.knownModels?.["local-llama"]?.contextWindow).toBe(32768);
 	});
 
 	it("loads Poolside models from the authenticated models endpoint", async () => {

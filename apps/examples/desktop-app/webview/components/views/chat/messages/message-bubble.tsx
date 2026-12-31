@@ -34,9 +34,13 @@ import { createExtTranslate } from "@/lib/i18n-ext/shared";
 import { needsAnotherProvider } from "@/lib/run-error";
 import { cn } from "@/lib/utils";
 import { MemoizedMarkdown } from "../../../ui/markdown";
+import { formatTokenCount } from "@/hooks/use-session-history";
 import { formatChatMessageContent } from "../message-content";
 import { ArtifactImage } from "./artifact-image";
-import { isSystemSteeringMessage } from "./group-messages";
+import {
+	isSystemSteeringMessage,
+	type TurnUsage,
+} from "./group-messages";
 import { MessageImageCarousel } from "./image-carousel";
 import { ReasoningBlock } from "./reasoning-block";
 
@@ -161,6 +165,7 @@ export const MessageBubble = memo(function MessageBubble({
 	forkError,
 	isLastAssistantMessage = false,
 	followsWorkingRows = false,
+	turnUsage,
 	onFixCredentials,
 	reasoningContent,
 	reasoningRedacted,
@@ -193,6 +198,8 @@ export const MessageBubble = memo(function MessageBubble({
 	forkPending?: boolean;
 	forkError?: string;
 	isLastAssistantMessage?: boolean;
+	/** Per-turn usage; only supplied on the last assistant message of a finished turn. */
+	turnUsage?: TurnUsage;
 	/** Pulls the bubble closer to the working rows (tool calls/run summary)
 	 * directly above it, which it answers. */
 	followsWorkingRows?: boolean;
@@ -457,6 +464,19 @@ export const MessageBubble = memo(function MessageBubble({
 								<SplitIcon className="h-3 w-3 rotate-90" />
 							)}
 						</MessageAction>
+					) : null}
+					{turnUsage ? (
+						<span
+							className="shrink-0 whitespace-nowrap text-xs leading-none tabular-nums text-muted-foreground/70"
+							title={te("chatSessions.bubble.turnTokensTitle", {
+								input: turnUsage.inputTokens.toLocaleString(),
+								output: turnUsage.outputTokens.toLocaleString(),
+								requests: turnUsage.requestCount,
+							})}
+						>
+							↑{formatTokenCount(turnUsage.inputTokens) ?? "0"} ↓
+							{formatTokenCount(turnUsage.outputTokens) ?? "0"}
+						</span>
 					) : null}
 					{messageTimestamp}
 					{forkError ? (

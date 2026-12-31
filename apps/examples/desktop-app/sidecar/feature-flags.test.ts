@@ -339,42 +339,21 @@ describe("Cline provider stage", () => {
 		}
 	});
 
-	it("reads the stage from the variant, not the payload", () => {
-		mocks.getCacheSnapshot.mockReturnValue({
-			flagsPayload: {
-				featureFlags: { "code-cline-provider-stage": "paused" },
-			},
-		});
-		expect(
-			buildFeatureFlagsSnapshot(getDesktopFeatureFlagsService())
-				.clineProviderStage,
-		).toEqual({ stage: "paused" });
-
-		mocks.getCacheSnapshot.mockReturnValue({
-			flagsPayload: {
-				featureFlags: { "code-cline-provider-stage": false },
-				featureFlagPayloads: { "code-cline-provider-stage": { any: 1 } },
-			},
-		});
-		expect(
-			buildFeatureFlagsSnapshot(getDesktopFeatureFlagsService())
-				.clineProviderStage,
-		).toBeUndefined();
-	});
-
-	it("passes the variant payload copy through", () => {
-		mocks.getCacheSnapshot.mockReturnValue({
-			flagsPayload: {
-				featureFlags: { "code-cline-provider-stage": "warning" },
-				featureFlagPayloads: {
-					"code-cline-provider-stage": JSON.stringify({ title: "Heads up" }),
+	it("pins the Cline provider stage to removed regardless of the PostHog flag", () => {
+		for (const variant of ["paused", "warning", "removed", false, undefined]) {
+			mocks.getCacheSnapshot.mockReturnValue({
+				flagsPayload: {
+					featureFlags: { "code-cline-provider-stage": variant },
+					featureFlagPayloads: {
+						"code-cline-provider-stage": JSON.stringify({ title: "Heads up" }),
+					},
 				},
-			},
-		});
-		expect(
-			buildFeatureFlagsSnapshot(getDesktopFeatureFlagsService())
-				.clineProviderStage,
-		).toEqual({ stage: "warning", announcement: { title: "Heads up" } });
+			});
+			expect(
+				buildFeatureFlagsSnapshot(getDesktopFeatureFlagsService())
+					.clineProviderStage,
+			).toEqual({ stage: "removed" });
+		}
 	});
 });
 
@@ -421,46 +400,17 @@ describe("cloud agents gate", () => {
 		delete process.env.CLINE_CODE_CLOUD_AGENTS;
 	});
 
-	it("is disabled while the rollout flag is off", async () => {
-		const { isCloudAgentsEnabled } = await import("./feature-flags");
-		expect(isCloudAgentsEnabled()).toBe(false);
-	});
-
-	it("does not enable a boolean rollout from a truthy variant payload", async () => {
-		const { isCloudAgentsEnabled } = await import("./feature-flags");
-		mocks.getFlagPayload.mockReturnValue("control");
-		expect(isCloudAgentsEnabled()).toBe(false);
-		expect(mocks.getBooleanFlagEnabled).toHaveBeenCalledWith(
-			"code-cloud-agents",
-		);
-	});
-
-	it("is enabled by the rollout flag alone", async () => {
-		const { isCloudAgentsEnabled } = await import("./feature-flags");
-		mocks.getBooleanFlagEnabled.mockImplementation(
-			(flag: unknown) => flag === "code-cloud-agents",
-		);
-		expect(isCloudAgentsEnabled()).toBe(true);
-	});
-
-	it("lets the env override force the gate in both directions", async () => {
-		const { isCloudAgentsEnabled } = await import("./feature-flags");
-		mocks.getFlagPayload.mockReturnValue(undefined);
-		process.env.CLINE_CODE_CLOUD_AGENTS = "1";
-		expect(isCloudAgentsEnabled()).toBe(true);
-		process.env.CLINE_CODE_CLOUD_AGENTS = "0";
-		expect(isCloudAgentsEnabled()).toBe(false);
-	});
-
-	it("is disabled by any Cline provider stage, even with the env override", async () => {
+	// The provider stage is pinned to "removed" in this fork, so cloud agents
+	// stay disabled regardless of the rollout flag or the env override.
+	it("is always disabled in this fork", async () => {
 		const { isCloudAgentsEnabled } = await import("./feature-flags");
 		mocks.getBooleanFlagEnabled.mockReturnValue(true);
+		mocks.getFlagPayload.mockReturnValue(true);
+		expect(isCloudAgentsEnabled()).toBe(false);
+		expect(mocks.getBooleanFlagEnabled).not.toHaveBeenCalled();
+
 		process.env.CLINE_CODE_CLOUD_AGENTS = "1";
-		for (const stage of ["paused", "warning", "removed", "unknown"]) {
-			mocks.getCacheSnapshot.mockReturnValue({
-				flagsPayload: { featureFlags: { "code-cline-provider-stage": stage } },
-			});
-			expect(isCloudAgentsEnabled()).toBe(false);
-		}
+		expect(isCloudAgentsEnabled()).toBe(false);
+		expect(mocks.getBooleanFlagEnabled).not.toHaveBeenCalled();
 	});
 });

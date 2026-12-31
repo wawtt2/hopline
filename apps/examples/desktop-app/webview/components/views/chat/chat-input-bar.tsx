@@ -338,6 +338,9 @@ type ChatInputBarProps = {
 	provider: string;
 	model: string;
 	modelContextWindow?: number;
+	/** User-set window, used only when the catalog/endpoint reports none. */
+	manualContextWindow?: number;
+	onManualContextWindowChange?: (value: number | undefined) => void;
 	mode: "act" | "plan";
 	thinking: ChatSessionConfig["thinking"];
 	reasoningEffort: ChatSessionConfig["reasoningEffort"];
@@ -402,6 +405,8 @@ function ChatInputBarImpl({
 	provider,
 	model,
 	modelContextWindow,
+	manualContextWindow,
+	onManualContextWindowChange,
 	mode,
 	thinking,
 	reasoningEffort,
@@ -515,6 +520,59 @@ function ChatInputBarImpl({
 		reasoningCapability.model === model
 			? reasoningCapability.supported
 			: null;
+	// Fallback for the context ring when the parent's provider-catalog
+	// snapshot has no window for the selected model (first-paint race,
+	// live-only or locally discovered models). The picker resolves the
+	// same details from loadProviderModelCatalog / loadProviderModels, so
+	// resolve here too instead of letting the ring stay hidden.
+	const [catalogContextWindow, setCatalogContextWindow] = useState<
+		{ provider: string; model: string; contextWindow?: number } | null
+	>(null);
+	useEffect(() => {
+		if (modelContextWindow !== undefined) {
+			return;
+		}
+		let cancelled = false;
+		const findContextWindow = (models: ProviderModel[] | undefined) =>
+			models?.find((entry) => entry.id === model)?.contextWindow;
+		(async () => {
+			try {
+				const payload = await loadProviderModelCatalog(
+					executionTarget === "cloud" ? { includeCloudModels: true } : undefined,
+				);
+				const fromCatalog = findContextWindow(
+					payload.providerModelDetails?.[provider],
+				);
+				if (fromCatalog !== undefined) {
+					if (!cancelled) {
+						setCatalogContextWindow({ provider, model, contextWindow: fromCatalog });
+					}
+					return;
+				}
+				if (executionTarget === "cloud") return;
+				const models = await loadProviderModels(provider);
+				const fromLive = findContextWindow(models);
+				if (!cancelled) {
+					setCatalogContextWindow({ provider, model, contextWindow: fromLive });
+				}
+			} catch {
+				// The ring is decorative capacity metadata; keep it hidden
+				// rather than failing the composer when the catalog is down.
+			}
+		})();
+		return () => {
+			cancelled = true;
+		};
+	}, [executionTarget, model, modelContextWindow, provider]);
+	// Authoritative = reported by the catalog/endpoint; the manual value only
+	// fills in when neither source knows the window.
+	const authoritativeContextWindow =
+		modelContextWindow ??
+		(catalogContextWindow?.provider === provider &&
+		catalogContextWindow.model === model
+			? catalogContextWindow.contextWindow
+			: undefined);
+	const resolvedContextWindow = authoritativeContextWindow ?? manualContextWindow;
 	const handleModelSupportsReasoningChange = useCallback(
 		(supported: boolean | null) => {
 			setReasoningCapability((current) => {
@@ -552,7 +610,11 @@ function ChatInputBarImpl({
 	const sessionTotalTokens = sessionTotalInput + sessionTotalOutput;
 	const sessionTotalLabel =
 		sessionTotalTokens > 0
-			? `Session total: ${sessionTotalInput.toLocaleString()} input + ${sessionTotalOutput.toLocaleString()} output = ${sessionTotalTokens.toLocaleString()} tokens`
+			? t("chat.sessionTotal", {
+					input: sessionTotalInput.toLocaleString(),
+					output: sessionTotalOutput.toLocaleString(),
+					total: sessionTotalTokens.toLocaleString(),
+				})
 			: undefined;
 	const [imageCapability, setImageCapability] = useState<{
 		provider: string;
@@ -1773,8 +1835,11 @@ function ChatInputBarImpl({
 					    the model's capacity/usage is visible next to the model
 					    controls, even before the first request (empty 0% ring). */}
 					<TokenUsageRing
+						hasAuthoritativeContextWindow={authoritativeContextWindow !== undefined}
+						manualContextWindow={manualContextWindow}
+						onManualContextWindowChange={onManualContextWindowChange}
 						usage={{
-							contextWindow: modelContextWindow,
+							contextWindow: resolvedContextWindow,
 							tokensIn: summary.tokensIn,
 							tokensOut: summary.tokensOut,
 							cacheReadTokens: summary.cacheReadTokens ?? 0,

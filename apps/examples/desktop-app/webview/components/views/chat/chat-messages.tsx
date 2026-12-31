@@ -22,6 +22,7 @@ import {
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { useLocale } from "@/contexts/locale-context";
 import { useFeatureFlags } from "@/hooks/use-feature-flags";
 import { toast } from "@/hooks/use-toast";
 import type {
@@ -29,6 +30,8 @@ import type {
 	ChatMessageImage,
 	ChatSessionStatus,
 } from "@/lib/chat-schema";
+import { en, zhCN } from "@/lib/i18n-ext/chat-sessions";
+import { createExtTranslate } from "@/lib/i18n-ext/shared";
 import { formatRunError, withoutClinePassOffer } from "@/lib/run-error";
 import type { SessionChangeSet } from "@/lib/session-changes";
 import type { SessionImportTool } from "@/lib/session-import";
@@ -37,6 +40,7 @@ import { ImportedSessionNotice } from "./imported-session-notice";
 import { STREAMING_TITLE_CLASS } from "./messages/constants";
 import {
 	buildPreviousTimestampMap,
+	buildTurnUsageByMessageId,
 	buildUserRunCountMap,
 	collapseCompletedWork,
 	getThoughtDurationMilliseconds,
@@ -142,6 +146,8 @@ function ChatMessagesImpl({
 	lastTurnChanges,
 	onReviewLastTurn,
 }: ChatMessagesProps) {
+	const { locale } = useLocale();
+	const te = createExtTranslate(en, zhCN)(locale);
 	const { canPurchase } = useFeatureFlags().capabilities;
 	const hasMessages = messages.length > 0;
 	// Scanned from the tail without copying: this component re-renders on
@@ -289,6 +295,14 @@ function ChatMessagesImpl({
 		() => buildUserRunCountMap(messages),
 		[messages],
 	);
+	// Per-turn usage, shown only on a finished turn's last assistant message;
+	// during an active run the numbers are still accumulating.
+	const turnUsageByMessageId = useMemo(
+		() => buildTurnUsageByMessageId(messages),
+		[messages],
+	);
+	const showTurnUsage =
+		status !== "starting" && status !== "running" && status !== "stopping";
 	// Shown only once the latest turn finishes; sending the next message
 	// starts a new turn, which hides it until that turn's changes arrive.
 	const showLastTurnReceipt =
@@ -630,6 +644,11 @@ function ChatMessagesImpl({
 												key={child.message.id}
 												message={child.message}
 												onCopyMessage={handleCopyMessage}
+											turnUsage={
+												showTurnUsage
+													? turnUsageByMessageId.get(child.message.id)
+													: undefined
+											}
 												onExpandImage={handleExpandImage}
 												wasCopied={copiedMessageId === child.message.id}
 												{...getReasoningProps(child.reasoningMessages)}
@@ -703,6 +722,11 @@ function ChatMessagesImpl({
 												message={message}
 												runCount={userRunCountByMessage.get(message)}
 												onExpandImage={handleExpandImage}
+											turnUsage={
+												showTurnUsage
+													? turnUsageByMessageId.get(message.id)
+													: undefined
+											}
 												onCopyMessage={handleCopyMessage}
 												onEditMessage={
 													onEditMessage ? requestEditMessage : undefined
@@ -784,7 +808,7 @@ function ChatMessagesImpl({
 									>
 										<Loader2 className="size-4 animate-spin" />
 										<span className={STREAMING_TITLE_CLASS}>
-											{startingLabel ?? activityLabel ?? "Thinking..."}
+											{startingLabel ?? activityLabel ?? te("chatSessions.activity.thinking")}
 										</span>
 									</MessageScrollerItem>
 								) : null}
@@ -839,7 +863,7 @@ function ChatMessagesImpl({
 										<div className="rounded-xl border border-border/70 bg-card p-4">
 											<div className="mb-3 flex items-center gap-2 text-sm text-muted-foreground">
 												<Loader2 className="h-4 w-4 animate-spin" />
-												Loading session...
+												{te("chatSessions.transport.loadingSession")}
 											</div>
 											<div className="space-y-3">
 												<div className="h-4 w-2/5 animate-pulse rounded bg-muted/70" />
@@ -854,10 +878,10 @@ function ChatMessagesImpl({
 									<div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
 										<Loader2 className="h-3.5 w-3.5 animate-spin" />
 										{chatTransportState === "reconnecting"
-											? "Reconnecting chat..."
+											? te("chatSessions.transport.reconnecting")
 											: chatTransportState === "unavailable"
-												? "Chat backend unavailable"
-												: "Connecting chat..."}
+												? te("chatSessions.transport.unavailable")
+												: te("chatSessions.transport.connecting")}
 									</div>
 								) : null}
 								{shouldShowErrorBanner ? (

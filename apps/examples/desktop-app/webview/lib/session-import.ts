@@ -1,3 +1,7 @@
+import { en, zhCN } from "./i18n-ext/chat-sessions";
+import { createExtTranslate } from "./i18n-ext/shared";
+import type { Locale } from "./locale";
+
 /**
  * Wire types for the sidecar's session-import commands
  * (list_importable_sessions / import_sessions). Mirrors
@@ -94,6 +98,7 @@ export type ImportedHistorySummaryActivity =
  */
 export function readImportedHistorySummaryActivity(
 	metadata: unknown,
+	locale: Locale = "en",
 ): ImportedHistorySummaryActivity | undefined {
 	if (!metadata || typeof metadata !== "object") return undefined;
 	const record = metadata as Record<string, unknown>;
@@ -103,7 +108,10 @@ export function readImportedHistorySummaryActivity(
 		case "started":
 			return {
 				phase: "started",
-				label: `Summarizing the imported ${SESSION_IMPORT_TOOL_LABELS[tool]} history...`,
+				label: createExtTranslate(en, zhCN)(locale)(
+					"chatSessions.activity.importedHistorySummary",
+					{ tool: SESSION_IMPORT_TOOL_LABELS[tool] },
+				),
 			};
 		case "completed":
 		case "skipped":

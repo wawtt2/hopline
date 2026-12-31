@@ -21,10 +21,40 @@ export interface AgentContextUsagePresentation {
 	details: ReactNode;
 }
 
+/**
+ * Host-supplied strings for the meter. The component itself stays
+ * locale-agnostic: hosts pass localized labels (English is the default).
+ * `triggerLabel`/`hoverLabel` receive the already-formatted used/window
+ * values so hosts only translate the wording, not the number formatting.
+ */
+export interface AgentContextUsageLabels {
+	contextWindow: string;
+	inputTokens: string;
+	outputTokens: string;
+	cachedTokens: string;
+	cost: string;
+	triggerLabel: (used: string, window: string, percent: number) => string;
+	hoverLabel: (used: string, window: string, percent: number) => string;
+}
+
+export const defaultAgentContextUsageLabels: AgentContextUsageLabels = {
+	contextWindow: "Context window",
+	inputTokens: "Input tokens",
+	outputTokens: "Output tokens",
+	cachedTokens: "Cached tokens",
+	cost: "Cost",
+	triggerLabel: (used, window, percent) =>
+		`Context window: ${used} of ${window} tokens used (${percent}%)`,
+	hoverLabel: (used, window, percent) =>
+		`Context window: ${used} / ${window} (${percent}%)`,
+};
+
 export interface AgentContextUsageProps {
 	usage: AgentContextUsageData;
 	/** Optional host-formatted session cost, separate from current context usage. */
 	costLabel?: ReactNode;
+	/** Partial overrides over {@link defaultAgentContextUsageLabels}. */
+	labels?: Partial<AgentContextUsageLabels>;
 	children: (presentation: AgentContextUsagePresentation) => ReactNode;
 }
 
@@ -37,8 +67,13 @@ export interface AgentContextUsageProps {
 export function AgentContextUsage({
 	usage,
 	costLabel,
+	labels,
 	children,
 }: AgentContextUsageProps) {
+	const resolvedLabels: AgentContextUsageLabels = {
+		...defaultAgentContextUsageLabels,
+		...labels,
+	};
 	const contextWindow = usage.contextWindow;
 	const totalTokens = Math.max(usage.tokensIn + usage.tokensOut, 0);
 	if (!contextWindow || contextWindow <= 0) {
@@ -63,45 +98,56 @@ export function AgentContextUsage({
 		totalTokens > contextWindow ? contextWindow / totalTokens : 1;
 	const segmentWidth = (tokens: number) =>
 		`${(tokens / contextWindow) * segmentScale * 100}%`;
-	const radius = 8.5;
+	// Doubled from the original 22px viewBox / 8.5 radius; rendered at 24px
+	// so the ring reads clearly next to the composer controls without
+	// dominating them.
+	const radius = 17;
 	const circumference = 2 * Math.PI * radius;
 
 	return children({
-		triggerLabel: `Context window: ${totalTokens.toLocaleString()} of ${contextWindow.toLocaleString()} tokens used (${percent}%)`,
-		hoverLabel: `Context window: ${formatCompactTokens(totalTokens)} / ${formatCompactTokens(contextWindow)} (${percent}%)`,
+		triggerLabel: resolvedLabels.triggerLabel(
+			totalTokens.toLocaleString(),
+			contextWindow.toLocaleString(),
+			percent,
+		),
+		hoverLabel: resolvedLabels.hoverLabel(
+			formatCompactTokens(totalTokens),
+			formatCompactTokens(contextWindow),
+			percent,
+		),
 		ring: (
 			<svg
 				aria-hidden="true"
-				className="-rotate-90 size-3.5"
-				height="22"
-				viewBox="0 0 22 22"
-				width="22"
+				className="-rotate-90 size-6"
+				height="44"
+				viewBox="0 0 44 44"
+				width="44"
 			>
 				<circle
 					className="stroke-cline-ui-muted-foreground/20"
-					cx="11"
-					cy="11"
+					cx="22"
+					cy="22"
 					fill="none"
 					r={radius}
-					strokeWidth="4"
+					strokeWidth="8"
 				/>
 				<circle
 					className={ringColorClass}
-					cx="11"
-					cy="11"
+					cx="22"
+					cy="22"
 					fill="none"
 					r={radius}
 					strokeDasharray={circumference}
 					strokeDashoffset={circumference * (1 - ratio)}
 					strokeLinecap="round"
-					strokeWidth="4"
+					strokeWidth="8"
 				/>
 			</svg>
 		),
 		details: (
 			<div className="px-3 py-3">
 				<div className="flex items-center justify-between gap-4 text-cline-ui-sm">
-					<span className="text-cline-ui-muted-foreground">Context window</span>
+					<span className="text-cline-ui-muted-foreground">{resolvedLabels.contextWindow}</span>
 					<span className="font-cline-ui-mono text-cline-ui-sm text-cline-ui-foreground">
 						{contextUsageLabel}
 					</span>
@@ -136,14 +182,14 @@ export function AgentContextUsage({
 				</div>
 				<div className="mt-3 space-y-2 text-cline-ui-sm">
 					<div className="flex items-center justify-between gap-4">
-						<span className="text-cline-ui-muted-foreground">Input tokens</span>
+						<span className="text-cline-ui-muted-foreground">{resolvedLabels.inputTokens}</span>
 						<span className="font-cline-ui-mono text-cline-ui-foreground">
 							{usage.tokensIn.toLocaleString()}
 						</span>
 					</div>
 					<div className="flex items-center justify-between gap-4">
 						<span className="text-cline-ui-muted-foreground">
-							Output tokens
+							{resolvedLabels.outputTokens}
 						</span>
 						<span className="font-cline-ui-mono text-cline-ui-foreground">
 							{usage.tokensOut.toLocaleString()}
@@ -151,7 +197,7 @@ export function AgentContextUsage({
 					</div>
 					<div className="flex items-center justify-between gap-4">
 						<span className="text-cline-ui-muted-foreground">
-							Cached tokens
+							{resolvedLabels.cachedTokens}
 						</span>
 						<span className="font-cline-ui-mono text-cline-ui-foreground">
 							{usage.cacheReadTokens.toLocaleString()}
@@ -159,7 +205,7 @@ export function AgentContextUsage({
 					</div>
 					{costLabel || costLabel === 0 ? (
 						<div className="flex items-center justify-between gap-4">
-							<span className="text-cline-ui-muted-foreground">Cost</span>
+							<span className="text-cline-ui-muted-foreground">{resolvedLabels.cost}</span>
 							<span className="font-cline-ui-mono text-cline-ui-foreground">
 								{costLabel}
 							</span>

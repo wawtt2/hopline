@@ -30,8 +30,11 @@ export type KeybindingsFile = {
 
 export type KeybindingDefinition = {
 	id: KeybindingActionId;
+	/** English fallback; views render `labelKey`/`descriptionKey` via i18n. */
 	label: string;
 	description: string;
+	labelKey: string;
+	descriptionKey: string;
 	/** Whether the shortcut can be configured to require holding the keys. */
 	supportsHold: boolean;
 };
@@ -41,24 +44,32 @@ export const KEYBINDING_DEFINITIONS: readonly KeybindingDefinition[] = [
 		id: "new-session",
 		label: "New session",
 		description: "Start a new session.",
+		labelKey: "settingsCore.keybinding.newSession.label",
+		descriptionKey: "settingsCore.keybinding.newSession.description",
 		supportsHold: false,
 	},
 	{
 		id: "command-bar",
 		label: "Search sessions",
 		description: "Open the session search bar.",
+		labelKey: "settingsCore.keybinding.commandBar.label",
+		descriptionKey: "settingsCore.keybinding.commandBar.description",
 		supportsHold: false,
 	},
 	{
 		id: "open-settings",
 		label: "Open settings",
 		description: "Open the Settings view.",
+		labelKey: "settingsCore.keybinding.openSettings.label",
+		descriptionKey: "settingsCore.keybinding.openSettings.description",
 		supportsHold: false,
 	},
 	{
 		id: "toggle-terminal",
 		label: "Toggle terminal",
 		description: "Show or hide the terminal panel.",
+		labelKey: "settingsCore.keybinding.toggleTerminal.label",
+		descriptionKey: "settingsCore.keybinding.toggleTerminal.description",
 		supportsHold: false,
 	},
 	{
@@ -66,6 +77,8 @@ export const KEYBINDING_DEFINITIONS: readonly KeybindingDefinition[] = [
 		label: "Quit",
 		description:
 			"Quit the app. Holding avoids quitting by accident; set the hold time to 0 for an immediate quit.",
+		labelKey: "settingsCore.keybinding.quit.label",
+		descriptionKey: "settingsCore.keybinding.quit.description",
 		supportsHold: true,
 	},
 ];

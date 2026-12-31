@@ -27,7 +27,6 @@ import {
 	CLINE_PROVIDER_STAGE_FLAG,
 	type ClineProviderStage,
 	clineProviderCapabilities,
-	resolveClineProviderStage,
 } from "../webview/lib/cline-provider-stage";
 
 const FEATURE_FLAG_CODE_CLOUD_AGENTS = SharedFeatureFlag.CODE_CLOUD_AGENTS;
@@ -248,6 +247,14 @@ export type FeatureFlagsSnapshot = {
 	clineProviderStage?: ClineProviderStage;
 };
 
+/**
+ * Fork decision: the Cline account / ClinePass / Cloud services are retired,
+ * so this fork pins the provider stage to "removed" instead of trusting the
+ * upstream PostHog flag, which may go dark. Every downstream capability check
+ * (sign-up, Cline provider, cloud tasks, connectors) reads this snapshot.
+ */
+const FORK_CLINE_PROVIDER_STAGE: ClineProviderStage = { stage: "removed" };
+
 export function buildFeatureFlagsSnapshot(
 	service: FeatureFlagsService,
 ): FeatureFlagsSnapshot {
@@ -255,14 +262,9 @@ export function buildFeatureFlagsSnapshot(
 	for (const flag of FEATURE_FLAGS) {
 		flags[flag] = service.getFlagPayload(flag) ?? false;
 	}
-	const cached = service.getCacheSnapshot().flagsPayload;
 	return {
 		flags,
-		// Read the variant, not getFlagPayload, which prefers the payload.
-		clineProviderStage: resolveClineProviderStage(
-			cached?.featureFlags?.[CLINE_PROVIDER_STAGE_FLAG],
-			cached?.featureFlagPayloads?.[CLINE_PROVIDER_STAGE_FLAG],
-		),
+		clineProviderStage: FORK_CLINE_PROVIDER_STAGE,
 	};
 }
 

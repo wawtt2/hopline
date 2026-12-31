@@ -42,6 +42,22 @@ describe("readImportedHistorySummaryActivity", () => {
 		).toEqual({ phase: "finished" });
 	});
 
+	it("localizes the started notice for zh-CN", () => {
+		expect(
+			readImportedHistorySummaryActivity(
+				{
+					kind: "manual_compaction",
+					phase: "started",
+					importedFrom: "claude-code",
+				},
+				"zh-CN",
+			),
+		).toEqual({
+			phase: "started",
+			label: "正在总结导入的 Claude Code 历史记录...",
+		});
+	});
+
 	it("ignores compactions that are not imported-history summaries", () => {
 		expect(
 			readImportedHistorySummaryActivity({

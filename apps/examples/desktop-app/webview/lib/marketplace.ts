@@ -145,6 +145,16 @@ export async function fetchMarketplaceCatalog(): Promise<MarketplaceCatalog> {
 				throw new Error(`Failed to fetch marketplace: ${response.status}`);
 			}
 			data = await response.json();
+			// The backend reports a failed catalog load as a 200 with an
+			// `error` field and an empty entry list; treat that as a failure
+			// so the next source (the statically exported route) is tried.
+			if (
+				data &&
+				typeof data === "object" &&
+				typeof (data as Record<string, unknown>).error === "string"
+			) {
+				throw new Error((data as Record<string, unknown>).error as string);
+			}
 			break;
 		} catch (error) {
 			lastError = error;

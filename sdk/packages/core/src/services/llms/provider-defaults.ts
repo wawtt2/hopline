@@ -3,6 +3,7 @@
 import * as Llms from "@cline/llms";
 import {
 	fetchModelIdsFromSource,
+	type ModelSourceAuth,
 	resolveModelsSourceUrl,
 } from "../providers/model-source";
 import type {
@@ -695,6 +696,64 @@ function resolvePublicCacheKey(
 	return `${resolvePrivateCacheKey(providerId, config)}:${fingerprint(JSON.stringify(config.headers ?? {}))}`;
 }
 
+/**
+ * Best-effort context-size probe for endpoint-owned model lists. Some
+ * inference servers (llama.cpp) report the loaded model's context size on
+ * their root `/props` endpoint (`default_generation_settings.n_ctx`) even
+ * though their OpenAI-compatible `/v1/models` lists bare ids. Recognize the
+ * response by shape only, and never fail the model list when the endpoint
+ * has no such route or the probe times out.
+ */
+async function fetchServerContextSize(
+	sourceUrl: string,
+	auth: ModelSourceAuth,
+): Promise<number | undefined> {
+	let origin: string;
+	try {
+		origin = new URL(sourceUrl).origin;
+	} catch {
+		return undefined;
+	}
+	const headers = new Headers();
+	let hasHeaders = false;
+	try {
+		if (auth.baseUrl && new URL(auth.baseUrl).origin === origin) {
+			if (auth.apiKey?.trim()) {
+				headers.set("Authorization", `Bearer ${auth.apiKey.trim()}`);
+				hasHeaders = true;
+			}
+			for (const [name, value] of Object.entries(auth.headers ?? {})) {
+				headers.set(name, value);
+				hasHeaders = true;
+			}
+		}
+	} catch {
+		// A bad baseUrl cannot establish trust; probe unauthenticated.
+	}
+	try {
+		const response = await fetch(`${origin}/props`, {
+			method: "GET",
+			...(hasHeaders ? { headers, redirect: "error" as const } : {}),
+			signal: AbortSignal.timeout(3_000),
+		});
+		if (!response.ok) return undefined;
+		const payload = (await response.json()) as {
+			default_generation_settings?: { n_ctx?: unknown };
+			n_ctx?: unknown;
+		};
+		const candidates = [
+			payload.default_generation_settings?.n_ctx,
+			payload.n_ctx,
+		];
+		for (const candidate of candidates) {
+			if (typeof candidate === "number" && candidate > 0) return candidate;
+		}
+		return undefined;
+	} catch {
+		return undefined;
+	}
+}
+
 async function getPublicProviderModels(
 	providerId: string,
 	modelCatalog: ModelCatalogConfig | undefined,
@@ -729,12 +788,43 @@ async function getPublicProviderModels(
 		apiKey: resolveAuthToken(config),
 		headers: config.headers,
 	})
-		.then((modelIds) => {
+		.then(async (modelIds) => {
+			// The endpoint only reports model ids, so borrow capacity metadata
+			// from the bundled catalog when the id is known there, and fall
+			// back to the server's own reported context size (llama.cpp
+			// `/props`) when it is not. Without this, endpoint-discovered
+			// models (Ollama, LiteLLM, custom OpenAI-compatible servers)
+			// never carry a contextWindow and the context-usage ring stays
+			// hidden even though the model is usable.
+			const bundled = collection?.models;
+			const serverContextSize = await fetchServerContextSize(sourceUrl, {
+				baseUrl: config.baseUrl ?? collection?.provider.baseUrl,
+				apiKey: resolveAuthToken(config),
+				headers: config.headers,
+			});
 			const data = Object.fromEntries(
-				modelIds.map((id) => [
-					id,
-					buildModelFromPrivateSource(id, { name: id }),
-				]),
+				modelIds.map((id) => {
+					const known = bundled?.[id];
+					const contextWindow = known?.contextWindow ?? serverContextSize;
+					return [
+						id,
+						buildModelFromPrivateSource(id, {
+							name: known?.name ?? id,
+							...(contextWindow !== undefined
+								? { contextWindow }
+								: {}),
+							...(known?.maxInputTokens !== undefined
+								? { maxInputTokens: known.maxInputTokens }
+								: {}),
+							...(known?.maxTokens !== undefined
+								? { maxTokens: known.maxTokens }
+								: {}),
+							...(known?.releaseDate
+								? { releaseDate: known.releaseDate }
+								: {}),
+						}),
+					];
+				}),
 			);
 			PUBLIC_MODELS_CACHE.set(cacheKey, {
 				data,

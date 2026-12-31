@@ -234,6 +234,8 @@ export function AboutContent({
 }: {
 	onOpenConnectors: () => void;
 }) {
+	const { locale } = useLocale();
+	const te = createExtTranslate(en, zhCN)(locale);
 	const appVersion = useAppVersion();
 	const [releases, setReleases] = useState<ChangelogRelease[] | null>(null);
 	const [changelogError, setChangelogError] = useState<string | null>(null);
@@ -252,9 +254,7 @@ export function AboutContent({
 			})
 			.catch(() => {
 				if (!cancelled) {
-					setChangelogError(
-						"Release notes aren't available in this build. The full changelog is on GitHub.",
-					);
+					setChangelogError(te("settingsCore.changelogUnavailable"));
 				}
 			});
 		return () => {
@@ -287,10 +287,10 @@ export function AboutContent({
 					<div className="flex items-center justify-between gap-5 border-b py-4 max-[720px]:flex-col max-[720px]:items-stretch">
 						<div className="flex flex-col gap-1">
 							<p className="text-base font-semibold text-foreground">
-								Highlights
+								{te("settingsCore.highlights")}
 							</p>
 							<p className="text-sm text-muted-foreground">
-								A short tour of the biggest recent additions.
+								{te("settingsCore.highlightsDescription")}
 							</p>
 						</div>
 						<Button
@@ -301,7 +301,7 @@ export function AboutContent({
 							variant="outline"
 						>
 							<Sparkles className="size-3" />
-							Show what's new
+							{te("settingsCore.showWhatsNew")}
 						</Button>
 						<WhatsNewDialog
 							onOpenChange={setWhatsNewOpen}
@@ -314,10 +314,10 @@ export function AboutContent({
 				<div className="flex items-center justify-between gap-5 border-b py-4 max-[720px]:flex-col max-[720px]:items-stretch">
 					<div className="flex flex-col gap-1">
 						<p className="text-base font-semibold text-foreground">
-							Report an issue
+							{te("settingsCore.reportIssue")}
 						</p>
 						<p className="text-sm text-muted-foreground">
-							Found a bug or have a request? Open an issue on GitHub.
+							{te("settingsCore.reportIssueDescription")}
 						</p>
 					</div>
 					<Button
@@ -328,14 +328,14 @@ export function AboutContent({
 						variant="outline"
 					>
 						<Bug className="size-3" />
-						Open GitHub issues
+						{te("settingsCore.openGitHubIssues")}
 					</Button>
 				</div>
 				<ThirdPartyNoticesRow />
 				<div className="pt-6">
 					<div className="flex items-center justify-between gap-4">
 						<h2 className="text-lg font-semibold text-foreground">
-							Release notes
+							{te("settingsCore.releaseNotes")}
 						</h2>
 						<Button
 							className="text-muted-foreground"
@@ -344,7 +344,7 @@ export function AboutContent({
 							type="button"
 							variant="ghost"
 						>
-							Full changelog
+							{te("settingsCore.fullChangelog")}
 							<ExternalLink className="size-3" />
 						</Button>
 					</div>

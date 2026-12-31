@@ -411,6 +411,44 @@ describe("buildSessionConnectionUpdate", () => {
 			}),
 		).toMatchObject({ thinking: true, reasoningEffort: "max" });
 	});
+
+	it("forwards a manual context-window override as providerConfig.maxInputTokens", () => {
+		expect(
+			buildSessionConnectionUpdate({
+				provider: "llama",
+				model: "qwen2.5",
+				contextWindowOverride: 32768,
+			}),
+		).toMatchObject({
+			providerConfig: { maxInputTokens: 32768 },
+		});
+	});
+
+	it("merges the context-window override into an existing providerConfig", () => {
+		expect(
+			buildSessionConnectionUpdate({
+				provider: "llama",
+				model: "qwen2.5",
+				contextWindowOverride: 16384,
+				providerConfig: { baseUrl: "http://localhost:8080/v1", maxInputTokens: 999 },
+			}),
+		).toMatchObject({
+			providerConfig: {
+				baseUrl: "http://localhost:8080/v1",
+				maxInputTokens: 16384,
+			},
+		});
+	});
+
+	it("ignores non-positive context-window overrides", () => {
+		expect(
+			buildSessionConnectionUpdate({
+				provider: "llama",
+				model: "qwen2.5",
+				contextWindowOverride: 0,
+			}),
+		).not.toHaveProperty("providerConfig");
+	});
 });
 
 describe("shouldUpdateSessionConnection", () => {

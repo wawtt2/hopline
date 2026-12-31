@@ -13,9 +13,13 @@ const usage: AgentContextUsageData = {
 	contextWindow: 2_000,
 };
 
-function render(data = usage, costLabel?: ReactNode) {
+function render(
+	data = usage,
+	costLabel?: ReactNode,
+	labels?: Parameters<typeof AgentContextUsage>[0]["labels"],
+) {
 	return renderToStaticMarkup(
-		<AgentContextUsage costLabel={costLabel} usage={data}>
+		<AgentContextUsage costLabel={costLabel} labels={labels} usage={data}>
 			{({ triggerLabel, hoverLabel, ring, details }) => (
 				<>
 					<button aria-label={triggerLabel} title={hoverLabel} type="button">
@@ -50,7 +54,9 @@ describe("AgentContextUsage", () => {
 			'aria-label="Context window: 0 of 2,000 tokens used (0%)"',
 		);
 		expect(markup).toContain('title="Context window: 0 / 2k (0%)"');
-		expect(markup).toContain('stroke-dashoffset="53.40707511102649"');
+		// Circumference of the doubled ring: 2 * π * 17.
+		expect(markup).toContain('stroke-dashoffset="106.81415022205297"');
+		expect(markup).toContain('viewBox="0 0 44 44"');
 	});
 
 	it.each([
@@ -113,6 +119,29 @@ describe("AgentContextUsage", () => {
 		expect(markup).toContain(">2,000</span>");
 		expect(markup).toContain("width:66.66666666666666%");
 		expect(markup).toContain("width:33.33333333333333%");
+	});
+
+	it("uses host-supplied localized labels", () => {
+		const markup = render(usage, "$0.014", {
+			contextWindow: "上下文窗口",
+			inputTokens: "输入 Token",
+			outputTokens: "输出 Token",
+			cachedTokens: "缓存 Token",
+			cost: "费用",
+			triggerLabel: (used, window, percent) =>
+				`上下文窗口：已使用 ${used} / ${window} Token（${percent}%）`,
+			hoverLabel: (used, window, percent) =>
+				`上下文窗口：${used} / ${window}（${percent}%）`,
+		});
+		expect(markup).toContain(
+			'aria-label="上下文窗口：已使用 1,500 / 2,000 Token（75%）"',
+		);
+		expect(markup).toContain('title="上下文窗口：1.5k / 2k（75%）"');
+		expect(markup).toContain(">上下文窗口<");
+		expect(markup).toContain(">输入 Token<");
+		expect(markup).toContain(">输出 Token<");
+		expect(markup).toContain(">缓存 Token<");
+		expect(markup).toContain(">费用<");
 	});
 
 	it("supports output-only usage and keeps the established million-token label", () => {

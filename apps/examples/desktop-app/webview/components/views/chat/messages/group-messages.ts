@@ -115,6 +115,62 @@ export function buildUserRunCountMap(
 	return runCountByMessage;
 }
 
+export type TurnUsage = {
+	inputTokens: number;
+	outputTokens: number;
+	requestCount: number;
+};
+
+/**
+ * Sums per-request usage (`meta.inputTokens`/`meta.outputTokens` on each
+ * assistant message) into one figure per user turn, keyed by the id of the
+ * turn's LAST assistant message — the place the transcript shows the turn's
+ * action row (copy/fork/time). Assistant messages before the first user
+ * message, and runs with no reported usage, get no entry.
+ */
+export function buildTurnUsageByMessageId(
+	messages: ChatMessage[],
+): Map<string, TurnUsage> {
+	const runCountByMessage = buildUserRunCountMap(messages);
+	const totalsByRun = new Map<number, TurnUsage>();
+	const lastAssistantIdByRun = new Map<number, string>();
+	let currentRun = 0;
+	for (const message of messages) {
+		if (message.role === "user") {
+			const stored = runCountByMessage.get(message);
+			const userRunSpan = message.meta?.userRunSpan ?? 1;
+			if (stored !== undefined) {
+				currentRun = stored;
+			} else if (!isSystemSteeringMessage(message) && userRunSpan > 0) {
+				currentRun += 1;
+			}
+			continue;
+		}
+		if (message.role !== "assistant" || currentRun <= 0) continue;
+		lastAssistantIdByRun.set(currentRun, message.id);
+		const inputTokens = message.meta?.inputTokens;
+		const outputTokens = message.meta?.outputTokens;
+		if (typeof inputTokens !== "number" && typeof outputTokens !== "number") {
+			continue;
+		}
+		const totals = totalsByRun.get(currentRun) ?? {
+			inputTokens: 0,
+			outputTokens: 0,
+			requestCount: 0,
+		};
+		totals.inputTokens += inputTokens ?? 0;
+		totals.outputTokens += outputTokens ?? 0;
+		totals.requestCount += 1;
+		totalsByRun.set(currentRun, totals);
+	}
+	const result = new Map<string, TurnUsage>();
+	for (const [run, messageId] of lastAssistantIdByRun) {
+		const totals = totalsByRun.get(run);
+		if (totals) result.set(messageId, totals);
+	}
+	return result;
+}
+
 export function getThoughtDurationMilliseconds(
 	previousTimestamp: number | undefined,
 	thinkingTimestamp: number,

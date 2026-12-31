@@ -62,8 +62,16 @@ export const en: Record<string, string> = {
 	"settingsCore.fullChangelog": "Full changelog",
 	"settingsCore.changelogUnavailable":
 		"Release notes aren't available in this build. The full changelog is on GitHub.",
+	"settingsCore.whatsNewEyebrow": "What's new in Cline",
+	"settingsCore.seeAllChanges": "See all changes",
+	"settingsCore.openConnectors": "Open Connectors",
+	"settingsCore.getStarted": "Get Started",
+	"settingsCore.example": "Example",
+	"settingsCore.connectorsSpotlightDescription":
+		"Gmail, Slack, Calendar, Linear, Notion, and hundreds more, in one click. Cline pulls context from them and acts on your behalf.",
 
 	// Account
+	"settingsCore.accountTitle": "Cline Account",
 	"settingsCore.staleSidecar":
 		"The desktop sidecar is running an older build that does not support account commands. Restart the sidecar or reload the app, then try again.",
 	"settingsCore.retry": "Retry",
@@ -145,6 +153,20 @@ export const en: Record<string, string> = {
 	"settingsCore.debugExport": "Export…",
 
 	// Keybindings
+	"settingsCore.keybinding.newSession.label": "New session",
+	"settingsCore.keybinding.newSession.description": "Start a new session.",
+	"settingsCore.keybinding.commandBar.label": "Search sessions",
+	"settingsCore.keybinding.commandBar.description":
+		"Open the session search bar.",
+	"settingsCore.keybinding.openSettings.label": "Open settings",
+	"settingsCore.keybinding.openSettings.description":
+		"Open the Settings view.",
+	"settingsCore.keybinding.toggleTerminal.label": "Toggle terminal",
+	"settingsCore.keybinding.toggleTerminal.description":
+		"Show or hide the terminal panel.",
+	"settingsCore.keybinding.quit.label": "Quit",
+	"settingsCore.keybinding.quit.description":
+		"Quit the app. Holding avoids quitting by accident; set the hold time to 0 for an immediate quit.",
 	"settingsCore.keybindingsTitle": "Keybindings",
 	"settingsCore.keybindingsDescription":
 		"Click a shortcut to record a new one. Changes are saved to local keybindings.json file",
@@ -205,6 +227,34 @@ export const en: Record<string, string> = {
 	"settingsCore.scanning": "Scanning…",
 	"settingsCore.scanFailed": "Scan failed",
 	"settingsCore.scanError": "Couldn't scan for sessions: {error}",
+	"settingsCore.importDialogTitle": "Import sessions",
+	"settingsCore.importDialogDescription":
+		"Bring your conversation history from other coding tools into Cline. Imported sessions appear in your history and can be continued here.",
+	"settingsCore.scanningForSessions": "Scanning for sessions…",
+	"settingsCore.noImportableSessions":
+		"Cline looks for local history from Claude Code, Codex, and opencode. Nothing importable turned up on this machine.",
+	"settingsCore.filterSessions": "Filter sessions",
+	"settingsCore.filterByTitleOrFolder": "Filter by title or folder",
+	"settingsCore.selectAllSessions": "Select all sessions",
+	"settingsCore.selectAllToolSessions": "Select all {tool} sessions",
+	"settingsCore.selectedOf": "{selected} of {total} selected",
+	"settingsCore.selectedCount": "{count} selected",
+	"settingsCore.importedBadge": "Imported",
+	"settingsCore.messageOne": "{count} message",
+	"settingsCore.messageMany": "{count} messages",
+	"settingsCore.noSessionsMatch": 'No sessions match "{query}".',
+	"settingsCore.importingSessions": "Importing sessions…",
+	"settingsCore.importedSummaryOne": "Imported {count} session.",
+	"settingsCore.importedSummaryMany": "Imported {count} sessions.",
+	"settingsCore.noSessionsImported": "No sessions were imported.",
+	"settingsCore.failuresCount": "{count} failed.",
+	"settingsCore.importedInHistory": "They're in your history now.",
+	"settingsCore.importAction": "Import",
+	"settingsCore.importActionCount": "Import {count}",
+	"settingsCore.importSessionAria": 'Import "{title}"',
+	"settingsCore.importingAction": "Importing…",
+	"settingsCore.done": "Done",
+	"settingsCore.availableCount": "{count} available",
 
 	// Export diagnostics dialog
 	"settingsCore.diagnosticsExported": "Diagnostics exported",
@@ -339,8 +389,16 @@ export const zhCN: Record<string, string> = {
 	"settingsCore.fullChangelog": "完整更新日志",
 	"settingsCore.changelogUnavailable":
 		"此版本中没有可用的发布说明。完整更新日志可在 GitHub 上查看。",
+	"settingsCore.whatsNewEyebrow": "Cline 的新功能",
+	"settingsCore.seeAllChanges": "查看所有更改",
+	"settingsCore.openConnectors": "打开 Connectors",
+	"settingsCore.getStarted": "开始使用",
+	"settingsCore.example": "示例",
+	"settingsCore.connectorsSpotlightDescription":
+		"Gmail、Slack、日历、Linear、Notion 等数百个应用，一键连接。Cline 会从中获取上下文并代表你执行操作。",
 
 	// Account
+	"settingsCore.accountTitle": "Cline 账户",
 	"settingsCore.staleSidecar":
 		"桌面 sidecar 正在运行较旧的构建，不支持账户命令。请重启 sidecar 或重新加载应用，然后重试。",
 	"settingsCore.retry": "重试",
@@ -416,6 +474,17 @@ export const zhCN: Record<string, string> = {
 	"settingsCore.debugExport": "导出…",
 
 	// Keybindings
+	"settingsCore.keybinding.newSession.label": "新建会话",
+	"settingsCore.keybinding.newSession.description": "开始一个新的会话。",
+	"settingsCore.keybinding.commandBar.label": "搜索会话",
+	"settingsCore.keybinding.commandBar.description": "打开会话搜索栏。",
+	"settingsCore.keybinding.openSettings.label": "打开设置",
+	"settingsCore.keybinding.openSettings.description": "打开设置界面。",
+	"settingsCore.keybinding.toggleTerminal.label": "切换终端",
+	"settingsCore.keybinding.toggleTerminal.description": "显示或隐藏终端面板。",
+	"settingsCore.keybinding.quit.label": "退出",
+	"settingsCore.keybinding.quit.description":
+		"退出应用。长按可避免误退；将保持时长设为 0 可立即退出。",
 	"settingsCore.keybindingsTitle": "快捷键",
 	"settingsCore.keybindingsDescription":
 		"点击快捷键以录制新的快捷键。更改会保存到本地 keybindings.json 文件",
@@ -469,6 +538,34 @@ export const zhCN: Record<string, string> = {
 	"settingsCore.scanning": "正在扫描…",
 	"settingsCore.scanFailed": "扫描失败",
 	"settingsCore.scanError": "无法扫描会话：{error}",
+	"settingsCore.importDialogTitle": "导入会话",
+	"settingsCore.importDialogDescription":
+		"将其他编程工具的对话历史导入 Cline。已导入的会话会显示在你的历史记录中，并可在此继续。",
+	"settingsCore.scanningForSessions": "正在扫描会话…",
+	"settingsCore.noImportableSessions":
+		"Cline 会在此设备上查找 Claude Code、Codex 和 opencode 的本地历史。此设备上没有可导入的内容。",
+	"settingsCore.filterSessions": "筛选会话",
+	"settingsCore.filterByTitleOrFolder": "按标题或文件夹筛选",
+	"settingsCore.selectAllSessions": "选择所有会话",
+	"settingsCore.selectAllToolSessions": "选择所有 {tool} 会话",
+	"settingsCore.selectedOf": "已选择 {selected} / {total}",
+	"settingsCore.selectedCount": "已选择 {count} 个",
+	"settingsCore.importedBadge": "已导入",
+	"settingsCore.messageOne": "{count} 条消息",
+	"settingsCore.messageMany": "{count} 条消息",
+	"settingsCore.noSessionsMatch": '没有与“{query}”匹配的会话。',
+	"settingsCore.importingSessions": "正在导入会话…",
+	"settingsCore.importedSummaryOne": "已导入 {count} 个会话。",
+	"settingsCore.importedSummaryMany": "已导入 {count} 个会话。",
+	"settingsCore.noSessionsImported": "没有导入任何会话。",
+	"settingsCore.failuresCount": "{count} 个失败。",
+	"settingsCore.importedInHistory": "它们现在已出现在你的历史记录中。",
+	"settingsCore.importAction": "导入",
+	"settingsCore.importActionCount": "导入 {count} 个",
+	"settingsCore.importSessionAria": '导入“{title}”',
+	"settingsCore.importingAction": "正在导入…",
+	"settingsCore.done": "完成",
+	"settingsCore.availableCount": "{count} 个可用",
 
 	// Export diagnostics dialog
 	"settingsCore.diagnosticsExported": "诊断信息已导出",

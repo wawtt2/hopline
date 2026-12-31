@@ -96,6 +96,7 @@ import {
 	CUSTOMIZATION_SECTION_LABELS_BY_LOCALE,
 	localizedLabel,
 	PROVIDER_SECTION_LABELS_BY_LOCALE,
+	SETTINGS_SECTION_LABELS_BY_LOCALE,
 	translate,
 } from "@/lib/translations";
 import { useAccount } from "@/contexts/account-context";
@@ -193,7 +194,8 @@ function settingsSectionLabel(
 	locale: ReturnType<typeof useLocale>["locale"],
 ): string {
 	return (
-		localizedLabel(CUSTOMIZATION_SECTION_LABELS_BY_LOCALE, section, locale) ??
+		SETTINGS_SECTION_LABELS_BY_LOCALE[section]?.[locale] ??
+		CUSTOMIZATION_SECTION_LABELS_BY_LOCALE[section]?.[locale] ??
 		section
 	);
 }
@@ -1253,7 +1255,7 @@ export function AgentSidebar({
 															count={project.threads.length}
 															collapsed={collapsedProjects.has(project.id)}
 															key={project.id}
-															label={project.label}
+															label={project.kind === "chat" ? t("common.sessions") : project.label}
 															onToggle={() => toggleProject(project.id)}
 														>
 															{projectRows.slice(0, visibleCount).map(listRow)}
@@ -1265,7 +1267,12 @@ export function AgentSidebar({
 																	variant="sidebarText"
 																>
 																	<span className="min-w-0 truncate">
-																		{t("common.showMoreIn", { label: project.label })}
+																		{t("common.showMoreIn", {
+												label:
+													project.kind === "chat"
+														? t("common.sessions")
+														: project.label,
+											})}
 																	</span>
 																	<ChevronDown className="size-3" />
 																</Button>

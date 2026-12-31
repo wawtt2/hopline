@@ -50,8 +50,10 @@ export {
 export {
 	AgentContextUsage,
 	type AgentContextUsageData,
+	type AgentContextUsageLabels,
 	type AgentContextUsagePresentation,
 	type AgentContextUsageProps,
+	defaultAgentContextUsageLabels,
 } from "./agent-context-usage.js";
 export {
 	AgentConversationHeader,

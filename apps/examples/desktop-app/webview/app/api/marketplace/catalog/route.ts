@@ -1,6 +1,16 @@
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+
 const MARKETPLACE_CATALOG_URL =
-	process.env.CLINE_MARKETPLACE_CATALOG_URL?.trim() ||
-	"https://cline.github.io/marketplace/catalog.json";
+	process.env.CLINE_MARKETPLACE_CATALOG_URL?.trim();
+
+// Fork decision: the marketplace catalog is vendored at
+// `public/marketplace/catalog.json` (a snapshot of the upstream catalog) so
+// the app no longer depends on cline.github.io. Set
+// CLINE_MARKETPLACE_CATALOG_URL to fetch a remote catalog instead.
+const VENDORED_CATALOG_PATH = fileURLToPath(
+	new URL("../../../../public/marketplace/catalog.json", import.meta.url),
+);
 
 export const dynamic = "force-static";
 
@@ -18,17 +28,22 @@ const EMPTY_MARKETPLACE_CATALOG = {
 
 export async function GET() {
 	try {
-		const response = await fetch(MARKETPLACE_CATALOG_URL, {
-			headers: { Accept: "application/json" },
-		});
-		if (!response.ok) {
-			return Response.json({
-				...EMPTY_MARKETPLACE_CATALOG,
-				error:
-					`Failed to fetch marketplace catalog: ${response.status} ${response.statusText}`.trim(),
+		if (MARKETPLACE_CATALOG_URL) {
+			const response = await fetch(MARKETPLACE_CATALOG_URL, {
+				headers: { Accept: "application/json" },
 			});
+			if (!response.ok) {
+				return Response.json({
+					...EMPTY_MARKETPLACE_CATALOG,
+					error:
+						`Failed to fetch marketplace catalog: ${response.status} ${response.statusText}`.trim(),
+				});
+			}
+			return Response.json(await response.json());
 		}
-		return Response.json(await response.json());
+		return Response.json(
+			JSON.parse(await readFile(VENDORED_CATALOG_PATH, "utf8")) as unknown,
+		);
 	} catch (error) {
 		return Response.json({
 			...EMPTY_MARKETPLACE_CATALOG,
