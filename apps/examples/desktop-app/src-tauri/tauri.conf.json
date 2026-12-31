@@ -40,7 +40,7 @@
 		"category": "DeveloperTool",
 		"shortDescription": "Hopline AI coding agent",
 		"longDescription": "Hopline is an AI coding agent. It reads your code, edits files, runs commands, and works through tasks with you in any project on your machine.",
-		"homepage": "https://cline.bot",
+		"homepage": "https://github.com/wawtt2/hopline",
 		"externalBin": ["bin/hopline-cli"],
 		"resources": [
 			"icons/app/*.png",

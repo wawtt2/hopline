@@ -17,16 +17,7 @@ The open source coding agent in your IDE, terminal, & desktop!
 <a href="https://docs.cline.bot" target="_blank"><strong>Docs</strong></a>
 </td>
 <td align="center">
-<a href="https://discord.gg/cline" target="_blank"><strong>Discord</strong></a>
-</td>
-<td align="center">
-<a href="https://www.reddit.com/r/hopline/" target="_blank"><strong>r/hopline</strong></a>
-</td>
-<td align="center">
 <a href="https://github.com/wawtt2/hopline/discussions/categories/feature-requests?discussions_q=is%3Aopen+category%3A%22Feature+Requests%22+sort%3Atop" target="_blank"><strong>Feature Requests</strong></a>
-</td>
-<td align="center">
-<a href="https://cline.bot/join-us" target="_blank"><strong>Join us!</strong></a>
 </td>
 </tbody>
 </table>
@@ -63,7 +54,7 @@ Hopline as a native app for macOS and Windows.
 Run agent sessions in any folder, schedule
 routines, and manage models, plugins, and MCP servers.
 
-<a href="https://cline.bot/desktop">Download for macOS and Windows</a>
+<a href="https://github.com/wawtt2/hopline/releases">Download for macOS and Windows</a>
 <br><br>
 
 </td>
@@ -228,7 +219,7 @@ hopline --json "List all TODO comments" | jq -r 'select(.type == "agent_event" a
 
 ## Contributing
 
-Start with the [Contributing Guide](CONTRIBUTING.md). Join our [Discord](https://discord.gg/cline) and head to the `#contributors` channel to connect with other contributors. Check our [careers page](https://cline.bot/join-us) for full-time roles.
+Start with the [Contributing Guide](CONTRIBUTING.md). Open an issue or discussion on GitHub to connect with other contributors.
 
 ## License
 

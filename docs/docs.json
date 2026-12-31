@@ -11,7 +11,7 @@
 	"logo": {
 		"light": "/assets/hopline-wordmark-black.svg",
 		"dark": "/assets/hopline-wordmark-white.svg",
-		"href": "https://cline.bot/"
+		"href": "https://github.com/wawtt2/hopline"
 	},
 	"favicon": {
 		"light": "/assets/hopline-icon-dark.svg",
@@ -44,17 +44,12 @@
 				"label": "GitHub",
 				"icon": "github",
 				"href": "https://github.com/wawtt2/hopline"
-			},
-			{
-				"label": "Discord",
-				"icon": "discord",
-				"href": "https://discord.gg/cline"
 			}
 		],
 		"primary": {
 			"type": "button",
 			"label": "Install Hopline",
-			"href": "https://cline.bot/install?utm_source=website&utm_medium=header"
+			"href": "https://github.com/wawtt2/hopline/releases"
 		}
 	},
 	"navigation": {
@@ -374,8 +369,7 @@
 	"footer": {
 		"socials": {
 			"x": "https://x.com/hopline",
-			"github": "https://github.com/wawtt2/hopline",
-			"discord": "https://discord.gg/cline"
+			"github": "https://github.com/wawtt2/hopline"
 		}
 	},
 	"anchors": [

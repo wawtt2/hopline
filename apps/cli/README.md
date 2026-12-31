@@ -14,12 +14,6 @@
 <a href="https://marketplace.visualstudio.com/items?itemName=wawtt2.hopline" target="_blank">VS Code Extension</a>
 </td>
 <td align="center">
-<a href="https://discord.gg/cline" target="_blank">Discord</a>
-</td>
-<td align="center">
-<a href="https://www.reddit.com/r/hopline/" target="_blank">r/hopline</a>
-</td>
-<td align="center">
 <a href="https://github.com/wawtt2/hopline/discussions/categories/feature-requests?discussions_q=is%3Aopen+category%3A%22Feature+Requests%22+sort%3Atop" target="_blank">Feature Requests</a>
 </td>
 <td align="center">

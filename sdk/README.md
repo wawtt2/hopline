@@ -6,12 +6,6 @@
 <table>
 <tbody>
 <td align="center">
-<a href="https://discord.gg/cline" target="_blank"><strong>Discord</strong></a>
-</td>
-<td align="center">
-<a href="https://www.reddit.com/r/hopline/" target="_blank"><strong>r/hopline</strong></a>
-</td>
-<td align="center">
 <a href="https://github.com/wawtt2/hopline/discussions/categories/feature-requests?discussions_q=is%3Aopen+category%3A%22Feature+Requests%22+sort%3Atop" target="_blank"><strong>Feature Requests</strong></a>
 </td>
 </tbody>
@@ -301,7 +295,7 @@ Full documentation at [docs.cline.bot/sdk](https://docs.cline.bot/sdk/overview):
 
 ## Contributing
 
-To contribute to the project, start with our [Contributing Guide](CONTRIBUTING.md) to learn the basics. You can also join our [Discord](https://discord.gg/cline) to chat with other contributors in the `#contributors` channel. If you're looking for full-time work, check out our open positions on our [careers page](https://cline.bot/join-us)!
+To contribute to the project, start with our [Contributing Guide](CONTRIBUTING.md) to learn the basics. Open an issue or discussion on GitHub to chat with other contributors.
 
 ## License
 

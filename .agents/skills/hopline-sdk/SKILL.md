@@ -205,4 +205,3 @@ Production?
 Repository: https://github.com/wawtt2/hopline
 SDK Source: https://github.com/wawtt2/hopline/tree/main/sdk
 Documentation: https://docs.cline.bot/sdk/overview
-Discord: https://discord.gg/cline

@@ -1,10 +1,8 @@
 import { BannerAction, BannerCardData } from "@shared/hopline/banner"
 import React from "react"
 import { useMount } from "react-use"
-import DiscordIcon from "@/assets/DiscordIcon"
 import GitHubIcon from "@/assets/GitHubIcon"
 import LinkedInIcon from "@/assets/LinkedInIcon"
-import RedditIcon from "@/assets/RedditIcon"
 import XIcon from "@/assets/XIcon"
 import WhatsNewItems from "@/components/common/WhatsNewItems"
 import { Dialog, DialogContent } from "@/components/ui/dialog"
@@ -67,15 +65,6 @@ const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ open, onClose, version, w
 								<XIcon />
 							</a>
 
-							{/* Discord */}
-							<a
-								aria-label="Join our Discord"
-								className="text-[var(--vscode-foreground)] hover:text-[var(--vscode-textLink-activeForeground)] transition-colors"
-								href="https://discord.gg/cline"
-								rel="noopener noreferrer"
-								target="_blank">
-								<DiscordIcon />
-							</a>
 
 							{/* GitHub */}
 							<a
@@ -87,15 +76,6 @@ const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ open, onClose, version, w
 								<GitHubIcon />
 							</a>
 
-							{/* Reddit */}
-							<a
-								aria-label="Join our subreddit"
-								className="text-[var(--vscode-foreground)] hover:text-[var(--vscode-textLink-activeForeground)] transition-colors"
-								href="https://www.reddit.com/r/hopline/"
-								rel="noopener noreferrer"
-								target="_blank">
-								<RedditIcon />
-							</a>
 
 							{/* LinkedIn */}
 							<a
