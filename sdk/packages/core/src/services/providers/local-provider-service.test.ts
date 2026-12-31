@@ -1464,6 +1464,19 @@ describe("addLocalProvider â€?capabilities", () => {
 		});
 	});
 
+	it("passes the reported input limit through so meters can share compaction's denominator", () => {
+		expect(
+			toProviderModel("wide-model", {
+				name: "Wide Model",
+				contextWindow: 1_000_000,
+				maxInputTokens: 922_000,
+			}),
+		).toMatchObject({
+			contextWindow: 1_000_000,
+			maxInputTokens: 922_000,
+		});
+	});
+
 	it("preserves operation routing facts for provider catalog consumers", () => {
 		expect(
 			toProviderModel("realtime-whisper", {

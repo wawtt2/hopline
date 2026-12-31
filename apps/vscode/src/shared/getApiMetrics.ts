@@ -92,7 +92,13 @@ export function getApiMetrics(messages: HoplineMessage[]): ApiMetrics {
  * (e.g. "1k → 1.3k tokens") rather than silently show the stale value.
  *
  * @param messages - An array of HoplineMessage objects to process.
- * @returns The total tokens (tokensIn + tokensOut + cacheWrites + cacheReads) from the last api_req_started message, rescaled by any completed compactions that happened after it, or 0 if none found.
+ * @returns The prompt size (tokensIn + cacheWrites + cacheReads — the
+ * disjoint buckets the translator splits the provider's full input count
+ * into) from the last api_req_started message, rescaled by any completed
+ * compactions that happened after it, or 0 if none found. Output tokens
+ * are deliberately excluded: they are not part of the request that
+ * produced them, so including them made the header percentage disagree
+ * with the input-keyed auto-compaction trigger.
  */
 export function getLastApiReqTotalTokens(messages: HoplineMessage[]): number {
 	let shrinkFraction: number | undefined
@@ -119,8 +125,8 @@ export function getLastApiReqTotalTokens(messages: HoplineMessage[]): number {
 		}
 		if (msg.say === "api_req_started") {
 			try {
-				const { tokensIn, tokensOut, cacheWrites, cacheReads } = JSON.parse(msg.text)
-				const total = (tokensIn || 0) + (tokensOut || 0) + (cacheWrites || 0) + (cacheReads || 0)
+				const { tokensIn, cacheWrites, cacheReads } = JSON.parse(msg.text)
+				const total = (tokensIn || 0) + (cacheWrites || 0) + (cacheReads || 0)
 				if (total > 0) {
 					return shrinkFraction === undefined ? total : Math.ceil(total * shrinkFraction)
 				}

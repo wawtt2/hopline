@@ -13,9 +13,17 @@ import type { CoreCompactionSummarizerConfig } from "../../types/config";
 import type { ProviderConfig } from "../../types/provider-settings";
 
 export const DEFAULT_MAX_INPUT_TOKENS = 128_000;
-/** Estimate the usable input share when only a context window is reported. */
-export const CONTEXT_WINDOW_INPUT_RATIO = 0.9;
-/** Compact once the transcript consumes this share of the usable input budget. */
+/**
+ * Compact once the request consumes this share of the reported input
+ * budget. This is the single threshold every host's usage meter must
+ * agree on: the meter's numerator is the provider-reported input count
+ * of the last request and its denominator is
+ * {@link resolveEffectiveMaxInputTokens}, so a meter reading 90% means
+ * the next request compacts. Do not layer a second discount on top of
+ * this (e.g. shrinking the budget for a context-window-only model):
+ * that made the trigger fire at 81% of the window while the meter
+ * still read 81%, so a 92% reading looked like a missed trigger.
+ */
 export const COMPACTION_TRIGGER_RATIO = 0.9;
 /**
  * Upper bound on how far the provider's actual input count may scale the
@@ -58,9 +66,14 @@ function isPositiveFiniteNumber(value: unknown): value is number {
 }
 
 /**
- * Resolve the model's usable prompt budget. A reported input limit is
- * authoritative but cannot exceed the context window. When the model only
- * reports a context window, retain a conservative margin for request overhead.
+ * Resolve the model's usable prompt budget: the reported input limit when
+ * one is given, capped by the context window; otherwise the context
+ * window itself. This is the only denominator compaction (and every
+ * host's usage meter) may use, so a meter reading of
+ * {@link COMPACTION_TRIGGER_RATIO} always means the next request
+ * compacts. The 90% trigger itself is the headroom for the response;
+ * shrinking this budget further for context-window-only models used
+ * to double-count that headroom and desync the meter from the trigger.
  */
 export function resolveEffectiveMaxInputTokens(
 	input: Pick<ModelInfo, "maxInputTokens" | "contextWindow">,
@@ -78,9 +91,7 @@ export function resolveEffectiveMaxInputTokens(
 			: Math.min(maxInputTokens, contextWindow);
 	}
 
-	return contextWindow === undefined
-		? undefined
-		: contextWindow * CONTEXT_WINDOW_INPUT_RATIO;
+	return contextWindow;
 }
 
 export function truncateText(text: string, limit: number): string {

@@ -252,7 +252,15 @@ const TaskHeader: React.FC<TaskHeaderProps> = ({
 							cacheWrites={cacheWrites}
 							compactDisabled={compactDisabled}
 							compactTask={compactTask}
-							contextWindow={selectedModelInfo?.contextWindow}
+							// Effective input budget (input limit capped by the
+							// window), matching compaction's denominator so the
+							// header percentage and the auto-compaction trigger
+							// agree at 90%.
+							contextWindow={
+								selectedModelInfo?.maxInputTokens && selectedModelInfo?.contextWindow
+									? Math.min(selectedModelInfo.maxInputTokens, selectedModelInfo.contextWindow)
+									: (selectedModelInfo?.maxInputTokens ?? selectedModelInfo?.contextWindow)
+							}
 							lastApiReqTotalTokens={lastApiReqTotalTokens}
 							onSendMessage={onSendMessage}
 							tokensIn={tokensIn}

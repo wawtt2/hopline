@@ -63,6 +63,7 @@ import {
 	captureSessionErrorRecorded,
 } from "../../services/telemetry/core-events";
 import { RunHealthObserver } from "../../services/telemetry/run-health";
+import { getCurrentContextSize } from "../../services/usage";
 import { toPersistedToolResultContent } from "../../session/persisted-tool-result-content";
 import {
 	DEFAULT_MAX_TOOL_RESULT_CHARS,
@@ -393,6 +394,17 @@ export class SessionRuntime {
 		inputTokens: 0,
 		outputTokens: 0,
 	};
+	/**
+	 * Provider-reported input-token count for the most recent model request
+	 * in this session. Session-scoped on purpose: a fresh `AgentRuntime` is
+	 * built per run and resets its own copy, so without this the compaction
+	 * pipeline only ever saw the real count on iterations after the first
+	 * within a single run — never at the start of the next turn, which is
+	 * exactly when a dense transcript (e.g. CJK text, ~1 char/token) can sit
+	 * at 92% of the window on provider numbers while the char-based estimate
+	 * still reads under the 0.9 trigger.
+	 */
+	private lastRequestInputTokens = 0;
 	/** Tool-start timestamps for `ToolCallRecord.durationMs`. */
 	private toolStartedAt = new Map<string, Date>();
 	/** Tool-call input snapshot for `ToolCallRecord.input`. */
@@ -602,6 +614,10 @@ export class SessionRuntime {
 	restore(messages: readonly MessageWithMetadata[]): void {
 		this.conversation.restore(messages);
 		this.resetConversationBoundaryTrackers();
+		// The restored transcript's last assistant turn carries the provider
+		// count for the request that produced it; keep it as the previous
+		// request's count so compaction still sees the real number.
+		this.lastRequestInputTokens = getCurrentContextSize(messages) ?? 0;
 	}
 
 	private resetConversationBoundaryTrackers(): void {
@@ -609,6 +625,7 @@ export class SessionRuntime {
 		this.messageBuilder.resetConversationState();
 		this.mistakeTracker.reset();
 		this.loopTracker.reset();
+		this.lastRequestInputTokens = 0;
 	}
 
 	// -------------------------------------------------------------------
@@ -1277,7 +1294,15 @@ export class SessionRuntime {
 					info: modelInfo,
 				},
 				overflowRecovery: context.overflowRecovery,
-				previousRequestInputTokens: context.previousRequestInputTokens,
+				// Prefer the runtime's intra-run count (newest request in this
+				// run); fall back to the session-scoped count so the first
+				// iteration of a new run still sees the previous turn's real
+				// input-token count instead of only the char-based estimate.
+				previousRequestInputTokens:
+					context.previousRequestInputTokens ??
+					(this.lastRequestInputTokens > 0
+						? this.lastRequestInputTokens
+						: undefined),
 				emitStatusNotice: context.emitStatusNotice,
 			});
 			if (!result) {
@@ -1324,8 +1349,20 @@ export class SessionRuntime {
 		// Track tool-call records before translation so the timing data
 		// is available to observers via `AgentResult.toolCalls`.
 		switch (event.type) {
-			case "message-added":
+			case "message-added": {
+				this.syncConversationFromRuntimeMessage(event.snapshot.messages, [
+					event.message,
+				]);
+				break;
+			}
 			case "assistant-message": {
+				// Per-request provider usage on the finished assistant turn:
+				// remember it session-wide so the next run's first
+				// `prepareTurn` can trigger compaction on the real count.
+				const inputTokens = event.message.metrics?.inputTokens;
+				if (typeof inputTokens === "number" && inputTokens > 0) {
+					this.lastRequestInputTokens = inputTokens;
+				}
 				this.syncConversationFromRuntimeMessage(event.snapshot.messages, [
 					event.message,
 				]);

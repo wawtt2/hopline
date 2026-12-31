@@ -26,6 +26,8 @@ export interface ProviderModel {
 	operation?: ModelOperation;
 	operationModes?: ModelOperationMode[];
 	contextWindow?: number;
+	/** Reported input-token budget; usage meters divide by this (capped by `contextWindow`) instead of the raw window. */
+	maxInputTokens?: number;
 	supportsAttachments?: boolean;
 	supportsVision?: boolean;
 	supportsReasoning?: boolean;

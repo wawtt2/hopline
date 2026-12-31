@@ -75,7 +75,14 @@ export function AgentContextUsage({
 		...labels,
 	};
 	const contextWindow = usage.contextWindow;
-	const totalTokens = Math.max(usage.tokensIn + usage.tokensOut, 0);
+	// The ring measures the prompt the server last received, i.e. the
+	// provider-reported input count alone (cache reads/writes are part
+	// of it). Output tokens are not part of the request that produced
+	// them — they only become input on the next request — so adding
+	// them inflated the percentage past what the server saw and made
+	// the ring disagree with the auto-compaction trigger, which also
+	// keys off input tokens against this same denominator.
+	const totalTokens = Math.max(usage.tokensIn, 0);
 	if (!contextWindow || contextWindow <= 0) {
 		return null;
 	}

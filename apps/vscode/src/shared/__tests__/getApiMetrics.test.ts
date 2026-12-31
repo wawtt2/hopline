@@ -98,7 +98,9 @@ describe("getLastApiReqTotalTokens", () => {
 		]
 
 		const total = getLastApiReqTotalTokens(messages)
-		assert.equal(total, 23)
+		// Prompt only: 11 uncached + 2 cache writes + 3 cache reads. The
+		// 7 output tokens belong to the next request.
+		assert.equal(total, 16)
 	})
 
 	it("scales the last request by the shrink ratio of a compaction completed after it", () => {
@@ -120,7 +122,8 @@ describe("getLastApiReqTotalTokens", () => {
 		]
 
 		const total = getLastApiReqTotalTokens(messages)
-		assert.equal(total, 25_000)
+		// Prompt only: (90_000 + 5_000 cache reads) × 50_000/200_000.
+		assert.equal(total, 23_750)
 	})
 
 	it("compounds multiple compactions completed since the last request", () => {
@@ -169,7 +172,8 @@ describe("getLastApiReqTotalTokens", () => {
 		]
 
 		const total = getLastApiReqTotalTokens(messages)
-		assert.equal(total, 6_500)
+		// Prompt only: 4_000 × 1_300/1_000.
+		assert.equal(total, 5_200)
 	})
 
 	it("leaves the request total unscaled when a completed compaction lacks token counters", () => {
@@ -190,7 +194,7 @@ describe("getLastApiReqTotalTokens", () => {
 		]
 
 		const total = getLastApiReqTotalTokens(messages)
-		assert.equal(total, 42_000)
+		assert.equal(total, 40_000)
 	})
 
 	it("returns 0 when a compaction completed but no request preceded it", () => {
@@ -230,7 +234,7 @@ describe("getLastApiReqTotalTokens", () => {
 		]
 
 		const total = getLastApiReqTotalTokens(messages)
-		assert.equal(total, 23)
+		assert.equal(total, 16)
 	})
 
 	it("prefers a request newer than the last compaction", () => {
@@ -250,6 +254,6 @@ describe("getLastApiReqTotalTokens", () => {
 		]
 
 		const total = getLastApiReqTotalTokens(messages)
-		assert.equal(total, 32_000)
+		assert.equal(total, 31_000)
 	})
 })

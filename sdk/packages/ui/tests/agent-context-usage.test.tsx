@@ -69,13 +69,16 @@ describe("AgentContextUsage", () => {
 		).toContain(`class="${tone}"`);
 	});
 
-	it("uses current input plus output for the ring, with cost provided by the host", () => {
+	it("uses input tokens only for the ring, with cost provided by the host", () => {
+		// Output tokens belong to the next request, not the one being
+		// measured; counting them made the ring disagree with the
+		// input-keyed auto-compaction trigger.
 		const markup = render(usage, "$0.014");
 		expect(markup).toContain(
-			'aria-label="Context window: 1,500 of 2,000 tokens used (75%)"',
+			'aria-label="Context window: 1,000 of 2,000 tokens used (50%)"',
 		);
-		expect(markup).toContain("1.5k / 2k (75%)");
-		expect(markup).toContain('title="Context window: 1.5k / 2k (75%)"');
+		expect(markup).toContain("1k / 2k (50%)");
+		expect(markup).toContain('title="Context window: 1k / 2k (50%)"');
 		expect(markup).toContain("$0.014");
 		expect(markup).toContain(
 			'data-token-kind="uncached-input" style="width:37.5%"',
@@ -117,8 +120,11 @@ describe("AgentContextUsage", () => {
 		);
 		// Display the reported cache value, but never draw it beyond input usage.
 		expect(markup).toContain(">2,000</span>");
-		expect(markup).toContain("width:66.66666666666666%");
-		expect(markup).toContain("width:33.33333333333333%");
+		// Input-only total (1,000) against a 750 window: segments scale by
+		// 750/1,000, so the clamped cache segment fills the bar and the
+		// output segment takes half.
+		expect(markup).toContain("width:100%");
+		expect(markup).toContain("width:50%");
 	});
 
 	it("uses host-supplied localized labels", () => {
@@ -134,9 +140,9 @@ describe("AgentContextUsage", () => {
 				`上下文窗口：${used} / ${window}（${percent}%）`,
 		});
 		expect(markup).toContain(
-			'aria-label="上下文窗口：已使用 1,500 / 2,000 Token（75%）"',
+			'aria-label="上下文窗口：已使用 1,000 / 2,000 Token（50%）"',
 		);
-		expect(markup).toContain('title="上下文窗口：1.5k / 2k（75%）"');
+		expect(markup).toContain('title="上下文窗口：1k / 2k（50%）"');
 		expect(markup).toContain(">上下文窗口<");
 		expect(markup).toContain(">输入 Token<");
 		expect(markup).toContain(">输出 Token<");
@@ -144,12 +150,12 @@ describe("AgentContextUsage", () => {
 		expect(markup).toContain(">费用<");
 	});
 
-	it("supports output-only usage and keeps the established million-token label", () => {
+	it("ignores output-only usage for the ring and keeps the million-token label", () => {
 		expect(render({ ...usage, tokensIn: 0, tokensOut: 500 })).toContain(
-			"500 of 2,000 tokens used (25%)",
+			"0 of 2,000 tokens used (0%)",
 		);
 		expect(render({ ...usage, contextWindow: 1_000_000 })).toContain(
-			"1.5k / 1.0M (0%)",
+			"1k / 1.0M (0%)",
 		);
 	});
 });

@@ -4,6 +4,7 @@ import {
 	formatStatusBarUsageText,
 	resolveContextBarFilledForeground,
 	resolveModelDisplayName,
+	resolveModelMaxInputTokens,
 } from "./status-bar";
 
 vi.mock("@opentui/react", () => ({
@@ -128,5 +129,41 @@ describe("resolveModelDisplayName", () => {
 				},
 			}),
 		).toBe("GLM 5.2");
+	});
+});
+
+describe("resolveModelMaxInputTokens", () => {
+	// Same effective-budget rule as compaction's
+	// resolveEffectiveMaxInputTokens, so the bar percentage and the
+	// auto-compaction trigger share one denominator.
+	it("prefers the input limit when it is below the context window", () => {
+		expect(
+			resolveModelMaxInputTokens({
+				modelId: "m",
+				knownModels: { m: { maxInputTokens: 200_000, contextWindow: 400_000 } },
+			}),
+		).toBe(200_000);
+	});
+
+	it("caps the input limit at the context window", () => {
+		expect(
+			resolveModelMaxInputTokens({
+				modelId: "m",
+				knownModels: { m: { maxInputTokens: 500_000, contextWindow: 400_000 } },
+			}),
+		).toBe(400_000);
+	});
+
+	it("falls back to the context window itself, undiscounted", () => {
+		expect(
+			resolveModelMaxInputTokens({
+				modelId: "m",
+				knownModels: { m: { contextWindow: 400_000 } },
+			}),
+		).toBe(400_000);
+	});
+
+	it("returns undefined when neither limit is known", () => {
+		expect(resolveModelMaxInputTokens({ modelId: "m" })).toBeUndefined();
 	});
 });

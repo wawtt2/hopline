@@ -166,12 +166,17 @@ const ToolCallRow = memo(function ToolCallRow({
 		(media) => media.modality !== "image",
 	);
 	const publishedFiles = getPublishedArtifacts(message);
+	// Command output stays collapsed by default — even while the command
+	// is still running — so a long build/test log does not push the
+	// conversation off screen; the user clicks the row to expand it. The
+	// only exception is a detachable command, whose "proceed while
+	// running" action is time-sensitive and must stay reachable.
 	const shouldAutoOpen =
 		Boolean(publishedFiles) ||
 		hasFileDiffs ||
 		Boolean(submitText) ||
 		summary.outputMedia.length > 0 ||
-		(inProgress && (Boolean(commandOutput) || canProceed));
+		canProceed;
 	const [open, setOpen] = useState(shouldAutoOpen);
 	const [userToggled, setUserToggled] = useState(false);
 	const [isProceeding, setIsProceeding] = useState(false);

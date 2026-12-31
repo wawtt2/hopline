@@ -251,6 +251,7 @@ export function toProviderModel(
 		| "name"
 		| "description"
 		| "contextWindow"
+		| "maxInputTokens"
 		| "capabilities"
 		| "thinkingConfig"
 		| "operation"
@@ -265,6 +266,9 @@ export function toProviderModel(
 		operation: info.operation,
 		...(info.contextWindow !== undefined
 			? { contextWindow: info.contextWindow }
+			: {}),
+		...(info.maxInputTokens !== undefined
+			? { maxInputTokens: info.maxInputTokens }
 			: {}),
 		supportsAttachments: declaredCapability(info.capabilities, "files"),
 		supportsVision: declaredCapability(info.capabilities, "images"),

@@ -923,6 +923,90 @@ describe("SessionRuntime message preparation", () => {
 		);
 	});
 
+	it("carries the previous request's provider-reported input tokens across runs", async () => {
+		// A fresh AgentRuntime is built per run and resets its own
+		// lastRequestInputTokens, so the session must remember the count
+		// itself — otherwise the first iteration of every turn (often the
+		// only one) decides compaction on the char-based estimate alone
+		// and a transcript already at 92% on provider numbers never
+		// triggers until a multi-iteration run happens to surface it.
+		const prepareTurn = vi.fn(() => undefined);
+		const assistantMessage: AgentMessage = {
+			...makeAgentMessage("m_assistant", "assistant", "answer"),
+			metrics: {
+				inputTokens: 92_000,
+				outputTokens: 100,
+				cacheReadTokens: 0,
+				cacheWriteTokens: 0,
+			},
+		};
+		const { deps, configs } = withCapturingFakeRuntime({
+			events: [
+				{
+					type: "assistant-message",
+					snapshot: makeSnapshot(),
+					iteration: 1,
+					message: assistantMessage,
+					finishReason: "stop",
+				},
+			],
+		});
+		const session = new SessionRuntime(makeAgentConfig({ prepareTurn }), deps);
+
+		await session.run("go");
+		expect(configs).toHaveLength(1);
+
+		await session.run("next");
+		expect(configs).toHaveLength(2);
+
+		// No intra-run count on the first iteration of the second run.
+		await configs[1]?.prepareTurn?.({
+			agentId: "agent-1",
+			conversationId: "conv-1",
+			parentAgentId: null,
+			iteration: 1,
+			messages: [
+				{
+					id: "m1",
+					role: "user",
+					content: [{ type: "text", text: "<user_input>next</user_input>" }],
+					createdAt: 1,
+				},
+			],
+			systemPrompt: "system",
+			tools: [],
+			model: {},
+		});
+
+		expect(prepareTurn).toHaveBeenCalledWith(
+			expect.objectContaining({ previousRequestInputTokens: 92_000 }),
+		);
+
+		// An intra-run count from the runtime is newer and wins.
+		await configs[1]?.prepareTurn?.({
+			agentId: "agent-1",
+			conversationId: "conv-1",
+			parentAgentId: null,
+			iteration: 2,
+			messages: [
+				{
+					id: "m1",
+					role: "user",
+					content: [{ type: "text", text: "<user_input>next</user_input>" }],
+					createdAt: 1,
+				},
+			],
+			systemPrompt: "system",
+			tools: [],
+			model: {},
+			previousRequestInputTokens: 123_456,
+		});
+
+		expect(prepareTurn).toHaveBeenLastCalledWith(
+			expect.objectContaining({ previousRequestInputTokens: 123_456 }),
+		);
+	});
+
 	it("passes the resolved model context limit to auto compaction", async () => {
 		const modelId = "local-model";
 		const contextWindow = 65_536;

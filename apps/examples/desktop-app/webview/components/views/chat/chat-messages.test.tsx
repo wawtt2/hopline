@@ -574,6 +574,45 @@ describe("ChatMessages tool disclosures", () => {
 		expect(container.textContent).toContain("45 tests passed");
 	});
 
+	it("keeps a running command's output collapsed until clicked", async () => {
+		// Live output used to auto-expand the row and keep it open, so a
+		// long build/test log pushed the conversation off screen. The row
+		// now starts collapsed and only expands on click.
+		await renderMessages(
+			[
+				{
+					id: "command-live",
+					sessionId: "session-1",
+					role: "tool",
+					content: JSON.stringify({
+						toolName: "run_commands",
+						input: { commands: ["bun test"] },
+						result: null,
+					}),
+					createdAt: 1,
+					meta: {
+						toolName: "run_commands",
+						toolCallId: "call-live-collapsed",
+						toolOutput: "still running, 12 tests passed so far",
+						hookEventName: "tool_call_start",
+					},
+				},
+			],
+			{ status: "running" },
+		);
+
+		const trigger = [...container.querySelectorAll("button")].find((element) =>
+			element.textContent?.includes("Running command bun test"),
+		);
+		expect(trigger).toBeDefined();
+		expect(trigger?.getAttribute("aria-expanded")).toBe("false");
+		expect(container.textContent).not.toContain("12 tests passed so far");
+
+		await act(async () => trigger?.click());
+		expect(trigger?.getAttribute("aria-expanded")).toBe("true");
+		expect(container.textContent).toContain("12 tests passed so far");
+	});
+
 	it("pre-expands tool groups that contain edit diffs", async () => {
 		await renderMessages([
 			{

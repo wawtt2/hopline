@@ -533,8 +533,20 @@ function ChatInputBarImpl({
 			return;
 		}
 		let cancelled = false;
-		const findContextWindow = (models: ProviderModel[] | undefined) =>
-			models?.find((entry) => entry.id === model)?.contextWindow;
+		// Effective input budget (input limit capped by the window),
+		// matching compaction's denominator rather than the raw window.
+		const findContextWindow = (models: ProviderModel[] | undefined) => {
+			const entry = models?.find((candidate) => candidate.id === model);
+			if (!entry) return undefined;
+			const isUsable = (value: number | undefined): value is number =>
+				typeof value === "number" && Number.isFinite(value) && value > 0;
+			if (isUsable(entry.maxInputTokens)) {
+				return isUsable(entry.contextWindow)
+					? Math.min(entry.maxInputTokens, entry.contextWindow)
+					: entry.maxInputTokens;
+			}
+			return isUsable(entry.contextWindow) ? entry.contextWindow : undefined;
+		};
 		(async () => {
 			try {
 				const payload = await loadProviderModelCatalog(

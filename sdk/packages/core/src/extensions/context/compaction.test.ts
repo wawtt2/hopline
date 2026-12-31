@@ -230,12 +230,15 @@ describe("resolveEffectiveMaxInputTokens", () => {
 		).toBe(400_000);
 	});
 
-	it("uses 90 percent of contextWindow when maxTokens is unavailable", () => {
+	it("uses contextWindow itself when only contextWindow is available", () => {
+		// The 90% trigger ratio is the headroom; shrinking the budget here
+		// as well would make the trigger fire at 81% of the window while
+		// usage meters (which divide by contextWindow) still read 81%.
 		expect(
 			resolveEffectiveMaxInputTokens({
 				contextWindow: 400_000,
 			}),
-		).toBe(360_000);
+		).toBe(400_000);
 	});
 
 	it("does not reserve catalog maxTokens when only contextWindow is available", () => {
@@ -243,7 +246,7 @@ describe("resolveEffectiveMaxInputTokens", () => {
 			contextWindow: 400_000,
 			maxTokens: 128_000,
 		};
-		expect(resolveEffectiveMaxInputTokens(modelInfo)).toBe(360_000);
+		expect(resolveEffectiveMaxInputTokens(modelInfo)).toBe(400_000);
 	});
 
 	it("keeps maxInputTokens when maxTokens would leave no input budget", () => {
@@ -3426,9 +3429,9 @@ describe("createContextCompactionPrepareTurn", () => {
 		]);
 	});
 
-	it("triggers at 81 percent when only contextWindow is available", async () => {
+	it("triggers at 90 percent when only contextWindow is available", async () => {
 		const compact = vi.fn((_context: CoreCompactionContext) => ({
-			messages: [{ role: "user" as const, content: "Compacted at 81%" }],
+			messages: [{ role: "user" as const, content: "Compacted at 90%" }],
 		}));
 		const prepareTurn = createContextCompactionPrepareTurn({
 			providerId: "anthropic",
@@ -3448,7 +3451,7 @@ describe("createContextCompactionPrepareTurn", () => {
 			messages,
 			tools: [],
 		});
-		const contextWindow = inputTokens / 0.81;
+		const contextWindow = inputTokens / 0.9;
 
 		const result = await prepareTurn?.({
 			agentId: "agent-1",
@@ -3472,12 +3475,10 @@ describe("createContextCompactionPrepareTurn", () => {
 
 		expect(compact).toHaveBeenCalledTimes(1);
 		const context = compact.mock.calls[0]?.[0];
-		expect(context?.budget.request.maxInputTokens).toBeCloseTo(
-			contextWindow * 0.9,
-		);
+		expect(context?.budget.request.maxInputTokens).toBeCloseTo(contextWindow);
 		expect(context?.budget.request.triggerTokens).toBeCloseTo(inputTokens);
 		expect(result?.messages).toEqual([
-			{ role: "user", content: "Compacted at 81%" },
+			{ role: "user", content: "Compacted at 90%" },
 		]);
 	});
 
@@ -3804,7 +3805,7 @@ describe("createContextCompactionPrepareTurn", () => {
 		);
 	});
 
-	it("uses a conservative input budget when only contextWindow is reported", async () => {
+	it("uses contextWindow itself as the input budget when only contextWindow is reported", async () => {
 		const compact = vi.fn((_context: CoreCompactionContext) => ({
 			messages: [
 				{ role: "user" as const, content: "Compacted by derived input budget" },
@@ -3823,7 +3824,7 @@ describe("createContextCompactionPrepareTurn", () => {
 		const messages: MessageWithMetadata[] = [
 			{
 				role: "user",
-				content: "large prompt ".repeat(80_000),
+				content: "large prompt ".repeat(100_000),
 			},
 		];
 
@@ -3850,8 +3851,8 @@ describe("createContextCompactionPrepareTurn", () => {
 
 		expect(compact).toHaveBeenCalledTimes(1);
 		const context = compact.mock.calls[0]?.[0];
-		expect(context?.budget.request.maxInputTokens).toBe(360_000);
-		expect(context?.budget.request.triggerTokens).toBe(324_000);
+		expect(context?.budget.request.maxInputTokens).toBe(400_000);
+		expect(context?.budget.request.triggerTokens).toBe(360_000);
 		expect(context?.budget.request.thresholdRatio).toBe(0.9);
 		expect(result?.messages).toEqual([
 			{ role: "user", content: "Compacted by derived input budget" },

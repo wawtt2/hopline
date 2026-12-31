@@ -1950,15 +1950,29 @@ function ChatThreadPane({
 				if (isProviderConnected(provider)) {
 					anyConnected = true;
 				}
+				// Store the effective input budget (reported input limit,
+				// capped by the window) — the same denominator compaction
+				// triggers on — so the usage ring's percentage and the
+				// auto-compaction threshold agree.
 				const contextWindows: Record<string, number> = {};
 				for (const model of provider.modelList ?? []) {
-					if (
-						model.id &&
-						typeof model.contextWindow === "number" &&
-						Number.isFinite(model.contextWindow) &&
-						model.contextWindow > 0
-					) {
-						contextWindows[model.id] = model.contextWindow;
+					if (!model.id) continue;
+					const effective =
+						typeof model.maxInputTokens === "number" &&
+						Number.isFinite(model.maxInputTokens) &&
+						model.maxInputTokens > 0
+							? typeof model.contextWindow === "number" &&
+								Number.isFinite(model.contextWindow) &&
+								model.contextWindow > 0
+								? Math.min(model.maxInputTokens, model.contextWindow)
+								: model.maxInputTokens
+							: typeof model.contextWindow === "number" &&
+									Number.isFinite(model.contextWindow) &&
+									model.contextWindow > 0
+								? model.contextWindow
+								: undefined;
+					if (effective !== undefined) {
+						contextWindows[model.id] = effective;
 					}
 				}
 				nextContextWindows[id] = contextWindows;

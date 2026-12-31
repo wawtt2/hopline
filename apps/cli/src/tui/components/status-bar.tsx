@@ -108,6 +108,14 @@ export function resolveModelDisplayName(config: {
 	return displayName;
 }
 
+/**
+ * The denominator for the context bar: the same effective input budget
+ * compaction triggers on (`resolveEffectiveMaxInputTokens` in
+ * @hopline/core) — the reported input limit, capped by the context
+ * window, falling back to the context window itself. Sharing the rule
+ * keeps the bar's percentage and the auto-compaction threshold in
+ * agreement: 90% on the bar means the next request compacts.
+ */
 export function resolveModelMaxInputTokens(config: {
 	modelId: string;
 	knownModels?: Record<string, unknown>;
@@ -116,13 +124,16 @@ export function resolveModelMaxInputTokens(config: {
 		maxInputTokens?: number;
 		contextWindow?: number;
 	};
+	const contextWindow =
+		typeof info.contextWindow === "number" && info.contextWindow > 0
+			? info.contextWindow
+			: undefined;
 	if (typeof info.maxInputTokens === "number" && info.maxInputTokens > 0) {
-		return info.maxInputTokens;
+		return contextWindow === undefined
+			? info.maxInputTokens
+			: Math.min(info.maxInputTokens, contextWindow);
 	}
-	if (typeof info.contextWindow === "number" && info.contextWindow > 0) {
-		return info.contextWindow;
-	}
-	return undefined;
+	return contextWindow;
 }
 
 export interface StatusBarCloud {
