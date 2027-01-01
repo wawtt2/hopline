@@ -1,5 +1,12 @@
-import { cpSync, existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
-import { resolve } from "node:path";
+import {
+	cpSync,
+	existsSync,
+	readdirSync,
+	readFileSync,
+	rmSync,
+	statSync,
+} from "node:fs";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { $ } from "bun";
 import {
@@ -76,11 +83,70 @@ const desktopCliOutfile = (targetTriple: string): string => {
 
 // Every compiled CLI copy (desktop, Linux remotes, both macOS slices) for the notices.
 const cliBundleInputs = new Set<string>();
+let cliCompiledAny = false;
+
+// `Bun --compile` has no incremental cache, so every `tauri build` used to
+// re-embed the whole runtime for all three CLI copies. Reuse an existing
+// output when it is newer than every file the CLI bundle can pull in
+// (SDK + CLI sources, excluding build artifacts); the SDK build is then
+// skipped too, since a fresh CLI already embeds a current SDK dist.
+const CLI_INPUT_DIRS = [
+	join(REPO_ROOT, "sdk/packages"),
+	join(REPO_ROOT, "apps/cli"),
+];
+const CLI_INPUT_SKIP_DIRS = new Set(["node_modules", "dist", "target", ".git"]);
+
+let cachedNewestCliInputMtime: number | undefined;
+function newestCliInputMtime(): number {
+	if (cachedNewestCliInputMtime !== undefined) {
+		return cachedNewestCliInputMtime;
+	}
+	let newest = 0;
+	const visit = (dir: string): void => {
+		let entries;
+		try {
+			entries = readdirSync(dir, { withFileTypes: true });
+		} catch {
+			return;
+		}
+		for (const entry of entries) {
+			if (entry.isDirectory()) {
+				if (!CLI_INPUT_SKIP_DIRS.has(entry.name)) {
+					visit(join(dir, entry.name));
+				}
+			} else if (entry.isFile()) {
+				try {
+					const mtime = statSync(join(dir, entry.name)).mtimeMs;
+					if (mtime > newest) newest = mtime;
+				} catch {
+					// A file vanished mid-walk; treat it as no input.
+				}
+			}
+		}
+	};
+	for (const dir of CLI_INPUT_DIRS) visit(dir);
+	cachedNewestCliInputMtime = newest;
+	return newest;
+}
+
+function cliOutputIsFresh(outfile: string): boolean {
+	const path = fileURLToPath(new URL(`../${outfile}`, import.meta.url));
+	try {
+		return statSync(path).mtimeMs > newestCliInputMtime();
+	} catch {
+		return false;
+	}
+}
 
 const compileDesktopCli = async (
 	targetTriple: string,
 	outfile = desktopCliOutfile(targetTriple),
 ): Promise<string> => {
+	if (cliOutputIsFresh(outfile)) {
+		console.log(`Reusing existing ${outfile} (CLI inputs unchanged)`);
+		return outfile;
+	}
+	cliCompiledAny = true;
 	const { bundleInputs } = await compileCliBinary({
 		bunTarget: resolveBunCompileTarget(targetTriple),
 		outfile: fileURLToPath(new URL(`../${outfile}`, import.meta.url)),
@@ -176,11 +242,27 @@ const hasOpenTuiNativeVariant = (os: string, arch: string): boolean =>
 	].length > 0;
 
 const main = async () => {
-	// The CLI, its Hub daemon, and the backend bundle must all carry the same
-	// SDK build identity, so build the SDK packages they bundle once, first.
-	await $`bun run build:sdk`.cwd(REPO_ROOT);
-	process.chdir(APP_ROOT);
 	const targetTriple = await resolveTargetTriple();
+	// The CLI, its Hub daemon, and the backend bundle must all carry the same
+	// SDK build identity, so build the SDK packages they bundle once, first —
+	// unless every compiled CLI copy is already newer than all SDK/CLI
+	// inputs, in which case the embedded dist is current and the rebuild
+	// would only re-embed identical code.
+	// Match the paths each compile actually writes: the host CLI goes to
+	// `bin/hopline-cli-<triple>`, the Linux remote copies to
+	// `bin/remote-helpers/hopline-<triple>` (see buildRemoteClis).
+	const cliOutputs =
+		targetTriple === "universal-apple-darwin"
+			? [desktopCliOutfile("aarch64-apple-darwin"), desktopCliOutfile("x86_64-apple-darwin")]
+			: [
+					desktopCliOutfile(targetTriple),
+					`${REMOTE_CLI_DIR}/hopline-x86_64-unknown-linux-gnu`,
+					`${REMOTE_CLI_DIR}/hopline-aarch64-unknown-linux-gnu`,
+				];
+	if (!cliOutputs.every((outfile) => cliOutputIsFresh(outfile))) {
+		await $`bun run build:sdk`.cwd(REPO_ROOT);
+	}
+	process.chdir(APP_ROOT);
 	await $`mkdir -p ${BIN_DIR}/desktop-backend ${REMOTE_CLI_DIR}`;
 	// Drop pre-rename (Cline) leftovers: `bin/remote-helpers/*` is bundled as a
 	// resource glob, so stale `cline-*` copies would otherwise ship alongside
@@ -218,7 +300,11 @@ const main = async () => {
 		await compileDesktopCli(targetTriple);
 	}
 	await buildRemoteClis();
-	writeInputList("cli", cliBundleInputs);
+	// Only rewrite the input list when at least one CLI was actually
+	// compiled; a fully reused set keeps the previous, complete list.
+	if (cliCompiledAny) {
+		writeInputList("cli", cliBundleInputs);
+	}
 	// Tauri requires every bundled resource to exist, `tauri dev` included; the full
 	// build rewrites this once the webview is exported (bun.mts).
 	await writeDesktopThirdPartyNotices({
