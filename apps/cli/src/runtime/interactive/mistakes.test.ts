@@ -104,6 +104,37 @@ describe("createMistakeLimitDecisionResolver", () => {
 		}
 	});
 
+	it("stops on a second unanswered prompt instead of auto-ignoring forever", async () => {
+		vi.useFakeTimers();
+		try {
+			const decide = createMistakeLimitDecisionResolver({
+				autoApproveAllRef: { current: false },
+				askQuestionRef: {
+					current: () => new Promise<string>(() => {}),
+				},
+				timeoutMs: 60_000,
+			});
+			const context = {
+				iteration: 4,
+				consecutiveMistakes: 3,
+				maxConsecutiveMistakes: 3,
+				reason: "tool_execution_failed" as const,
+				details: "bad args",
+			};
+			const first = decide(context);
+			await vi.advanceTimersByTimeAsync(60_000);
+			await expect(first).resolves.toEqual({ action: "continue" });
+
+			// The mistake counter resets on a guidance-free continue, so
+			// without a cap every further failure would auto-ignore again.
+			const second = decide({ ...context, iteration: 10 });
+			await vi.advanceTimersByTimeAsync(60_000);
+			await expect(second).resolves.toMatchObject({ action: "stop" });
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
 	it("uses the default 60s prompt timeout", () => {
 		expect(MISTAKE_LIMIT_PROMPT_TIMEOUT_MS).toBe(60_000);
 	});

@@ -3508,6 +3508,28 @@ describe("mistake-limit prompt", () => {
 		}
 	});
 
+	it("stops on a second unanswered prompt instead of auto-ignoring forever", async () => {
+		vi.useFakeTimers();
+		try {
+			const { ctx, steer } = createPromptContext();
+			const decide = createDesktopMistakeLimitPrompt(ctx, () => "session-1");
+			const first = decide(limitContext);
+			await vi.advanceTimersByTimeAsync(60_000);
+			await expect(first).resolves.toEqual({ action: "continue" });
+			expect(ctx.pendingQuestions.size).toBe(0);
+
+			// A guidance-free continue resets the core's mistake counter,
+			// so without a cap every further failure would auto-ignore.
+			const second = decide({ ...limitContext, iteration: 22 });
+			await vi.advanceTimersByTimeAsync(60_000);
+			await expect(second).resolves.toMatchObject({ action: "stop" });
+			expect(ctx.pendingQuestions.size).toBe(0);
+			expect(steer).not.toHaveBeenCalled();
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
 	it.each([
 		"run",
 		"session",

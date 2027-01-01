@@ -765,6 +765,8 @@ export interface AskQuestionPromptOptions {
 	timeoutMs?: number;
 	/** When set, an unanswered prompt resolves with this answer instead of rejecting. */
 	defaultAnswer?: string;
+	/** Called when the prompt times out, before the promise settles. */
+	onTimeout?: () => void;
 }
 
 export function requestSidecarAskQuestion(
@@ -799,6 +801,7 @@ export function requestSidecarAskQuestion(
 				requestId,
 				reason: "timeout",
 			});
+			promptOptions?.onTimeout?.();
 			if (defaultAnswer !== undefined) {
 				resolve(defaultAnswer);
 			} else {

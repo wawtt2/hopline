@@ -33,6 +33,14 @@ export function createMistakeLimitDecisionResolver(input: {
 	/** Overrides {@link MISTAKE_LIMIT_PROMPT_TIMEOUT_MS}; used by tests. */
 	timeoutMs?: number;
 }) {
+	// Auto-ignoring is allowed only once per resolver (one interactive
+	// session). A guidance-free "continue" resets the core's consecutive
+	// mistake counter, so auto-ignoring every timeout would let a run
+	// that keeps failing the same way loop forever while the user is
+	// away, burning API calls and re-running side-effecting tools. The
+	// first timeout still avoids a stall; a second unanswered prompt
+	// stops the run until the user answers one explicitly.
+	let hasAutoIgnored = false;
 	return async (context: MistakeLimitContext) => {
 		if (input.autoApproveAllRef.current) {
 			return {
@@ -58,20 +66,35 @@ export function createMistakeLimitDecisionResolver(input: {
 		} else {
 			// Race the prompt against the countdown: if the user does not
 			// answer in time, fall back to ignoring the warning and keep
-			// going exactly as if the prompt had never appeared.
+			// going exactly as if the prompt had never appeared — but only
+			// once (see hasAutoIgnored above).
 			const autoResolve: AskQuestionAutoResolve = {
 				timeoutMs,
 				defaultAnswer: questionOptions[2] ?? "",
 			};
 			const prompt = askQuestion(questionText, questionOptions, autoResolve);
 			let timer: ReturnType<typeof setTimeout> | undefined;
+			let timedOut = false;
 			const timeout = new Promise<string>((resolve) => {
-				timer = setTimeout(() => resolve(autoResolve.defaultAnswer), timeoutMs);
+				timer = setTimeout(() => {
+					timedOut = true;
+					resolve(autoResolve.defaultAnswer);
+				}, timeoutMs);
 			});
 			try {
 				answer = await Promise.race([prompt, timeout]);
 			} finally {
 				if (timer) clearTimeout(timer);
+			}
+			if (timedOut) {
+				if (hasAutoIgnored) {
+					return {
+						action: "stop" as const,
+						reason:
+							"stopped after second unanswered mistake_limit_reached prompt",
+					};
+				}
+				hasAutoIgnored = true;
 			}
 		}
 		const normalized = answer.trim().toLowerCase();

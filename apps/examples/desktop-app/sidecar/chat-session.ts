@@ -549,6 +549,13 @@ export function createDesktopMistakeLimitPrompt(
 	ctx: SidecarContext,
 	getSessionId: () => string,
 ): MistakeLimitDecider {
+	// Auto-ignoring is allowed only once per prompt instance (one
+	// session). A guidance-free "continue" resets the core's consecutive
+	// mistake counter, so auto-ignoring every timeout would let a run
+	// that keeps failing the same way loop forever while the user is
+	// away. The first timeout still avoids a stall; a second unanswered
+	// prompt stops the run until the user answers one explicitly.
+	let hasAutoIgnored = false;
 	return async (context) => {
 		const sessionId = getSessionId().trim();
 		const recovery = ctx.liveSessions.get(sessionId)?.mistakeRecovery;
@@ -574,6 +581,7 @@ export function createDesktopMistakeLimitPrompt(
 			.join("\n");
 
 		let answer: string;
+		let timedOut = false;
 		try {
 			answer = await requestSidecarAskQuestion(
 				ctx,
@@ -591,6 +599,9 @@ export function createDesktopMistakeLimitPrompt(
 				{
 					timeoutMs: MISTAKE_LIMIT_PROMPT_TIMEOUT_MS,
 					defaultAnswer: MISTAKE_LIMIT_IGNORE_OPTION,
+					onTimeout: () => {
+						timedOut = true;
+					},
 				},
 			);
 		} catch (error) {
@@ -608,6 +619,15 @@ export function createDesktopMistakeLimitPrompt(
 			};
 		}
 
+		if (timedOut) {
+			if (hasAutoIgnored) {
+				return {
+					action: "stop",
+					reason: "stopped after second unanswered mistake-limit prompt",
+				};
+			}
+			hasAutoIgnored = true;
+		}
 		const normalized = answer.trim().toLowerCase();
 		if (["2", "stop this run", "stop", "n", "no"].includes(normalized)) {
 			return {
