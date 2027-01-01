@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
 	clearHubDiscovery,
 	clearHubDiscoveryIfOwned,
+	createHubAuthSubprotocols,
 	getManagedHubCompatibility,
 	isManagedHubReusable,
 	probeHubServer,
@@ -36,6 +37,15 @@ function restoreEnv(snapshot: EnvSnapshot): void {
 	process.env.HOPLINE_HUB_BUILD_EPOCH_MS = snapshot.HOPLINE_HUB_BUILD_EPOCH_MS;
 	process.env.HOPLINE_HUB_DISCOVERY_PATH = snapshot.HOPLINE_HUB_DISCOVERY_PATH;
 }
+
+describe("hub auth subprotocols", () => {
+	it("offers both current and legacy prefixes so pre-rename hubs accept the token", () => {
+		expect(createHubAuthSubprotocols("token-123")).toEqual([
+			"hopline-hub-auth.token-123",
+			"cline-hub-auth.token-123",
+		]);
+	});
+});
 
 describe("hub discovery", () => {
 	let snapshot: EnvSnapshot = captureEnv();

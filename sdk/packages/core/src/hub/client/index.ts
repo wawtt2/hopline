@@ -28,6 +28,7 @@ import {
 import { ensureDetachedHubServer } from "../daemon";
 import {
 	clearHubDiscovery,
+	createHubAuthSubprotocols,
 	getManagedHubCompatibility,
 	type HubOwnerContext,
 	isManagedHubReusable,
@@ -238,7 +239,6 @@ export interface LocalHubResolutionOptions {
 
 const GLOBAL_SUBSCRIPTION_KEY = "*";
 const HUB_CONNECT_TIMEOUT_MS = 8_000;
-const HUB_AUTH_PROTOCOL_PREFIX = "hopline-hub-auth.";
 const LOCAL_HUB_AUTH_TOKENS = new Map<string, string>();
 const RECOVERABLE_LOCAL_HUB_URLS = new Set<string>();
 const HUB_RECOVERY_SESSION_LIST_TIMEOUT_MS = 3_000;
@@ -598,7 +598,7 @@ export class NodeHubClient {
 				}) as unknown as WebSocketLike)
 			: new (getWebSocketCtor())(
 					url.toString(),
-					authToken ? [`${HUB_AUTH_PROTOCOL_PREFIX}${authToken}`] : undefined,
+					authToken ? createHubAuthSubprotocols(authToken) : undefined,
 				);
 		this.socket = socket;
 		let suppressCloseMessage = false;

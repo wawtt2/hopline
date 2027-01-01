@@ -16,6 +16,7 @@ import {
 	clearHubDiscoveryIfOwned,
 	createHubAuthToken,
 	createHubServerUrl,
+	HUB_AUTH_PROTOCOL_PREFIXES,
 	type HubServerDiscoveryRecord,
 	isManagedHubReusable,
 	probeHubServer,
@@ -245,7 +246,6 @@ interface SharedHubServerEntry {
 }
 
 const SHARED_SERVERS = new Map<string, SharedHubServerEntry>();
-const HUB_AUTH_PROTOCOL_PREFIX = "hopline-hub-auth.";
 const HUB_SOCKET_HEARTBEAT_INTERVAL_MS = 30_000;
 const HUB_STARTUP_ROLLBACK_TIMEOUT_MS = 2_000;
 /** How long ensure waits for a retiring predecessor's endpoint and lock. */
@@ -311,8 +311,10 @@ function readWebSocketAuthToken(
 ): string | null {
 	for (const protocol of parseHeaderValue(value).split(",")) {
 		const trimmed = protocol.trim();
-		if (trimmed.startsWith(HUB_AUTH_PROTOCOL_PREFIX)) {
-			return trimmed.slice(HUB_AUTH_PROTOCOL_PREFIX.length).trim() || null;
+		for (const prefix of HUB_AUTH_PROTOCOL_PREFIXES) {
+			if (trimmed.startsWith(prefix)) {
+				return trimmed.slice(prefix.length).trim() || null;
+			}
 		}
 	}
 	return null;

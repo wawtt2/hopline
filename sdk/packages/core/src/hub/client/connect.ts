@@ -4,7 +4,11 @@ import type {
 	HubTransportFrame,
 } from "@hopline/shared";
 import { resolveHoplineBuildEnv } from "@hopline/shared";
-import { createHubServerUrl, readHubDiscovery } from "../discovery";
+import {
+	createHubAuthSubprotocols,
+	createHubServerUrl,
+	readHubDiscovery,
+} from "../discovery";
 import {
 	type HubEndpointOverrides,
 	resolveHubEndpointOptions,
@@ -51,8 +55,6 @@ function normalizeHubConnectionError(error: unknown, url: string): Error {
 			: `Failed to connect to hub at ${url}.`,
 	);
 }
-
-const HUB_AUTH_PROTOCOL_PREFIX = "hopline-hub-auth.";
 
 function hasExplicitEndpoint(overrides: HubEndpointOverrides): boolean {
 	return (
@@ -114,7 +116,7 @@ export async function connectToHub(url: string): Promise<HubConnection> {
 			parsed.hash = "";
 			const ws = new WebSocket(
 				parsed.toString(),
-				authToken ? [`${HUB_AUTH_PROTOCOL_PREFIX}${authToken}`] : undefined,
+				authToken ? createHubAuthSubprotocols(authToken) : undefined,
 			);
 			const pending = new Map<
 				string,

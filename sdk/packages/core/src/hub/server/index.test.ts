@@ -727,6 +727,44 @@ describe("hub server startup", () => {
 		expect(response).toContain("401 Unauthorized");
 	});
 
+	it("accepts the legacy cline-hub-auth subprotocol for pre-rename hubs", async () => {
+		const owner = createInMemoryHubOwnerContext("hub-server-test-ws-legacy");
+		const result = await ensureHubWebSocketServer({
+			owner,
+			host: "127.0.0.1",
+			port: 0,
+			pathname: "/hub",
+			runtimeHandlers: createLocalHubScheduleRuntimeHandlers(),
+		});
+		servers.add(requireServer(result.server));
+
+		const discovery = await readHubDiscovery(owner.discoveryPath);
+		if (!discovery) {
+			throw new Error("Expected hub discovery to be written");
+		}
+		const socket = new WebSocket(result.url, [
+			`cline-hub-auth.${discovery.authToken}`,
+		]);
+		try {
+			await new Promise<void>((resolve, reject) => {
+				const timer = setTimeout(
+					() => reject(new Error("Legacy-prefix upgrade timed out")),
+					5_000,
+				);
+				socket.addEventListener("open", () => {
+					clearTimeout(timer);
+					resolve();
+				});
+				socket.addEventListener("error", () => {
+					clearTimeout(timer);
+					reject(new Error("Legacy-prefix upgrade failed"));
+				});
+			});
+		} finally {
+			socket.close();
+		}
+	});
+
 	it("survives websocket upgrade handler failures", async () => {
 		const owner = createInMemoryHubOwnerContext(
 			"hub-server-test-upgrade-guard",
