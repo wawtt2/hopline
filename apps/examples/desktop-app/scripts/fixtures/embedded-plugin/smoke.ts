@@ -1,21 +1,21 @@
 import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { isMainThread } from "node:worker_threads";
-import { getAllProviders } from "@cline/llms/browser";
+import { getAllProviders } from "@hopline/llms/browser";
 import {
 	type AgentPlugin,
 	createTool,
 	resolvePluginRuntimeDirectory,
-} from "@cline/sdk";
-import { CLINE_DEFAULT_MODEL_ID } from "@cline/shared/browser";
-import { AUTH_ERROR_PATTERNS, isLikelyAuthError } from "@cline/shared/types";
+} from "@hopline/sdk";
+import { HOPLINE_DEFAULT_MODEL_ID } from "@hopline/shared/browser";
+import { AUTH_ERROR_PATTERNS, isLikelyAuthError } from "@hopline/shared/types";
 
 export default {
 	name: "embedded-smoke",
 	manifest: { capabilities: ["tools"] },
 	async setup(api) {
 		if (
-			typeof CLINE_DEFAULT_MODEL_ID !== "string" ||
+			typeof HOPLINE_DEFAULT_MODEL_ID !== "string" ||
 			typeof getAllProviders !== "function"
 		) {
 			throw new Error("Missing browser SDK exports");
