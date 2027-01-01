@@ -709,6 +709,81 @@ describe("resolveProviderConfig", () => {
 		expect(
 			resolved?.knownModels?.["Muse-Glimmer-1.5-30B-INT4-Q4_K"]?.contextWindow,
 		).toBe(524_288);
+		// The /props probe is attempted for the vision fallback (this
+		// entry is llama.cpp-shaped) and its failure is tolerated.
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+	});
+
+	it("borrows image support from /props for a single-model llama.cpp entry without architecture", async () => {
+		const fetchMock = vi.fn(async (input: unknown) => {
+			const url = String(input);
+			if (url.endsWith("/props")) {
+				return new Response(
+					JSON.stringify({
+						default_generation_settings: { n_ctx: 32768 },
+						modalities: { vision: true, video: false, audio: false },
+					}),
+					{ status: 200, headers: { "content-type": "application/json" } },
+				);
+			}
+			return new Response(
+				JSON.stringify({
+					data: [
+						{
+							id: "qwen2-vl-7b",
+							context_length: 32768,
+							meta: { n_ctx: 32768, n_ctx_train: 131072 },
+						},
+					],
+				}),
+				{ status: 200, headers: { "content-type": "application/json" } },
+			);
+		});
+		vi.stubGlobal("fetch", fetchMock);
+
+		const resolved = await resolveProviderConfig("ollama", {
+			failOnError: false,
+			cacheTtlMs: 0,
+		});
+
+		const model = resolved?.knownModels?.["qwen2-vl-7b"];
+		expect(model?.capabilities).toContain("images");
+		expect(model?.contextWindow).toBe(32768);
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+	});
+
+	it("does not smear /props vision support onto a multi-model source", async () => {
+		const fetchMock = vi.fn(async (input: unknown) => {
+			const url = String(input);
+			if (url.endsWith("/props")) {
+				return new Response(
+					JSON.stringify({ modalities: { vision: true } }),
+					{ status: 200, headers: { "content-type": "application/json" } },
+				);
+			}
+			return new Response(
+				JSON.stringify({
+					data: [
+						{ id: "text-only", context_length: 8192 },
+						{ id: "vision-model", context_length: 8192 },
+					],
+				}),
+				{ status: 200, headers: { "content-type": "application/json" } },
+			);
+		});
+		vi.stubGlobal("fetch", fetchMock);
+
+		const resolved = await resolveProviderConfig("ollama", {
+			failOnError: false,
+			cacheTtlMs: 0,
+		});
+
+		expect(resolved?.knownModels?.["text-only"]?.capabilities).not.toContain(
+			"images",
+		);
+		expect(
+			resolved?.knownModels?.["vision-model"]?.capabilities,
+		).not.toContain("images");
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 	});
 

@@ -70,6 +70,13 @@ export interface ModelSourceEntry {
 	 */
 	supportsReasoning?: boolean;
 	supportsImages?: boolean;
+	/**
+	 * The entry carries a llama.cpp fingerprint (`owned_by: "llamacpp"`
+	 * or a `meta.n_ctx`). llama.cpp's `/props` endpoint describes the
+	 * single loaded model, so callers may use it as a vision fallback
+	 * for such entries only.
+	 */
+	isLlamaCpp?: boolean;
 }
 
 function readPositiveTokenCount(value: unknown): number | undefined {
@@ -187,6 +194,7 @@ export function extractCapabilityFlagsFromEntry(entry: Record<string, unknown>):
 		entry.supportsImages === true ||
 		entry.supports_images === true ||
 		entry.vision === true ||
+		nestedObject(entry, "modalities")?.vision === true ||
 		featureLists.some((token) => IMAGE_FEATURE_TOKENS.has(token)) ||
 		modalityLists.some(
 			(token) => token === "image" || token === "vision",
@@ -211,10 +219,14 @@ function parseModelEntryList(input: unknown): ModelSourceEntry[] {
 		for (const value of [entry.id, entry.name, entry.model]) {
 			if (typeof value === "string" && value.trim()) {
 				const contextWindow = extractContextWindowFromEntry(entry);
+				const isLlamaCpp =
+					entry.owned_by === "llamacpp" ||
+					typeof nestedObject(entry, "meta")?.n_ctx === "number";
 				entries.push({
 					id: value.trim(),
 					...(contextWindow !== undefined ? { contextWindow } : {}),
 					...extractCapabilityFlagsFromEntry(entry),
+					...(isLlamaCpp ? { isLlamaCpp: true } : {}),
 				});
 				break;
 			}

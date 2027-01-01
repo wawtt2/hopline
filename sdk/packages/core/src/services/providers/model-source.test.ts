@@ -101,7 +101,7 @@ it("fetches entries with server-reported context windows", async () => {
 	await expect(
 		fetchModelEntriesFromSource("https://host.example/v1/models", "custom"),
 	).resolves.toEqual([
-		{ id: "llama-model", contextWindow: 524_288 },
+		{ id: "llama-model", contextWindow: 524_288, isLlamaCpp: true },
 		{ id: "vllm-model", contextWindow: 32_768 },
 		{ id: "bare-model" },
 	]);
@@ -121,6 +121,11 @@ describe("extractCapabilityFlagsFromEntry", () => {
 		[
 			"top-level input_modalities",
 			{ input_modalities: ["text", "image"] },
+			{ supportsImages: true },
+		],
+		[
+			"modalities vision flag",
+			{ modalities: { vision: true, video: false, audio: false } },
 			{ supportsImages: true },
 		],
 	])("reads %s", (_label, entry, expected) => {

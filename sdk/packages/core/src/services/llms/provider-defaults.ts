@@ -712,18 +712,26 @@ function resolvePublicCacheKey(
 	return `${resolvePrivateCacheKey(providerId, config)}:${fingerprint(JSON.stringify(config.headers ?? {}))}`;
 }
 
+interface ServerPropsInfo {
+	contextSize?: number;
+	/** Server-wide vision flag from `/props` (`modalities.vision`). */
+	supportsImages?: boolean;
+}
+
 /**
- * Best-effort context-size probe for endpoint-owned model lists. Some
- * inference servers (llama.cpp) report the loaded model's context size on
- * their root `/props` endpoint (`default_generation_settings.n_ctx`) even
- * though their OpenAI-compatible `/v1/models` lists bare ids. Recognize the
- * response by shape only, and never fail the model list when the endpoint
- * has no such route or the probe times out.
+ * Best-effort probe of an endpoint's root `/props` endpoint. Some
+ * inference servers (llama.cpp) report the loaded model's context size
+ * (`default_generation_settings.n_ctx`) and whether a multimodal
+ * projector is loaded (`modalities.vision`) there, even though their
+ * OpenAI-compatible `/v1/models` lists bare ids or carries no modality
+ * signal on older builds. Recognize the response by shape only, and
+ * never fail the model list when the endpoint has no such route or the
+ * probe times out.
  */
-async function fetchServerContextSize(
+async function fetchServerProps(
 	sourceUrl: string,
 	auth: ModelSourceAuth,
-): Promise<number | undefined> {
+): Promise<ServerPropsInfo | undefined> {
 	let origin: string;
 	try {
 		origin = new URL(sourceUrl).origin;
@@ -756,15 +764,38 @@ async function fetchServerContextSize(
 		const payload = (await response.json()) as {
 			default_generation_settings?: { n_ctx?: unknown };
 			n_ctx?: unknown;
+			modalities?: unknown;
 		};
-		const candidates = [
+		let contextSize: number | undefined;
+		for (const candidate of [
 			payload.default_generation_settings?.n_ctx,
 			payload.n_ctx,
-		];
-		for (const candidate of candidates) {
-			if (typeof candidate === "number" && candidate > 0) return candidate;
+		]) {
+			if (typeof candidate === "number" && candidate > 0) {
+				contextSize = candidate;
+				break;
+			}
 		}
-		return undefined;
+		// llama.cpp reports input modalities as `{ vision, video, audio }`
+		// booleans; accept a bare string list as well, shape-only.
+		const modalities = payload.modalities;
+		const supportsImages =
+			(modalities !== null &&
+				typeof modalities === "object" &&
+				!Array.isArray(modalities) &&
+				(modalities as { vision?: unknown }).vision === true) ||
+			(Array.isArray(modalities) &&
+				modalities.some(
+					(token) =>
+						typeof token === "string" &&
+						(token.toLowerCase() === "image" ||
+							token.toLowerCase() === "vision"),
+				));
+		if (contextSize === undefined && !supportsImages) return undefined;
+		return {
+			...(contextSize !== undefined ? { contextSize } : {}),
+			...(supportsImages ? { supportsImages: true } : {}),
+		};
 	} catch {
 		return undefined;
 	}
@@ -887,15 +918,27 @@ async function getPublicProviderModels(
 			// Without this, endpoint-discovered models never carry a
 			// contextWindow and the context-usage ring stays hidden even
 			// though the model is usable.
+			//
+			// Probe `/props` for image support too, but only when the
+			// server lists a single model: `/props` describes the one
+			// loaded model, so its `modalities.vision` must not be
+			// smeared onto unrelated entries of a multi-model source.
+			// This covers llama.cpp builds whose `/v1/models` entries
+			// carry `meta.n_ctx` but no `architecture.input_modalities`.
 			const bundled = collection?.models;
-			const needsServerProbe = entries.some(
-				(entry) =>
-					bundled?.[entry.id]?.contextWindow === undefined &&
-					entry.contextWindow === undefined,
-			);
-			const serverContextSize = needsServerProbe
-				? await fetchServerContextSize(sourceUrl, auth)
+			const needsServerProbe =
+				entries.some(
+					(entry) =>
+						bundled?.[entry.id]?.contextWindow === undefined &&
+						entry.contextWindow === undefined,
+				) ||
+				(entries.length === 1 &&
+					entries[0]?.supportsImages === undefined &&
+					entries[0]?.isLlamaCpp);
+			const serverProps = needsServerProbe
+				? await fetchServerProps(sourceUrl, auth)
 				: undefined;
+			const serverContextSize = serverProps?.contextSize;
 			let isOllamaSource = false;
 			try {
 				isOllamaSource = new URL(sourceUrl).pathname
@@ -936,6 +979,8 @@ async function getPublicProviderModels(
 						? { supportsReasoning: true }
 						: {}),
 					...(entry.supportsImages ??
+						// `/props` describes the single loaded model only.
+						(entries.length === 1 && serverProps?.supportsImages) ??
 					known?.capabilities?.includes("images")
 						? { supportsImages: true }
 						: {}),
