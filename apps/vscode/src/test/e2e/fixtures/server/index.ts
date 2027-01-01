@@ -23,6 +23,10 @@ function log(...args: unknown[]) {
 	}
 }
 
+// Callers import the renamed Hopline alias; the class keeps its original
+// name internally to avoid churn in its many self-references.
+export { ClineApiServerMock as HoplineApiServerMock }
+
 export class ClineApiServerMock {
 	static globalSharedServer: ClineApiServerMock | null = null
 	static globalSockets: Set<Socket> = new Set()
