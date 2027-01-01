@@ -46,7 +46,7 @@ export async function resolveMistakeLimitDecision(
 	}
 	const answer = await askQuestionInTerminal(
 		`mistake_limit_reached (${context.consecutiveMistakes}/${context.maxConsecutiveMistakes})\nLatest: ${summary}\nHow should Hopline continue?`,
-		["Try a different approach", "Stop this run"],
+		["Try a different approach", "Stop this run", "Ignore this and keep going"],
 	);
 	const normalized = answer.trim().toLowerCase();
 	if (
@@ -60,6 +60,18 @@ export async function resolveMistakeLimitDecision(
 			action: "stop",
 			reason: "stopped after mistake_limit_reached prompt",
 		};
+	}
+	// "Ignore this and keep going" dismisses the warning without steering
+	// the model: continue with no guidance, so the run proceeds exactly
+	// as if the prompt had never appeared (the core resets its mistake
+	// counter on a guidance-free continue).
+	if (
+		normalized === "3" ||
+		normalized === "ignore this and keep going" ||
+		normalized === "ignore" ||
+		normalized === "dismiss"
+	) {
+		return { action: "continue" };
 	}
 	if (
 		normalized === "1" ||

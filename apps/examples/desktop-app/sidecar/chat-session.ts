@@ -520,6 +520,7 @@ type MistakeLimitDecider = (
 
 const MISTAKE_LIMIT_CONTINUE_OPTION = "Try a different approach";
 const MISTAKE_LIMIT_STOP_OPTION = "Stop this run";
+const MISTAKE_LIMIT_IGNORE_OPTION = "Ignore this and keep going";
 const MISTAKE_LIMIT_DETAIL_MAX_CHARS = 600;
 
 /**
@@ -571,7 +572,11 @@ export function createDesktopMistakeLimitPrompt(
 			answer = await requestSidecarAskQuestion(
 				ctx,
 				question,
-				[MISTAKE_LIMIT_CONTINUE_OPTION, MISTAKE_LIMIT_STOP_OPTION],
+				[
+					MISTAKE_LIMIT_CONTINUE_OPTION,
+					MISTAKE_LIMIT_STOP_OPTION,
+					MISTAKE_LIMIT_IGNORE_OPTION,
+				],
 				{
 					sessionId,
 					agentId: "desktop-mistake-limit",
@@ -598,6 +603,26 @@ export function createDesktopMistakeLimitPrompt(
 				action: "stop",
 				reason: "stopped after mistake_limit_reached prompt",
 			};
+		}
+		// "Ignore this and keep going" dismisses the warning without steering
+		// the model: continue with no guidance, so the run proceeds exactly
+		// as if the prompt had never appeared (the core resets its mistake
+		// counter on a guidance-free continue). Cover the iterations already
+		// in flight, as the guidance path does, so a duplicate hard
+		// escalation for the same step does not re-prompt immediately.
+		if (
+			normalized === "3" ||
+			normalized === MISTAKE_LIMIT_IGNORE_OPTION.toLowerCase() ||
+			normalized === "ignore" ||
+			normalized === "dismiss"
+		) {
+			if (recovery) {
+				recovery.continuedThroughIteration = Math.max(
+					context.iteration,
+					recovery.latestIteration ?? context.iteration,
+				);
+			}
+			return { action: "continue" };
 		}
 		const customGuidance =
 			normalized.length > 0 &&

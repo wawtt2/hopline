@@ -40,6 +40,35 @@ describe("createMistakeLimitDecisionResolver", () => {
 		});
 	});
 
+	it.each(["Ignore this and keep going", "3", "ignore"])(
+		"ignores the prompt and continues without guidance for %s",
+		async (answer) => {
+			const seenOptions: string[][] = [];
+			const decide = createMistakeLimitDecisionResolver({
+				autoApproveAllRef: { current: false },
+				askQuestionRef: {
+					current: async (_question, options) => {
+						seenOptions.push(options);
+						return answer;
+					},
+				},
+			});
+
+			await expect(
+				decide({
+					iteration: 4,
+					consecutiveMistakes: 2,
+					maxConsecutiveMistakes: 3,
+					reason: "tool_execution_failed",
+					details: "bad args",
+				}),
+			).resolves.toEqual({ action: "continue" });
+			expect(seenOptions).toEqual([
+				["Try a different approach", "Stop this run", "Ignore this and keep going"],
+			]);
+		},
+	);
+
 	it("honors an explicit stop answer", async () => {
 		const decide = createMistakeLimitDecisionResolver({
 			autoApproveAllRef: { current: false },

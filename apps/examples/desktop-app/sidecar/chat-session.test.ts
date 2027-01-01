@@ -3232,7 +3232,11 @@ describe("mistake-limit prompt", () => {
 		const request = readQuestionRequest();
 		expect(request).toMatchObject({
 			sessionId: "session-late",
-			options: ["Try a different approach", "Stop this run"],
+			options: [
+				"Try a different approach",
+				"Stop this run",
+				"Ignore this and keep going",
+			],
 		});
 		expect(request?.question).toContain("repeated mistakes or tool calls");
 		expect(request?.question).toContain("identical calls to `editor`");
@@ -3271,6 +3275,23 @@ describe("mistake-limit prompt", () => {
 			}),
 		);
 	});
+
+	it.each(["Ignore this and keep going", "3", "ignore"])(
+		"ignores the prompt and continues without steering for %s",
+		async (answer) => {
+			const { ctx, steer, readQuestionRequest } = createPromptContext();
+			const decide = createDesktopMistakeLimitPrompt(ctx, () => "session-1");
+
+			const decision = decide(limitContext);
+			const request = readQuestionRequest();
+			expect(request?.options).toContain("Ignore this and keep going");
+			resolveSidecarAskQuestion(ctx, request?.requestId ?? "", answer);
+
+			await expect(decision).resolves.toEqual({ action: "continue" });
+			expect(ctx.pendingQuestions.size).toBe(0);
+			expect(steer).not.toHaveBeenCalled();
+		},
+	);
 
 	it.each([
 		"stop",
