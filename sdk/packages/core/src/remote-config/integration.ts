@@ -6,7 +6,6 @@ import {
 	createSessionId,
 	createRemoteConfigSessionMessagesArtifactUploader as createSharedRemoteConfigSessionMessagesArtifactUploader,
 	type ITelemetryService,
-	type OpenTelemetryClientConfig,
 	type PreparedRemoteConfigRuntime,
 	type PrepareRemoteConfigRuntimeOptions,
 	prepareRemoteConfigRuntime,
@@ -15,16 +14,15 @@ import {
 	registerRemoteConfigSessionBlobUpload,
 } from "@hopline/shared";
 import type { HoplineCoreStartInput } from "../hopline-core/types";
-import { createConfiguredTelemetryService } from "../services/telemetry";
-import type { CreateOpenTelemetryTelemetryServiceOptions } from "../services/telemetry/OpenTelemetryProvider";
+import {
+	type ConfiguredTelemetryOptions,
+	createConfiguredTelemetryService,
+} from "../services/telemetry";
 import type { SessionMessagesArtifactUploader } from "../types/session";
 
 export interface PrepareRemoteConfigCoreIntegrationOptions
 	extends PrepareRemoteConfigRuntimeOptions {
-	telemetryService?: Omit<
-		CreateOpenTelemetryTelemetryServiceOptions,
-		keyof OpenTelemetryClientConfig
-	>;
+	telemetryService?: Omit<ConfiguredTelemetryOptions, "metadata">;
 }
 
 export interface PreparedRemoteConfigCoreIntegration {
@@ -36,24 +34,16 @@ export interface PreparedRemoteConfigCoreIntegration {
 }
 
 function createTelemetryService(
-	prepared: PreparedRemoteConfigRuntime,
 	options: PrepareRemoteConfigCoreIntegrationOptions,
 ): ITelemetryService | undefined {
-	const telemetryConfig: Partial<OpenTelemetryClientConfig> | undefined =
-		prepared.telemetry || options.telemetryService
-			? {
-					...(options.telemetryService ?? {}),
-					...(prepared.telemetry ?? {}),
-				}
-			: undefined;
-
-	if (!telemetryConfig) {
+	if (!options.telemetryService) {
 		return undefined;
 	}
 
-	return createConfiguredTelemetryService(
-		createHoplineTelemetryServiceConfig(telemetryConfig),
-	).telemetry;
+	return createConfiguredTelemetryService({
+		...createHoplineTelemetryServiceConfig(options.telemetryService),
+		...options.telemetryService,
+	}).telemetry;
 }
 
 export function createRemoteConfigSessionMessagesArtifactUploader(): SessionMessagesArtifactUploader {
@@ -69,7 +59,7 @@ export async function prepareRemoteConfigCoreIntegration(
 	options: PrepareRemoteConfigCoreIntegrationOptions,
 ): Promise<PreparedRemoteConfigCoreIntegration> {
 	const prepared = await prepareRemoteConfigRuntime(options);
-	const telemetry = createTelemetryService(prepared, options);
+	const telemetry = createTelemetryService(options);
 	const extensions = [prepared.pluginDefinition];
 	const userDistinctId = prepared.claims?.subject;
 	const blobUploadMetadataTemplate = buildRemoteConfigSessionBlobUploadMetadata(

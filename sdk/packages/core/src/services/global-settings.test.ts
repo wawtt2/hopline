@@ -6,7 +6,6 @@ import {
 	GlobalSettingsSchema,
 	isAgentPluginDisabledGlobally,
 	isModelToolEnabledGlobally,
-	isTelemetryOptedOutGlobally,
 	readCloudModelIdGlobally,
 	readCompactionModeGlobally,
 	readCompactionStrategyGlobally,
@@ -23,7 +22,6 @@ import {
 	setDisabledTools,
 	setModelToolEnabledGlobally,
 	setPlanActModeGlobally,
-	setTelemetryOptOutGlobally,
 	setToolAutoApproveGlobally,
 	setTuiThemeGlobally,
 	writeGlobalSettings,
@@ -48,17 +46,14 @@ describe("global-settings", () => {
 			disabledAgentPlugins: ["portable"],
 			disabledPlugins: ["/plugins/example.js"],
 			disabledTools: ["editor", "read_files"],
-			telemetryOptOut: false,
 		});
 		expect(
 			GlobalSettingsSchema.parse({
 				disabledTools: [],
-				telemetryOptOut: true,
 			}),
-		).toEqual({ autoUpdateEnabled: true, telemetryOptOut: true });
+		).toEqual({ autoUpdateEnabled: true });
 		expect(GlobalSettingsSchema.parse({ disabledTools: [] })).toEqual({
 			autoUpdateEnabled: true,
-			telemetryOptOut: false,
 		});
 		expect(
 			GlobalSettingsSchema.parse({
@@ -70,17 +65,14 @@ describe("global-settings", () => {
 			autoUpdateEnabled: true,
 			compactionStrategy: "agentic",
 			disabledTools: ["read_files"],
-			telemetryOptOut: false,
 		});
 		expect(
 			GlobalSettingsSchema.parse({
 				disabledTools: 42,
 				extra: true,
-				telemetryOptOut: true,
 			}),
 		).toEqual({
 			autoUpdateEnabled: true,
-			telemetryOptOut: true,
 		});
 		expect(
 			GlobalSettingsSchema.parse({
@@ -88,7 +80,6 @@ describe("global-settings", () => {
 			}),
 		).toEqual({
 			autoUpdateEnabled: false,
-			telemetryOptOut: false,
 		});
 	});
 
@@ -106,12 +97,10 @@ describe("global-settings", () => {
 			expect(readGlobalSettings()).toEqual({
 				autoUpdateEnabled: true,
 				disabledTools: ["editor", "read_files"],
-				telemetryOptOut: false,
 			});
 			expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual({
 				autoUpdateEnabled: true,
 				disabledTools: ["editor", "read_files"],
-				telemetryOptOut: false,
 			});
 
 			await writeFile(
@@ -119,13 +108,11 @@ describe("global-settings", () => {
 				JSON.stringify({
 					disabledTools: ["read_files"],
 					extra: true,
-					telemetryOptOut: true,
 				}),
 			);
 			expect(readGlobalSettings()).toEqual({
 				autoUpdateEnabled: true,
 				disabledTools: ["read_files"],
-				telemetryOptOut: true,
 			});
 
 			await writeFile(
@@ -133,12 +120,10 @@ describe("global-settings", () => {
 				JSON.stringify({
 					disabledTools: 42,
 					extra: true,
-					telemetryOptOut: true,
 				}),
 			);
 			expect(readGlobalSettings()).toEqual({
 				autoUpdateEnabled: true,
-				telemetryOptOut: true,
 			});
 		} finally {
 			await rm(root, { recursive: true, force: true });
@@ -161,14 +146,12 @@ describe("global-settings", () => {
 				disabledAgentPlugins: ["portable-review"],
 				disabledPlugins: ["/plugins/example.js"],
 				disabledTools: ["read_files"],
-				telemetryOptOut: false,
 			});
 			expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual({
 				autoUpdateEnabled: true,
 				disabledAgentPlugins: ["portable-review"],
 				disabledPlugins: ["/plugins/example.js"],
 				disabledTools: ["read_files"],
-				telemetryOptOut: false,
 			});
 
 			setDisabledAgentPlugin("portable-review", false);
@@ -218,28 +201,6 @@ describe("global-settings", () => {
 		}
 	});
 
-	it("treats DO_NOT_TRACK as a telemetry opt-out without changing the saved setting", async () => {
-		const root = await mkdtemp(join(tmpdir(), "core-global-settings-"));
-		try {
-			process.env.HOPLINE_GLOBAL_SETTINGS_PATH = join(
-				root,
-				"global-settings.json",
-			);
-			expect(isTelemetryOptedOutGlobally()).toBe(false);
-
-			vi.stubEnv("DO_NOT_TRACK", "1");
-			expect(isTelemetryOptedOutGlobally()).toBe(true);
-			expect(readGlobalSettings().telemetryOptOut).toBe(false);
-
-			vi.stubEnv("DO_NOT_TRACK", "0");
-			vi.stubEnv("HOPLINE_TELEMETRY_DISABLED", "true");
-			expect(isTelemetryOptedOutGlobally()).toBe(true);
-		} finally {
-			vi.unstubAllEnvs();
-			await rm(root, { recursive: true, force: true });
-		}
-	});
-
 	it("preserves other settings when auto update is changed", async () => {
 		const root = await mkdtemp(join(tmpdir(), "core-global-settings-"));
 		try {
@@ -248,14 +209,12 @@ describe("global-settings", () => {
 
 			writeGlobalSettings({
 				disabledTools: ["editor"],
-				telemetryOptOut: true,
 			});
 			setAutoUpdateEnabledGlobally(false);
 
 			expect(readGlobalSettings()).toEqual({
 				autoUpdateEnabled: false,
 				disabledTools: ["editor"],
-				telemetryOptOut: true,
 			});
 		} finally {
 			await rm(root, { recursive: true, force: true });
@@ -287,7 +246,6 @@ describe("global-settings", () => {
 			autoUpdateEnabled: true,
 			compactionEnabled: false,
 			planActMode: "plan",
-			telemetryOptOut: false,
 			toolAutoApprove: false,
 		});
 		// Invalid values fall back to unset instead of failing the whole parse.
@@ -299,7 +257,6 @@ describe("global-settings", () => {
 			}),
 		).toEqual({
 			autoUpdateEnabled: true,
-			telemetryOptOut: false,
 		});
 	});
 
@@ -317,7 +274,6 @@ describe("global-settings", () => {
 			expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual({
 				autoUpdateEnabled: true,
 				planActMode: "act",
-				telemetryOptOut: false,
 			});
 		} finally {
 			await rm(root, { recursive: true, force: true });
@@ -351,7 +307,6 @@ describe("global-settings", () => {
 			expect(readTuiThemeGlobally()).toBe("tokyo-night");
 			expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual({
 				autoUpdateEnabled: true,
-				telemetryOptOut: false,
 				tuiTheme: "tokyo-night",
 			});
 
@@ -398,7 +353,6 @@ describe("global-settings", () => {
 				autoUpdateEnabled: true,
 				compactionEnabled: false,
 				compactionStrategy: "basic",
-				telemetryOptOut: false,
 			});
 
 			setCompactionModeGlobally("agentic");
@@ -407,7 +361,6 @@ describe("global-settings", () => {
 				autoUpdateEnabled: true,
 				compactionEnabled: true,
 				compactionStrategy: "agentic",
-				telemetryOptOut: false,
 			});
 		} finally {
 			await rm(root, { recursive: true, force: true });
@@ -428,7 +381,6 @@ describe("global-settings", () => {
 				expect(readGlobalSettings()).toEqual({
 					autoUpdateEnabled: true,
 					disabledTools: ["read_files"],
-					telemetryOptOut: false,
 				});
 			} finally {
 				await rm(root, { recursive: true, force: true });
@@ -451,7 +403,6 @@ describe("global-settings", () => {
 				expect(readGlobalSettings()).toEqual({
 					autoUpdateEnabled: true,
 					disabledTools: ["read_files"],
-					telemetryOptOut: false,
 				});
 			} finally {
 				await rm(root, { recursive: true, force: true });
@@ -470,7 +421,6 @@ describe("global-settings", () => {
 				expect(readGlobalSettings()).toEqual({
 					autoUpdateEnabled: true,
 					disabledTools: ["editor"],
-					telemetryOptOut: false,
 				});
 
 				process.env.HOPLINE_GLOBAL_SETTINGS_PATH = pathB;
@@ -478,14 +428,12 @@ describe("global-settings", () => {
 				expect(readGlobalSettings()).toEqual({
 					autoUpdateEnabled: true,
 					disabledTools: ["read_files"],
-					telemetryOptOut: false,
 				});
 
 				process.env.HOPLINE_GLOBAL_SETTINGS_PATH = pathA;
 				expect(readGlobalSettings()).toEqual({
 					autoUpdateEnabled: true,
 					disabledTools: ["editor"],
-					telemetryOptOut: false,
 				});
 			} finally {
 				await rm(rootA, { recursive: true, force: true });
@@ -501,11 +449,9 @@ describe("global-settings", () => {
 
 				expect(readGlobalSettings()).toEqual({
 					autoUpdateEnabled: true,
-					telemetryOptOut: false,
 				});
 				expect(readGlobalSettings()).toEqual({
 					autoUpdateEnabled: true,
-					telemetryOptOut: false,
 				});
 			} finally {
 				await rm(root, { recursive: true, force: true });
@@ -530,9 +476,6 @@ describe("global-settings", () => {
 				expect(Object.isFrozen(settings.disabledTools)).toBe(true);
 				expect(Object.isFrozen(settings.disabledPlugins)).toBe(true);
 				expect(() => {
-					(settings as { telemetryOptOut: boolean }).telemetryOptOut = true;
-				}).toThrow();
-				expect(() => {
 					settings.disabledTools?.push("malicious");
 				}).toThrow();
 				expect(isAgentPluginDisabledGlobally("portable-review")).toBe(true);
@@ -549,7 +492,6 @@ describe("global-settings", () => {
 
 				expect(readGlobalSettings()).toEqual({
 					autoUpdateEnabled: true,
-					telemetryOptOut: false,
 				});
 
 				await writeFile(
@@ -560,7 +502,6 @@ describe("global-settings", () => {
 				expect(readGlobalSettings()).toEqual({
 					autoUpdateEnabled: true,
 					disabledTools: ["editor"],
-					telemetryOptOut: false,
 				});
 			} finally {
 				await rm(root, { recursive: true, force: true });

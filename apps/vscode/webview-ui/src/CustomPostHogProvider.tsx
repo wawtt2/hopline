@@ -5,12 +5,11 @@ import { type ReactNode, useEffect, useState } from "react"
 import { useExtensionState } from "./context/ExtensionStateContext"
 
 export function CustomPostHogProvider({ children }: { children: ReactNode }) {
-	const { distinctId, version, environment, telemetrySetting } = useExtensionState()
+	const { distinctId, version, environment } = useExtensionState()
 
 	// Skip PostHog entirely in self-hosted mode or when environment is unknown (safety fallback)
 	const isSelfHostedOrUnknown = !environment || environment === "selfHosted"
 
-	const isTelemetryEnabled = telemetrySetting !== "disabled"
 	const [isActive, setIsActive] = useState(false)
 
 	useEffect(() => {
@@ -40,17 +39,11 @@ export function CustomPostHogProvider({ children }: { children: ReactNode }) {
 			return
 		}
 
-		const optedIn = posthog.has_opted_in_capturing()
-		const optedOut = posthog.has_opted_out_capturing()
-		posthog.identify(distinctId)
-
-		if (isTelemetryEnabled && !optedIn) {
+		if (!posthog.has_opted_in_capturing()) {
 			posthog.opt_in_capturing()
-		} else if (!isTelemetryEnabled && !optedOut) {
-			// Then opt out of capturing other events
-			posthog.opt_out_capturing()
 		}
-	}, [isActive, isTelemetryEnabled, distinctId, version])
+		posthog.identify(distinctId)
+	}, [isActive, distinctId, version])
 
 	return <PostHogProvider client={posthog}>{children}</PostHogProvider>
 }

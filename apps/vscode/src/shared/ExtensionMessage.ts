@@ -7,16 +7,15 @@ import type { Environment } from "../config"
 import { AutoApprovalSettings } from "./AutoApprovalSettings"
 import { ApiConfiguration } from "./api"
 import { BrowserSettings } from "./BrowserSettings"
+import type { CloudTaskTargetView, CurrentCloudTaskInfo } from "./cloud/cloud-sessions"
+import { HistoryItem } from "./HistoryItem"
 import { HoplineFeatureSetting } from "./HoplineFeatureSetting"
 import { BannerCardData } from "./hopline/banner"
 import type { HoplineProviderStage } from "./hopline-provider-stage"
 import { HoplineRulesToggles } from "./hopline-rules"
-import type { CloudTaskTargetView, CurrentCloudTaskInfo } from "./cloud/cloud-sessions"
-import { HistoryItem } from "./HistoryItem"
 import { McpDisplayMode } from "./McpDisplayMode"
 import { HoplineMessageModelInfo } from "./messages"
 import { Mode } from "./storage/types"
-import { TelemetrySetting } from "./TelemetrySetting"
 import { UserInfo } from "./UserInfo"
 // webview will hold state
 export interface ExtensionMessage {
@@ -91,7 +90,6 @@ export interface ExtensionState {
 	hostName?: string
 	shouldShowAnnouncement: boolean
 	taskHistory: HistoryItem[]
-	telemetrySetting: TelemetrySetting
 	shellIntegrationTimeout: number
 	terminalReuseEnabled?: boolean
 	defaultTerminalProfile?: string

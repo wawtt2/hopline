@@ -222,13 +222,6 @@ export async function initializeWebview(controller: Controller, _request: EmptyR
 		// (see normalizeApiConfiguration > openrouter)
 		// Prefetch OpenRouter models
 
-		// Initialize telemetry service with user's current setting
-		controller.getStateToPostToWebview().then((state) => {
-			const { telemetrySetting } = state
-			const isOptedIn = telemetrySetting !== "disabled"
-			telemetryService.updateTelemetryState(isOptedIn)
-		})
-
 		return Empty.create({})
 	} catch (error) {
 		Logger.error("Failed to initialize webview:", error)

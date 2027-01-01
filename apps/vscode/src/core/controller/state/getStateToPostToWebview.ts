@@ -4,8 +4,8 @@
 // This allows the SdkController to reuse the classic state-building logic
 // without inheriting the entire classic Controller implementation.
 
-import { isModelToolEnabledGlobally, readCompactionStrategyGlobally } from "@hopline/core"
 import { getHooksEnabledSafe } from "@core/hooks/hooks-utils"
+import { isModelToolEnabledGlobally, readCompactionStrategyGlobally } from "@hopline/core"
 import type { ExtensionState, Platform } from "@shared/ExtensionMessage"
 import { HoplineEnv } from "@/config"
 import { ExtensionRegistryInfo, HostRegistryInfo } from "@/registry"
@@ -48,7 +48,6 @@ export async function getStateToPostToWebview(controller: {
 	const userInfo = stateManager.getGlobalStateKey("userInfo")
 	const mcpMarketplaceEnabled = stateManager.getGlobalStateKey("mcpMarketplaceEnabled")
 	const mcpDisplayMode = stateManager.getGlobalStateKey("mcpDisplayMode")
-	const telemetrySetting = stateManager.getGlobalSettingsKey("telemetrySetting")
 	const planActSeparateModelsSetting = stateManager.getGlobalSettingsKey("planActSeparateModelsSetting")
 	const enableCheckpointsSetting = stateManager.getGlobalSettingsKey("enableCheckpointsSetting")
 	const globalHoplineRulesToggles = stateManager.getGlobalStateKey("globalHoplineRulesToggles")
@@ -129,7 +128,6 @@ export async function getStateToPostToWebview(controller: {
 		userInfo,
 		mcpMarketplaceEnabled,
 		mcpDisplayMode,
-		telemetrySetting,
 		planActSeparateModelsSetting,
 		enableCheckpointsSetting: enableCheckpointsSetting ?? true,
 		platform,

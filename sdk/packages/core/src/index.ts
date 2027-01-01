@@ -622,7 +622,6 @@ export {
 	isAutoUpdateEnabledGlobally,
 	isModelToolEnabledGlobally,
 	isPluginDisabledGlobally,
-	isTelemetryOptedOutGlobally,
 	isToolDisabledGlobally,
 	readCloudModelIdGlobally,
 	readCompactionModeGlobally,
@@ -644,7 +643,6 @@ export {
 	setDisabledTools,
 	setModelToolEnabledGlobally,
 	setPlanActModeGlobally,
-	setTelemetryOptOutGlobally,
 	setToolAutoApproveGlobally,
 	setTuiThemeGlobally,
 	toggleDisabledTool,
@@ -850,13 +848,10 @@ export {
 export type { ITelemetryAdapter } from "./services/telemetry/ITelemetryAdapter";
 export {
 	type ConfiguredTelemetryHandle,
-	type CreateOpenTelemetryTelemetryServiceOptions,
+	type ConfiguredTelemetryOptions,
 	createConfiguredTelemetryHandle,
 	createConfiguredTelemetryService,
-	createOpenTelemetryTelemetryService,
-	OpenTelemetryProvider,
-	type OpenTelemetryProviderOptions,
-} from "./services/telemetry/OpenTelemetryProvider";
+} from "./services/telemetry/configured-telemetry";
 export {
 	type ClientTelemetryContext,
 	createClientScopedTelemetryService,
@@ -991,6 +986,7 @@ export {
 } from "./types/chat-schema";
 export type { SessionMessagesArtifactUploader } from "./types/session";
 export { CORE_BUILD_VERSION } from "./version";
+/** @deprecated Use the static telemetry exports from `@hopline/core` instead. */
 export async function loadOpenTelemetryAdapter() {
 	return import("./services/telemetry/index.js");
 }

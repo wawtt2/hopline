@@ -19,7 +19,6 @@ import {
 	readSessionCheckpointHistory,
 	resolveDefaultMcpSettingsPath,
 	type SessionHistoryRecord,
-	setTelemetryOptOutGlobally,
 	type UserInstructionConfigService,
 } from "@hopline/core"
 import { loadCloudModels } from "@hopline/core/cloud"
@@ -27,15 +26,14 @@ import { formatDisplayUserInput, type RemoteConfig, type RemoteConfigBundle } fr
 import { isWorkspaceTrusted, trustWorkspace } from "@hopline/shared/storage"
 import type { ApiConfiguration } from "@shared/api"
 import type { ChatContent } from "@shared/ChatContent"
-import { HOPLINE_ACCOUNT_AUTH_ERROR_MESSAGE } from "@shared/HoplineAccount"
 import { CLOUD_CREATION_UNCONFIRMED_ERROR_CODE, CLOUD_SESSION_MODE, isCloudSessionId } from "@shared/cloud/cloud-sessions"
 import { mentionRegexGlobal } from "@shared/context-mentions"
-import type { HoplineApiReqInfo, HoplineMessage, ExtensionState } from "@shared/ExtensionMessage"
+import type { ExtensionState, HoplineApiReqInfo, HoplineMessage } from "@shared/ExtensionMessage"
 import type { HistoryItem } from "@shared/HistoryItem"
+import { HOPLINE_ACCOUNT_AUTH_ERROR_MESSAGE } from "@shared/HoplineAccount"
 import { DeleteAllTaskHistoryCount, type GetTaskHistoryRequest, TaskHistoryArray, TaskResponse } from "@shared/proto/hopline/task"
 import type { Settings } from "@shared/storage/state-keys"
 import type { Mode } from "@shared/storage/types"
-import type { TelemetrySetting } from "@shared/TelemetrySetting"
 import type { HoplineCheckpointRestore } from "@shared/WebviewMessage"
 import { HoplineEnv } from "@/config"
 import { HookDiscoveryCache } from "@/core/hooks/HookDiscoveryCache"
@@ -117,7 +115,6 @@ import { readCurrentMessages } from "./session-host"
 import { buildDisabledWorkflowNames, expandSlashCommands } from "./slash-command-expansion"
 import { StatePostDebouncer } from "./state-post-debouncer"
 import { createTaskProxy, type TaskProxy } from "./task-proxy"
-import { syncTelemetrySettingFromSharedGlobalSettings } from "./telemetry-settings-sync"
 import { TurnStateTracker } from "./turn-state-tracker"
 import { createWorkspaceFileReadExecutor } from "./vscode-file-read-executor"
 import { VscodeSessionHost } from "./vscode-session-host"
@@ -322,7 +319,6 @@ export class Controller {
 	constructor(readonly context: HoplineExtensionContext) {
 		// StateManager must be initialized before creating the Controller
 		this.stateManager = StateManager.get()
-		syncTelemetrySettingFromSharedGlobalSettings(this.stateManager)
 		this.sdkTelemetry = createVscodeSdkTelemetryHandle()
 		this.statePostDebouncer = new StatePostDebouncer({
 			debounceMs: Controller.STATE_POST_DEBOUNCE_MS,
@@ -2275,15 +2271,6 @@ export class Controller {
 		return this.mode.togglePlanActMode(modeToSwitchTo, chatContent)
 	}
 
-	// ---- Telemetry ----
-
-	async updateTelemetrySetting(telemetrySetting: TelemetrySetting): Promise<void> {
-		setTelemetryOptOutGlobally(telemetrySetting === "disabled")
-		// Mirror to StateManager for existing VS Code services during the transition.
-		this.stateManager.setGlobalState("telemetrySetting", telemetrySetting)
-		await this.postStateToWebview()
-	}
-
 	// ---- Auth callbacks ----
 
 	async handleSignOut(): Promise<void> {
@@ -2655,7 +2642,6 @@ export class Controller {
 			const snapshotTask = this.task
 			const snapshotSession = this.sessions.getActiveSession()
 			const snapshotEpoch = this.messageTranslatorState.getMinter().epoch
-			syncTelemetrySettingFromSharedGlobalSettings(this.stateManager)
 			const { getStateToPostToWebview: buildBaseState } = await import("@core/controller/state/getStateToPostToWebview")
 			const state = await buildBaseState({
 				task: snapshotTask,

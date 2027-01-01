@@ -1,50 +1,24 @@
-import { isPostHogConfigValid, PostHogClientConfig, posthogConfig } from "@/shared/services/config/posthog-config"
 import { Logger } from "@/shared/services/Logger"
 import { HoplineError } from "./HoplineError"
 import { IErrorProvider } from "./providers/IErrorProvider"
-import { PostHogErrorProvider } from "./providers/PostHogErrorProvider"
 
 /**
- * Supported error provider types
- */
-type ErrorProviderType = "posthog" | "no-op"
-
-/**
- * Configuration for error providers
+ * Configuration for error providers. Remote error reporting (PostHog) has
+ * been removed, so the only provider is the local no-op sink.
  */
 export interface ErrorProviderConfig {
-	type: ErrorProviderType
-	config: PostHogClientConfig
+	type: "no-op"
 }
 
 /**
- * Factory class for creating error providers
- * Allows easy switching between different error tracking providers
+ * Factory class for creating error providers.
  */
 export class ErrorProviderFactory {
 	/**
-	 * Creates an error provider based on the provided configuration
-	 * @param config Configuration for the error provider
-	 * @returns IErrorProvider instance
+	 * Creates the local-only error provider.
 	 */
-	public static async createProvider(config: ErrorProviderConfig): Promise<IErrorProvider> {
-		switch (config.type) {
-			case "posthog": {
-				const hasValidPostHogConfig = isPostHogConfigValid(config.config)
-				const errorTrackingApiKey = config.config.errorTrackingApiKey
-				return hasValidPostHogConfig && errorTrackingApiKey
-					? await new PostHogErrorProvider({
-							apiKey: errorTrackingApiKey,
-							errorTrackingApiKey: errorTrackingApiKey,
-							host: config.config.host,
-							uiHost: config.config.uiHost,
-							enableExceptionAutocapture: !!config.config.enableErrorAutocapture,
-						}).initialize()
-					: new NoOpErrorProvider() // Fallback to no-op provider
-			}
-			default:
-				return new NoOpErrorProvider()
-		}
+	public static async createProvider(_config: ErrorProviderConfig): Promise<IErrorProvider> {
+		return new NoOpErrorProvider()
 	}
 
 	/**
@@ -54,7 +28,6 @@ export class ErrorProviderFactory {
 	public static getDefaultConfig(): ErrorProviderConfig {
 		return {
 			type: "no-op",
-			config: posthogConfig,
 		}
 	}
 }

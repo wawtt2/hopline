@@ -85,7 +85,6 @@ describe("SdkRemoteConfigControlPlane", () => {
 		expect(bundle?.remoteConfig?.globalWorkflows?.[0]?.name).toBe("Contract Workflow")
 		expect(bundle?.managedInstructions?.[0]?.name).toBe("Contract Skill")
 		expect(bundle?.remoteConfig?.allowedMCPServers?.[0]?.id).toBe("https://github.com/example/contract-mcp")
-		expect(bundle?.remoteConfig?.openTelemetryEnabled).toBe(true)
 	})
 
 	it("returns undefined and marks explicit no-config when discovery returns nothing while signed out", async () => {

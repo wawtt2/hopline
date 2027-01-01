@@ -9,18 +9,11 @@ export type {
 	TelemetryValue,
 } from "./ITelemetryAdapter";
 export {
-	OpenTelemetryAdapter,
-	type OpenTelemetryAdapterOptions,
-} from "./OpenTelemetryAdapter";
-export {
 	type ConfiguredTelemetryHandle,
-	type CreateOpenTelemetryTelemetryServiceOptions,
+	type ConfiguredTelemetryOptions,
 	createConfiguredTelemetryHandle,
 	createConfiguredTelemetryService,
-	createOpenTelemetryTelemetryService,
-	OpenTelemetryProvider,
-	type OpenTelemetryProviderOptions,
-} from "./OpenTelemetryProvider";
+} from "./configured-telemetry";
 export {
 	type ClientTelemetryContext,
 	createClientScopedTelemetryService,

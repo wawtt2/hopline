@@ -13,7 +13,7 @@ import {
 	identifyAccount,
 } from "../../services/telemetry/core-events";
 import { resolveCoreDistinctId } from "../../services/telemetry/distinct-id";
-import { createConfiguredTelemetryHandle } from "../../services/telemetry/OpenTelemetryProvider";
+import { createConfiguredTelemetryHandle } from "../../services/telemetry/configured-telemetry";
 import { CORE_BUILD_VERSION } from "../../version";
 import { resolveHubBuildId } from "../discovery";
 

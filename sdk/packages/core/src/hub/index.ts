@@ -25,10 +25,10 @@ export {
  */
 export {
 	type ConfiguredTelemetryHandle,
-	type CreateOpenTelemetryTelemetryServiceOptions,
+	type ConfiguredTelemetryOptions,
 	createConfiguredTelemetryHandle,
 	createConfiguredTelemetryService,
-} from "../services/telemetry/OpenTelemetryProvider";
+} from "../services/telemetry/configured-telemetry";
 export {
 	type CreateTasksToolOptions,
 	createTasksPromptExtension,

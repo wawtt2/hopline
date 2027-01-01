@@ -5,12 +5,7 @@ import { ConfiguredAPIKeys, GlobalStateAndSettings, RemoteConfigFields } from "@
 import { AuthService } from "@/services/auth/AuthService"
 import { getDistinctId } from "@/services/logging/distinctId"
 import { type McpHub } from "@/services/mcp/McpHub"
-import { telemetryService } from "@/services/telemetry"
-import { OpenTelemetryClientProvider } from "@/services/telemetry/providers/opentelemetry/OpenTelemetryClientProvider"
-import { OpenTelemetryTelemetryProvider } from "@/services/telemetry/providers/opentelemetry/OpenTelemetryTelemetryProvider"
-import { type TelemetryService } from "@/services/telemetry/TelemetryService"
 import { ApiProvider } from "@/shared/api"
-import { isOpenTelemetryConfigValid, remoteConfigToOtelConfig } from "@/shared/services/config/otel-config"
 import { Logger } from "@/shared/services/Logger"
 import { syncWorker } from "@/shared/services/worker/sync"
 import { BlobStoreSettings } from "@/shared/storage"
@@ -45,9 +40,6 @@ export function transformRemoteConfigToStateShape(remoteConfig: RemoteConfig): P
 	const transformed: Partial<RemoteConfigFields> = {}
 
 	// Map top-level settings
-	if (remoteConfig.telemetryEnabled !== undefined) {
-		transformed.telemetrySetting = remoteConfig.telemetryEnabled ? "enabled" : "disabled"
-	}
 	if (remoteConfig.mcpMarketplaceEnabled !== undefined) {
 		transformed.mcpMarketplaceEnabled = remoteConfig.mcpMarketplaceEnabled
 	}
@@ -60,62 +52,6 @@ export function transformRemoteConfigToStateShape(remoteConfig: RemoteConfig): P
 	if (remoteConfig.remoteMCPServers !== undefined) {
 		transformed.remoteMCPServers = remoteConfig.remoteMCPServers
 	}
-	// Map OpenTelemetry settings
-	if (remoteConfig.openTelemetryEnabled !== undefined) {
-		transformed.openTelemetryEnabled = remoteConfig.openTelemetryEnabled
-	}
-	if (remoteConfig.openTelemetryMetricsExporter !== undefined) {
-		transformed.openTelemetryMetricsExporter = remoteConfig.openTelemetryMetricsExporter
-	}
-	if (remoteConfig.openTelemetryTracesExporter !== undefined) {
-		transformed.openTelemetryTracesExporter = remoteConfig.openTelemetryTracesExporter
-	}
-	if (remoteConfig.openTelemetryLogsExporter !== undefined) {
-		transformed.openTelemetryLogsExporter = remoteConfig.openTelemetryLogsExporter
-	}
-	if (remoteConfig.openTelemetryOtlpProtocol !== undefined) {
-		transformed.openTelemetryOtlpProtocol = remoteConfig.openTelemetryOtlpProtocol
-	}
-	if (remoteConfig.openTelemetryOtlpEndpoint !== undefined) {
-		transformed.openTelemetryOtlpEndpoint = remoteConfig.openTelemetryOtlpEndpoint
-	}
-	if (remoteConfig.openTelemetryOtlpMetricsProtocol !== undefined) {
-		transformed.openTelemetryOtlpMetricsProtocol = remoteConfig.openTelemetryOtlpMetricsProtocol
-	}
-	if (remoteConfig.openTelemetryOtlpMetricsEndpoint !== undefined) {
-		transformed.openTelemetryOtlpMetricsEndpoint = remoteConfig.openTelemetryOtlpMetricsEndpoint
-	}
-	if (remoteConfig.openTelemetryOtlpLogsProtocol !== undefined) {
-		transformed.openTelemetryOtlpLogsProtocol = remoteConfig.openTelemetryOtlpLogsProtocol
-	}
-	if (remoteConfig.openTelemetryOtlpLogsEndpoint !== undefined) {
-		transformed.openTelemetryOtlpLogsEndpoint = remoteConfig.openTelemetryOtlpLogsEndpoint
-	}
-	if (remoteConfig.openTelemetryMetricExportInterval !== undefined) {
-		transformed.openTelemetryMetricExportInterval = remoteConfig.openTelemetryMetricExportInterval
-	}
-	if (remoteConfig.openTelemetryOtlpInsecure !== undefined) {
-		transformed.openTelemetryOtlpInsecure = remoteConfig.openTelemetryOtlpInsecure
-	}
-	if (remoteConfig.openTelemetryLogBatchSize !== undefined) {
-		transformed.openTelemetryLogBatchSize = remoteConfig.openTelemetryLogBatchSize
-	}
-	if (remoteConfig.openTelemetryLogBatchTimeout !== undefined) {
-		transformed.openTelemetryLogBatchTimeout = remoteConfig.openTelemetryLogBatchTimeout
-	}
-	if (remoteConfig.openTelemetryLogMaxQueueSize !== undefined) {
-		transformed.openTelemetryLogMaxQueueSize = remoteConfig.openTelemetryLogMaxQueueSize
-	}
-	if (remoteConfig.openTelemetryOtlpHeaders !== undefined) {
-		transformed.openTelemetryOtlpHeaders = remoteConfig.openTelemetryOtlpHeaders
-	}
-	if (remoteConfig.openTelemetryOtlpMetricsHeaders !== undefined) {
-		transformed.otlpMetricsHeaders = remoteConfig.openTelemetryOtlpMetricsHeaders
-	}
-	if (remoteConfig.openTelemetryOtlpLogsHeaders !== undefined) {
-		transformed.otlpLogsHeaders = remoteConfig.openTelemetryOtlpLogsHeaders
-	}
-
 	// Map provider settings
 	const providers: ApiProvider[] = []
 
@@ -239,35 +175,6 @@ export function transformRemoteConfigToStateShape(remoteConfig: RemoteConfig): P
 	return transformed
 }
 
-export const REMOTE_CONFIG_OTEL_PROVIDER_ID = "OpenTelemetryRemoteConfiguredProvider"
-async function applyRemoteOTELConfig(transformed: Partial<RemoteConfigFields>, telemetryService: TelemetryService) {
-	try {
-		const otelConfig = remoteConfigToOtelConfig(transformed)
-		if (isOpenTelemetryConfigValid(otelConfig)) {
-			const client = new OpenTelemetryClientProvider(otelConfig)
-
-			try {
-				if (client.meterProvider || client.loggerProvider || client.tracerProvider) {
-					telemetryService.addProvider(
-						await new OpenTelemetryTelemetryProvider(client.meterProvider, client.loggerProvider, {
-							name: REMOTE_CONFIG_OTEL_PROVIDER_ID,
-							bypassUserSettings: true,
-							client,
-						}).initialize(),
-					)
-					return
-				}
-			} catch (error) {
-				await client.dispose()
-				throw error
-			}
-			await client.dispose()
-		}
-	} catch (err) {
-		Logger.error("[REMOTE CONFIG DEBUG] Failed to apply remote OTEL config", err)
-	}
-}
-
 async function applyRemoteSyncQueueConfig(transformed: Partial<RemoteConfigFields>) {
 	try {
 		const blobStoreConfig = transformed.blobStoreConfig
@@ -286,7 +193,6 @@ export async function clearRemoteConfig(organizationId?: string): Promise<void> 
 		const stateManager = StateManager.get()
 
 		stateManager.clearRemoteConfig()
-		await telemetryService.removeProvider(REMOTE_CONFIG_OTEL_PROVIDER_ID)
 		// the remote config hopline rules toggle state is stored in global state
 		stateManager.setGlobalState("remoteRulesToggles", {})
 		stateManager.setGlobalState("remoteWorkflowToggles", {})
@@ -361,8 +267,6 @@ export async function applyRemoteConfig(
 	stateManager.setGlobalState("remoteWorkflowToggles", syncedWorkflowToggles)
 	stateManager.setGlobalState("remoteSkillsToggles", syncedSkillToggles)
 
-	await telemetryService.removeProvider(REMOTE_CONFIG_OTEL_PROVIDER_ID)
-
 	// If the existing configured provider is valid, don't update it
 	const apiConfiguration = stateManager.getApiConfiguration()
 	if (isProviderValid(apiConfiguration.actModeApiProvider, transformed)) {
@@ -397,7 +301,6 @@ export async function applyRemoteConfig(
 		Logger.error("[RemoteConfig] Failed to sync remote MCP servers to settings:", error)
 		// Continue with other config application even if MCP sync fails
 	}
-	await applyRemoteOTELConfig(transformed, telemetryService)
 }
 
 const isProviderValid = (provider?: ApiProvider, remoteConfig?: Partial<RemoteConfigFields>) => {

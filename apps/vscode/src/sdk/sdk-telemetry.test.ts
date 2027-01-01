@@ -14,7 +14,6 @@ vi.mock("@hopline/core", () => ({
 }))
 
 const telemetryState = vi.hoisted(() => ({
-	hoplineTelemetrySetting: "unset" as string | undefined,
 	hostSetting: 1,
 	hostVersion: {
 		platform: "VS Code",
@@ -25,15 +24,6 @@ const telemetryState = vi.hoisted(() => ({
 	hostVersionGate: undefined as Promise<void> | undefined,
 	subscribeCallback: undefined as ((event: { isEnabled: number }) => void) | undefined,
 	unsubscribe: vi.fn(),
-}))
-
-vi.mock("@/core/storage/StateManager", () => ({
-	StateManager: {
-		get: () => ({
-			getGlobalSettingsKey: (key: string) =>
-				key === "telemetrySetting" ? telemetryState.hoplineTelemetrySetting : undefined,
-		}),
-	},
 }))
 
 vi.mock("@/hosts/host-provider", () => ({
@@ -61,7 +51,6 @@ import { createVscodeSdkTelemetryHandle, VscodeTelemetryPolicyService } from "./
 
 describe("VscodeTelemetryPolicyService", () => {
 	beforeEach(() => {
-		telemetryState.hoplineTelemetrySetting = "unset"
 		telemetryState.hostSetting = Setting.ENABLED
 		telemetryState.hostVersion = {
 			platform: "VS Code",
@@ -147,7 +136,7 @@ describe("VscodeTelemetryPolicyService", () => {
 		expect(handle.telemetry.capture).not.toHaveBeenCalled()
 	})
 
-	it("allows ordinary events when host telemetry is enabled and Hopline telemetry is not disabled", async () => {
+	it("allows ordinary events when host telemetry is enabled", async () => {
 		const handle = createHandle()
 		const service = new VscodeTelemetryPolicyService(handle)
 		await settlePromises()
@@ -155,20 +144,6 @@ describe("VscodeTelemetryPolicyService", () => {
 		service.capture({ event: "session.started", properties: { sessionId: "s1" } })
 
 		expect(handle.telemetry.capture).toHaveBeenCalledWith({ event: "session.started", properties: { sessionId: "s1" } })
-	})
-
-	it("drops ordinary and required events when Hopline telemetry is disabled", async () => {
-		telemetryState.hoplineTelemetrySetting = "disabled"
-		const handle = createHandle()
-		const service = new VscodeTelemetryPolicyService(handle)
-		await settlePromises()
-
-		service.capture({ event: "task.created" })
-		service.captureRequired("required.event")
-
-		expect(handle.telemetry.capture).not.toHaveBeenCalled()
-		expect(handle.telemetry.captureRequired).not.toHaveBeenCalled()
-		expect(handle.emitProviderCreated).not.toHaveBeenCalled()
 	})
 
 	it("drops ordinary and required events when host telemetry is disabled", async () => {
@@ -198,18 +173,6 @@ describe("VscodeTelemetryPolicyService", () => {
 		service.capture({ event: "task.created" })
 
 		expect(handle.telemetry.capture).toHaveBeenCalledTimes(1)
-	})
-
-	it("drops ordinary and required metrics when Hopline telemetry is disabled", async () => {
-		telemetryState.hoplineTelemetrySetting = "disabled"
-		const handle = createHandle()
-		const service = new VscodeTelemetryPolicyService(handle)
-		await settlePromises()
-
-		service.recordCounter("ordinary", 1)
-		service.recordCounter("required", 1, undefined, undefined, true)
-
-		expect(handle.telemetry.recordCounter).not.toHaveBeenCalled()
 	})
 
 	it("applies the full host identity metadata before enabling events", async () => {

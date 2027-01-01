@@ -2,8 +2,8 @@ import { EmptyRequest } from "@shared/proto/index.hopline"
 import { VSCodeButton, VSCodeLink } from "@vscode/webview-ui-toolkit/react"
 import { useEffect, useRef, useState } from "react"
 import { RemoteConfigToggle } from "@/components/account/RemoteConfigToggle"
-import { useHoplineAuth } from "@/context/HoplineAuthContext"
 import { useExtensionState } from "@/context/ExtensionStateContext"
+import { useHoplineAuth } from "@/context/HoplineAuthContext"
 import { StateServiceClient } from "@/services/grpc-client"
 import Section from "../Section"
 
@@ -161,85 +161,6 @@ function TestButton({ label, onClick, disabled, successMessage }: TestButtonProp
 	)
 }
 
-function OtelSettingsSection() {
-	const { remoteConfigSettings } = useExtensionState()
-
-	const otelEnabled = remoteConfigSettings?.openTelemetryEnabled
-	const hasOtelConfig =
-		otelEnabled !== undefined ||
-		remoteConfigSettings?.openTelemetryOtlpEndpoint !== undefined ||
-		remoteConfigSettings?.openTelemetryMetricsExporter !== undefined ||
-		remoteConfigSettings?.openTelemetryLogsExporter !== undefined
-
-	if (!hasOtelConfig) {
-		return null
-	}
-
-	const handleTestOtel = async () => {
-		const response = await StateServiceClient.testOtelConnection(EmptyRequest.create({}))
-		if (!response.success) {
-			throw new Error(response.error || "Test failed")
-		}
-	}
-
-	return (
-		<div className="mb-4">
-			<h4 className="text-sm font-medium mb-2 flex items-center gap-2">
-				<i className="codicon codicon-pulse" />
-				OpenTelemetry Configuration
-			</h4>
-			<div className="bg-vscode-textBlockQuote-background rounded p-3 mb-2">
-				<SettingRow label="Enabled" value={otelEnabled} />
-				<SettingRow label="Metrics Exporter" value={remoteConfigSettings?.openTelemetryMetricsExporter} />
-				<SettingRow label="Logs Exporter" value={remoteConfigSettings?.openTelemetryLogsExporter} />
-				<SettingRow label="OTLP Protocol" value={remoteConfigSettings?.openTelemetryOtlpProtocol} />
-				<SettingRow label="OTLP Endpoint" value={remoteConfigSettings?.openTelemetryOtlpEndpoint} />
-				{remoteConfigSettings?.openTelemetryOtlpMetricsEndpoint && (
-					<SettingRow label="Metrics Endpoint" value={remoteConfigSettings?.openTelemetryOtlpMetricsEndpoint} />
-				)}
-				{remoteConfigSettings?.openTelemetryOtlpLogsEndpoint && (
-					<SettingRow label="Logs Endpoint" value={remoteConfigSettings?.openTelemetryOtlpLogsEndpoint} />
-				)}
-				{remoteConfigSettings?.openTelemetryOtlpHeaders && (
-					<SettingRow
-						label="OTLP Headers"
-						value={`${Object.keys(remoteConfigSettings.openTelemetryOtlpHeaders).length} header(s)`}
-					/>
-				)}
-				{remoteConfigSettings?.openTelemetryMetricExportInterval && (
-					<SettingRow
-						label="Metric Export Interval"
-						value={`${remoteConfigSettings.openTelemetryMetricExportInterval}ms`}
-					/>
-				)}
-				{remoteConfigSettings?.openTelemetryOtlpInsecure !== undefined && (
-					<SettingRow label="OTLP Insecure" value={remoteConfigSettings?.openTelemetryOtlpInsecure} />
-				)}
-				{remoteConfigSettings?.openTelemetryLogBatchSize && (
-					<SettingRow label="Log Batch Size" value={remoteConfigSettings?.openTelemetryLogBatchSize} />
-				)}
-				{remoteConfigSettings?.openTelemetryLogBatchTimeout && (
-					<SettingRow label="Log Batch Timeout" value={`${remoteConfigSettings.openTelemetryLogBatchTimeout}ms`} />
-				)}
-				{remoteConfigSettings?.openTelemetryLogMaxQueueSize && (
-					<SettingRow label="Log Max Queue Size" value={remoteConfigSettings?.openTelemetryLogMaxQueueSize} />
-				)}
-			</div>
-
-			{otelEnabled && (
-				<div className="flex gap-2 flex-wrap">
-					<TestButton
-						disabled={!remoteConfigSettings?.openTelemetryMetricsExporter}
-						label="Test"
-						onClick={handleTestOtel}
-						successMessage="Flushed buffers! Please check the output channel for more detailed information"
-					/>
-				</div>
-			)}
-		</div>
-	)
-}
-
 function PromptUploadingSection() {
 	const { remoteConfigSettings } = useExtensionState()
 
@@ -319,7 +240,6 @@ export function RemoteConfigSection({ renderSectionHeader }: RemoteConfigSection
 					These settings are managed by your organization's remote configuration.
 				</p>
 
-				<OtelSettingsSection />
 				<PromptUploadingSection />
 
 				<div className="mt-2">

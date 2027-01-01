@@ -29,7 +29,7 @@ const {
 	};
 });
 
-vi.mock("../../services/telemetry/OpenTelemetryProvider", () => ({
+vi.mock("../../services/telemetry/configured-telemetry", () => ({
 	createConfiguredTelemetryHandle: mockCreateConfiguredTelemetryHandle,
 }));
 

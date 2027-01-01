@@ -18,7 +18,6 @@ import {
 	getRemoteConfigCommandDirectories,
 	resolveRemoteConfigPaths,
 } from "./paths";
-import { DefaultRemoteConfigTelemetryAdapter } from "./telemetry";
 
 export async function clearMaterializedRemoteConfigRuntime(options: {
 	workspacePath: string;
@@ -105,23 +104,12 @@ export class RemoteConfigSyncService {
 			artifactStore: this.options.artifactStore,
 		});
 
-		const telemetry = this.options.telemetryAdapter
-			? await this.options.telemetryAdapter.resolveTelemetry(bundle, {
-					workspacePath: input.workspacePath,
-					rootPath: input.rootPath,
-					context: input.context,
-					signal: input.signal,
-					now: input.now,
-					logger: this.options.logger,
-				})
-			: undefined;
 		const claims = deriveClaims(bundle);
 		const roles = deriveRoles(claims, this.options);
 
 		return {
 			bundle,
 			materialized,
-			telemetry,
 			roles,
 			claims,
 		};
@@ -160,11 +148,8 @@ export async function prepareRemoteConfigRuntime(
 		options.artifactStore ?? new FileSystemRemoteConfigManagedArtifactStore();
 	const materializer: RemoteConfigPolicyMaterializer =
 		options.materializer ?? new FileSystemRemoteConfigPolicyMaterializer();
-	const telemetryAdapter =
-		options.telemetryAdapter ?? new DefaultRemoteConfigTelemetryAdapter();
 
 	let bundle: RemoteConfigBundle | undefined;
-	let telemetry: RemoteConfigSyncResult["telemetry"];
 	let roles: string[] = [];
 	let claims: RemoteConfigSyncResult["claims"];
 	let usedCachedBundle = false;
@@ -176,7 +161,6 @@ export async function prepareRemoteConfigRuntime(
 			bundleStore,
 			artifactStore,
 			materializer,
-			telemetryAdapter,
 			claimsMapper: options.claimsMapper,
 			logger: options.logger,
 		});
@@ -191,7 +175,6 @@ export async function prepareRemoteConfigRuntime(
 				now: options.now,
 			});
 			bundle = result.bundle;
-			telemetry = result.telemetry;
 			roles = result.roles;
 			claims = result.claims;
 			bundleMaterializedDuringSync = true;
@@ -225,14 +208,6 @@ export async function prepareRemoteConfigRuntime(
 		}
 		claims ??= deriveClaims(bundleWithPaths);
 		roles = roles.length > 0 ? roles : deriveRoles(claims, options);
-		telemetry ??= await telemetryAdapter.resolveTelemetry(bundleWithPaths, {
-			workspacePath: options.workspacePath,
-			rootPath: options.rootPath,
-			context: options.context,
-			signal: options.signal,
-			now: options.now,
-			logger: options.logger,
-		});
 		bundle = bundleWithPaths;
 	}
 
@@ -244,7 +219,6 @@ export async function prepareRemoteConfigRuntime(
 		}),
 		paths,
 		bundle,
-		telemetry,
 		roles,
 		claims,
 		usedCachedBundle,

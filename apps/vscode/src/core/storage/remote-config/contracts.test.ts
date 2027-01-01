@@ -13,7 +13,6 @@ describe("remote-config API contracts", () => {
 		expect(config.globalWorkflows?.[0]?.name).toBe("Contract Workflow")
 		expect(config.globalSkills?.[0]?.name).toBe("Contract Skill")
 		expect(config.allowedMCPServers?.[0]?.id).toBe("https://github.com/example/contract-mcp")
-		expect(config.openTelemetryEnabled).toBe(true)
 	})
 
 	it("parses the organization response envelope and preserves host policy fields", () => {

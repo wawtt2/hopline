@@ -8,14 +8,13 @@ import {
 	OpenAiCompatibleModelInfo,
 } from "@shared/api"
 import { BrowserSettings, DEFAULT_BROWSER_SETTINGS } from "@shared/BrowserSettings"
-import { HoplineRulesToggles } from "@shared/hopline-rules"
 import type { CloudTaskTargetSelection, RememberedCloudStatuses } from "@shared/cloud/cloud-sessions"
 import { HistoryItem } from "@shared/HistoryItem"
+import { HoplineRulesToggles } from "@shared/hopline-rules"
 import { DEFAULT_MCP_DISPLAY_MODE, McpDisplayMode } from "@shared/McpDisplayMode"
 import { toLegacyApiProvider } from "@shared/model-catalog/provider-helpers"
 import { GlobalInstructionsFile } from "@shared/remote-config/schema"
 import { Mode } from "@shared/storage/types"
-import { TelemetrySetting } from "@shared/TelemetrySetting"
 import { UserInfo } from "@shared/UserInfo"
 import { LanguageModelChatSelector } from "vscode"
 import { type BlobStoreSettings } from "./types"
@@ -57,9 +56,6 @@ const REMOTE_CONFIG_EXTRA_FIELDS = {
 	remoteGlobalWorkflows: { default: undefined as GlobalInstructionsFile[] | undefined },
 	remoteGlobalSkills: { default: undefined as GlobalInstructionsFile[] | undefined },
 	blockPersonalRemoteMCPServers: { default: false as boolean },
-	openTelemetryOtlpHeaders: { default: undefined as Record<string, string> | undefined },
-	otlpMetricsHeaders: { default: undefined as Record<string, string> | undefined },
-	otlpLogsHeaders: { default: undefined as Record<string, string> | undefined },
 	blobStoreConfig: { default: undefined as BlobStoreSettings | undefined },
 	configuredApiKeys: { default: {} as ConfiguredAPIKeys | undefined },
 } satisfies FieldDefinitions
@@ -274,7 +270,6 @@ const USER_SETTINGS_FIELDS = {
 		default: DEFAULT_BROWSER_SETTINGS as BrowserSettings,
 		transform: (v: any) => ({ ...DEFAULT_BROWSER_SETTINGS, ...v }),
 	},
-	telemetrySetting: { default: "unset" as TelemetrySetting },
 	planActSeparateModelsSetting: { default: false as boolean, isComputed: true },
 	enableCheckpointsSetting: { default: true as boolean },
 	shellIntegrationTimeout: { default: 4000 as number },
@@ -289,23 +284,6 @@ const USER_SETTINGS_FIELDS = {
 	backgroundEditEnabled: { default: false as boolean },
 	optOutOfRemoteConfig: { default: false as boolean },
 	showFeatureTips: { default: false as boolean },
-
-	// OpenTelemetry configuration
-	openTelemetryEnabled: { default: true as boolean },
-	openTelemetryMetricsExporter: { default: undefined as string | undefined },
-	openTelemetryLogsExporter: { default: undefined as string | undefined },
-	openTelemetryTracesExporter: { default: undefined as string | undefined },
-	openTelemetryOtlpProtocol: { default: "http/json" as string | undefined },
-	openTelemetryOtlpEndpoint: { default: "http://localhost:4318" as string | undefined },
-	openTelemetryOtlpMetricsProtocol: { default: undefined as string | undefined },
-	openTelemetryOtlpMetricsEndpoint: { default: undefined as string | undefined },
-	openTelemetryOtlpLogsProtocol: { default: undefined as string | undefined },
-	openTelemetryOtlpLogsEndpoint: { default: undefined as string | undefined },
-	openTelemetryMetricExportInterval: { default: 60000 as number | undefined },
-	openTelemetryOtlpInsecure: { default: false as boolean | undefined },
-	openTelemetryLogBatchSize: { default: 512 as number | undefined },
-	openTelemetryLogBatchTimeout: { default: 5000 as number | undefined },
-	openTelemetryLogMaxQueueSize: { default: 2048 as number | undefined },
 } satisfies FieldDefinitions
 
 const SETTINGS_FIELDS = { ...API_HANDLER_SETTINGS_FIELDS, ...USER_SETTINGS_FIELDS }

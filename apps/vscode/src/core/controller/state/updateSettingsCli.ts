@@ -2,7 +2,6 @@ import { Empty } from "@shared/proto/hopline/common"
 import { PlanActMode, UpdateSettingsRequestCli } from "@shared/proto/hopline/state"
 import { convertProtoToApiProvider } from "@shared/proto-conversions/models/api-configuration-conversion"
 import type { Settings } from "@shared/storage/state-keys"
-import { TelemetrySetting } from "@shared/TelemetrySetting"
 import { HoplineEnv } from "@/config"
 import { Logger } from "@/shared/services/Logger"
 import { Mode } from "@/shared/storage/types"
@@ -39,8 +38,7 @@ export async function updateSettingsCli(controller: Controller, request: UpdateS
 			mode,
 			planModeApiProvider,
 			actModeApiProvider,
-			// Fields requiring special logic (telemetry, merging, etc.)
-			telemetrySetting,
+			// Fields requiring special logic (merging, etc.)
 			useAutoCondense,
 			worktreesEnabled,
 			subagentsEnabled,
@@ -110,12 +108,7 @@ export async function updateSettingsCli(controller: Controller, request: UpdateS
 			controller.task.api = createTaskApiModelShim(modelId)
 		}
 
-		// Update telemetry setting
-		if (telemetrySetting) {
-			await controller.updateTelemetrySetting(telemetrySetting as TelemetrySetting)
-		}
-
-		// Update auto-condense setting (requires telemetry)
+		// Update auto-condense setting
 		if (useAutoCondense !== undefined) {
 			if (controller.task) {
 				telemetryService.captureAutoCondenseToggle(

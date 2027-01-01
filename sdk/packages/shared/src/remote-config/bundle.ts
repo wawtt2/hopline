@@ -1,6 +1,5 @@
 import type { AgentExtension } from "../agents/types";
 import type { BasicLogger } from "../logging/logger";
-import type { OpenTelemetryClientConfig } from "../services/telemetry";
 import type { GlobalInstructionsFile, RemoteConfig } from "./schema";
 
 export interface RemoteConfigIdentityClaims {
@@ -30,7 +29,6 @@ export interface RemoteConfigBundle {
 	version: string;
 	remoteConfig?: RemoteConfig;
 	managedInstructions?: RemoteConfigManagedInstructionFile[];
-	telemetry?: Record<string, unknown>;
 	claims?: RemoteConfigIdentityClaims;
 	metadata?: Record<string, unknown>;
 }
@@ -107,17 +105,6 @@ export interface RemoteConfigPolicyMaterializer {
 	): Promise<RemoteConfigMaterializationResult>;
 }
 
-export interface RemoteConfigTelemetryAdapter {
-	name: string;
-	resolveTelemetry(
-		bundle: RemoteConfigBundle,
-		context: RemoteConfigSyncContext,
-	):
-		| Promise<Partial<OpenTelemetryClientConfig> | undefined>
-		| Partial<OpenTelemetryClientConfig>
-		| undefined;
-}
-
 export interface RemoteConfigClaimsMapper<TRole extends string = string> {
 	mapClaimsToRoles(claims: RemoteConfigIdentityClaims): TRole[];
 }
@@ -127,7 +114,6 @@ export interface RemoteConfigSyncServiceOptions {
 	bundleStore: RemoteConfigBundleStore;
 	materializer: RemoteConfigPolicyMaterializer;
 	artifactStore: RemoteConfigManagedArtifactStore;
-	telemetryAdapter?: RemoteConfigTelemetryAdapter;
 	claimsMapper?: RemoteConfigClaimsMapper;
 	logger?: BasicLogger;
 }
@@ -135,7 +121,6 @@ export interface RemoteConfigSyncServiceOptions {
 export interface RemoteConfigSyncResult {
 	bundle: RemoteConfigBundle;
 	materialized: RemoteConfigMaterializationResult;
-	telemetry?: Partial<OpenTelemetryClientConfig>;
 	roles: string[];
 	claims?: RemoteConfigIdentityClaims;
 }
@@ -147,7 +132,6 @@ export interface PrepareRemoteConfigRuntimeOptions
 	bundleStore?: RemoteConfigBundleStore;
 	artifactStore?: RemoteConfigManagedArtifactStore;
 	materializer?: RemoteConfigPolicyMaterializer;
-	telemetryAdapter?: RemoteConfigTelemetryAdapter;
 	claimsMapper?: RemoteConfigClaimsMapper;
 	useCachedBundle?: boolean;
 	requireBundle?: boolean;
@@ -158,7 +142,6 @@ export interface PreparedRemoteConfigRuntime {
 	pluginDefinition: AgentExtension;
 	paths: RemoteConfigManagedPaths;
 	bundle?: RemoteConfigBundle;
-	telemetry?: Partial<OpenTelemetryClientConfig>;
 	roles: string[];
 	claims?: RemoteConfigIdentityClaims;
 	usedCachedBundle: boolean;

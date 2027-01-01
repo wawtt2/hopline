@@ -63,7 +63,6 @@ import {
 	SqliteSessionStore,
 	saveVoiceInputSettings,
 	setAutoUpdateEnabledGlobally,
-	setTelemetryOptOutGlobally,
 	transcribeConfiguredVoiceInput,
 	upgradeManagedHub,
 } from "@hopline/core";
@@ -3384,13 +3383,6 @@ export async function handleCommand(
 
 	// ── Global settings ────────────────────────────────────────────────
 	if (command === "get_global_settings") {
-		return readGlobalSettings();
-	}
-	if (command === "set_telemetry_opt_out") {
-		if (typeof args?.telemetry_opt_out !== "boolean") {
-			throw new Error("telemetry_opt_out must be a boolean");
-		}
-		setTelemetryOptOutGlobally(args.telemetry_opt_out);
 		return readGlobalSettings();
 	}
 	if (command === "set_auto_update_enabled") {

@@ -2,10 +2,9 @@
  * Host-level telemetry smoke test for ENG-1902.
  *
  * Exercises the CLI memoized activation helper and the VS Code shared
- * telemetry factory using the configured OTEL telemetry pipeline + a
- * BasicLogger sink. With OTEL_TELEMETRY_ENABLED unset the OpenTelemetry
- * provider stays disabled, so we observe events through the
- * `TelemetryLoggerSink` log lines (`telemetry.event`). Activation and
+ * telemetry factory using the local-only telemetry pipeline + a
+ * BasicLogger sink. Events are observed through the `TelemetryLoggerSink`
+ * log lines (`telemetry.event`). Activation and
  * workspace lifecycle events are routed through normal `capture` so they
  * respect the user's telemetry opt-out setting.
  */
@@ -18,7 +17,7 @@ import {
 	captureExtensionActivated,
 	identifyAccount,
 } from "../src/services/telemetry/core-events";
-import { createConfiguredTelemetryService } from "../src/services/telemetry/OpenTelemetryProvider";
+import { createConfiguredTelemetryService } from "../src/services/telemetry/configured-telemetry";
 
 interface CapturedLog {
 	channel: "log" | "debug" | "error";
