@@ -186,7 +186,7 @@ describe("provider model catalog handlers", () => {
 		const response = await readProviderConfig(controller, { value: "hopline" })
 
 		expect(response).toMatchObject({
-			providerId: "cline",
+			providerId: "hopline",
 			baseUrl: "https://api.example.com/v1",
 			apiKeyLength: "SECRET_SENTINEL_API_KEY".length,
 			hasAccessToken: true,
@@ -194,7 +194,7 @@ describe("provider model catalog handlers", () => {
 			accountId: "acct-1",
 		})
 		expect(response.actSelection).toMatchObject({
-			providerId: "cline",
+			providerId: "hopline",
 			modelId: "custom-model",
 			modelInfo: { name: "Custom model", contextWindow: 64_000 },
 			overrides: {

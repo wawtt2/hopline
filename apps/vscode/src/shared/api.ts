@@ -22,6 +22,7 @@ export type ApiProvider =
 	| "doubao"
 	| "mistral"
 	| "vscode-lm"
+	| "hopline"
 	| "cline"
 	| "cline-pass"
 	| "litellm"

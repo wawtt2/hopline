@@ -30,6 +30,7 @@ const KNOWN_API_PROVIDERS = {
 	doubao: true,
 	mistral: true,
 	"vscode-lm": true,
+	hopline: true,
 	cline: true,
 	litellm: true,
 	moonshot: true,
@@ -74,6 +75,9 @@ const KNOWN_API_PROVIDERS = {
  */
 const PROVIDER_ID_ALIASES: Readonly<Record<string, string>> = {
 	"openai-compatible": "openai",
+	// Legacy storage/config spelling for the Hopline provider; the canonical
+	// extension id is now `hopline`.
+	cline: "hopline",
 }
 
 const normalizeProviderId = (raw: string): string => {

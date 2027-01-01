@@ -20,6 +20,9 @@ import type { ProviderId } from "./contracts"
 const EXTENSION_TO_SDK_PROVIDER_ID: Readonly<Record<string, string>> = {
 	nousresearch: "nousResearch",
 	openai: "openai-compatible",
+	// Legacy extension spelling of the Hopline provider; the SDK registers it
+	// as `hopline`.
+	cline: "hopline",
 }
 
 export function toSdkProviderId(providerId: ProviderId | string): string {

@@ -30,11 +30,11 @@ describe("buildSdkProviderConfig", () => {
 
 	it("uses shared Hopline OAuth credentials for ClinePass direct handlers", () => {
 		mocks.providerSettingsManager.getProviderSettings.mockImplementation((providerId: string) => {
-			if (providerId !== "cline") {
+			if (providerId !== "hopline") {
 				return undefined
 			}
 			return {
-				provider: "cline",
+				provider: "hopline",
 				auth: {
 					accessToken: "workos:shared-hopline-token",
 					refreshToken: "refresh-token",

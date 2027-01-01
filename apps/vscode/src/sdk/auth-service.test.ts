@@ -199,7 +199,7 @@ function createTestAuthInfo(overrides?: Partial<HoplineAuthInfo>): HoplineAuthIn
 				},
 			],
 		},
-		provider: "cline",
+		provider: "hopline",
 		startedAt: Date.now(),
 		...overrides,
 	}
@@ -457,7 +457,7 @@ describe("AuthService", () => {
 			})
 
 			await authService.createAuthRequest()
-			await waitForCondition(() => mockProviderSettings.has("hopline"))
+			await waitForCondition(() => mockProviderSettings.has("cline"))
 
 			const persisted = mockProviderSettings.get("cline") as { auth?: { metadata?: Record<string, unknown> } }
 			expect(persisted.auth?.metadata).toMatchObject({
@@ -652,7 +652,8 @@ describe("AuthService", () => {
 
 			await authService.restoreRefreshTokenAndRetrieveAuthInfo()
 
-			expect(mockLastUsedProvider).toBe("hopline")
+			// Credentials persist under the legacy "cline" storage id.
+			expect(mockLastUsedProvider).toBe("cline")
 		})
 
 		it("sets unauthenticated state when providers.json has no Hopline auth", async () => {

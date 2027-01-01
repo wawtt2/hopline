@@ -267,7 +267,7 @@ function readStateExtras(provider: string, config: ApiConfiguration): ExtrasConf
 }
 
 function readStateAuth(provider: string, config: ApiConfiguration): AuthConfig | undefined {
-	if (provider !== "cline") {
+	if (provider !== "cline" && provider !== "hopline") {
 		return undefined
 	}
 
