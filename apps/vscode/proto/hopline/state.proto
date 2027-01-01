@@ -374,7 +374,7 @@ message UpdateSettingsRequest {
 
   Metadata metadata = 1;
   optional ModelsApiConfiguration api_configuration = 2;
-  optional string telemetry_setting = 3;
+  reserved 3; // was telemetry_setting (telemetry setting removed)
   optional bool plan_act_separate_models_setting = 4;
   optional bool enable_checkpoints_setting = 5;
   optional bool mcp_marketplace_enabled = 6;
