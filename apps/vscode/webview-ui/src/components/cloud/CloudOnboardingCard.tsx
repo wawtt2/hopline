@@ -61,8 +61,8 @@ export function CloudOnboardingCard({
 							: "Connect GitHub to get started"}
 				</div>
 				<p className="m-0 text-xs leading-relaxed text-description">
-					Cloud sessions run in an isolated sandbox on Hopline's infrastructure. Hopline clones your repository, works on a
-					branch, and keeps going after you close {editor}.
+					Cloud sessions run in an isolated sandbox on Hopline's infrastructure. Hopline clones your repository, works
+					on a branch, and keeps going after you close {editor}.
 				</p>
 			</div>
 

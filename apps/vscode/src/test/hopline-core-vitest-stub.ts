@@ -1,6 +1,10 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
-import { GENERATED_HOPLINE_RECOMMENDED_MODELS, getGeneratedModelsForProvider, MODEL_COLLECTIONS_BY_PROVIDER_ID } from "@hopline/llms"
-import { HOPLINE_DEFAULT_MODEL_ID, type CoreSpawnReason } from "@hopline/shared"
+import {
+	GENERATED_HOPLINE_RECOMMENDED_MODELS,
+	getGeneratedModelsForProvider,
+	MODEL_COLLECTIONS_BY_PROVIDER_ID,
+} from "@hopline/llms"
+import { type CoreSpawnReason, HOPLINE_DEFAULT_MODEL_ID } from "@hopline/shared"
 import { createFileReadExecutor } from "../../../../sdk/packages/core/src/extensions/tools/executors/file-read"
 
 export interface OAuthCredentials {
@@ -57,11 +61,11 @@ export function resolveModelsRegistryPath(): string {
 
 export function ensureCustomProvidersLoadedSync(): void {}
 
-export { toHoplineCoreStartInput } from "../../../../sdk/packages/core/src/hopline-core/start-input"
 export {
 	parseRuleConfigFromMarkdown,
 	parseSkillConfigFromMarkdown,
 } from "../../../../sdk/packages/core/src/extensions/config/user-instruction-config-loader"
+export { toHoplineCoreStartInput } from "../../../../sdk/packages/core/src/hopline-core/start-input"
 export { isPrivateModelCatalogProvider } from "../../../../sdk/packages/core/src/services/llms/provider-defaults"
 // Real implementation re-exported from the sdk source (same pattern as the
 // apply-patch executors below) so store writes are reflected in the live

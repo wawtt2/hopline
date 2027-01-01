@@ -9,8 +9,8 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useInterval } from "react-use"
 import { CloudGitHubCard } from "@/components/cloud/CloudGitHubCard"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { type HoplineUser, handleSignOut, useHoplineAuth } from "@/context/HoplineAuthContext"
 import { useExtensionState } from "@/context/ExtensionStateContext"
+import { type HoplineUser, handleSignOut, useHoplineAuth } from "@/context/HoplineAuthContext"
 import { AccountServiceClient } from "@/services/grpc-client"
 import ViewHeader from "../common/ViewHeader"
 import VSCodeButtonLink from "../common/VSCodeButtonLink"
@@ -209,7 +209,10 @@ const HoplineAccountView = ({ hoplineUser, userOrganizations, activeOrganization
 
 				<div className="w-full flex gap-2 flex-col min-[225px]:flex-row">
 					<div className="w-full min-[225px]:w-1/2">
-						<VSCodeButtonLink appearance="primary" className="w-full" href={getHoplineUris(hoplineUrl, "dashboard").href}>
+						<VSCodeButtonLink
+							appearance="primary"
+							className="w-full"
+							href={getHoplineUris(hoplineUrl, "dashboard").href}>
 							Dashboard
 						</VSCodeButtonLink>
 					</div>

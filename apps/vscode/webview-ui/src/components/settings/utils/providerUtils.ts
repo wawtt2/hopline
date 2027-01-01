@@ -86,7 +86,8 @@ export function getModeSpecificFields(apiConfiguration: ApiConfiguration | undef
 		mode === "plan" ? apiConfiguration.planModeOpenRouterModelInfo : apiConfiguration.actModeOpenRouterModelInfo
 
 	const hoplineModelId = mode === "plan" ? apiConfiguration.planModeHoplineModelId : apiConfiguration.actModeHoplineModelId
-	const hoplineModelInfo = mode === "plan" ? apiConfiguration.planModeHoplineModelInfo : apiConfiguration.actModeHoplineModelInfo
+	const hoplineModelInfo =
+		mode === "plan" ? apiConfiguration.planModeHoplineModelInfo : apiConfiguration.actModeHoplineModelInfo
 	const hoplinePassModelId =
 		mode === "plan" ? apiConfiguration.planModeClinePassModelId : apiConfiguration.actModeClinePassModelId
 	const hoplinePassModelInfo =

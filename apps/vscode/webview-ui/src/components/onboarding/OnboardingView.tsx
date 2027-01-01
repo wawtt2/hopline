@@ -21,17 +21,17 @@ import LocalModelsSection from "../settings/sections/LocalModelsSection"
 import { getModeSpecificFields } from "../settings/utils/providerUtils"
 import { useApiConfigurationHandlers } from "../settings/utils/useApiConfigurationHandlers"
 import WelcomeView from "../welcome/WelcomeView"
-import { setPendingClinePassSubscribe } from "./hoplinePassSubscribe"
 import {
-	HOPLINEPASS_GROUP,
 	getCapabilities,
 	getHoplineUIOnboardingGroups,
 	getOnboardingGroupDisplayName,
 	getPriceRange,
 	getSpeedLabel,
+	HOPLINEPASS_GROUP,
 	type OnboardingModelsByGroup,
 } from "./data-models"
 import { getUserTypeSelections, NEW_USER_TYPE, STEP_CONFIG } from "./data-steps"
+import { setPendingClinePassSubscribe } from "./hoplinePassSubscribe"
 import { useOnboardingModels } from "./useOnboardingModels"
 
 type OnboardingPage =
@@ -400,7 +400,8 @@ const OnboardingViewContent = ({ onboardingModels }: { onboardingModels: Onboard
 
 	useEffect(() => {
 		setSearchTerm("")
-		const groupKey = userType === NEW_USER_TYPE.CLINE_PASS ? "hoplinePass" : userType === NEW_USER_TYPE.POWER ? "power" : "free"
+		const groupKey =
+			userType === NEW_USER_TYPE.CLINE_PASS ? "hoplinePass" : userType === NEW_USER_TYPE.POWER ? "power" : "free"
 		// ClinePass must stay within its curated list (never fall back to a free/OpenRouter model
 		// under the cline-pass provider). Free/Frontier fall back to free if their group is empty.
 		const modelGroup = userType === NEW_USER_TYPE.CLINE_PASS ? models[groupKey][0] : (models[groupKey][0] ?? models.free[0])

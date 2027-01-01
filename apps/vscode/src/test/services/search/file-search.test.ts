@@ -361,7 +361,11 @@ describe("File Search", () => {
 						type: SearchWorkspaceItemsRequest_SearchItemType.FILE,
 						label: "README.md",
 					},
-					{ path: hostPath("hopline", "evals"), type: SearchWorkspaceItemsRequest_SearchItemType.FOLDER, label: "evals" },
+					{
+						path: hostPath("hopline", "evals"),
+						type: SearchWorkspaceItemsRequest_SearchItemType.FOLDER,
+						label: "evals",
+					},
 				],
 			})
 			sandbox.stub(HostProvider.workspace, "searchWorkspaceItems").resolves(hostResponse)

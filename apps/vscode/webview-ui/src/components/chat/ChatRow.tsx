@@ -1,13 +1,13 @@
 import { GeneratedMediaContent } from "@hopline/ui"
 import { COMMAND_OUTPUT_STRING } from "@shared/combineCommandSequences"
 import {
+	COMPLETION_RESULT_CHANGES_FLAG,
 	HoplineApiReqInfo,
 	HoplineAskQuestion,
 	HoplineAskUseMcpServer,
 	HoplineMessage,
 	HoplinePlanModeResponse,
 	HoplineSayTool,
-	COMPLETION_RESULT_CHANGES_FLAG,
 } from "@shared/ExtensionMessage"
 import { BooleanRequest, StringRequest } from "@shared/proto/hopline/common"
 import { Mode } from "@shared/storage/types"
@@ -834,9 +834,9 @@ export const ChatRowContent = memo(
 							<RequestStartRow
 								apiReqStreamingFailedMessage={apiReqStreamingFailedMessage}
 								apiRequestFailedMessage={apiRequestFailedMessage}
-								hoplineMessages={hoplineMessages}
 								cost={cost}
 								handleToggle={handleToggle}
+								hoplineMessages={hoplineMessages}
 								isExpanded={isExpanded}
 								message={message}
 								mode={mode}
@@ -1148,7 +1148,9 @@ export const ChatRowContent = memo(
 							<div>
 								<div className={HEADER_CLASSNAMES}>
 									<FilePlus2Icon className="size-2" />
-									<span className="text-foreground font-bold">Hopline wants to condense your conversation:</span>
+									<span className="text-foreground font-bold">
+										Hopline wants to condense your conversation:
+									</span>
 								</div>
 								<NewTaskPreview context={message.text || ""} />
 							</div>

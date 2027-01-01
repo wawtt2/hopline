@@ -140,7 +140,10 @@ describe("HookProcess", () => {
 				error.message.should.match(/initial resolver failure/)
 			}
 
-			const recoveredConfig = await getHookLaunchConfig("C:\\workspace\\.hoplinerules\\hooks\\PreToolUse.ps1", flakyResolver)
+			const recoveredConfig = await getHookLaunchConfig(
+				"C:\\workspace\\.hoplinerules\\hooks\\PreToolUse.ps1",
+				flakyResolver,
+			)
 
 			recoveredConfig.command.should.equal("C:\\Program Files\\PowerShell\\7\\pwsh.exe")
 			resolverCallCount.should.equal(2)
@@ -165,10 +168,13 @@ describe("HookProcess", () => {
 					return resolvedExecutables.shift() || "unexpected"
 				})
 
-				const secondConfig = await getHookLaunchConfig("C:\\workspace\\.hoplinerules\\hooks\\TaskResume.ps1", async () => {
-					resolverCallCount += 1
-					return resolvedExecutables.shift() || "unexpected"
-				})
+				const secondConfig = await getHookLaunchConfig(
+					"C:\\workspace\\.hoplinerules\\hooks\\TaskResume.ps1",
+					async () => {
+						resolverCallCount += 1
+						return resolvedExecutables.shift() || "unexpected"
+					},
+				)
 
 				firstConfig.command.should.equal("C:\\Program Files\\PowerShell\\7\\pwsh.exe")
 				secondConfig.command.should.equal("C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe")

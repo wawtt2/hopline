@@ -40,7 +40,9 @@ describe("HoplineError", () => {
 		})
 
 		it("should classify the raw organization individual subscription message separately", () => {
-			const err = new HoplineError("403 Error 403: organization accounts cannot use individual model inference subscriptions")
+			const err = new HoplineError(
+				"403 Error 403: organization accounts cannot use individual model inference subscriptions",
+			)
 
 			HoplineError.getErrorType(err)!.should.equal(HoplineErrorType.OrgClinePassRestriction)
 		})
@@ -145,7 +147,9 @@ describe("HoplineError", () => {
 			})
 
 			it("still classifies 429 by its rate-limit wording", () => {
-				HoplineError.getErrorType(withStatus(429, "Error 429: Too many requests"))!.should.equal(HoplineErrorType.RateLimit)
+				HoplineError.getErrorType(withStatus(429, "Error 429: Too many requests"))!.should.equal(
+					HoplineErrorType.RateLimit,
+				)
 			})
 
 			it("lets the HTTP status override axios' ERR_BAD_REQUEST code", () => {

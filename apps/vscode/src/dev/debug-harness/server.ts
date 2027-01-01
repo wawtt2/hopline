@@ -887,7 +887,10 @@ class DebugHarness {
 	async uiOpenSidebar(): Promise<any> {
 		if (!this.page) throw new Error("VSCode not running")
 		try {
-			await this.page.getByRole("tab", { name: /Hopline/ }).locator("a").click()
+			await this.page
+				.getByRole("tab", { name: /Hopline/ })
+				.locator("a")
+				.click()
 		} catch {
 			// Activity bar might need a different approach
 			await this.page.keyboard.press("Meta+Shift+p")

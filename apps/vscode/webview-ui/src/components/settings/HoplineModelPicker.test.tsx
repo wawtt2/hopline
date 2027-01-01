@@ -160,7 +160,10 @@ describe("HoplineModelPicker", () => {
 
 		// Organization accounts don't get ClinePass.
 		rerender(
-			<HoplineModelPicker cloudSelection={{ modelId: "hopline-next", onChange, includeClinePass: false }} currentMode="act" />,
+			<HoplineModelPicker
+				cloudSelection={{ modelId: "hopline-next", onChange, includeClinePass: false }}
+				currentMode="act"
+			/>,
 		)
 		expect(screen.queryByText("ClinePass")).not.toBeInTheDocument()
 	})
@@ -174,7 +177,10 @@ describe("HoplineModelPicker", () => {
 		})
 		const onChange = vi.fn()
 		render(
-			<HoplineModelPicker cloudSelection={{ modelId: "hopline-next", onChange, includeClinePass: true }} currentMode="act" />,
+			<HoplineModelPicker
+				cloudSelection={{ modelId: "hopline-next", onChange, includeClinePass: true }}
+				currentMode="act"
+			/>,
 		)
 		await screen.findByText("Hopline Next")
 

@@ -42,7 +42,8 @@ function findPaidModelId(freeModelId: string | undefined, hoplineModelIds: strin
 	}
 
 	return hoplineModelIds.find(
-		(modelId) => !modelId.startsWith(HOPLINE_FREE_MODEL_PREFIX) && (modelId === modelSlug || modelId.endsWith(`/${modelSlug}`)),
+		(modelId) =>
+			!modelId.startsWith(HOPLINE_FREE_MODEL_PREFIX) && (modelId === modelSlug || modelId.endsWith(`/${modelSlug}`)),
 	)
 }
 

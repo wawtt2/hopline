@@ -5,8 +5,8 @@ import {
 	RuleScope,
 	SkillInfo,
 	ToggleAgentsRuleRequest,
-	ToggleHoplineRuleRequest,
 	ToggleCursorRuleRequest,
+	ToggleHoplineRuleRequest,
 	ToggleSkillRequest,
 	ToggleWindsurfRuleRequest,
 	ToggleWorkflowRequest,
@@ -467,8 +467,8 @@ const HoplineRulesToggleModal: React.FC = () => {
 						<div className="text-xs text-description mb-4">
 							{currentView === "rules" ? (
 								<p>
-									Rules allow you to provide Hopline with system-level guidance. Think of them as a persistent way
-									to include context and preferences for your projects or globally for every conversation.{" "}
+									Rules allow you to provide Hopline with system-level guidance. Think of them as a persistent
+									way to include context and preferences for your projects or globally for every conversation.{" "}
 									<VSCodeLink
 										className="text-xs"
 										href="https://docs.cline.bot/features/hopline-rules"
@@ -489,9 +489,9 @@ const HoplineRulesToggleModal: React.FC = () => {
 								</p>
 							) : currentView === "skills" ? (
 								<p>
-									Skills are reusable instruction sets that Hopline can activate on-demand. When a task matches a
-									skill's description, Hopline uses the <span className="font-bold">use_skill</span> tool to load
-									the full instructions.
+									Skills are reusable instruction sets that Hopline can activate on-demand. When a task matches
+									a skill's description, Hopline uses the <span className="font-bold">use_skill</span> tool to
+									load the full instructions.
 								</p>
 							) : (
 								<p>

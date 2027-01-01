@@ -216,7 +216,10 @@ function findImmediateNextToolTimestamp(hookIndex: number, messages: HoplineMess
  * @param originalMessages Original messages array (used to find tools)
  * @returns Map of tool timestamp -> array of PreToolUse hooks for that tool
  */
-function buildPreToolUseMap(processedMessages: HoplineMessage[], originalMessages: HoplineMessage[]): Map<number, HoplineMessage[]> {
+function buildPreToolUseMap(
+	processedMessages: HoplineMessage[],
+	originalMessages: HoplineMessage[],
+): Map<number, HoplineMessage[]> {
 	const map = new Map<number, HoplineMessage[]>()
 
 	// Build timestamp-to-index map once to avoid O(n) findIndex calls

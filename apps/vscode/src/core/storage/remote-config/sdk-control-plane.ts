@@ -114,7 +114,10 @@ async function fetchRemoteConfigForOrganization(organizationId: string): Promise
 
 async function fetchApiKeysForOrganization(organizationId: string): Promise<APIKeySettings> {
 	try {
-		const response = await makeAuthenticatedRequest<{ providerApiKeys: string }>(HOPLINE_API_ENDPOINT.API_KEYS, organizationId)
+		const response = await makeAuthenticatedRequest<{ providerApiKeys: string }>(
+			HOPLINE_API_ENDPOINT.API_KEYS,
+			organizationId,
+		)
 		return parseApiKeys(response?.providerApiKeys)
 	} catch (error) {
 		Logger.error(`Failed to fetch API keys for organization ${organizationId}:`, error)

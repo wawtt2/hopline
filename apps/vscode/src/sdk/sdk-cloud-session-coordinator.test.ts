@@ -756,7 +756,10 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 	it("starts from the saved or local model the catalog offers, else ClinePass for a local ClinePass user, else Hopline's default", async () => {
 		const catalog = deferred<CloudModel[]>()
 		const globalState: Record<string, unknown> = { cloudModelId: "usage/retired-pick" }
-		let apiConfig: Record<string, unknown> = { actModeApiProvider: "cline-pass", actModeHoplinePassModelId: "hopline-free/local" }
+		let apiConfig: Record<string, unknown> = {
+			actModeApiProvider: "cline-pass",
+			actModeHoplinePassModelId: "hopline-free/local",
+		}
 		const { coordinator, options } = makeCoordinator({
 			stateManager: { ...makeStateManager(globalState), getApiConfiguration: () => apiConfig } as never,
 			getAccountScope: () => "user-1:",
@@ -793,7 +796,10 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 
 	it("sends a local ClinePass user without a plan to Hopline's default instead of a ClinePass model", async () => {
 		const plan = deferred<boolean | undefined>()
-		let apiConfig: Record<string, unknown> = { actModeApiProvider: "cline-pass", actModeHoplinePassModelId: "hopline-free/local" }
+		let apiConfig: Record<string, unknown> = {
+			actModeApiProvider: "cline-pass",
+			actModeHoplinePassModelId: "hopline-free/local",
+		}
 		const { coordinator, options } = makeCoordinator({
 			stateManager: { ...makeStateManager(), getApiConfiguration: () => apiConfig } as never,
 			getAccountScope: () => "user-1:",
@@ -825,7 +831,10 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 		const { coordinator, options } = makeCoordinator({
 			stateManager: {
 				...makeStateManager(),
-				getApiConfiguration: () => ({ actModeApiProvider: "cline-pass", actModeHoplinePassModelId: "hopline-free/local" }),
+				getApiConfiguration: () => ({
+					actModeApiProvider: "cline-pass",
+					actModeHoplinePassModelId: "hopline-free/local",
+				}),
 			} as never,
 			getAccountScope: () => "user-1:",
 			loadCloudModels: async () => [{ id: "cline-pass/first", name: "First", catalogId: "cline-pass" }],

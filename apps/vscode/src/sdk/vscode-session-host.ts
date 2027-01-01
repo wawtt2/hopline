@@ -7,14 +7,14 @@
 import {
 	type ApplyPatchExecutor,
 	type AskQuestionExecutor,
-	HoplineCore,
-	type HoplineCoreListHistoryOptions,
-	type HoplineCoreStartInput,
 	type CompareCheckpointInput,
 	type CompareCheckpointResult,
 	type CoreSessionEvent,
 	type EditorExecutor,
 	type HookEventPayload,
+	HoplineCore,
+	type HoplineCoreListHistoryOptions,
+	type HoplineCoreStartInput,
 	type ITelemetryService,
 	type PendingPromptMutationResult,
 	type PendingPromptsDeleteInput,
@@ -34,7 +34,12 @@ import {
 	type ToolExecutors,
 	toHoplineCoreStartInput,
 } from "@hopline/core"
-import { RUNTIME_CONFIG_EXTENSION_KINDS, type ToolApprovalRequest, type ToolApprovalResult, type ToolPolicy } from "@hopline/shared"
+import {
+	RUNTIME_CONFIG_EXTENSION_KINDS,
+	type ToolApprovalRequest,
+	type ToolApprovalResult,
+	type ToolPolicy,
+} from "@hopline/shared"
 import { isWorkspaceTrusted } from "@hopline/shared/storage"
 import { StateManager } from "@/core/storage/StateManager"
 import type { VscodeTerminalManager } from "@/hosts/vscode/terminal/VscodeTerminalManager"

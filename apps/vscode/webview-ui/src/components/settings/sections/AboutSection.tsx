@@ -37,7 +37,8 @@ const AboutSection = ({ version, extensionVariant, renderSectionHeader }: AboutS
 
 					<h3 className="text-md font-semibold">Community & Support</h3>
 					<p>
-						<VSCodeLink href="https://x.com/hopline">X</VSCodeLink></p>
+						<VSCodeLink href="https://x.com/hopline">X</VSCodeLink>
+					</p>
 
 					<h3 className="text-md font-semibold">Development</h3>
 					<p>
