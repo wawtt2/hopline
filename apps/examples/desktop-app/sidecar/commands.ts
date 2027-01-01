@@ -1042,7 +1042,15 @@ async function removeTaskWorktree(
 			"--git-common-dir",
 		]);
 		repoRoot = dirname(commonDir);
-		await git(["worktree", "remove", "--force", worktreePath]);
+		// Remove from the main repo, not from inside the worktree being
+		// removed: git refuses (and on Windows, locks) a worktree removal
+		// issued from that worktree's own directory, which previously left
+		// the generated branch behind.
+		await execFileAsync(
+			"git",
+			["-C", repoRoot, "worktree", "remove", "--force", worktreePath],
+			{ encoding: "utf8" },
+		);
 		await execFileAsync("git", ["-C", repoRoot, "branch", "-D", branch], {
 			encoding: "utf8",
 		}).catch(() => undefined);
@@ -1310,7 +1318,10 @@ async function handleRoutineScheduleCommand(
 			logger: ctx.logger,
 			telemetry: ctx.telemetry,
 		});
-		assertHoplineProviderAvailable(hoplineProviderStage, String(providerId ?? ""));
+		assertHoplineProviderAvailable(
+			hoplineProviderStage,
+			String(providerId ?? ""),
+		);
 	};
 	if (command === "list_routine_schedules") {
 		const [schedules, activeExecutions, upcomingRuns, lastExecutions] =
@@ -2406,7 +2417,8 @@ export async function handleCommand(
 			telemetry: ctx.telemetry,
 		});
 		if (
-			!hoplineProviderCapabilities(snapshot.hoplineProviderStage).canUseConnectors
+			!hoplineProviderCapabilities(snapshot.hoplineProviderStage)
+				.canUseConnectors
 		) {
 			// The status check uninstalls saved connectors in this stage.
 			void getComposioStatus({ logger: ctx.logger }).catch(() => undefined);
@@ -2840,6 +2852,20 @@ export async function handleCommand(
 		}
 		ctx.logger?.log("Deleting desktop chat session", { command, sessionId });
 		const store = new SqliteSessionStore();
+		try {
+			return await deleteLocalChatSession(ctx, store, sessionId, command);
+		} finally {
+			// Always release the SQLite connection: on Windows an open
+			// handle keeps sessions.db (and its directory) locked.
+			store.close();
+		}
+	}
+	async function deleteLocalChatSession(
+		ctx: SidecarContext,
+		store: SqliteSessionStore,
+		sessionId: string,
+		command: string,
+	): Promise<boolean> {
 		const row = store.get(sessionId);
 		const manifest = readSessionManifest(sessionId);
 		const sessionCwd =
@@ -3275,13 +3301,14 @@ export async function handleCommand(
 	}
 	if (command === "save_provider_settings") {
 		const providers = createHubProvidersApi(await ensureSharedHubClient(ctx));
-		const { hoplineCredentialsChanged, ...saved } = await providers.saveSettings({
-			...readProviderSettingsUpdate(args),
-			providerId: String(args?.provider ?? "").trim(),
-			enabled: typeof args?.enabled === "boolean" ? args.enabled : undefined,
-			apiKey: typeof args?.api_key === "string" ? args.api_key : undefined,
-			baseUrl: typeof args?.base_url === "string" ? args.base_url : undefined,
-		});
+		const { hoplineCredentialsChanged, ...saved } =
+			await providers.saveSettings({
+				...readProviderSettingsUpdate(args),
+				providerId: String(args?.provider ?? "").trim(),
+				enabled: typeof args?.enabled === "boolean" ? args.enabled : undefined,
+				apiKey: typeof args?.api_key === "string" ? args.api_key : undefined,
+				baseUrl: typeof args?.base_url === "string" ? args.base_url : undefined,
+			});
 		if (hoplineCredentialsChanged) {
 			// Reset also notifies viewers; ordinary preference changes keep the view.
 			await resetCloudSessionManager(ctx);

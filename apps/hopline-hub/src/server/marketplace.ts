@@ -29,6 +29,12 @@ import {
 } from "@hopline/core";
 import { resolveHoplineDir } from "@hopline/shared/storage";
 import { deleteMcpServer, readMcpServersResponse } from "./mcp";
+// Vendored catalog snapshot (mirrors the desktop app's
+// webview/public/marketplace/catalog.json); embedded so the marketplace
+// works offline and without depending on hopline.github.io, which does not
+// exist. Upstream skill/plugin repos still live under the `cline` GitHub
+// org — do not rewrite those source identifiers when rebranding.
+import vendoredMarketplaceCatalog from "./marketplace-catalog.json";
 import type { JsonRecord } from "./types";
 
 type MarketplacePrimitiveType = "mcp" | "skill" | "plugin";
@@ -86,9 +92,12 @@ type CatalogLoader = () => Promise<unknown>;
 const MAX_OUTPUT_CHARS = 12_000;
 const INSTALL_COMMAND_TIMEOUT_MS = 120_000;
 const OFFICIAL_PLUGINS_REPO = "https://github.com/cline/plugins.git";
-const MARKETPLACE_CATALOG_URL =
-	process.env.HOPLINE_MARKETPLACE_CATALOG_URL?.trim() ||
-	"https://hopline.github.io/marketplace/catalog.json";
+// Remote catalog override only (read per call); by default the vendored
+// snapshot above is served, so no network access is needed for the
+// marketplace.
+function remoteMarketplaceCatalogUrl(): string | undefined {
+	return process.env.HOPLINE_MARKETPLACE_CATALOG_URL?.trim() || undefined;
+}
 const SECRET_PATTERN =
 	/(api[_ -]?key|access[_ -]?token|refresh[_ -]?token|auth(?:orization)?[_ -]?token|token|secret|password|authorization|credential)/i;
 const SECRET_KEY_VALUE_PATTERN =
@@ -101,7 +110,12 @@ const SECRET_AUTHORIZATION_VALUE_PATTERN =
 export async function fetchMarketplaceCatalog(
 	fetchImpl: CatalogFetch = fetch,
 ): Promise<unknown> {
-	const response = await fetchImpl(MARKETPLACE_CATALOG_URL, {
+	const remoteUrl = remoteMarketplaceCatalogUrl();
+	if (!remoteUrl) {
+		// Return a copy so callers cannot mutate the bundled snapshot.
+		return JSON.parse(JSON.stringify(vendoredMarketplaceCatalog)) as unknown;
+	}
+	const response = await fetchImpl(remoteUrl, {
 		headers: { Accept: "application/json" },
 	});
 	if (!response.ok) {

@@ -40,6 +40,33 @@ describe("fetchMarketplaceCatalog", () => {
 		expect(catalog.counts.total).toBe(catalog.entries.length);
 	});
 
+	it("vendored catalog skill installs reference the upstream cline/* repos, not hopline/*", async () => {
+		// The upstream skill repos still live under the `cline` GitHub org;
+		// `github.com/hopline/skills` 404s, so `npx skills add hopline/skills`
+		// fails with "Authentication failed" (public repo, wrong org).
+		// A brand rename must not rewrite upstream source identifiers.
+		const catalog = (await fetchMarketplaceCatalog(vi.fn() as never)) as {
+			entries: Array<{
+				type?: string;
+				repo?: string;
+				homepage?: string;
+				icon?: string;
+				install?: { args?: string[]; command?: string };
+			}>;
+		};
+		for (const entry of catalog.entries) {
+			const serialized = JSON.stringify(entry);
+			expect(serialized).not.toContain("github.com/hopline/");
+			expect(serialized).not.toContain("hopline.github.io");
+		}
+		const skillSources = catalog.entries
+			.filter((entry) => entry.type === "skill")
+			.flatMap((entry) => entry.install?.args ?? []);
+		expect(skillSources.length).toBeGreaterThan(0);
+		expect(skillSources.some((arg) => arg === "cline/skills")).toBe(true);
+		expect(skillSources.some((arg) => arg === "cline/sdk-skill")).toBe(true);
+	});
+
 	it("fetches the remote catalog when HOPLINE_MARKETPLACE_CATALOG_URL is set", async () => {
 		vi.stubEnv(
 			"HOPLINE_MARKETPLACE_CATALOG_URL",
@@ -71,7 +98,7 @@ const SKILL_ENTRY = {
 	id: "example-skill",
 	type: "skill",
 	name: "Example Skill",
-	install: { args: ["https://github.com/hopline/skills.git"] },
+	install: { args: ["https://github.com/cline/skills.git"] },
 };
 
 let tempHoplineDir: string;
@@ -302,7 +329,7 @@ describe("skill install failures", () => {
 			exitCode: 1,
 			stdout: "",
 			stderr:
-				"Failed to clone https://github.com/hopline/skills.git: Error: spawn git ENOENT",
+				"Failed to clone https://github.com/cline/skills.git: Error: spawn git ENOENT",
 		});
 
 		await expect(
@@ -314,7 +341,7 @@ describe("skill install failures", () => {
 			"-y",
 			SKILLS_CLI_PACKAGE,
 			"add",
-			"https://github.com/hopline/skills.git",
+			"https://github.com/cline/skills.git",
 			"-g",
 			"-a",
 			SKILLS_CLI_AGENT,

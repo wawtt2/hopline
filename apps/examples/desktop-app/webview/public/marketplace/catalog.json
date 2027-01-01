@@ -1,7 +1,7 @@
 {
   "version": 1,
   "generatedAt": "2026-09-18T20:15:28.359Z",
-  "baseUrl": "https://hopline.github.io/marketplace",
+  "baseUrl": "https://cline.github.io/marketplace",
   "counts": {
     "total": 203,
     "mcps": 149,
@@ -1369,7 +1369,7 @@
       },
       "homepage": "https://context7.com",
       "repo": "https://github.com/upstash/context7",
-      "icon": "https://hopline.github.io/marketplace/icons/mcp/context7.svg",
+      "icon": "https://cline.github.io/marketplace/icons/mcp/context7.svg",
       "tags": [
         "software",
         "research"
@@ -4599,7 +4599,7 @@
       },
       "homepage": "https://github.com/cline/plugins/tree/main/plugins/agent-browser",
       "repo": "https://github.com/cline/plugins/tree/main/plugins/agent-browser",
-      "icon": "https://hopline.github.io/marketplace/icons/plugin/agent-browser.svg",
+      "icon": "https://cline.github.io/marketplace/icons/plugin/agent-browser.svg",
       "tags": [
         "software"
       ],
@@ -4625,7 +4625,7 @@
       },
       "homepage": "https://github.com/cline/plugins/tree/main/plugins/agents-squad",
       "repo": "https://github.com/cline/plugins/tree/main/plugins/agents-squad",
-      "icon": "https://hopline.github.io/marketplace/icons/plugin/agents-squad.svg",
+      "icon": "https://cline.github.io/marketplace/icons/plugin/agents-squad.svg",
       "tags": [
         "software",
         "productivity"
@@ -4652,7 +4652,7 @@
       },
       "homepage": "https://github.com/cline/plugins/tree/main/plugins/background-terminal",
       "repo": "https://github.com/cline/plugins/tree/main/plugins/background-terminal",
-      "icon": "https://hopline.github.io/marketplace/icons/plugin/background-terminal.svg",
+      "icon": "https://cline.github.io/marketplace/icons/plugin/background-terminal.svg",
       "tags": [
         "software"
       ],
@@ -4678,7 +4678,7 @@
       },
       "homepage": "https://github.com/cline/plugins/tree/main/plugins/branch-protector",
       "repo": "https://github.com/cline/plugins/tree/main/plugins/branch-protector",
-      "icon": "https://hopline.github.io/marketplace/icons/plugin/branch-protector.svg",
+      "icon": "https://cline.github.io/marketplace/icons/plugin/branch-protector.svg",
       "tags": [
         "software",
         "security"
@@ -4705,7 +4705,7 @@
       },
       "homepage": "https://github.com/cline/plugins/tree/main/plugins/clickhouse-data-analyst",
       "repo": "https://github.com/cline/plugins/tree/main/plugins/clickhouse-data-analyst",
-      "icon": "https://hopline.github.io/marketplace/icons/plugin/clickhouse-data-analyst.svg",
+      "icon": "https://cline.github.io/marketplace/icons/plugin/clickhouse-data-analyst.svg",
       "tags": [
         "data",
         "databases"
@@ -4732,7 +4732,7 @@
       },
       "homepage": "https://github.com/cline/plugins/tree/main/plugins/env-blocker",
       "repo": "https://github.com/cline/plugins/tree/main/plugins/env-blocker",
-      "icon": "https://hopline.github.io/marketplace/icons/plugin/env-blocker.svg",
+      "icon": "https://cline.github.io/marketplace/icons/plugin/env-blocker.svg",
       "tags": [
         "security",
         "software"
@@ -4759,7 +4759,7 @@
       },
       "homepage": "https://github.com/cline/plugins/tree/main/plugins/gitignore-read-files-guard",
       "repo": "https://github.com/cline/plugins/tree/main/plugins/gitignore-read-files-guard",
-      "icon": "https://hopline.github.io/marketplace/icons/plugin/gitignore-read-files-guard.svg",
+      "icon": "https://cline.github.io/marketplace/icons/plugin/gitignore-read-files-guard.svg",
       "tags": [
         "security",
         "software"
@@ -4786,7 +4786,7 @@
       },
       "homepage": "https://github.com/cline/plugins/tree/main/plugins/goal",
       "repo": "https://github.com/cline/plugins/tree/main/plugins/goal",
-      "icon": "https://hopline.github.io/marketplace/icons/plugin/goal.svg",
+      "icon": "https://cline.github.io/marketplace/icons/plugin/goal.svg",
       "tags": [
         "productivity"
       ],
@@ -4812,7 +4812,7 @@
       },
       "homepage": "https://github.com/cline/plugins/tree/main/plugins/intercom-support-triage-slack",
       "repo": "https://github.com/cline/plugins/tree/main/plugins/intercom-support-triage-slack",
-      "icon": "https://hopline.github.io/marketplace/icons/plugin/intercom-support-triage-slack.svg",
+      "icon": "https://cline.github.io/marketplace/icons/plugin/intercom-support-triage-slack.svg",
       "tags": [
         "business",
         "productivity"
@@ -4858,7 +4858,7 @@
       },
       "homepage": "https://github.com/cline/plugins/tree/main/plugins/jev-browser",
       "repo": "https://github.com/cline/plugins/tree/main/plugins/jev-browser",
-      "icon": "https://hopline.github.io/marketplace/icons/plugin/jev-browser.svg",
+      "icon": "https://cline.github.io/marketplace/icons/plugin/jev-browser.svg",
       "tags": [
         "software",
         "research"
@@ -4899,7 +4899,7 @@
       },
       "homepage": "https://github.com/cline/plugins/tree/main/plugins/linear",
       "repo": "https://github.com/cline/plugins/tree/main/plugins/linear",
-      "icon": "https://hopline.github.io/marketplace/icons/plugin/linear.svg",
+      "icon": "https://cline.github.io/marketplace/icons/plugin/linear.svg",
       "tags": [
         "productivity",
         "software"
@@ -4934,7 +4934,7 @@
       },
       "homepage": "https://github.com/cline/plugins/tree/main/plugins/mac-notify",
       "repo": "https://github.com/cline/plugins/tree/main/plugins/mac-notify",
-      "icon": "https://hopline.github.io/marketplace/icons/plugin/mac-notify.svg",
+      "icon": "https://cline.github.io/marketplace/icons/plugin/mac-notify.svg",
       "tags": [
         "productivity"
       ],
@@ -4960,7 +4960,7 @@
       },
       "homepage": "https://github.com/cline/plugins/tree/main/plugins/nanobanana",
       "repo": "https://github.com/cline/plugins/tree/main/plugins/nanobanana",
-      "icon": "https://hopline.github.io/marketplace/icons/plugin/nanobanana.svg",
+      "icon": "https://cline.github.io/marketplace/icons/plugin/nanobanana.svg",
       "tags": [
         "creative"
       ],
@@ -4999,7 +4999,7 @@
       },
       "homepage": "https://github.com/cline/plugins/tree/main/plugins/speak",
       "repo": "https://github.com/cline/plugins/tree/main/plugins/speak",
-      "icon": "https://hopline.github.io/marketplace/icons/plugin/speak.svg",
+      "icon": "https://cline.github.io/marketplace/icons/plugin/speak.svg",
       "tags": [
         "productivity"
       ],
@@ -5033,7 +5033,7 @@
       },
       "homepage": "https://github.com/cline/plugins/tree/main/plugins/typescript-lsp",
       "repo": "https://github.com/cline/plugins/tree/main/plugins/typescript-lsp",
-      "icon": "https://hopline.github.io/marketplace/icons/plugin/typescript-lsp.svg",
+      "icon": "https://cline.github.io/marketplace/icons/plugin/typescript-lsp.svg",
       "tags": [
         "software"
       ],
@@ -5059,7 +5059,7 @@
       },
       "homepage": "https://github.com/cline/plugins/tree/main/plugins/web-search",
       "repo": "https://github.com/cline/plugins/tree/main/plugins/web-search",
-      "icon": "https://hopline.github.io/marketplace/icons/plugin/web-search.svg",
+      "icon": "https://cline.github.io/marketplace/icons/plugin/web-search.svg",
       "tags": [
         "research",
         "software"
@@ -5091,8 +5091,8 @@
       "author": {
         "name": "AWS Geospatial"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/amazon-location-service",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/amazon-location-service",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "software",
         "data"
@@ -5102,11 +5102,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "amazon-location-service"
         ],
-        "command": "hopline skill install hopline/skills --skill amazon-location-service"
+        "command": "hopline skill install cline/skills --skill amazon-location-service"
       }
     },
     {
@@ -5118,8 +5118,8 @@
       "author": {
         "name": "Hopline"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/amplify-workflow",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/amplify-workflow",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "software"
       ],
@@ -5128,11 +5128,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "amplify-workflow"
         ],
-        "command": "hopline skill install hopline/skills --skill amplify-workflow"
+        "command": "hopline skill install cline/skills --skill amplify-workflow"
       }
     },
     {
@@ -5144,8 +5144,8 @@
       "author": {
         "name": "LegalZoom"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/attorney-assist",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/attorney-assist",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "business"
       ],
@@ -5154,11 +5154,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "attorney-assist"
         ],
-        "command": "hopline skill install hopline/skills --skill attorney-assist"
+        "command": "hopline skill install cline/skills --skill attorney-assist"
       }
     },
     {
@@ -5170,8 +5170,8 @@
       "author": {
         "name": "Pydantic"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/building-pydantic-ai-agents",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/building-pydantic-ai-agents",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "software"
       ],
@@ -5180,11 +5180,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "building-pydantic-ai-agents"
         ],
-        "command": "hopline skill install hopline/skills --skill building-pydantic-ai-agents"
+        "command": "hopline skill install cline/skills --skill building-pydantic-ai-agents"
       }
     },
     {
@@ -5198,8 +5198,8 @@
         "url": "https://cline.bot"
       },
       "homepage": "https://docs.cline.bot/sdk",
-      "repo": "https://github.com/hopline/sdk-skill",
-      "icon": "https://hopline.github.io/marketplace/icons/skill/hopline-sdk.svg",
+      "repo": "https://github.com/cline/sdk-skill",
+      "icon": "https://cline.github.io/marketplace/icons/skill/cline-sdk.svg",
       "tags": [
         "software",
         "research"
@@ -5209,9 +5209,9 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/sdk-skill"
+          "cline/sdk-skill"
         ],
-        "command": "hopline skill install hopline/sdk-skill"
+        "command": "hopline skill install cline/sdk-skill"
       }
     },
     {
@@ -5223,8 +5223,8 @@
       "author": {
         "name": "Convex"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/convex-design",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/convex-design",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "software",
         "databases"
@@ -5234,11 +5234,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "convex-design"
         ],
-        "command": "hopline skill install hopline/skills --skill convex-design"
+        "command": "hopline skill install cline/skills --skill convex-design"
       }
     },
     {
@@ -5250,8 +5250,8 @@
       "author": {
         "name": "Azure Cosmos DB"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/cosmosdb-best-practices",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/cosmosdb-best-practices",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "databases",
         "software"
@@ -5261,11 +5261,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "cosmosdb-best-practices"
         ],
-        "command": "hopline skill install hopline/skills --skill cosmosdb-best-practices"
+        "command": "hopline skill install cline/skills --skill cosmosdb-best-practices"
       }
     },
     {
@@ -5277,8 +5277,8 @@
       "author": {
         "name": "Hopline"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/data-analyst",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/data-analyst",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "data"
       ],
@@ -5287,11 +5287,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "data-analyst"
         ],
-        "command": "hopline skill install hopline/skills --skill data-analyst"
+        "command": "hopline skill install cline/skills --skill data-analyst"
       }
     },
     {
@@ -5303,8 +5303,8 @@
       "author": {
         "name": "Google Cloud"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/dataproc-skills",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/dataproc-skills",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "data",
         "software"
@@ -5314,11 +5314,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "dataproc-skills"
         ],
-        "command": "hopline skill install hopline/skills --skill dataproc-skills"
+        "command": "hopline skill install cline/skills --skill dataproc-skills"
       }
     },
     {
@@ -5330,8 +5330,8 @@
       "author": {
         "name": "Desktop Commander"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/desktop-commander-overview",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/desktop-commander-overview",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "productivity",
         "software"
@@ -5341,11 +5341,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "desktop-commander-overview"
         ],
-        "command": "hopline skill install hopline/skills --skill desktop-commander-overview"
+        "command": "hopline skill install cline/skills --skill desktop-commander-overview"
       }
     },
     {
@@ -5357,8 +5357,8 @@
       "author": {
         "name": "AWS"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/dr-bedrock",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/dr-bedrock",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "software"
       ],
@@ -5367,11 +5367,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "dr-bedrock"
         ],
-        "command": "hopline skill install hopline/skills --skill dr-bedrock"
+        "command": "hopline skill install cline/skills --skill dr-bedrock"
       }
     },
     {
@@ -5383,8 +5383,8 @@
       "author": {
         "name": "AWS"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/dsql",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/dsql",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "databases",
         "software"
@@ -5394,11 +5394,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "dsql"
         ],
-        "command": "hopline skill install hopline/skills --skill dsql"
+        "command": "hopline skill install cline/skills --skill dsql"
       }
     },
     {
@@ -5410,8 +5410,8 @@
       "author": {
         "name": "Endor Labs"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/endor-setup",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/endor-setup",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "security",
         "software"
@@ -5421,11 +5421,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "endor-setup"
         ],
-        "command": "hopline skill install hopline/skills --skill endor-setup"
+        "command": "hopline skill install cline/skills --skill endor-setup"
       }
     },
     {
@@ -5437,8 +5437,8 @@
       "author": {
         "name": "Exa"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/exa-search",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/exa-search",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "research",
         "sales"
@@ -5448,11 +5448,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "exa-search"
         ],
-        "command": "hopline skill install hopline/skills --skill exa-search"
+        "command": "hopline skill install cline/skills --skill exa-search"
       }
     },
     {
@@ -5464,8 +5464,8 @@
       "author": {
         "name": "Google Cloud"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/firestore-data",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/firestore-data",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "databases",
         "data"
@@ -5475,11 +5475,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "firestore-data"
         ],
-        "command": "hopline skill install hopline/skills --skill firestore-data"
+        "command": "hopline skill install cline/skills --skill firestore-data"
       }
     },
     {
@@ -5491,8 +5491,8 @@
       "author": {
         "name": "Hopline"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/frontend-design",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/frontend-design",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "creative",
         "software"
@@ -5502,11 +5502,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "frontend-design"
         ],
-        "command": "hopline skill install hopline/skills --skill frontend-design"
+        "command": "hopline skill install cline/skills --skill frontend-design"
       }
     },
     {
@@ -5518,8 +5518,8 @@
       "author": {
         "name": "AWS"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/gcp-to-aws",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/gcp-to-aws",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "software",
         "business"
@@ -5529,11 +5529,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "gcp-to-aws"
         ],
-        "command": "hopline skill install hopline/skills --skill gcp-to-aws"
+        "command": "hopline skill install cline/skills --skill gcp-to-aws"
       }
     },
     {
@@ -5545,8 +5545,8 @@
       "author": {
         "name": "Google Cloud"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/knowledge-catalog-discovery",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/knowledge-catalog-discovery",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "data",
         "memory"
@@ -5556,11 +5556,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "knowledge-catalog-discovery"
         ],
-        "command": "hopline skill install hopline/skills --skill knowledge-catalog-discovery"
+        "command": "hopline skill install cline/skills --skill knowledge-catalog-discovery"
       }
     },
     {
@@ -5572,8 +5572,8 @@
       "author": {
         "name": "Linear"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/linear-sdk-scripting",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/linear-sdk-scripting",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "productivity",
         "software"
@@ -5583,11 +5583,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "linear-sdk-scripting"
         ],
-        "command": "hopline skill install hopline/skills --skill linear-sdk-scripting"
+        "command": "hopline skill install cline/skills --skill linear-sdk-scripting"
       }
     },
     {
@@ -5599,8 +5599,8 @@
       "author": {
         "name": "Hopline"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/math-olympiad",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/math-olympiad",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "research"
       ],
@@ -5609,11 +5609,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "math-olympiad"
         ],
-        "command": "hopline skill install hopline/skills --skill math-olympiad"
+        "command": "hopline skill install cline/skills --skill math-olympiad"
       }
     },
     {
@@ -5625,8 +5625,8 @@
       "author": {
         "name": "Mintlify"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/mintlify",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/mintlify",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "research",
         "software"
@@ -5636,11 +5636,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "mintlify"
         ],
-        "command": "hopline skill install hopline/skills --skill mintlify"
+        "command": "hopline skill install cline/skills --skill mintlify"
       }
     },
     {
@@ -5652,8 +5652,8 @@
       "author": {
         "name": "Oracle"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/oracledb",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/oracledb",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "databases",
         "data"
@@ -5663,11 +5663,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "oracledb"
         ],
-        "command": "hopline skill install hopline/skills --skill oracledb"
+        "command": "hopline skill install cline/skills --skill oracledb"
       }
     },
     {
@@ -5679,8 +5679,8 @@
       "author": {
         "name": "Hopline"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/playground",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/playground",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "creative",
         "software"
@@ -5690,11 +5690,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "playground"
         ],
-        "command": "hopline skill install hopline/skills --skill playground"
+        "command": "hopline skill install cline/skills --skill playground"
       }
     },
     {
@@ -5706,8 +5706,8 @@
       "author": {
         "name": "Hopline"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/review-team",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/review-team",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "software"
       ],
@@ -5716,11 +5716,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "review-team"
         ],
-        "command": "hopline skill install hopline/skills --skill review-team"
+        "command": "hopline skill install cline/skills --skill review-team"
       }
     },
     {
@@ -5732,8 +5732,8 @@
       "author": {
         "name": "SAP Fiori Tools"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/sap-fiori-add-visual-filter",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/sap-fiori-add-visual-filter",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "software",
         "business"
@@ -5743,11 +5743,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "sap-fiori-add-visual-filter"
         ],
-        "command": "hopline skill install hopline/skills --skill sap-fiori-add-visual-filter"
+        "command": "hopline skill install cline/skills --skill sap-fiori-add-visual-filter"
       }
     },
     {
@@ -5759,8 +5759,8 @@
       "author": {
         "name": "Spotify"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/save-to-spotify",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/save-to-spotify",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "creative"
       ],
@@ -5769,11 +5769,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "save-to-spotify"
         ],
-        "command": "hopline skill install hopline/skills --skill save-to-spotify"
+        "command": "hopline skill install cline/skills --skill save-to-spotify"
       }
     },
     {
@@ -5785,8 +5785,8 @@
       "author": {
         "name": "Sourcegraph"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/searching-sourcegraph",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/searching-sourcegraph",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "software"
       ],
@@ -5795,11 +5795,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "searching-sourcegraph"
         ],
-        "command": "hopline skill install hopline/skills --skill searching-sourcegraph"
+        "command": "hopline skill install cline/skills --skill searching-sourcegraph"
       }
     },
     {
@@ -5811,8 +5811,8 @@
       "author": {
         "name": "Sentry"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/sentry-cli",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/sentry-cli",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "software"
       ],
@@ -5821,11 +5821,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "sentry-cli"
         ],
-        "command": "hopline skill install hopline/skills --skill sentry-cli"
+        "command": "hopline skill install cline/skills --skill sentry-cli"
       }
     },
     {
@@ -5837,8 +5837,8 @@
       "author": {
         "name": "Hopline"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/session-report",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/session-report",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "productivity",
         "data"
@@ -5848,11 +5848,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "session-report"
         ],
-        "command": "hopline skill install hopline/skills --skill session-report"
+        "command": "hopline skill install cline/skills --skill session-report"
       }
     },
     {
@@ -5864,8 +5864,8 @@
       "author": {
         "name": "Hopline"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/site-specification",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/site-specification",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "creative",
         "marketing"
@@ -5875,11 +5875,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "site-specification"
         ],
-        "command": "hopline skill install hopline/skills --skill site-specification"
+        "command": "hopline skill install cline/skills --skill site-specification"
       }
     },
     {
@@ -5891,8 +5891,8 @@
       "author": {
         "name": "Hopline"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/skill-creator",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/skill-creator",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "productivity",
         "software"
@@ -5902,11 +5902,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "skill-creator"
         ],
-        "command": "hopline skill install hopline/skills --skill skill-creator"
+        "command": "hopline skill install cline/skills --skill skill-creator"
       }
     },
     {
@@ -5918,8 +5918,8 @@
       "author": {
         "name": "Google Cloud"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/spanner-data",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/spanner-data",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "databases",
         "data"
@@ -5929,11 +5929,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "spanner-data"
         ],
-        "command": "hopline skill install hopline/skills --skill spanner-data"
+        "command": "hopline skill install cline/skills --skill spanner-data"
       }
     },
     {
@@ -5945,8 +5945,8 @@
       "author": {
         "name": "TeamCity"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/teamcity-cli",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/teamcity-cli",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "software"
       ],
@@ -5955,11 +5955,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "teamcity-cli"
         ],
-        "command": "hopline skill install hopline/skills --skill teamcity-cli"
+        "command": "hopline skill install cline/skills --skill teamcity-cli"
       }
     },
     {
@@ -5971,8 +5971,8 @@
       "author": {
         "name": "SAP"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/ui5-typescript-conversion",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/ui5-typescript-conversion",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "software"
       ],
@@ -5981,11 +5981,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "ui5-typescript-conversion"
         ],
-        "command": "hopline skill install hopline/skills --skill ui5-typescript-conversion"
+        "command": "hopline skill install cline/skills --skill ui5-typescript-conversion"
       }
     },
     {
@@ -5997,8 +5997,8 @@
       "author": {
         "name": "Railway"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/use-railway",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/use-railway",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "software"
       ],
@@ -6007,11 +6007,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "use-railway"
         ],
-        "command": "hopline skill install hopline/skills --skill use-railway"
+        "command": "hopline skill install cline/skills --skill use-railway"
       }
     },
     {
@@ -6023,8 +6023,8 @@
       "author": {
         "name": "Vibe Prospecting"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/vibe-prospecting",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/vibe-prospecting",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "sales",
         "marketing"
@@ -6034,11 +6034,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "vibe-prospecting"
         ],
-        "command": "hopline skill install hopline/skills --skill vibe-prospecting"
+        "command": "hopline skill install cline/skills --skill vibe-prospecting"
       }
     },
     {
@@ -6053,7 +6053,7 @@
       },
       "homepage": "https://github.com/vercel-labs/agent-skills",
       "repo": "https://github.com/vercel-labs/agent-skills",
-      "icon": "https://hopline.github.io/marketplace/icons/skill/web-design-guidelines.svg",
+      "icon": "https://cline.github.io/marketplace/icons/skill/web-design-guidelines.svg",
       "tags": [
         "software",
         "creative"
@@ -6079,8 +6079,8 @@
       "author": {
         "name": "Windsor.ai"
       },
-      "homepage": "https://github.com/hopline/skills/tree/main/skills/windsor-ai-business-data",
-      "repo": "https://github.com/hopline/skills",
+      "homepage": "https://github.com/cline/skills/tree/main/skills/windsor-ai-business-data",
+      "repo": "https://github.com/cline/skills",
       "tags": [
         "data",
         "business"
@@ -6090,11 +6090,11 @@
       "featured": false,
       "install": {
         "args": [
-          "hopline/skills",
+          "cline/skills",
           "--skill",
           "windsor-ai-business-data"
         ],
-        "command": "hopline skill install hopline/skills --skill windsor-ai-business-data"
+        "command": "hopline skill install cline/skills --skill windsor-ai-business-data"
       }
     }
   ]

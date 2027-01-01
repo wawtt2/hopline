@@ -15,22 +15,12 @@ import { buildDashboardRuntimeDirectory } from "./dashboard-runtime";
 const cliDir = resolve(import.meta.dir, "..");
 const rootDir = resolve(cliDir, "../..");
 
-// Telemetry / OTEL environment variables that should be baked into the
-// compiled binary at build time. Mirrors the list of secrets injected by the
-// `cli-publish` GitHub Actions workflow. These are inlined via Bun's `define`
-// so the CLI ships with the production telemetry configuration without
-// requiring the end user to set any env vars.
-const BUILD_TIME_INLINED_ENV_VARS = [
-	"TELEMETRY_SERVICE_API_KEY",
-	"ERROR_SERVICE_API_KEY",
-	"OTEL_TELEMETRY_ENABLED",
-	"OTEL_LOGS_EXPORTER",
-	"OTEL_METRICS_EXPORTER",
-	"OTEL_TRACES_EXPORTER",
-	"OTEL_EXPORTER_OTLP_PROTOCOL",
-	"OTEL_EXPORTER_OTLP_ENDPOINT",
-	"OTEL_EXPORTER_OTLP_HEADERS",
-] as const;
+// Environment variables that should be baked into the compiled binary at
+// build time. Mirrors the list of secrets injected by the `cli-publish`
+// GitHub Actions workflow. These are inlined via Bun's `define` so the CLI
+// ships with its production configuration without requiring the end user to
+// set any env vars. Remote telemetry (OTEL_*) has been removed.
+const BUILD_TIME_INLINED_ENV_VARS = ["TELEMETRY_SERVICE_API_KEY"] as const;
 
 function buildInlinedEnvDefines(): Record<string, string> {
 	const defines: Record<string, string> = {};

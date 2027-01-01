@@ -49,6 +49,7 @@ describe("marketplace installer", () => {
 		} else {
 			process.env.HOPLINE_MCP_SETTINGS_PATH = originalMcpSettingsPath;
 		}
+		vi.unstubAllEnvs();
 		vi.restoreAllMocks();
 	});
 
@@ -923,7 +924,41 @@ describe("marketplace installer", () => {
 		expect(spawnCommand).not.toHaveBeenCalled();
 	});
 
-	it("fetches the marketplace catalog through the server helper", async () => {
+	it("serves the vendored catalog by default without any network call", async () => {
+		const fetchImpl = vi.fn();
+		const catalog = (await fetchMarketplaceCatalog(fetchImpl as never)) as {
+			entries: unknown[];
+			counts: { total: number };
+		};
+		expect(fetchImpl).not.toHaveBeenCalled();
+		expect(catalog.entries.length).toBeGreaterThan(100);
+		expect(catalog.counts.total).toBe(catalog.entries.length);
+	});
+
+	it("vendored catalog skill installs reference the upstream cline/* repos, not hopline/*", async () => {
+		// `github.com/hopline/skills` 404s, so `npx skills add hopline/skills`
+		// fails with "Authentication failed"; upstream repos still live under
+		// the `cline` GitHub org. A brand rename must not rewrite them.
+		const catalog = (await fetchMarketplaceCatalog(vi.fn() as never)) as {
+			entries: Array<{ type?: string; install?: { args?: string[] } }>;
+		};
+		for (const entry of catalog.entries) {
+			const serialized = JSON.stringify(entry);
+			expect(serialized).not.toContain("github.com/hopline/");
+			expect(serialized).not.toContain("hopline.github.io");
+		}
+		const skillSources = catalog.entries
+			.filter((entry) => entry.type === "skill")
+			.flatMap((entry) => entry.install?.args ?? []);
+		expect(skillSources.some((arg) => arg === "cline/skills")).toBe(true);
+		expect(skillSources.some((arg) => arg === "cline/sdk-skill")).toBe(true);
+	});
+
+	it("fetches the marketplace catalog through the server helper when HOPLINE_MARKETPLACE_CATALOG_URL is set", async () => {
+		vi.stubEnv(
+			"HOPLINE_MARKETPLACE_CATALOG_URL",
+			"https://example.test/catalog.json",
+		);
 		const fetchImpl = vi.fn(async () => {
 			return new Response(JSON.stringify({ version: 1, entries: [] }), {
 				headers: { "content-type": "application/json" },
@@ -935,12 +970,16 @@ describe("marketplace installer", () => {
 			entries: [],
 		});
 		expect(fetchImpl).toHaveBeenCalledWith(
-			"https://hopline.github.io/marketplace/catalog.json",
+			"https://example.test/catalog.json",
 			{ headers: { Accept: "application/json" } },
 		);
 	});
 
 	it("surfaces marketplace catalog upstream failures", async () => {
+		vi.stubEnv(
+			"HOPLINE_MARKETPLACE_CATALOG_URL",
+			"https://example.test/catalog.json",
+		);
 		const fetchImpl = vi.fn(async () => {
 			return new Response("nope", {
 				status: 503,

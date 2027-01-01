@@ -1635,7 +1635,7 @@ describe("CloudSessionManager Hub runtime", () => {
 						reasoningEffort: "high",
 					}),
 					modelSelection: {
-						provider: "cline",
+						provider: "hopline",
 						model: "anthropic/claude-sonnet-5",
 					},
 				}),

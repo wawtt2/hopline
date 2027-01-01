@@ -135,6 +135,44 @@ describe("createMistakeLimitDecisionResolver", () => {
 		}
 	});
 
+	it("stops on a second prompt when the prompt itself auto-resolves at the deadline", async () => {
+		vi.useFakeTimers();
+		try {
+			// Mimics the TUI countdown: the prompt resolves with the
+			// default answer at the deadline, before the resolver's own
+			// race timer fires. The once-only guard must still apply.
+			const decide = createMistakeLimitDecisionResolver({
+				autoApproveAllRef: { current: false },
+				askQuestionRef: {
+					current: (_question, _options, autoResolve) =>
+						new Promise<string>((resolve) => {
+							setTimeout(
+								() => resolve(autoResolve?.defaultAnswer ?? ""),
+								autoResolve?.timeoutMs ?? 60_000,
+							);
+						}),
+				},
+				timeoutMs: 60_000,
+			});
+			const context = {
+				iteration: 4,
+				consecutiveMistakes: 3,
+				maxConsecutiveMistakes: 3,
+				reason: "tool_execution_failed" as const,
+				details: "bad args",
+			};
+			const first = decide(context);
+			await vi.advanceTimersByTimeAsync(60_000);
+			await expect(first).resolves.toEqual({ action: "continue" });
+
+			const second = decide({ ...context, iteration: 10 });
+			await vi.advanceTimersByTimeAsync(60_000);
+			await expect(second).resolves.toMatchObject({ action: "stop" });
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
 	it("uses the default 60s prompt timeout", () => {
 		expect(MISTAKE_LIMIT_PROMPT_TIMEOUT_MS).toBe(60_000);
 	});

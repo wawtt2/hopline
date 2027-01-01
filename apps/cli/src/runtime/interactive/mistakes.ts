@@ -75,6 +75,7 @@ export function createMistakeLimitDecisionResolver(input: {
 			const prompt = askQuestion(questionText, questionOptions, autoResolve);
 			let timer: ReturnType<typeof setTimeout> | undefined;
 			let timedOut = false;
+			const startedAt = Date.now();
 			const timeout = new Promise<string>((resolve) => {
 				timer = setTimeout(() => {
 					timedOut = true;
@@ -86,7 +87,16 @@ export function createMistakeLimitDecisionResolver(input: {
 			} finally {
 				if (timer) clearTimeout(timer);
 			}
-			if (timedOut) {
+			// The prompt itself may auto-resolve at the deadline (the TUI
+			// countdown submits the default answer), racing this timer.
+			// Treat a default answer arriving at/after the deadline as a
+			// timeout too, so the once-only guard cannot be bypassed by
+			// which timer fires first.
+			const wasAutoResolved =
+				timedOut ||
+				(answer === autoResolve.defaultAnswer &&
+					Date.now() - startedAt >= timeoutMs);
+			if (wasAutoResolved) {
 				if (hasAutoIgnored) {
 					return {
 						action: "stop" as const,

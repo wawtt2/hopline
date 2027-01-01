@@ -3,6 +3,10 @@ import { createHash } from "node:crypto"
 import { existsSync } from "node:fs"
 import { homedir, platform } from "node:os"
 import { isAbsolute, join, relative, resolve } from "node:path"
+import { deleteSkillFile } from "@core/controller/file/deleteSkillFile"
+import { refreshSkills } from "@core/controller/file/refreshSkills"
+import { toggleSkill } from "@core/controller/file/toggleSkill"
+import { resolveActiveModelIdFromApiConfiguration } from "@core/controller/models/taskApiModel"
 import {
 	disablePluginMcpServersInSettings,
 	discoverPluginModulePaths,
@@ -23,10 +27,6 @@ import {
 	uninstallMarketplaceEntry as uninstallCoreMarketplaceEntry,
 	uninstallPlugin,
 } from "@hopline/core"
-import { deleteSkillFile } from "@core/controller/file/deleteSkillFile"
-import { refreshSkills } from "@core/controller/file/refreshSkills"
-import { toggleSkill } from "@core/controller/file/toggleSkill"
-import { resolveActiveModelIdFromApiConfiguration } from "@core/controller/models/taskApiModel"
 import { DeleteSkillRequest, ToggleSkillRequest } from "@shared/proto/hopline/file"
 import {
 	MarketplaceCatalog,
@@ -39,7 +39,15 @@ import {
 	ToggleMarketplaceLocalInstalledEntryRequest,
 } from "@shared/proto/hopline/marketplace"
 import { HostProvider } from "@/hosts/host-provider"
+import { fetch } from "@/shared/net"
 import type { Controller } from "../index"
+// Vendored catalog snapshot (mirrors the desktop app's
+// webview/public/marketplace/catalog.json and the hub's
+// src/server/marketplace-catalog.json); embedded so the marketplace works
+// offline and without depending on hopline.github.io, which does not exist.
+// Upstream skill/plugin repos still live under the `cline` GitHub org — do
+// not rewrite those source identifiers when rebranding.
+import vendoredMarketplaceCatalog from "./catalog.json"
 
 type MarketplaceType = "mcp" | "skill" | "plugin"
 
@@ -49,7 +57,6 @@ type SpawnResult = {
 	stderr: string
 }
 
-const MARKETPLACE_CATALOG_URL = "https://hopline.github.io/marketplace/catalog.json"
 const OFFICIAL_PLUGINS_REPO = "https://github.com/cline/plugins.git"
 const INSTALL_COMMAND_TIMEOUT_MS = 120_000
 const MAX_OUTPUT_CHARS = 12_000
@@ -121,7 +128,18 @@ function sanitizeEntry(raw: unknown): MarketplaceEntry | undefined {
 }
 
 export async function fetchMarketplaceCatalog(): Promise<MarketplaceCatalog> {
-	const response = await fetch(MARKETPLACE_CATALOG_URL, {
+	// Remote catalog override only; by default serve the vendored snapshot so
+	// no network access (or proxy) is needed for the marketplace.
+	const remoteUrl = process.env.HOPLINE_MARKETPLACE_CATALOG_URL?.trim()
+	if (!remoteUrl) {
+		const entries = Array.isArray(vendoredMarketplaceCatalog.entries)
+			? vendoredMarketplaceCatalog.entries
+					.map(sanitizeEntry)
+					.filter((entry): entry is MarketplaceEntry => entry !== undefined)
+			: []
+		return MarketplaceCatalog.create({ entries })
+	}
+	const response = await fetch(remoteUrl, {
 		headers: { Accept: "application/json" },
 	})
 	if (!response.ok) {

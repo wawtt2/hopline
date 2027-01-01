@@ -92,37 +92,7 @@ const result = await Bun.build({
 					),
 				}
 			: {}),
-		...(process.env.ERROR_SERVICE_API_KEY
-			? {
-					"process.env.ERROR_SERVICE_API_KEY": defineProcessEnv(
-						"ERROR_SERVICE_API_KEY",
-					),
-				}
-			: {}),
-		"process.env.OTEL_TELEMETRY_ENABLED": defineProcessEnv(
-			"OTEL_TELEMETRY_ENABLED",
-		),
-		"process.env.OTEL_EXPORTER_OTLP_ENDPOINT": defineProcessEnv(
-			"OTEL_EXPORTER_OTLP_ENDPOINT",
-		),
-		"process.env.OTEL_METRICS_EXPORTER": defineProcessEnv(
-			"OTEL_METRICS_EXPORTER",
-		),
-		"process.env.OTEL_LOGS_EXPORTER": defineProcessEnv("OTEL_LOGS_EXPORTER"),
-		"process.env.OTEL_TRACES_EXPORTER": defineProcessEnv(
-			"OTEL_TRACES_EXPORTER",
-		),
-		"process.env.OTEL_EXPORTER_OTLP_PROTOCOL": defineProcessEnv(
-			"OTEL_EXPORTER_OTLP_PROTOCOL",
-		),
-		"process.env.OTEL_METRIC_EXPORT_INTERVAL": defineProcessEnv(
-			"OTEL_METRIC_EXPORT_INTERVAL",
-		),
-		"process.env.OTEL_EXPORTER_OTLP_HEADERS": defineProcessEnv(
-			"OTEL_EXPORTER_OTLP_HEADERS",
-		),
 	},
-	env: "OTEL_*",
 	banner:
 		'import { createRequire as __hoplineCreateRequire } from "node:module"; const require = __hoplineCreateRequire(import.meta.url);',
 });

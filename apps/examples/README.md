@@ -3,7 +3,7 @@
 Learn how to build with the Hopline SDK through working examples, ordered from simple to complex.
 
 ## SDK Skill
-If you use a coding agent (Claude Code, Codex, Hopline, etc.), install the [Hopline SDK skill](https://github.com/hopline/sdk-skill) to give your agent context on the SDK's APIs and best practices to help you build with the Hopline SDK.
+If you use a coding agent (Claude Code, Codex, Hopline, etc.), install the [Hopline SDK skill](https://github.com/cline/sdk-skill) to give your agent context on the SDK's APIs and best practices to help you build with the Hopline SDK.
 
 ```bash
 npx skills add hopline/sdk-skill
