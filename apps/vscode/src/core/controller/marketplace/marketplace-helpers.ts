@@ -16,6 +16,7 @@ import {
 	parseMcpInstallArgs,
 	readGlobalSettings,
 	resolvePluginConfigSearchPaths,
+	SKILLS_CLI_AGENT,
 	SKILLS_CLI_PACKAGE,
 	setDisabledPlugin,
 	syncPluginMcpServersToSettings,
@@ -367,7 +368,7 @@ async function installPluginMarketplaceEntry(entry: MarketplaceEntry, args: stri
 
 async function installSkillMarketplaceEntry(entry: MarketplaceEntry, args: string[]): Promise<MarketplaceInstallResult> {
 	const command = "npx"
-	const commandArgs = ["-y", SKILLS_CLI_PACKAGE, "add", ...args, "-g", "-a", "hopline", "-y"]
+	const commandArgs = ["-y", SKILLS_CLI_PACKAGE, "add", ...args, "-g", "-a", SKILLS_CLI_AGENT, "-y"]
 	const displayCommand = formatCommand(command, commandArgs)
 	let result: SpawnResult
 	try {

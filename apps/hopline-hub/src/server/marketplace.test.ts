@@ -9,7 +9,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { SKILLS_CLI_PACKAGE } from "@hopline/core";
+import { SKILLS_CLI_AGENT, SKILLS_CLI_PACKAGE } from "@hopline/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	buildMarketplaceMcpInput,
@@ -179,7 +179,7 @@ describe("marketplace installer", () => {
 			"web-design-guidelines",
 			"-g",
 			"-a",
-			"hopline",
+			SKILLS_CLI_AGENT,
 			"-y",
 		]);
 	});

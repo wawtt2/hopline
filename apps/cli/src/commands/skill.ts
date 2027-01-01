@@ -1,5 +1,5 @@
 import { type SpawnOptions, spawn } from "node:child_process";
-import { SKILLS_CLI_PACKAGE } from "@hopline/core";
+import { SKILLS_CLI_AGENT, SKILLS_CLI_PACKAGE } from "@hopline/core";
 
 export interface SkillCommandIo {
 	writeln: (text?: string) => void;
@@ -72,8 +72,10 @@ function normalizeSkillsSubcommandAliases(args: string[]): void {
 }
 
 /**
- * Build the argument list passed to `npx`, injecting `--agent hopline` for
+ * Build the argument list passed to `npx`, injecting `--agent cline` for
  * install-style subcommands unless the user already targeted an agent.
+ * The skills CLI has no `hopline` agent; `cline` installs into
+ * `~/.agents/skills`, which Hopline reads (see SKILLS_CLI_AGENT).
  */
 export function buildSkillsArgs(userArgs: readonly string[]): string[] {
 	const args = [...userArgs];
@@ -84,7 +86,7 @@ export function buildSkillsArgs(userArgs: readonly string[]): string[] {
 		HOPLINE_SCOPED_SUBCOMMANDS.has(subcommand) &&
 		!hasAgentFlag(args)
 	) {
-		args.push("--agent", "hopline");
+		args.push("--agent", SKILLS_CLI_AGENT);
 	}
 	return ["-y", SKILLS_PACKAGE, ...args];
 }

@@ -404,7 +404,7 @@ export async function runCli(): Promise<void> {
 				"  hopline skill list                   List installed skills\n" +
 				"  hopline skill remove                 Remove installed skills\n" +
 				"  hopline skill uninstall              Alias for remove\n" +
-				"\nadd/install and remove/uninstall default to '--agent hopline' unless you pass your own --agent.\n" +
+				"\nadd/install and remove/uninstall default to '--agent cline' (the skills CLI agent whose global dir is ~/.agents/skills) unless you pass your own --agent.\n" +
 				"Run 'npx skills --help' for the full command reference.",
 		)
 		.action(async () => {

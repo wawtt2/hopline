@@ -5,6 +5,7 @@ import {
 	installMcpServer,
 	installPlugin,
 	parseMcpInstallArgs,
+	SKILLS_CLI_AGENT,
 	SKILLS_CLI_PACKAGE,
 } from "@hopline/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -316,7 +317,7 @@ describe("skill install failures", () => {
 			"https://github.com/hopline/skills.git",
 			"-g",
 			"-a",
-			"hopline",
+			SKILLS_CLI_AGENT,
 			"-y",
 		]);
 	});

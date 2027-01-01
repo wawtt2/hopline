@@ -24,6 +24,7 @@ import {
 	type MarketplaceEntryInput,
 	resolveSkillsConfigSearchPaths,
 	resolveWorkflowsConfigSearchPaths,
+	SKILLS_CLI_AGENT,
 	SKILLS_CLI_PACKAGE,
 	uninstallMarketplaceEntry as uninstallCoreMarketplaceEntry,
 	uninstallPlugin as uninstallLocalPlugin,
@@ -808,7 +809,7 @@ async function installSkill(
 		...(entry.install.args ?? []),
 		"-g",
 		"-a",
-		"hopline",
+		SKILLS_CLI_AGENT,
 		"-y",
 	]);
 	const output = commandOutput(result);
