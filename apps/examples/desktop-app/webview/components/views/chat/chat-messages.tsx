@@ -200,6 +200,24 @@ function ChatMessagesImpl({
 		pendingToolApprovals.length === 0 &&
 		pendingAskQuestions.length === 0;
 	const [showSwitchTransition, setShowSwitchTransition] = useState(false);
+	// Learned from the user's first manual expand/collapse of a tool row:
+	// null until then (new rows keep their built-in defaults), afterwards
+	// every subsequently produced tool row starts in the last state the
+	// user chose. Each conversation starts collapsed-by-default again.
+	// Keyed by session so switching conversations starts collapsed-by-
+	// default again without an effect.
+	const [preferenceState, setPreferenceState] = useState<{
+		sessionId: string | null;
+		open: boolean | null;
+	}>({ sessionId, open: null });
+	const toolDetailsPreference =
+		preferenceState.sessionId === sessionId ? preferenceState.open : null;
+	const handleToolDetailsToggle = useCallback(
+		(open: boolean) => {
+			setPreferenceState({ sessionId, open });
+		},
+		[sessionId],
+	);
 	const [toolApprovalActions, setToolApprovalActions] = useState<
 		Record<string, "approving" | "rejecting">
 	>({});
@@ -626,6 +644,8 @@ function ChatMessagesImpl({
 													reportedArtifacts={child.reportedArtifacts}
 													onExpandImage={handleExpandImage}
 													onProceedWhileRunning={onProceedWhileRunning}
+													onToolDetailsToggle={handleToolDetailsToggle}
+													toolDetailsPreference={toolDetailsPreference}
 												/>
 											);
 										}
@@ -644,11 +664,11 @@ function ChatMessagesImpl({
 												key={child.message.id}
 												message={child.message}
 												onCopyMessage={handleCopyMessage}
-											turnUsage={
-												showTurnUsage
-													? turnUsageByMessageId.get(child.message.id)
-													: undefined
-											}
+												turnUsage={
+													showTurnUsage
+														? turnUsageByMessageId.get(child.message.id)
+														: undefined
+												}
 												onExpandImage={handleExpandImage}
 												wasCopied={copiedMessageId === child.message.id}
 												{...getReasoningProps(child.reasoningMessages)}
@@ -722,11 +742,11 @@ function ChatMessagesImpl({
 												message={message}
 												runCount={userRunCountByMessage.get(message)}
 												onExpandImage={handleExpandImage}
-											turnUsage={
-												showTurnUsage
-													? turnUsageByMessageId.get(message.id)
-													: undefined
-											}
+												turnUsage={
+													showTurnUsage
+														? turnUsageByMessageId.get(message.id)
+														: undefined
+												}
 												onCopyMessage={handleCopyMessage}
 												onEditMessage={
 													onEditMessage ? requestEditMessage : undefined
@@ -808,7 +828,9 @@ function ChatMessagesImpl({
 									>
 										<Loader2 className="size-4 animate-spin" />
 										<span className={STREAMING_TITLE_CLASS}>
-											{startingLabel ?? activityLabel ?? te("chatSessions.activity.thinking")}
+											{startingLabel ??
+												activityLabel ??
+												te("chatSessions.activity.thinking")}
 										</span>
 									</MessageScrollerItem>
 								) : null}

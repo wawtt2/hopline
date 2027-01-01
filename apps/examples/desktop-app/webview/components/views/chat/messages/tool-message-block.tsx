@@ -73,12 +73,18 @@ const ToolCallRow = memo(function ToolCallRow({
 	isRunActive,
 	onExpandImage,
 	onProceedWhileRunning,
+	toolDetailsPreference = null,
+	onToolDetailsToggle,
 }: {
 	message: ChatMessage;
 	reportedArtifactIds?: ReadonlySet<string>;
 	isRunActive: boolean;
 	onExpandImage?: (image: ChatMessageImage) => void;
 	onProceedWhileRunning?: ProceedWhileRunningHandler;
+	/** Conversation-wide learned default for newly produced rows; null
+	    until the user manually expands or collapses any tool row. */
+	toolDetailsPreference?: boolean | null;
+	onToolDetailsToggle?: (open: boolean) => void;
 }) {
 	const { locale } = useLocale();
 	const te = createExtTranslate(en, zhCN)(locale);
@@ -166,28 +172,36 @@ const ToolCallRow = memo(function ToolCallRow({
 		(media) => media.modality !== "image",
 	);
 	const publishedFiles = getPublishedArtifacts(message);
-	// Command output stays collapsed by default — even while the command
-	// is still running — so a long build/test log does not push the
-	// conversation off screen; the user clicks the row to expand it. The
-	// only exception is a detachable command, whose "proceed while
-	// running" action is time-sensitive and must stay reachable.
+	// A newly produced row starts collapsed by default — even while a
+	// command is still running — so a long build/test log does not push
+	// the conversation off screen; the user clicks the row to expand it.
+	// Once the user has manually expanded or collapsed any tool row in
+	// this conversation, the learned preference takes over for every
+	// subsequently produced row. Until that first interaction, content
+	// that must surface immediately (diffs, media, the submit answer, a
+	// detachable command's time-sensitive "proceed while running"
+	// action) still opens on its own.
 	const shouldAutoOpen =
 		Boolean(publishedFiles) ||
 		hasFileDiffs ||
 		Boolean(submitText) ||
 		summary.outputMedia.length > 0 ||
 		canProceed;
-	const [open, setOpen] = useState(shouldAutoOpen);
-	const [userToggled, setUserToggled] = useState(false);
+	const [open, setOpen] = useState(
+		toolDetailsPreference === null ? shouldAutoOpen : toolDetailsPreference,
+	);
 	const [isProceeding, setIsProceeding] = useState(false);
 	const [proceedError, setProceedError] = useState<string | null>(null);
 	useEffect(() => {
-		if (shouldAutoOpen && !userToggled) setOpen(true);
-	}, [shouldAutoOpen, userToggled]);
-	const handleOpenChange = useCallback((nextOpen: boolean) => {
-		setUserToggled(true);
-		setOpen(nextOpen);
-	}, []);
+		if (toolDetailsPreference === null && shouldAutoOpen) setOpen(true);
+	}, [shouldAutoOpen, toolDetailsPreference]);
+	const handleOpenChange = useCallback(
+		(nextOpen: boolean) => {
+			setOpen(nextOpen);
+			onToolDetailsToggle?.(nextOpen);
+		},
+		[onToolDetailsToggle],
+	);
 	const handleProceedWhileRunning = useCallback(async () => {
 		if (!onProceedWhileRunning || !toolSessionId || isProceeding) return;
 		setIsProceeding(true);
@@ -388,12 +402,16 @@ export const ToolMessageBlock = memo(
 		isRunActive,
 		onExpandImage,
 		onProceedWhileRunning,
+		toolDetailsPreference = null,
+		onToolDetailsToggle,
 	}: {
 		messages: ChatMessage[];
 		reportedArtifacts?: ReportedArtifacts;
 		isRunActive: boolean;
 		onExpandImage?: (image: ChatMessageImage) => void;
 		onProceedWhileRunning?: ProceedWhileRunningHandler;
+		toolDetailsPreference?: boolean | null;
+		onToolDetailsToggle?: (open: boolean) => void;
 	}) {
 		if (messages.length === 0) return null;
 		return (
@@ -413,6 +431,8 @@ export const ToolMessageBlock = memo(
 							}
 							onExpandImage={onExpandImage}
 							onProceedWhileRunning={onProceedWhileRunning}
+							onToolDetailsToggle={onToolDetailsToggle}
+							toolDetailsPreference={toolDetailsPreference}
 						/>
 					),
 				)}
@@ -425,5 +445,7 @@ export const ToolMessageBlock = memo(
 		prev.messages.length === next.messages.length &&
 		prev.messages.every((message, index) => message === next.messages[index]) &&
 		prev.onExpandImage === next.onExpandImage &&
-		prev.onProceedWhileRunning === next.onProceedWhileRunning,
+		prev.onProceedWhileRunning === next.onProceedWhileRunning &&
+		prev.toolDetailsPreference === next.toolDetailsPreference &&
+		prev.onToolDetailsToggle === next.onToolDetailsToggle,
 );

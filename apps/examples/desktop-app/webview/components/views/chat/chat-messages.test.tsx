@@ -613,6 +613,146 @@ describe("ChatMessages tool disclosures", () => {
 		expect(container.textContent).toContain("12 tests passed so far");
 	});
 
+	it("auto-expands subsequently produced tool rows after the user expands one", async () => {
+		const first: ChatMessage = {
+			id: "pref-first",
+			sessionId: "session-1",
+			role: "tool",
+			content: JSON.stringify({
+				toolName: "run_commands",
+				input: { commands: ["bun run test"] },
+				result: "first output",
+			}),
+			createdAt: 1,
+		};
+		const second: ChatMessage = {
+			id: "pref-second",
+			sessionId: "session-1",
+			role: "tool",
+			content: JSON.stringify({
+				toolName: "run_commands",
+				input: { commands: ["bun run lint"] },
+				result: "second output",
+			}),
+			createdAt: 2,
+		};
+		const findTrigger = (label: string) =>
+			[...container.querySelectorAll("button")].find((element) =>
+				element.textContent?.includes(label),
+			);
+		await renderMessages([first, second]);
+		const firstTrigger = findTrigger("Ran command bun run test");
+		const secondTrigger = findTrigger("Ran command bun run lint");
+		expect(firstTrigger?.getAttribute("aria-expanded")).toBe("false");
+		expect(secondTrigger?.getAttribute("aria-expanded")).toBe("false");
+
+		await act(async () => firstTrigger?.click());
+		expect(firstTrigger?.getAttribute("aria-expanded")).toBe("true");
+		// Rows already produced keep their own state; only later rows inherit
+		// the learned preference.
+		expect(secondTrigger?.getAttribute("aria-expanded")).toBe("false");
+
+		const third: ChatMessage = {
+			id: "pref-third",
+			sessionId: "session-1",
+			role: "tool",
+			content: JSON.stringify({
+				toolName: "run_commands",
+				input: { commands: ["bun run build"] },
+				result: "third output",
+			}),
+			createdAt: 3,
+		};
+		await renderMessages([first, second, third]);
+		const thirdTrigger = findTrigger("Ran command bun run build");
+		expect(thirdTrigger?.getAttribute("aria-expanded")).toBe("true");
+		expect(container.textContent).toContain("third output");
+	});
+
+	it("keeps subsequently produced tool rows collapsed after the user collapses one", async () => {
+		const first: ChatMessage = {
+			id: "collapse-first",
+			sessionId: "session-1",
+			role: "tool",
+			content: JSON.stringify({
+				toolName: "run_commands",
+				input: { commands: ["bun run test"] },
+				result: "first output",
+			}),
+			createdAt: 1,
+		};
+		const findTrigger = (label: string) =>
+			[...container.querySelectorAll("button")].find((element) =>
+				element.textContent?.includes(label),
+			);
+		await renderMessages([first]);
+		const firstTrigger = findTrigger("Ran command bun run test");
+		await act(async () => firstTrigger?.click());
+		expect(firstTrigger?.getAttribute("aria-expanded")).toBe("true");
+		await act(async () => firstTrigger?.click());
+		expect(firstTrigger?.getAttribute("aria-expanded")).toBe("false");
+
+		await renderMessages([
+			first,
+			{
+				id: "collapse-second",
+				sessionId: "session-1",
+				role: "tool",
+				content: JSON.stringify({
+					toolName: "run_commands",
+					input: { commands: ["bun run lint"] },
+					result: "second output",
+				}),
+				createdAt: 2,
+			},
+		]);
+		const secondTrigger = findTrigger("Ran command bun run lint");
+		expect(secondTrigger?.getAttribute("aria-expanded")).toBe("false");
+		expect(container.textContent).not.toContain("second output");
+	});
+
+	it("does not auto-expand a later edit diff once the user has collapsed a row", async () => {
+		const command: ChatMessage = {
+			id: "diff-pref-command",
+			sessionId: "session-1",
+			role: "tool",
+			content: JSON.stringify({
+				toolName: "run_commands",
+				input: { commands: ["bun run test"] },
+				result: "first output",
+			}),
+			createdAt: 1,
+		};
+		await renderMessages([command]);
+		const trigger = [...container.querySelectorAll("button")].find((element) =>
+			element.textContent?.includes("Ran command bun run test"),
+		);
+		await act(async () => trigger?.click());
+		await act(async () => trigger?.click());
+
+		await renderMessages([
+			command,
+			{
+				id: "diff-pref-edit",
+				sessionId: "session-1",
+				role: "tool",
+				content: JSON.stringify({
+					toolName: "editor",
+					input: { path: "open.ts", old_text: "before", new_text: "after" },
+					result: {},
+				}),
+				createdAt: 2,
+			},
+		]);
+		const blocks = [...container.querySelectorAll(".hopline-chat-tool")];
+		expect(blocks).toHaveLength(2);
+		expect(
+			blocks[1]
+				?.querySelector(".hopline-chat-disclosure-content-motion")
+				?.getAttribute("data-state"),
+		).toBe("closed");
+	});
+
 	it("pre-expands tool groups that contain edit diffs", async () => {
 		await renderMessages([
 			{
