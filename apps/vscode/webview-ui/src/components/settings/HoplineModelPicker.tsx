@@ -378,7 +378,7 @@ const HoplineModelPicker: React.FC<HoplineModelPickerProps> = ({
 
 	const catalogModelIds = useMemo(() => {
 		const unfilteredModelIds = Object.keys(effectiveHoplineModels ?? {}).sort((a, b) => a.localeCompare(b))
-		return filterOpenRouterModelIds(unfilteredModelIds, "hopline", freeHoplineModelIds)
+		return filterOpenRouterModelIds(unfilteredModelIds, "cline", freeHoplineModelIds)
 	}, [effectiveHoplineModels, freeHoplineModelIds])
 
 	// The local Hopline catalog has no ClinePass or HoplineFree ids; the cloud offers

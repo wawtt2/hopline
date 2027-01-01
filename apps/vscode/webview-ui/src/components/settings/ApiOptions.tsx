@@ -11,7 +11,7 @@ import { PLATFORM_CONFIG, PlatformType } from "@/config/platform.config"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { useHoplineProviderCapabilities } from "@/hooks/useHoplineProviderCapabilities"
 import { useProviderListings } from "@/hooks/useProviderListings"
-import { ClinePassHint } from "./ClinePassHint"
+import { ClinePassHint } from "./HoplinePassHint"
 import { OPENROUTER_MODEL_PICKER_Z_INDEX } from "./OpenRouterModelPicker"
 import { AIhubmixProvider } from "./providers/AihubmixProvider"
 import { AnthropicProvider } from "./providers/AnthropicProvider"
@@ -19,12 +19,12 @@ import { AskSageProvider } from "./providers/AskSageProvider"
 import { BasetenProvider } from "./providers/BasetenProvider"
 import { BedrockProvider } from "./providers/BedrockProvider"
 import { ClaudeCodeProvider } from "./providers/ClaudeCodeProvider"
-import { ClinePassProvider } from "./providers/ClinePassProvider"
-import { HoplineProvider } from "./providers/HoplineProvider"
 import { DifyProvider } from "./providers/DifyProvider"
 import { GenericProviderSettings } from "./providers/GenericProviderSettings"
 import { GroqProvider } from "./providers/GroqProvider"
 import { HicapProvider } from "./providers/HicapProvider"
+import { ClinePassProvider } from "./providers/HoplinePassProvider"
+import { HoplineProvider } from "./providers/HoplineProvider"
 import { HuggingFaceProvider } from "./providers/HuggingFaceProvider"
 import { LiteLlmProvider } from "./providers/LiteLlmProvider"
 import { LMStudioProvider } from "./providers/LMStudioProvider"
@@ -374,7 +374,7 @@ const ApiOptions = ({
 				<HicapProvider currentMode={currentMode} isPopup={isPopup} showModelOptions={showModelOptions} />
 			)}
 
-			{apiConfiguration && selectedProvider === "hopline" && !hoplineProviderRemoved && (
+			{apiConfiguration && selectedProvider === "cline" && !hoplineProviderRemoved && (
 				<HoplineProvider
 					currentMode={currentMode}
 					initialModelTab={initialModelTab}

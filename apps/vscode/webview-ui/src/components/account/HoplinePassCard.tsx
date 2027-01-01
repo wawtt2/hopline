@@ -1,6 +1,6 @@
 import { VSCodeButton, VSCodeDivider } from "@vscode/webview-ui-toolkit/react"
 import { Sparkles } from "lucide-react"
-import { useClinePassPromo } from "@/hooks/useClinePassPromo"
+import { useClinePassPromo } from "@/hooks/useHoplinePassPromo"
 import VSCodeButtonLink from "../common/VSCodeButtonLink"
 
 /**

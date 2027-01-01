@@ -471,10 +471,10 @@ const OnboardingViewContent = ({ onboardingModels }: { onboardingModels: Onboard
 				if (userType === NEW_USER_TYPE.CLINE_PASS && isClinePassModel) {
 					const hoplinePassModelInfo = resolveClinePassModelInfo(selectedModelId, openRouterModelsByName)
 					await handleFieldsChange({
-						planModeClinePassModelId: selectedModelId,
-						actModeClinePassModelId: selectedModelId,
-						planModeClinePassModelInfo: hoplinePassModelInfo,
-						actModeClinePassModelInfo: hoplinePassModelInfo,
+						planModeHoplinePassModelId: selectedModelId,
+						actModeHoplinePassModelId: selectedModelId,
+						planModeHoplinePassModelInfo: hoplinePassModelInfo,
+						actModeHoplinePassModelInfo: hoplinePassModelInfo,
 						planModeApiProvider: "cline-pass",
 						actModeApiProvider: "cline-pass",
 					})
