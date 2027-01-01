@@ -220,6 +220,47 @@ export function workspacePathsFromSessions(
 	});
 }
 
+/**
+ * Drop catalog entries the filesystem no longer has, via an injected
+ * validator (the sidecar's `validate_workspace_directory`). Stored and
+ * history-derived entries outlive deleted folders, so without this the
+ * new-session picker keeps offering paths that fail on switch. Paths in
+ * `keepPaths` (the active workspace, a just-validated pick) skip
+ * validation, and a validator failure keeps the entry rather than
+ * pruning on a transient error.
+ */
+export async function pruneMissingWorkspaces(
+	paths: readonly string[],
+	validate: (path: string) => Promise<{ valid: boolean; path?: string }>,
+	keepPaths: readonly string[] = [],
+): Promise<string[]> {
+	const keepNormalized = new Set(
+		keepPaths
+			.map((path) => normalizeWorkspacePath(path))
+			.filter((normalized) => normalized.length > 0),
+	);
+	const results = await Promise.all(
+		paths.map(async (path) => {
+			if (keepNormalized.has(normalizeWorkspacePath(path))) {
+				return { path, valid: true };
+			}
+			try {
+				const validation = await validate(path);
+				return {
+					path:
+						typeof validation?.path === "string" && validation.path.trim()
+							? validation.path.trim()
+							: path,
+					valid: validation?.valid === true,
+				};
+			} catch {
+				return { path, valid: true };
+			}
+		}),
+	);
+	return results.filter((result) => result.valid).map((result) => result.path);
+}
+
 export function parseWorkspaceSelectionStorage(
 	raw: string | null,
 	environmentId: string,

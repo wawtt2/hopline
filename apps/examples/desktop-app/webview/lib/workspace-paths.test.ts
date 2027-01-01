@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	filterWorkspacePaths,
 	isAbsoluteFilePath,
@@ -10,6 +10,7 @@ import {
 	mergeWorkspacePaths,
 	normalizeWorkspacePath,
 	parseWorkspaceSelectionStorage,
+	pruneMissingWorkspaces,
 	readWorkspaceSelectionFromWindow,
 	registerHostHomeDirectory,
 	registerTaskWorktreeRoot,
@@ -462,5 +463,50 @@ describe("workspace paths", () => {
 				"pi-host",
 			),
 		).toEqual(["/home/pi/remote-app"]);
+	});
+
+	describe("pruneMissingWorkspaces", () => {
+		it("drops entries the validator rejects and keeps valid ones", async () => {
+			const validate = vi.fn(async (path: string) => ({
+				valid: path !== "/deleted/project",
+			}));
+			await expect(
+				pruneMissingWorkspaces(
+					["/kept/project", "/deleted/project"],
+					validate,
+				),
+			).resolves.toEqual(["/kept/project"]);
+			expect(validate).toHaveBeenCalledTimes(2);
+		});
+
+		it("adopts the validator's resolved path", async () => {
+			await expect(
+				pruneMissingWorkspaces(["~/projects/app"], async () => ({
+					valid: true,
+					path: "/home/user/projects/app",
+				})),
+			).resolves.toEqual(["/home/user/projects/app"]);
+		});
+
+		it("keeps keepPaths without validating them", async () => {
+			const validate = vi.fn(async () => ({ valid: false }));
+			await expect(
+				pruneMissingWorkspaces(
+					["/active/project", "/deleted/project"],
+					validate,
+					["/active/project"],
+				),
+			).resolves.toEqual(["/active/project"]);
+			expect(validate).toHaveBeenCalledTimes(1);
+			expect(validate).toHaveBeenCalledWith("/deleted/project");
+		});
+
+		it("keeps entries when validation throws", async () => {
+			await expect(
+				pruneMissingWorkspaces(["/flaky/project"], async () => {
+					throw new Error("sidecar unavailable");
+				}),
+			).resolves.toEqual(["/flaky/project"]);
+		});
 	});
 });

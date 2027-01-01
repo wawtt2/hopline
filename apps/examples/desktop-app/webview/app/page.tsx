@@ -211,6 +211,7 @@ import {
 	LOCAL_WORKSPACE_ENVIRONMENT_ID,
 	mergeWorkspacePaths,
 	normalizeWorkspacePath,
+	pruneMissingWorkspaces,
 	readWorkspaceSelectionFromWindow,
 	workspacePathsFromSessions,
 	writeWorkspaceSelectionToWindow,
@@ -2222,13 +2223,53 @@ function ChatThreadPane({
 			// The active workspace can be an excluded path (restored session,
 			// process cwd fallback); it renders via its own registration in the
 			// selector and welcome screen instead of joining the catalog.
-			return filterWorkspacePaths(
+			const merged = filterWorkspacePaths(
 				mergeWorkspacePaths(
 					knownWorkspacePaths,
 					readWorkspaceSelectionFromWindow(environmentId).workspaces,
 					[preferred, current],
 				),
 			);
+			if (
+				environmentId !== LOCAL_WORKSPACE_ENVIRONMENT_ID ||
+				merged.length === 0
+			) {
+				// Remote environments are validated through their own
+				// transport on switch; only the local filesystem can be
+				// stat-checked cheaply here.
+				return merged;
+			}
+			// Stored/history entries outlive deleted folders; prune the
+			// ones the filesystem no longer has so they stop showing as
+			// options. The active workspace and a just-validated preferred
+			// path are kept as-is, and a sidecar failure keeps the entry
+			// rather than pruning on a transient error.
+			const kept = await pruneMissingWorkspaces(
+				merged,
+				(path) =>
+					desktopClient.invoke<{ valid?: boolean; path?: string }>(
+						"validate_workspace_directory",
+						{ environmentId, path },
+					),
+				[current, preferred],
+			);
+			if (kept.length === merged.length) {
+				return kept;
+			}
+			// Persist the pruning so deleted folders stop reappearing; drop
+			// a stale lastWorkspace too so startup falls back to home.
+			const stored = readWorkspaceSelectionFromWindow(environmentId);
+			const keptNormalized = new Set(
+				kept.map((path) => normalizeWorkspacePath(path)),
+			);
+			const lastWorkspaceValid =
+				!stored.lastWorkspace ||
+				keptNormalized.has(normalizeWorkspacePath(stored.lastWorkspace));
+			writeWorkspaceSelectionToWindow(environmentId, {
+				lastWorkspace: lastWorkspaceValid ? stored.lastWorkspace : "",
+				workspaces: kept,
+			});
+			return kept;
 		},
 		[environmentId, knownWorkspacePaths],
 	);
