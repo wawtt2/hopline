@@ -13,8 +13,8 @@ import { WorkspaceProvider } from "@/contexts/workspace-context";
 import { getInitialChatConfig } from "@/hooks/chat-session/constants";
 import { PromptDraftCache, usePromptDraft } from "@/hooks/use-prompt-draft";
 import type { ChatSessionStatus } from "@/lib/chat-schema";
-import { hoplineProviderCapabilities as realCapabilities } from "@/lib/hopline-provider-stage";
 import { desktopClient } from "@/lib/desktop-client";
+import { hoplineProviderCapabilities as realCapabilities } from "@/lib/hopline-provider-stage";
 import {
 	MODEL_SELECTION_STORAGE_KEY,
 	parseModelSelectionStorage,
@@ -3567,6 +3567,7 @@ describe("ChatInputBar token ring", () => {
 		modelContextWindow?: number,
 		options?: {
 			manualContextWindow?: number;
+			executionTarget?: "cloud" | "local";
 			onManualContextWindowChange?: (value: number | undefined) => void;
 			onAuthoritativeContextWindowChange?: (
 				provider: string,
@@ -3591,6 +3592,7 @@ describe("ChatInputBar token ring", () => {
 					<ChatInputBar
 						attachments={[]}
 						environmentId="local"
+						executionTarget={options?.executionTarget ?? "local"}
 						gitBranch="main"
 						manualContextWindow={options?.manualContextWindow}
 						mode="act"
@@ -4001,6 +4003,72 @@ describe("ChatInputBar token ring", () => {
 		expect(invalidateProviderCatalogCacheMock).toHaveBeenCalledTimes(1);
 		// The mocked invalidation does not notify subscribers itself; fire
 		// every registered listener (composer and model picker both use it).
+		await act(async () => {
+			for (const [listener] of subscribeToProviderCatalogInvalidationMock.mock
+				.calls) {
+				listener?.();
+			}
+		});
+		await vi.waitFor(() => {
+			expect(onAuthoritative).toHaveBeenCalledWith(
+				"cline",
+				"test-model",
+				256_000,
+			);
+		});
+		expect(loadProviderModelsMock).toHaveBeenCalledWith("cline", {
+			refresh: true,
+		});
+		expect(
+			container.querySelector("#token-usage")?.getAttribute("aria-label"),
+		).toBe("Context window: 0 of 256,000 tokens used (0%)");
+	});
+
+	it("re-probes the live endpoint on refresh for cloud targets instead of keeping the startup value", async () => {
+		loadProviderModelCatalogMock.mockResolvedValue({
+			providers: [],
+			enabledProviderIds: ["cline"],
+			providerModels: {},
+			providerModelDetails: {
+				cline: [
+					{ id: "test-model", name: "Test model", contextWindow: 512_000 },
+				],
+			},
+			providerReasoningModels: {},
+			voiceInput: null,
+		});
+		const onAuthoritative = vi.fn();
+		await renderTokenUsage(
+			{ toolCalls: 0, tokensIn: 0, tokensOut: 0 },
+			undefined,
+			{
+				executionTarget: "cloud",
+				onAuthoritativeContextWindowChange: onAuthoritative,
+			},
+		);
+		await vi.waitFor(() => {
+			expect(onAuthoritative).toHaveBeenCalledWith(
+				"cline",
+				"test-model",
+				512_000,
+			);
+		});
+		// The server now reports a smaller window via the live endpoint;
+		// a cloud refresh must reach that endpoint (with `refresh`)
+		// instead of returning early on the bundled cloud catalog.
+		loadProviderModelsMock.mockResolvedValue([
+			{ id: "test-model", name: "Test model", contextWindow: 256_000 },
+		]);
+		await act(async () => {
+			container.querySelector<HTMLButtonElement>("#token-usage")?.click();
+		});
+		const refreshButton = Array.from(
+			document.querySelectorAll<HTMLButtonElement>("#token-usage-panel button"),
+		).find((button) => button.textContent?.includes("Refresh from server"));
+		expect(refreshButton).toBeDefined();
+		await act(async () => {
+			refreshButton?.click();
+		});
 		await act(async () => {
 			for (const [listener] of subscribeToProviderCatalogInvalidationMock.mock
 				.calls) {

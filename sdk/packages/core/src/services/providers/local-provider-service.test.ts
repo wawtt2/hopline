@@ -476,7 +476,7 @@ describe("models registry parsing", () => {
 // extractModelIdsFromPayload is tested indirectly via addLocalProvider
 // ===========================================================================
 
-describe("addLocalProvider â€?model ID parsing via modelsSourceUrl", () => {
+describe("addLocalProvider ï¿½?model ID parsing via modelsSourceUrl", () => {
 	let manager: ProviderSettingsManager;
 	let cleanup: () => void;
 
@@ -808,6 +808,76 @@ describe("addLocalProvider â€?model ID parsing via modelsSourceUrl", () => {
 		expect((await LlmsModels.getProvider(providerId))?.baseUrl).toBe(
 			"https://provider.example/v1",
 		);
+	});
+
+	it("reports the server context_length for a custom modelsSourceUrl provider and re-probes on refresh", async () => {
+		// Mirrors a llama-swap / llama.cpp `/v1/models` entry: the loaded
+		// context is reported as top-level `context_length` (and nested
+		// `meta.n_ctx`); the stored model list discovered at add time
+		// carries no context window, so only a live probe can supply it.
+		let reportedContextLength = 524_288;
+		const fetchMock = vi.fn(async () =>
+			Response.json({
+				data: [
+					{
+						id: "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+						aliases: [],
+						tags: [],
+						object: "model",
+						owned_by: "llamacpp",
+						status: { value: "loaded" },
+						architecture: {
+							input_modalities: ["text", "image", "video"],
+							output_modalities: ["text"],
+						},
+						context_length: reportedContextLength,
+						meta: {
+							vocab_type: 2,
+							n_vocab: 202_048,
+							n_ctx: 524_288,
+							n_ctx_train: 1_048_576,
+						},
+					},
+				],
+				object: "list",
+			}),
+		);
+		vi.stubGlobal("fetch", fetchMock);
+		const providerId = "llama-swap-context-test";
+		await addLocalProvider(manager, {
+			providerId,
+			name: "Llama Swap",
+			baseUrl: "https://llama-swap-context-test.example/v1",
+			modelsSourceUrl:
+				"https://llama-swap-context-test.example/v1/models",
+			models: [],
+		});
+
+		const first = await getLocalProviderModels(providerId);
+		expect(
+			first.models.find(
+				(model) => model.id === "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+			)?.contextWindow,
+		).toBe(524_288);
+
+		reportedContextLength = 262_144;
+		// Within the public-models cache TTL a plain load serves the
+		// cached snapshot...
+		const cached = await getLocalProviderModels(providerId);
+		expect(
+			cached.models.find(
+				(model) => model.id === "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+			)?.contextWindow,
+		).toBe(524_288);
+		// ...while a manual refresh re-probes the endpoint.
+		const refreshed = await getLocalProviderModels(providerId, undefined, {
+			refresh: true,
+		});
+		expect(
+			refreshed.models.find(
+				(model) => model.id === "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+			)?.contextWindow,
+		).toBe(262_144);
 	});
 
 	it("parses a flat array payload from modelsSourceUrl", async () => {
@@ -1182,7 +1252,7 @@ describe("addLocalProvider â€?model ID parsing via modelsSourceUrl", () => {
 			modelsSourceUrl: "https://example.invalid/models",
 		});
 
-		// manual-1, manual-2, fetched-1, fetched-2, manual-1 â†?Set â†?4
+		// manual-1, manual-2, fetched-1, fetched-2, manual-1 ï¿½?Set ï¿½?4
 		expect(result.modelsCount).toBe(4);
 		const { models } = await getLocalProviderModels("merged-provider");
 		const ids = models.map((m) => m.id).sort();
@@ -1253,10 +1323,10 @@ describe("addLocalProvider â€?model ID parsing via modelsSourceUrl", () => {
 });
 
 // ===========================================================================
-// addLocalProvider â€?validation guards
+// addLocalProvider ï¿½?validation guards
 // ===========================================================================
 
-describe("addLocalProvider â€?validation", () => {
+describe("addLocalProvider ï¿½?validation", () => {
 	let manager: ProviderSettingsManager;
 	let cleanup: () => void;
 
@@ -1332,10 +1402,10 @@ describe("addLocalProvider â€?validation", () => {
 });
 
 // ===========================================================================
-// addLocalProvider â€?delete compatibility path
+// addLocalProvider ï¿½?delete compatibility path
 // ===========================================================================
 
-describe("addLocalProvider â€?delete compatibility", () => {
+describe("addLocalProvider ï¿½?delete compatibility", () => {
 	let manager: ProviderSettingsManager;
 	let cleanup: () => void;
 
@@ -1397,10 +1467,10 @@ describe("addLocalProvider â€?delete compatibility", () => {
 });
 
 // ===========================================================================
-// addLocalProvider â€?defaultModelId selection
+// addLocalProvider ï¿½?defaultModelId selection
 // ===========================================================================
 
-describe("addLocalProvider â€?defaultModelId selection", () => {
+describe("addLocalProvider ï¿½?defaultModelId selection", () => {
 	let manager: ProviderSettingsManager;
 	let cleanup: () => void;
 
@@ -1438,10 +1508,10 @@ describe("addLocalProvider â€?defaultModelId selection", () => {
 });
 
 // ===========================================================================
-// addLocalProvider â€?capabilities â†?vision / reasoning flags
+// addLocalProvider ï¿½?capabilities ï¿½?vision / reasoning flags
 // ===========================================================================
 
-describe("addLocalProvider â€?capabilities", () => {
+describe("addLocalProvider ï¿½?capabilities", () => {
 	let manager: ProviderSettingsManager;
 	let cleanup: () => void;
 
@@ -1843,7 +1913,7 @@ describe("audio transcription", () => {
 });
 
 // ===========================================================================
-// models.json â€?built-in provider model overlays
+// models.json ï¿½?built-in provider model overlays
 // ===========================================================================
 
 describe("authoritative voice model validation", () => {

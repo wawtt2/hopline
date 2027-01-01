@@ -185,10 +185,14 @@ async function resolveProviderModelMap(
 	// All shared-catalog providers refresh when their model list is loaded.
 	// The catalog cache deduplicates concurrent loads across providers; the
 	// initial listLocalProviders snapshot remains entirely network-free.
-	// Endpoint-owned lists do not use the shared catalog.
+	// Endpoint-owned lists do not use the shared catalog, and neither do
+	// runtime-only custom providers, whose models come from models.json
+	// (or their modelsSourceUrl probe) rather than the generated catalog.
 	const provider = await LlmsModels.getProvider(providerId);
 	const shouldLoadLiveCatalog =
-		!isPrivateModelCatalogProvider(providerId) && !provider?.modelsSourceUrl;
+		!isPrivateModelCatalogProvider(providerId) &&
+		!provider?.modelsSourceUrl &&
+		LlmsModels.isBuiltInProviderId(providerId);
 	const isClinePass = providerId === CLINE_PASS_PROVIDER_ID;
 
 	const resolved = await resolveProviderConfig(

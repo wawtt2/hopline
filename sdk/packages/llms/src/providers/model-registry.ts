@@ -91,18 +91,19 @@ export async function getModelsForProvider(
 }
 
 /**
- * Returns only models explicitly registered at runtime, excluding the bundled
- * provider collection. These overrides must remain highest-precedence when a
- * caller merges the registry with a freshly fetched catalog.
+ * Returns only models explicitly registered at runtime via `registerModel`,
+ * excluding both the bundled provider collection and a runtime-registered
+ * provider's stored models (both already surface through
+ * `getModelsForProvider`). These explicit overrides must remain
+ * highest-precedence when a caller merges the registry with a freshly
+ * fetched catalog; including the stored provider models here would let a
+ * stale, context-free stored entry clobber a live endpoint's report.
  */
 export async function getModelOverridesForProvider(
 	providerId: string,
 ): Promise<Record<string, ModelInfo>> {
-	const providerModels = CUSTOM_PROVIDERS.get(providerId)?.models ?? {};
 	const customModels = CUSTOM_MODELS.get(providerId);
-	return customModels
-		? { ...providerModels, ...Object.fromEntries(customModels) }
-		: { ...providerModels };
+	return customModels ? Object.fromEntries(customModels) : {};
 }
 
 export async function getAllProviders(): Promise<ProviderInfo[]> {

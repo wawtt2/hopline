@@ -600,7 +600,10 @@ function ChatInputBarImpl({
 				// `refresh`, skipping the bundled catalog (which only ever
 				// carries defaults) and the server-side models cache, so a
 				// changed server-side limit actually replaces the startup
-				// value instead of being short-circuited by it.
+				// value instead of being short-circuited by it. Cloud targets
+				// are no exception: their catalog details are bundled too,
+				// so the live lookup (provider is forced to "hopline") is
+				// the only source that can report a changed server window.
 				const isRefresh = contextWindowRefreshCount > 0;
 				const payload = isRefresh
 					? null
@@ -626,7 +629,9 @@ function ChatInputBarImpl({
 					}
 					return;
 				}
-				if (executionTarget === "cloud") return;
+				// Non-refresh cloud lookups are served by the cloud catalog
+				// above; only a manual refresh re-probes the live endpoint.
+				if (executionTarget === "cloud" && !isRefresh) return;
 				const models = await loadProviderModels(
 					provider,
 					isRefresh ? { refresh: true } : undefined,
