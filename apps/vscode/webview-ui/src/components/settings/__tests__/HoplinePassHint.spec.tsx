@@ -1,13 +1,13 @@
 import { fireEvent, render, screen } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { useExtensionState } from "@/context/ExtensionStateContext"
-import { useClinePassPromo } from "@/hooks/useClinePassPromo"
+import { useClinePassPromo } from "@/hooks/useHoplinePassPromo"
 import { StateServiceClient } from "@/services/grpc-client"
 import { clearSessionBannerDismissalsForTesting } from "@/utils/sessionBannerDismissals"
-import { ClinePassHint } from "../ClinePassHint"
+import { ClinePassHint } from "../HoplinePassHint"
 import { useApiConfigurationHandlers } from "../utils/useApiConfigurationHandlers"
 
-vi.mock("@/hooks/useClinePassPromo", async (importOriginal) => {
+vi.mock("@/hooks/useHoplinePassPromo", async (importOriginal) => {
 	const actual = await importOriginal()
 	return {
 		...(actual as Record<string, unknown>),

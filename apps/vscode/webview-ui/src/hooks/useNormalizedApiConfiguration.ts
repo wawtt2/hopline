@@ -42,6 +42,8 @@ function getActiveProviderAndModelId(apiConfiguration: ReturnType<typeof useExte
 
 	const providerSpecificModelIds: Partial<Record<string, string | undefined>> = {
 		hopline: modeFields.hoplineModelId,
+		// Legacy storage spelling of the Hopline provider.
+		cline: modeFields.hoplineModelId,
 		"cline-pass": modeFields.hoplinePassModelId,
 		deepseek: modeFields.apiModelId,
 		openai: modeFields.openAiModelId,

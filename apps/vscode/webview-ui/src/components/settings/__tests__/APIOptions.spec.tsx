@@ -3,7 +3,7 @@ import { hoplineProviderStageTitle } from "@shared/hopline-provider-stage"
 import { fireEvent, render, screen } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 import { ExtensionStateContextProvider, useExtensionState } from "@/context/ExtensionStateContext"
-import { useClinePassPromo } from "@/hooks/useClinePassPromo"
+import { useClinePassPromo } from "@/hooks/useHoplinePassPromo"
 import { useProviderListings } from "@/hooks/useProviderListings"
 import ApiOptions from "../ApiOptions"
 
@@ -19,7 +19,7 @@ vi.mock("../providers/GenericProviderSettings", () => ({
 // tests exercise provider forms, so keep the promo surface inert.
 vi.mock("../providers/HoplineProvider", () => ({ HoplineProvider: () => <div data-testid="hopline-provider-settings" /> }))
 
-vi.mock("@/hooks/useClinePassPromo", () => ({
+vi.mock("@/hooks/useHoplinePassPromo", () => ({
 	CLINE_PASS_PROVIDER_ID: "cline-pass",
 	useClinePassPromo: vi.fn(() => ({ isClinePassEnabled: false })),
 }))
@@ -101,7 +101,7 @@ describe("ApiOptions Component", () => {
 		mockExtensionState({ planModeApiProvider: "requesty", actModeApiProvider: "requesty" }, stage && { stage })
 		mockProviderListings(
 			[
-				{ id: "cline", name: "Hopline Usage-Billing" },
+				{ id: "hopline", name: "Hopline Usage-Billing" },
 				{ id: "cline-pass", name: "ClinePass" },
 				{ id: "requesty", name: "Requesty" },
 			].map((provider) => ({ ...provider, protocol: "openai-chat", allowsCustomModelIds: false })),

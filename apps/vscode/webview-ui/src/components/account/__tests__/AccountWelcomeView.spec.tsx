@@ -7,7 +7,7 @@ vi.mock("@/context/ExtensionStateContext", () => ({ useExtensionState: vi.fn() }
 vi.mock("@/context/HoplineAuthContext", () => ({
 	useHoplineSignIn: () => ({ isLoginLoading: false, authStatusMessage: null, handleSignIn: vi.fn() }),
 }))
-vi.mock("../ClinePassCard", () => ({ ClinePassWelcomeCallout: () => null }))
+vi.mock("../HoplinePassCard", () => ({ ClinePassWelcomeCallout: () => null }))
 
 function renderWith(stage?: "paused") {
 	vi.mocked(useExtensionState).mockReturnValue({

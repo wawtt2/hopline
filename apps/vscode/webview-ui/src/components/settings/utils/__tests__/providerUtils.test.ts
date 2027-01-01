@@ -23,7 +23,7 @@ describe("getModeSpecificFields", () => {
 
 		const fields = getModeSpecificFields(apiConfiguration, "plan")
 
-		expect(fields.apiProvider).toBe("hopline")
+		expect(fields.apiProvider).toBe("cline")
 		expect(fields.openRouterModelId).toBe("openrouter/some-model")
 		expect(fields.hoplineModelId).toBeUndefined()
 		expect(fields.hoplineModelInfo).toBeUndefined()
