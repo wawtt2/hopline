@@ -32,7 +32,8 @@ type FakeChunk = Record<string, unknown>;
 
 const createHandlerMock = vi.fn();
 
-vi.mock("@hopline/llms", () => ({
+vi.mock("@hopline/llms", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@hopline/llms")>()),
 	createHandlerAsync: (config: unknown) => createHandlerMock(config),
 }));
 

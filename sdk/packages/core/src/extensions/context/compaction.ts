@@ -1,5 +1,6 @@
 import { estimateRequestInputTokens } from "@hopline/shared";
 import { resolveConnectionProviderConfig } from "../../services/llms/handler-factory";
+import { resolveProviderConfig } from "../../services/llms/provider-defaults";
 import {
 	captureCompactionBudgetEmergency,
 	captureCompactionExecuted,
@@ -301,6 +302,50 @@ export function createContextCompactionPrepareTurn(
 		? "custom"
 		: strategy;
 
+	// Auto mode needs a real input limit to place the 90% trigger. The
+	// runtime's `model.info` only carries what the host put in
+	// `knownModels`, and for runtime-registered providers (custom
+	// `modelsSourceUrl` endpoints) that is the stored, context-free model
+	// list — the server-reported window only shows up when the endpoint
+	// is probed. Lazily resolve it once per model here (failures are not
+	// cached, so a transient endpoint outage retries on the next turn)
+	// instead of silently disabling auto-compaction and leaving only the
+	// overflow-recovery fallback.
+	const probedMaxInputTokensByModel = new Map<
+		string,
+		Promise<number | undefined>
+	>();
+	const probeModelMaxInputTokens = (modelId: string) => {
+		const cached = probedMaxInputTokensByModel.get(modelId);
+		if (cached) return cached;
+		const probe = resolveProviderConfig(
+			config.providerId,
+			{ loadLatestOnInit: false, failOnError: false },
+			resolveConnectionProviderConfig(config),
+		)
+			.then((resolved) => {
+				const info = resolved?.knownModels?.[modelId];
+				const limit = info
+					? resolveEffectiveMaxInputTokens({
+							maxInputTokens: info.maxInputTokens,
+							contextWindow: info.contextWindow,
+						})
+					: undefined;
+				// Only a successful probe is cached; a miss (endpoint down,
+				// model unreported) retries on the next turn.
+				if (limit === undefined) {
+					probedMaxInputTokensByModel.delete(modelId);
+				}
+				return limit;
+			})
+			.catch(() => {
+				probedMaxInputTokensByModel.delete(modelId);
+				return undefined;
+			});
+		probedMaxInputTokensByModel.set(modelId, probe);
+		return probe;
+	};
+
 	return async (context) => {
 		const effectiveMode: CoreCompactionMode = context.overflowRecovery
 			? "overflow_recovery"
@@ -322,10 +367,20 @@ export function createContextCompactionPrepareTurn(
 			0,
 			requestInputTokens - apiMessageTokens,
 		);
-		const modelMaxInputTokens = resolveEffectiveMaxInputTokens({
+		let modelMaxInputTokens = resolveEffectiveMaxInputTokens({
 			maxInputTokens: context.model.info?.maxInputTokens,
 			contextWindow: context.model.info?.contextWindow,
 		});
+		if (
+			effectiveMode === "auto" &&
+			modelMaxInputTokens === undefined &&
+			context.model.id
+		) {
+			// The runtime's model info may not carry the limit (runtime-
+			// registered providers store only model ids). Probe the
+			// endpoint before concluding the limit is unknown.
+			modelMaxInputTokens = await probeModelMaxInputTokens(context.model.id);
+		}
 		// An unknown model limit is not evidence that the request is full.
 		// Custom models can have any context window; using a guessed limit here
 		// can trigger compaction even on a new session's system prompt/tools.
