@@ -3482,14 +3482,21 @@ describe("mistake-limit prompt", () => {
 		expect(ctx.pendingQuestions.size).toBe(0);
 	});
 
-	it("times out an unanswered question and removes it from polling", async () => {
+	it("defaults to ignoring an unanswered question after 60 seconds", async () => {
 		vi.useFakeTimers();
 		try {
-			const { ctx, steer } = createPromptContext();
+			const { ctx, steer, readQuestionRequest } = createPromptContext();
 			const decide = createDesktopMistakeLimitPrompt(ctx, () => "session-1");
 			const decision = decide(limitContext);
-			await vi.advanceTimersByTimeAsync(5 * 60_000);
-			await expect(decision).resolves.toMatchObject({ action: "stop" });
+			const request = readQuestionRequest() as
+				| { expiresAt?: string }
+				| undefined;
+			expect(request?.expiresAt).toBeDefined();
+			expect(Date.parse(request?.expiresAt ?? "")).toBeGreaterThan(
+				Date.now(),
+			);
+			await vi.advanceTimersByTimeAsync(60_000);
+			await expect(decision).resolves.toEqual({ action: "continue" });
 			expect(ctx.pendingQuestions.size).toBe(0);
 			expect(steer).not.toHaveBeenCalled();
 		} finally {

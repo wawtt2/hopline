@@ -62,7 +62,13 @@ export type SessionConnectionUpdate = Parameters<
 	CliCore["updateSessionConnection"]
 >[1];
 type AskQuestionRef = {
-	current: ((question: string, options: string[]) => Promise<string>) | null;
+	current:
+		| ((
+				question: string,
+				options: string[],
+				autoResolve?: { timeoutMs: number; defaultAnswer: string },
+		  ) => Promise<string>)
+		| null;
 };
 type CurrentMessagesRead =
 	| { messages: MessageWithMetadata[]; status: "read" }

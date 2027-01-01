@@ -125,6 +125,8 @@ export type AskQuestionRequestItem = {
 	requestId: string;
 	sessionId: string;
 	createdAt: string;
+	/** Set when the prompt auto-resolves on timeout; lets the UI show a countdown. */
+	expiresAt?: string;
 	question: string;
 	options: string[];
 	context?: Pick<

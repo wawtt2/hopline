@@ -760,11 +760,19 @@ function serializeQuestionContext(
 	};
 }
 
+export interface AskQuestionPromptOptions {
+	/** Overrides {@link ASK_QUESTION_TIMEOUT_MS} for this prompt. */
+	timeoutMs?: number;
+	/** When set, an unanswered prompt resolves with this answer instead of rejecting. */
+	defaultAnswer?: string;
+}
+
 export function requestSidecarAskQuestion(
 	ctx: SidecarContext,
 	question: string,
 	options: string[],
 	context: AgentToolContext,
+	promptOptions?: AskQuestionPromptOptions,
 ): Promise<string> {
 	const sessionId = context.sessionId?.trim();
 	if (!sessionId) {
@@ -780,25 +788,35 @@ export function requestSidecarAskQuestion(
 		return Promise.resolve("");
 	}
 
+	const timeoutMs = promptOptions?.timeoutMs ?? ASK_QUESTION_TIMEOUT_MS;
+	const defaultAnswer = promptOptions?.defaultAnswer;
+	const createdAt = new Date();
 	return new Promise<string>((resolve, reject) => {
 		const requestId = randomUUID();
 		const timeoutId = setTimeout(() => {
 			ctx.pendingQuestions.delete(requestId);
-			reject(
-				new Error(
-					`Ask question request timed out after ${ASK_QUESTION_TIMEOUT_MS}ms`,
-				),
-			);
 			sendEvent(ctx, "ask_question_cancelled", {
 				requestId,
 				reason: "timeout",
 			});
-		}, ASK_QUESTION_TIMEOUT_MS);
+			if (defaultAnswer !== undefined) {
+				resolve(defaultAnswer);
+			} else {
+				reject(
+					new Error(
+						`Ask question request timed out after ${timeoutMs}ms`,
+					),
+				);
+			}
+		}, timeoutMs);
 		const pending: PendingAskQuestion = {
 			item: {
 				requestId,
 				sessionId,
-				createdAt: new Date().toISOString(),
+				createdAt: createdAt.toISOString(),
+				...(promptOptions?.timeoutMs !== undefined
+					? { expiresAt: new Date(createdAt.getTime() + timeoutMs).toISOString() }
+					: {}),
 				question,
 				options: choices,
 				context: serializeQuestionContext(context),

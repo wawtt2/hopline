@@ -19,6 +19,7 @@ type PendingRuntimeToolInteraction =
 			kind: "ask_question";
 			question: string;
 			options: string[];
+			autoResolve?: { timeoutMs: number; defaultAnswer: string };
 			resolve: (answer: string) => void;
 	  };
 
@@ -37,6 +38,7 @@ function toRuntimeToolInteraction(
 		kind: pending.kind,
 		question: pending.question,
 		options: pending.options,
+		...(pending.autoResolve ? { autoResolve: pending.autoResolve } : {}),
 	};
 }
 
@@ -165,13 +167,14 @@ export function useRuntimeDialogBridge(input: {
 				}),
 		);
 		setAskQuestion(
-			(question, options) =>
+			(question, options, autoResolve) =>
 				new Promise<string>((resolve) => {
 					enqueue({
 						id: nextIdRef.current,
 						kind: "ask_question",
 						question,
 						options,
+						...(autoResolve ? { autoResolve } : {}),
 						resolve,
 					});
 					nextIdRef.current += 1;

@@ -522,6 +522,12 @@ const MISTAKE_LIMIT_CONTINUE_OPTION = "Try a different approach";
 const MISTAKE_LIMIT_STOP_OPTION = "Stop this run";
 const MISTAKE_LIMIT_IGNORE_OPTION = "Ignore this and keep going";
 const MISTAKE_LIMIT_DETAIL_MAX_CHARS = 600;
+/**
+ * How long the mistake-limit prompt waits for an answer before falling back
+ * to "Ignore this and keep going", so a run never stalls when the user has
+ * walked away.
+ */
+export const MISTAKE_LIMIT_PROMPT_TIMEOUT_MS = 60_000;
 
 /**
  * Desktop counterpart of the CLI's mistake-limit prompt
@@ -582,11 +588,16 @@ export function createDesktopMistakeLimitPrompt(
 					agentId: "desktop-mistake-limit",
 					iteration: context.iteration,
 				},
+				{
+					timeoutMs: MISTAKE_LIMIT_PROMPT_TIMEOUT_MS,
+					defaultAnswer: MISTAKE_LIMIT_IGNORE_OPTION,
+				},
 			);
 		} catch (error) {
-			// Prompt timed out or the session was torn down: fall back to the
-			// core's default decision, but keep the reason so the stop is
-			// attributable.
+			// The session was torn down before an answer arrived (an
+			// unanswered prompt auto-resolves as "ignore" instead of
+			// rejecting): fall back to the core's default decision, but
+			// keep the reason so the stop is attributable.
 			ctx.logger?.log("Mistake-limit prompt unanswered; stopping run", {
 				sessionId,
 				error: error instanceof Error ? error.message : String(error),

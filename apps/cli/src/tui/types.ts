@@ -157,6 +157,8 @@ export type RuntimeToolInteraction =
 			kind: "ask_question";
 			question: string;
 			options: string[];
+			/** When set, the dialog auto-resolves with `defaultAnswer` after `timeoutMs`. */
+			autoResolve?: { timeoutMs: number; defaultAnswer: string };
 	  };
 
 export interface TuiProps {
@@ -258,7 +260,13 @@ export interface TuiProps {
 			| null,
 	) => void;
 	setAskQuestion: (
-		handler: ((question: string, options: string[]) => Promise<string>) | null,
+		handler:
+			| ((
+					question: string,
+					options: string[],
+					autoResolve?: { timeoutMs: number; defaultAnswer: string },
+			  ) => Promise<string>)
+			| null,
 	) => void;
 	setModeChangeNotifier: (handler: ((mode: AgentMode) => void) | null) => void;
 	/** Omitted when cloud sessions are unavailable. */

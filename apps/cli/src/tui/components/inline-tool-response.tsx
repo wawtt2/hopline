@@ -316,6 +316,33 @@ function AskQuestionResponse(
 		[interactionId, onResolveAskQuestion],
 	);
 
+	// Countdown for prompts that auto-resolve (e.g. the mistake-limit prompt):
+	// show the remaining time and submit the default answer when it expires.
+	const autoResolve = interaction.autoResolve;
+	const [autoResolveRemainingMs, setAutoResolveRemainingMs] = useState<number | null>(
+		autoResolve ? autoResolve.timeoutMs : null,
+	);
+	const autoResolveFiredRef = useRef(false);
+	useEffect(() => {
+		if (!autoResolve) {
+			setAutoResolveRemainingMs(null);
+			return;
+		}
+		autoResolveFiredRef.current = false;
+		const deadline = Date.now() + autoResolve.timeoutMs;
+		const tick = () => {
+			const remaining = Math.max(0, deadline - Date.now());
+			setAutoResolveRemainingMs(remaining);
+			if (remaining <= 0 && !autoResolveFiredRef.current) {
+				autoResolveFiredRef.current = true;
+				resolveAnswer(autoResolve.defaultAnswer);
+			}
+		};
+		tick();
+		const interval = setInterval(tick, 250);
+		return () => clearInterval(interval);
+	}, [autoResolve, resolveAnswer]);
+
 	useEffect(() => {
 		const choiceId = getAskQuestionChoiceId(interactionId, selected);
 		let canceled = false;
@@ -420,6 +447,12 @@ function AskQuestionResponse(
 					<text fg={props.inputForeground} selectable flexShrink={0}>
 						{interaction.question}
 					</text>
+					{autoResolve && autoResolveRemainingMs !== null ? (
+						<text fg="gray" flexShrink={0}>
+							Auto-answering “{autoResolve.defaultAnswer}” in{" "}
+							{Math.ceil(autoResolveRemainingMs / 1000)}s…
+						</text>
+					) : null}
 
 					<box flexDirection="column" flexShrink={0} width="100%">
 						{interaction.options.map((option, index) => {

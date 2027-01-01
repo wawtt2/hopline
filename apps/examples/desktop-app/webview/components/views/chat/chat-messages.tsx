@@ -111,6 +111,8 @@ type AskQuestionRequestItem = {
 	requestId: string;
 	sessionId: string;
 	createdAt: string;
+	/** Set when the prompt auto-resolves on timeout; drives the countdown. */
+	expiresAt?: string;
 	question: string;
 	options: string[];
 	context?: {
@@ -119,6 +121,31 @@ type AskQuestionRequestItem = {
 		iteration?: number;
 	};
 };
+
+/**
+ * Ticking countdown for prompts that auto-resolve on timeout (the
+ * mistake-limit prompt). The sidecar is authoritative; this only displays
+ * the remaining time and stops at zero.
+ */
+function AskQuestionCountdown({ expiresAt }: { expiresAt: string }) {
+	const [remainingSeconds, setRemainingSeconds] = useState(() =>
+		Math.max(0, Math.ceil((Date.parse(expiresAt) - Date.now()) / 1000)),
+	);
+	useEffect(() => {
+		const timer = window.setInterval(() => {
+			setRemainingSeconds(
+				Math.max(0, Math.ceil((Date.parse(expiresAt) - Date.now()) / 1000)),
+			);
+		}, 250);
+		return () => window.clearInterval(timer);
+	}, [expiresAt]);
+	return (
+		<span>
+			No response in {remainingSeconds}s — Hopline will continue with “Ignore
+			this and keep going”.
+		</span>
+	);
+}
 
 function ChatMessagesImpl({
 	sessionId,
@@ -302,6 +329,9 @@ function ChatMessagesImpl({
 				id: item.requestId,
 				options: item.options,
 				question: item.question,
+				...(item.expiresAt
+					? { description: <AskQuestionCountdown expiresAt={item.expiresAt} /> }
+					: {}),
 			})),
 		[pendingAskQuestions],
 	);

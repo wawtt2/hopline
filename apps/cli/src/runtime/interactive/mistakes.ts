@@ -6,11 +6,32 @@ export interface MistakeLimitContext {
 	details?: string;
 }
 
+/**
+ * How long the mistake-limit prompt waits for an answer before falling back
+ * to "Ignore this and keep going", so a run never stalls when the user has
+ * walked away.
+ */
+export const MISTAKE_LIMIT_PROMPT_TIMEOUT_MS = 60_000;
+
+/** Auto-answer applied when the prompt times out (the ignore option). */
+export interface AskQuestionAutoResolve {
+	timeoutMs: number;
+	defaultAnswer: string;
+}
+
 export function createMistakeLimitDecisionResolver(input: {
 	autoApproveAllRef: { current: boolean };
 	askQuestionRef: {
-		current: ((question: string, options: string[]) => Promise<string>) | null;
+		current:
+			| ((
+					question: string,
+					options: string[],
+					autoResolve?: AskQuestionAutoResolve,
+			  ) => Promise<string>)
+			| null;
 	};
+	/** Overrides {@link MISTAKE_LIMIT_PROMPT_TIMEOUT_MS}; used by tests. */
+	timeoutMs?: number;
 }) {
 	return async (context: MistakeLimitContext) => {
 		if (input.autoApproveAllRef.current) {
@@ -23,15 +44,36 @@ export function createMistakeLimitDecisionResolver(input: {
 		const summary = detail
 			? `${context.reason}: ${detail}`
 			: `${context.reason} at iteration ${context.iteration}`;
-		const questionText = `mistake_limit_reached (${context.consecutiveMistakes}/${context.maxConsecutiveMistakes})\nLatest: ${summary}\nHow should Hopline continue?`;
+		const timeoutMs = input.timeoutMs ?? MISTAKE_LIMIT_PROMPT_TIMEOUT_MS;
 		const questionOptions = [
 			"Try a different approach",
 			"Stop this run",
 			"Ignore this and keep going",
 		];
-		const answer = input.askQuestionRef.current
-			? await input.askQuestionRef.current(questionText, questionOptions)
-			: (questionOptions[0] ?? "");
+		const questionText = `mistake_limit_reached (${context.consecutiveMistakes}/${context.maxConsecutiveMistakes})\nLatest: ${summary}\nHow should Hopline continue?\nNo response in ${Math.ceil(timeoutMs / 1000)}s will be treated as "Ignore this and keep going".`;
+		const askQuestion = input.askQuestionRef.current;
+		let answer: string;
+		if (!askQuestion) {
+			answer = questionOptions[0] ?? "";
+		} else {
+			// Race the prompt against the countdown: if the user does not
+			// answer in time, fall back to ignoring the warning and keep
+			// going exactly as if the prompt had never appeared.
+			const autoResolve: AskQuestionAutoResolve = {
+				timeoutMs,
+				defaultAnswer: questionOptions[2] ?? "",
+			};
+			const prompt = askQuestion(questionText, questionOptions, autoResolve);
+			let timer: ReturnType<typeof setTimeout> | undefined;
+			const timeout = new Promise<string>((resolve) => {
+				timer = setTimeout(() => resolve(autoResolve.defaultAnswer), timeoutMs);
+			});
+			try {
+				answer = await Promise.race([prompt, timeout]);
+			} finally {
+				if (timer) clearTimeout(timer);
+			}
+		}
 		const normalized = answer.trim().toLowerCase();
 		if (
 			normalized === "2" ||

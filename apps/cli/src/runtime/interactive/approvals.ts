@@ -13,7 +13,13 @@ export interface InteractiveRuntimeRefs {
 			| null;
 	};
 	tuiAskQuestion: {
-		current: ((question: string, options: string[]) => Promise<string>) | null;
+		current:
+			| ((
+					question: string,
+					options: string[],
+					autoResolve?: { timeoutMs: number; defaultAnswer: string },
+			  ) => Promise<string>)
+			| null;
 	};
 }
 
