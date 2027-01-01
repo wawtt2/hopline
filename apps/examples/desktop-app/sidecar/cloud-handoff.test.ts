@@ -53,6 +53,10 @@ const stageFlags = vi.hoisted(() => ({
 vi.mock("./feature-flags", async (importOriginal) => ({
 	...(await importOriginal<typeof import("./feature-flags")>()),
 	refreshDesktopFeatureFlags: stageFlags.refresh,
+	// The fork pins the provider stage to "removed", so the real
+	// isCloudAgentsEnabled() never reaches the env override that
+	// enableCloudHandoffGates() sets. Mirror the helper's intent here.
+	isCloudAgentsEnabled: () => process.env.HOPLINE_CODE_CLOUD_AGENTS === "1",
 }));
 vi.mock("@hopline/core/cloud", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@hopline/core/cloud")>()),

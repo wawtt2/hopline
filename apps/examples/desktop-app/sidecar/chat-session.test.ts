@@ -7,7 +7,7 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { SessionNotFoundError } from "@hopline/core";
 import { resolveHoplineDir, setHoplineDir } from "@hopline/shared/storage";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -57,6 +57,10 @@ const stageFlags = vi.hoisted(() => ({
 vi.mock("./feature-flags", async (importOriginal) => ({
 	...(await importOriginal<typeof import("./feature-flags")>()),
 	refreshDesktopFeatureFlags: stageFlags.refresh,
+	// The fork pins the provider stage to "removed", so the real
+	// isCloudAgentsEnabled() never reaches the env override that
+	// enableCloudHandoffGates() sets. Mirror the helper's intent here.
+	isCloudAgentsEnabled: () => process.env.HOPLINE_CODE_CLOUD_AGENTS === "1",
 }));
 beforeEach(() => stageFlags.refresh.mockResolvedValue({ flags: {} }));
 const removedStage = () =>
@@ -901,7 +905,7 @@ describe("session forks", () => {
 		await restoreStarted;
 		try {
 			expect(ctx.restoringWorkspacePaths).toEqual(
-				new Set(["/workspace/project"]),
+				new Set([resolve("/workspace/project")]),
 			);
 			await expect(
 				handleChatSessionCommand(ctx, {
@@ -1306,7 +1310,7 @@ describe("session forks", () => {
 					},
 				],
 			]),
-			restoringWorkspacePaths: new Set(["/workspace/project"]),
+			restoringWorkspacePaths: new Set([resolve("/workspace/project")]),
 			...localRuntimeContext({ send }, { sessionIds: [sessionId] }),
 		} as unknown as SidecarContext;
 
