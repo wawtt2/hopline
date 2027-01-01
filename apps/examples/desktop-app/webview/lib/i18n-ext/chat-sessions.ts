@@ -94,6 +94,7 @@ export const en: Record<string, string> = {
 	"chatSessions.contextWindow.manualClear": "Clear",
 	"chatSessions.contextWindow.authoritativeNote":
 		"Reported by the server/catalog — editing is disabled.",
+	"chatSessions.contextWindow.refreshFromServer": "Refresh from server",
 	"chatSessions.contextWindow.manualBadge": "Manual",
 	"chatSessions.transport.loadingSession": "Loading session...",
 	"chatSessions.transport.connecting": "Connecting chat...",
@@ -442,6 +443,7 @@ export const zhCN: Record<string, string> = {
 	"chatSessions.contextWindow.manualClear": "清除",
 	"chatSessions.contextWindow.authoritativeNote":
 		"由服务器/目录报告的数值，禁止编辑。",
+	"chatSessions.contextWindow.refreshFromServer": "从服务器刷新",
 	"chatSessions.contextWindow.manualBadge": "手动",
 	"chatSessions.transport.loadingSession": "正在加载会话...",
 	"chatSessions.transport.connecting": "正在连接聊天...",

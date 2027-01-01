@@ -32,6 +32,7 @@ import {
 
 const {
 	toastMock,
+	invalidateProviderCatalogCacheMock,
 	loadProviderModelCatalogMock,
 	loadProviderModelsMock,
 	speechInputMockState,
@@ -40,6 +41,7 @@ const {
 	subscribeToProviderModelsMock,
 } = vi.hoisted(() => ({
 	toastMock: vi.fn(),
+	invalidateProviderCatalogCacheMock: vi.fn(),
 	loadProviderModelCatalogMock: vi.fn(),
 	loadProviderModelsMock: vi.fn(),
 	speechInputMockState: {
@@ -100,12 +102,14 @@ vi.mock("@/components/ai-elements/speech-input", async () => {
 });
 
 vi.mock("@/lib/provider-model-catalog", () => ({
+	invalidateProviderCatalogCache: invalidateProviderCatalogCacheMock,
 	loadProviderModelCatalog: loadProviderModelCatalogMock,
 	loadProviderModels: loadProviderModelsMock,
 	subscribeToProviderCatalogInvalidation:
 		subscribeToProviderCatalogInvalidationMock,
 	subscribeToProviderModels: subscribeToProviderModelsMock,
-	VOICE_INPUT_SETTINGS_CHANGED_EVENT: "hopline:test-voice-input-settings-changed",
+	VOICE_INPUT_SETTINGS_CHANGED_EVENT:
+		"hopline:test-voice-input-settings-changed",
 }));
 
 vi.mock("@/lib/streaming-transcription", () => ({
@@ -156,6 +160,7 @@ beforeEach(() => {
 	subscribeToProviderCatalogInvalidationMock
 		.mockReset()
 		.mockReturnValue(vi.fn());
+	invalidateProviderCatalogCacheMock.mockReset();
 	subscribeToProviderModelsMock.mockReset().mockReturnValue(vi.fn());
 	HTMLElement.prototype.scrollIntoView = vi.fn();
 	HTMLElement.prototype.hasPointerCapture = vi.fn(() => false);
@@ -3930,6 +3935,95 @@ describe("ChatInputBar token ring", () => {
 			clearButton?.click();
 		});
 		expect(onManual).toHaveBeenCalledWith(undefined);
+	});
+
+	it("invalidates the provider catalog when the ring refresh button is clicked", async () => {
+		const trigger = await renderTokenUsage(
+			{ toolCalls: 0, tokensIn: 0, tokensOut: 0 },
+			512_000,
+		);
+		await act(async () => {
+			trigger?.click();
+		});
+		const refreshButton = Array.from(
+			document.querySelectorAll<HTMLButtonElement>("#token-usage-panel button"),
+		).find((button) => button.textContent?.includes("Refresh from server"));
+		expect(refreshButton).toBeDefined();
+		await act(async () => {
+			refreshButton?.click();
+		});
+		expect(invalidateProviderCatalogCacheMock).toHaveBeenCalledTimes(1);
+	});
+
+	it("re-reports the server window after a refresh instead of keeping the startup value", async () => {
+		loadProviderModelCatalogMock.mockResolvedValue({
+			providers: [],
+			enabledProviderIds: ["cline"],
+			providerModels: {},
+			providerModelDetails: {
+				cline: [
+					{ id: "test-model", name: "Test model", contextWindow: 512_000 },
+				],
+			},
+			providerReasoningModels: {},
+			voiceInput: null,
+		});
+		const onAuthoritative = vi.fn();
+		await renderTokenUsage(
+			{ toolCalls: 0, tokensIn: 0, tokensOut: 0 },
+			undefined,
+			{ onAuthoritativeContextWindowChange: onAuthoritative },
+		);
+		await vi.waitFor(() => {
+			expect(onAuthoritative).toHaveBeenCalledWith(
+				"cline",
+				"test-model",
+				512_000,
+			);
+		});
+		// The server now reports a smaller window; the ring must not keep
+		// trusting the startup value once the user refreshes.
+		loadProviderModelCatalogMock.mockResolvedValue({
+			providers: [],
+			enabledProviderIds: ["cline"],
+			providerModels: {},
+			providerModelDetails: {
+				cline: [
+					{ id: "test-model", name: "Test model", contextWindow: 256_000 },
+				],
+			},
+			providerReasoningModels: {},
+			voiceInput: null,
+		});
+		await act(async () => {
+			container.querySelector<HTMLButtonElement>("#token-usage")?.click();
+		});
+		const refreshButton = Array.from(
+			document.querySelectorAll<HTMLButtonElement>("#token-usage-panel button"),
+		).find((button) => button.textContent?.includes("Refresh from server"));
+		expect(refreshButton).toBeDefined();
+		await act(async () => {
+			refreshButton?.click();
+		});
+		expect(invalidateProviderCatalogCacheMock).toHaveBeenCalledTimes(1);
+		// The mocked invalidation does not notify subscribers itself; fire
+		// every registered listener (composer and model picker both use it).
+		await act(async () => {
+			for (const [listener] of subscribeToProviderCatalogInvalidationMock.mock
+				.calls) {
+				listener?.();
+			}
+		});
+		await vi.waitFor(() => {
+			expect(onAuthoritative).toHaveBeenCalledWith(
+				"cline",
+				"test-model",
+				256_000,
+			);
+		});
+		expect(
+			container.querySelector("#token-usage")?.getAttribute("aria-label"),
+		).toBe("Context window: 0 of 256,000 tokens used (0%)");
 	});
 });
 

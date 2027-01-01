@@ -1,7 +1,7 @@
 "use client";
 
 import { AgentContextUsage, type AgentContextUsageData } from "@hopline/ui";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, RefreshCw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -249,12 +249,30 @@ function ManualContextWindowEditor({
 	);
 }
 
+function RefreshContextWindowButton({ onRefresh }: { onRefresh: () => void }) {
+	const { locale } = useLocale();
+	const te = createExtTranslate(en, zhCN)(locale);
+	return (
+		<Button
+			className="h-7 shrink-0"
+			onClick={onRefresh}
+			size="sm"
+			type="button"
+			variant="ghost"
+		>
+			<RefreshCw className="mr-1.5 size-3.5" />
+			{te("chatSessions.contextWindow.refreshFromServer")}
+		</Button>
+	);
+}
+
 /** Native popover/tooltip, trigger styling, and cost formatting remain desktop-owned. */
 export function TokenUsageRing({
 	usage,
 	manualContextWindow,
 	hasAuthoritativeContextWindow,
 	onManualContextWindowChange,
+	onRefreshContextWindow,
 }: {
 	usage: AgentContextUsageData & { totalCost?: number };
 	/** User-set window for this model, used only when the server reports none. */
@@ -262,6 +280,10 @@ export function TokenUsageRing({
 	/** True when the displayed window came from the catalog/endpoint, not the user. */
 	hasAuthoritativeContextWindow: boolean;
 	onManualContextWindowChange?: (value: number | undefined) => void;
+	/** Re-reads the server/catalog limit instead of trusting the value
+	    captured at first startup; a reported window then replaces any
+	    manual value. */
+	onRefreshContextWindow?: () => void;
 }) {
 	const { locale } = useLocale();
 	const te = createExtTranslate(en, zhCN)(locale);
@@ -315,6 +337,11 @@ export function TokenUsageRing({
 						manualContextWindow={manualContextWindow}
 						onChange={onManualContextWindowChange}
 					/>
+					{onRefreshContextWindow ? (
+						<div className="flex items-center gap-2 border-t border-border/60 px-3 py-2">
+							<RefreshContextWindowButton onRefresh={onRefreshContextWindow} />
+						</div>
+					) : null}
 				</PopoverContent>
 			</Popover>
 		);
@@ -365,14 +392,30 @@ export function TokenUsageRing({
 					>
 						{details}
 						{!hasAuthoritativeContextWindow && onManualContextWindowChange ? (
-							<ManualContextWindowEditor
-								manualContextWindow={manualContextWindow}
-								onChange={onManualContextWindowChange}
-							/>
+							<>
+								<ManualContextWindowEditor
+									manualContextWindow={manualContextWindow}
+									onChange={onManualContextWindowChange}
+								/>
+								{onRefreshContextWindow ? (
+									<div className="flex items-center gap-2 border-t border-border/60 px-3 py-2">
+										<RefreshContextWindowButton
+											onRefresh={onRefreshContextWindow}
+										/>
+									</div>
+								) : null}
+							</>
 						) : hasAuthoritativeContextWindow ? (
-							<p className="border-t border-border/60 px-3 py-2 text-xs text-hopline-ui-muted-foreground">
-								{te("chatSessions.contextWindow.authoritativeNote")}
-							</p>
+							<div className="flex items-center gap-2 border-t border-border/60 px-3 py-2 text-xs text-hopline-ui-muted-foreground">
+								<span className="flex-1">
+									{te("chatSessions.contextWindow.authoritativeNote")}
+								</span>
+								{onRefreshContextWindow ? (
+									<RefreshContextWindowButton
+										onRefresh={onRefreshContextWindow}
+									/>
+								) : null}
+							</div>
 						) : null}
 					</PopoverContent>
 				</Popover>

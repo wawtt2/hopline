@@ -79,6 +79,7 @@ import {
 import { subscribeToPromptInputFocus } from "@/lib/prompt-input-focus";
 import { normalizeProviderId } from "@/lib/provider-id";
 import {
+	invalidateProviderCatalogCache,
 	loadProviderModelCatalog,
 	loadProviderModels,
 	subscribeToProviderCatalogInvalidation,
@@ -533,9 +534,11 @@ function ChatInputBarImpl({
 	// live-only or locally discovered models). The picker resolves the
 	// same details from loadProviderModelCatalog / loadProviderModels, so
 	// resolve here too instead of letting the ring stay hidden.
-	const [catalogContextWindow, setCatalogContextWindow] = useState<
-		{ provider: string; model: string; contextWindow?: number } | null
-	>(null);
+	const [catalogContextWindow, setCatalogContextWindow] = useState<{
+		provider: string;
+		model: string;
+		contextWindow?: number;
+	} | null>(null);
 	// Re-check the catalog/live endpoint when provider data is invalidated
 	// (credentials saved, models re-discovered) so a window the server
 	// starts reporting later replaces a manual value instead of staying
@@ -557,9 +560,22 @@ function ChatInputBarImpl({
 			}),
 		[provider],
 	);
+	// Manual re-sync from the ring: drop the shared catalog cache so the
+	// parent's snapshot and this fallback both re-read the server instead
+	// of trusting the value captured at first startup. The invalidation
+	// bumps contextWindowRevision below, which re-runs the lookup.
+	const [contextWindowRefreshCount, setContextWindowRefreshCount] =
+		useState(0);
+	const handleRefreshContextWindow = useCallback(() => {
+		setContextWindowRefreshCount((current) => current + 1);
+		invalidateProviderCatalogCache();
+	}, []);
 	// biome-ignore lint/correctness/useExhaustiveDependencies: contextWindowRevision is a reload signal.
 	useEffect(() => {
-		if (modelContextWindow !== undefined) {
+		// Skip the lookup while the parent snapshot already knows the
+		// window — unless the user just asked for a re-sync, in which case
+		// the cache is invalidated and the fresh result must win.
+		if (modelContextWindow !== undefined && contextWindowRefreshCount === 0) {
 			return;
 		}
 		let cancelled = false;
@@ -580,14 +596,20 @@ function ChatInputBarImpl({
 		(async () => {
 			try {
 				const payload = await loadProviderModelCatalog(
-					executionTarget === "cloud" ? { includeCloudModels: true } : undefined,
+					executionTarget === "cloud"
+						? { includeCloudModels: true }
+						: undefined,
 				);
 				const fromCatalog = findContextWindow(
 					payload.providerModelDetails?.[provider],
 				);
 				if (fromCatalog !== undefined) {
 					if (!cancelled) {
-						setCatalogContextWindow({ provider, model, contextWindow: fromCatalog });
+						setCatalogContextWindow({
+							provider,
+							model,
+							contextWindow: fromCatalog,
+						});
 						// The parent gates the manual override on its own
 						// catalog snapshot only; tell it a window exists so
 						// a stored manual value stops reaching the sidecar.
@@ -612,7 +634,15 @@ function ChatInputBarImpl({
 		return () => {
 			cancelled = true;
 		};
-	}, [contextWindowRevision, executionTarget, model, modelContextWindow, onAuthoritativeContextWindowChange, provider]);
+	}, [
+		contextWindowRefreshCount,
+		contextWindowRevision,
+		executionTarget,
+		model,
+		modelContextWindow,
+		onAuthoritativeContextWindowChange,
+		provider,
+	]);
 	// Authoritative = reported by the catalog/endpoint; the manual value only
 	// fills in when neither source knows the window.
 	const authoritativeContextWindow =
@@ -621,7 +651,8 @@ function ChatInputBarImpl({
 		catalogContextWindow.model === model
 			? catalogContextWindow.contextWindow
 			: undefined);
-	const resolvedContextWindow = authoritativeContextWindow ?? manualContextWindow;
+	const resolvedContextWindow =
+		authoritativeContextWindow ?? manualContextWindow;
 	const handleModelSupportsReasoningChange = useCallback(
 		(supported: boolean | null) => {
 			setReasoningCapability((current) => {
@@ -1753,7 +1784,9 @@ function ChatInputBarImpl({
 							>
 								{attachment.isImage ? "image:" : "file:"} {attachment.name}
 								<button
-									aria-label={t("chat.removeAttachment", { name: attachment.name })}
+									aria-label={t("chat.removeAttachment", {
+										name: attachment.name,
+									})}
 									className="rounded-sm p-0.5 text-muted-foreground hover:bg-surface-hover hover:text-foreground"
 									onClick={() => onRemoveAttachment(attachment.id)}
 									type="button"
@@ -1884,9 +1917,12 @@ function ChatInputBarImpl({
 					    the model's capacity/usage is visible next to the model
 					    controls, even before the first request (empty 0% ring). */}
 					<TokenUsageRing
-						hasAuthoritativeContextWindow={authoritativeContextWindow !== undefined}
+						hasAuthoritativeContextWindow={
+							authoritativeContextWindow !== undefined
+						}
 						manualContextWindow={manualContextWindow}
 						onManualContextWindowChange={onManualContextWindowChange}
+						onRefreshContextWindow={handleRefreshContextWindow}
 						usage={{
 							contextWindow: resolvedContextWindow,
 							tokensIn: summary.tokensIn,
@@ -2386,7 +2422,10 @@ const ModelSelector = memo(function ModelSelector({
 				if (!modelId) return;
 				try {
 					writeModelSelectionStorageToWindow(
-						{ lastProvider: "cline", lastModelByProvider: { hopline: modelId } },
+						{
+							lastProvider: "cline",
+							lastModelByProvider: { hopline: modelId },
+						},
 						"cloud",
 					);
 				} catch {
