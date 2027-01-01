@@ -1,4 +1,4 @@
-import { cpSync, existsSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { $ } from "bun";
@@ -182,6 +182,19 @@ const main = async () => {
 	process.chdir(APP_ROOT);
 	const targetTriple = await resolveTargetTriple();
 	await $`mkdir -p ${BIN_DIR}/desktop-backend ${REMOTE_CLI_DIR}`;
+	// Drop pre-rename (Cline) leftovers: `bin/remote-helpers/*` is bundled as a
+	// resource glob, so stale `cline-*` copies would otherwise ship alongside
+	// the freshly built `hopline-*` helpers and roughly double the installer.
+	for (const [dir, prefix] of [
+		[REMOTE_CLI_DIR, "cline-"],
+		[BIN_DIR, "cline-cli"],
+	] as const) {
+		for (const entry of readdirSync(dir)) {
+			if (entry.startsWith(prefix)) {
+				rmSync(resolve(dir, entry), { force: true });
+			}
+		}
+	}
 	// Every build cross-compiles the Linux SSH copies (and macOS builds both
 	// architectures), which needs the target platforms' OpenTUI native
 	// packages in addition to the host's.
