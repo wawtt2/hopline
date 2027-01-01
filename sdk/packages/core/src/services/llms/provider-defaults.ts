@@ -79,6 +79,22 @@ function getBuiltInProviderManifest(
 	return BUILTIN_PROVIDER_MANIFESTS_BY_ID[providerId];
 }
 
+/**
+ * The provider's model collection from the live registry, which includes
+ * providers registered at runtime (custom `modelsSourceUrl` endpoints) on
+ * top of the static built-in catalog. Endpoint-owned checks must consult
+ * this rather than the static map alone, or a custom provider's
+ * `modelsSourceUrl` is invisible and its endpoint is never probed.
+ */
+function resolveModelCollection(
+	providerId: string,
+): Llms.ModelCollection | undefined {
+	return (
+		Llms.MODEL_COLLECTIONS_BY_PROVIDER_ID[providerId] ??
+		Llms.getProviderCollectionSync(providerId)
+	);
+}
+
 function getOpenAICompatibleProviderManifests(): Record<
 	string,
 	BuiltInProviderManifest
@@ -170,7 +186,7 @@ async function mergeKnownModels(
 	// auto-select a model the user never installed (e.g. Ollama silently
 	// defaulting to a cloud nemotron model when the local server is down).
 	const hasPublicModelSource = Boolean(
-		Llms.MODEL_COLLECTIONS_BY_PROVIDER_ID[providerId]?.provider.modelsSourceUrl,
+		resolveModelCollection(providerId)?.provider.modelsSourceUrl,
 	);
 	if (hasPublicModelSource) {
 		return Llms.sortModelsByReleaseDate({
@@ -827,7 +843,7 @@ async function getPublicProviderModels(
 	modelCatalog: ModelCatalogConfig | undefined,
 	config: ProviderConfig,
 ): Promise<Record<string, ModelInfo>> {
-	const collection = Llms.MODEL_COLLECTIONS_BY_PROVIDER_ID[providerId];
+	const collection = resolveModelCollection(providerId);
 	const sourceUrl = resolveModelsSourceUrl(
 		config.baseUrl,
 		collection?.provider.baseUrl,
@@ -976,9 +992,13 @@ async function getPrivateProviderModels(
 	const cacheKey = resolvePrivateCacheKey(providerId, config);
 	const now = Date.now();
 
-	const cached = PRIVATE_MODELS_CACHE.get(cacheKey);
-	if (cached && cached.expiresAt > now) {
-		return cached.data;
+	// A manual refresh re-probes the endpoint instead of serving the
+	// cached snapshot captured at first startup.
+	if (!modelCatalog?.refresh) {
+		const cached = PRIVATE_MODELS_CACHE.get(cacheKey);
+		if (cached && cached.expiresAt > now) {
+			return cached.data;
+		}
 	}
 
 	const inFlight = PRIVATE_MODELS_IN_FLIGHT.get(cacheKey);
@@ -1029,7 +1049,7 @@ async function fetchLiveModelsCatalog(
 export async function getLiveModelsCatalog(
 	options: Pick<
 		ModelCatalogConfig,
-		"url" | "cacheTtlMs" | "includeHoplineCloudModels"
+		"url" | "cacheTtlMs" | "includeHoplineCloudModels" | "refresh"
 	> = {},
 ): Promise<Record<string, Record<string, ModelInfo>>> {
 	const url = options.url ?? DEFAULT_MODELS_CATALOG_URL;
@@ -1038,9 +1058,13 @@ export async function getLiveModelsCatalog(
 	const cacheKey = `${url}\0cloud=${includeHoplineCloudModels}`;
 	const now = Date.now();
 
-	const cached = MODELS_CATALOG_CACHE.get(cacheKey);
-	if (cached && cached.expiresAt > now) {
-		return cached.data;
+	// A manual refresh re-fetches the shared feed instead of serving the
+	// cached snapshot captured at first startup.
+	if (!options.refresh) {
+		const cached = MODELS_CATALOG_CACHE.get(cacheKey);
+		if (cached && cached.expiresAt > now) {
+			return cached.data;
+		}
 	}
 
 	const inFlight = MODELS_CATALOG_IN_FLIGHT.get(cacheKey);
@@ -1105,15 +1129,30 @@ export function getProviderConfig(
 	providerId: string,
 ): ProviderDefaults | undefined {
 	const manifest = getBuiltInProviderManifest(providerId);
-	if (!manifest) {
-		return undefined;
+	if (manifest) {
+		return {
+			baseUrl: manifest.baseUrl || undefined,
+			modelId: manifest.modelId,
+			knownModels: manifest.knownModels,
+			capabilities: toRuntimeCapabilities(manifest.capabilities),
+		};
 	}
 
+	// Providers registered at runtime (custom `modelsSourceUrl` endpoints)
+	// have no static manifest, but their live collection carries the same
+	// base URL, default model, and stored models. Synthesizing defaults
+	// from it lets `resolveProviderConfig` probe the endpoint (and pick up
+	// server-reported context windows) instead of returning undefined and
+	// leaving the picker on the stored, context-free model list.
+	const collection = Llms.getProviderCollectionSync(providerId);
+	if (!collection) {
+		return undefined;
+	}
 	return {
-		baseUrl: manifest.baseUrl || undefined,
-		modelId: manifest.modelId,
-		knownModels: manifest.knownModels,
-		capabilities: toRuntimeCapabilities(manifest.capabilities),
+		baseUrl: collection.provider.baseUrl || undefined,
+		modelId: collection.provider.defaultModelId,
+		knownModels: cloneKnownModels(collection.models),
+		capabilities: toRuntimeCapabilities(collection.provider.capabilities ?? []),
 	};
 }
 
@@ -1145,8 +1184,7 @@ export async function resolveProviderConfig(
 		// into `failOnError`, failures are swallowed below so an unreachable
 		// server just leaves the picker on the bundled catalog.
 		const hasPublicModelSource = Boolean(
-			Llms.MODEL_COLLECTIONS_BY_PROVIDER_ID[providerId]?.provider
-				.modelsSourceUrl,
+			resolveModelCollection(providerId)?.provider.modelsSourceUrl,
 		);
 		const publicConfig: ProviderConfig | undefined = hasPublicModelSource
 			? (config ?? {

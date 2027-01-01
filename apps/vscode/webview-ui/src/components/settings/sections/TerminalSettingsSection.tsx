@@ -130,8 +130,8 @@ const TerminalSettingsSection: React.FC<TerminalSettingsSectionProps> = ({ rende
 									)}
 								</div>
 								<p className="text-xs text-(--vscode-descriptionForeground)">
-									Set how long Hopline waits for shell integration to activate before executing commands. Increase
-									this value if you experience terminal connection timeouts.
+									Set how long Hopline waits for shell integration to activate before executing commands.
+									Increase this value if you experience terminal connection timeouts.
 								</p>
 							</div>
 

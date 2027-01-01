@@ -224,6 +224,15 @@ describe("@hopline/ui agent chat primitives", () => {
 		trigger = container.querySelector("button") as HTMLButtonElement;
 		expect(trigger.textContent).toContain("Thought for 4s");
 		expect(trigger.querySelector(".hopline-chat-streaming-title")).toBeNull();
+		// The thinking row leads with the hexagon-and-H Hopline mark, not a
+		// generic brain glyph.
+		const mark = trigger.querySelector(".hopline-chat-thinking-icon");
+		expect(mark?.getAttribute("width")).toBe("14");
+		expect(mark?.getAttribute("height")).toBe("14");
+		expect(mark?.querySelector("polygon")).not.toBeNull();
+		expect(mark?.querySelector("path")?.getAttribute("d")).toBe(
+			"M8.8 8.4v7.2M15.2 8.4v7.2M8.8 12h6.4",
+		);
 
 		await act(async () => trigger.click());
 		const panel = document.getElementById(

@@ -17,9 +17,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import HomeHeader from "@/components/welcome/HomeHeader"
 import { SuggestedTasks } from "@/components/welcome/SuggestedTasks"
 import CreateWorktreeModal from "@/components/worktrees/CreateWorktreeModal"
-import { useHoplineAuth } from "@/context/HoplineAuthContext"
 import { useExtensionState } from "@/context/ExtensionStateContext"
-import { useClinePassPromo } from "@/hooks/useClinePassPromo"
+import { useHoplineAuth } from "@/context/HoplineAuthContext"
+import { useClinePassPromo } from "@/hooks/useHoplinePassPromo"
 import { useHoplineProviderCapabilities } from "@/hooks/useHoplineProviderCapabilities"
 import { AccountServiceClient, StateServiceClient, UiServiceClient, WorktreeServiceClient } from "@/services/grpc-client"
 import { convertBannerData } from "@/utils/bannerUtils"
@@ -339,7 +339,15 @@ export const WelcomeSection: React.FC<WelcomeSectionProps> = ({
 
 		// ClinePass promo leads, then extension state banners, then hardcoded banners
 		return [...(hoplinePassPromoBanner ? [hoplinePassPromoBanner] : []), ...extensionStateBanners, ...hardcodedBanners]
-	}, [bannerConfig, banners, hoplineUser, handleBannerAction, handleBannerDismiss, hoplinePassPromoBanner, isHoplineCommercialBanner])
+	}, [
+		bannerConfig,
+		banners,
+		hoplineUser,
+		handleBannerAction,
+		handleBannerDismiss,
+		hoplinePassPromoBanner,
+		isHoplineCommercialBanner,
+	])
 
 	return (
 		<div className="flex flex-col flex-1 w-full min-h-0 p-0 m-0">

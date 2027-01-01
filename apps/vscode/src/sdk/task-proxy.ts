@@ -22,7 +22,12 @@ export interface TaskProxy {
 	ulid: string
 	taskId: string
 	/** Delegate ask response to the controller's session */
-	handleWebviewAskResponse: (askResponse: HoplineAskResponse, text?: string, images?: string[], files?: string[]) => Promise<void>
+	handleWebviewAskResponse: (
+		askResponse: HoplineAskResponse,
+		text?: string,
+		images?: string[],
+		files?: string[],
+	) => Promise<void>
 	/** Abort the running task */
 	abortTask: () => Promise<void>
 	/** API handler — settable for model switching via updateSettings */

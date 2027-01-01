@@ -55,8 +55,8 @@ const PRIMITIVES: PrimitiveConfig[] = [
 		title: "Skills",
 		description: (
 			<>
-				Reusable instruction sets that Hopline loads on demand for specific tasks, without staying in context for unrelated
-				work. Browse more at <VSCodeLink href="https://agentskills.io/">Agent Skills</VSCodeLink>.
+				Reusable instruction sets that Hopline loads on demand for specific tasks, without staying in context for
+				unrelated work. Browse more at <VSCodeLink href="https://agentskills.io/">Agent Skills</VSCodeLink>.
 			</>
 		),
 		icon: SparklesIcon,

@@ -4,9 +4,9 @@ import { Mode } from "@shared/storage/types"
 import { VSCodeCheckbox } from "@vscode/webview-ui-toolkit/react"
 import { CloudIcon, MonitorIcon, Sparkles } from "lucide-react"
 import { useEffect, useState } from "react"
-import { useHoplineAuth } from "@/context/HoplineAuthContext"
 import { useExtensionState } from "@/context/ExtensionStateContext"
-import { useClinePassPromo } from "@/hooks/useClinePassPromo"
+import { useHoplineAuth } from "@/context/HoplineAuthContext"
+import { useClinePassPromo } from "@/hooks/useHoplinePassPromo"
 import { CloudServiceClient, StateServiceClient } from "@/services/grpc-client"
 import { TargetButton } from "../../cloud/TaskTargetPanel"
 import { TabButton } from "../../mcp/configuration/McpConfigurationView"
@@ -152,7 +152,7 @@ const CloudModelSettings = () => {
 	// The user may have followed the Subscribe link and come back; re-ask for the plan.
 	useEffect(() => {
 		if (includeClinePass) {
-			CloudServiceClient.refreshClinePassSubscription(EmptyRequest.create({})).catch((error) =>
+			CloudServiceClient.refreshHoplinePassSubscription(EmptyRequest.create({})).catch((error) =>
 				console.error("Failed to refresh ClinePass subscription:", error),
 			)
 		}

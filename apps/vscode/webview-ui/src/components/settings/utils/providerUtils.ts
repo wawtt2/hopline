@@ -86,11 +86,12 @@ export function getModeSpecificFields(apiConfiguration: ApiConfiguration | undef
 		mode === "plan" ? apiConfiguration.planModeOpenRouterModelInfo : apiConfiguration.actModeOpenRouterModelInfo
 
 	const hoplineModelId = mode === "plan" ? apiConfiguration.planModeHoplineModelId : apiConfiguration.actModeHoplineModelId
-	const hoplineModelInfo = mode === "plan" ? apiConfiguration.planModeHoplineModelInfo : apiConfiguration.actModeHoplineModelInfo
+	const hoplineModelInfo =
+		mode === "plan" ? apiConfiguration.planModeHoplineModelInfo : apiConfiguration.actModeHoplineModelInfo
 	const hoplinePassModelId =
-		mode === "plan" ? apiConfiguration.planModeClinePassModelId : apiConfiguration.actModeClinePassModelId
+		mode === "plan" ? apiConfiguration.planModeHoplinePassModelId : apiConfiguration.actModeHoplinePassModelId
 	const hoplinePassModelInfo =
-		mode === "plan" ? apiConfiguration.planModeClinePassModelInfo : apiConfiguration.actModeClinePassModelInfo
+		mode === "plan" ? apiConfiguration.planModeHoplinePassModelInfo : apiConfiguration.actModeHoplinePassModelInfo
 
 	return {
 		// Core fields
@@ -217,10 +218,10 @@ export async function syncModeConfigurations(
 			break
 
 		case "cline-pass":
-			updates.planModeClinePassModelId = sourceFields.hoplinePassModelId
-			updates.actModeClinePassModelId = sourceFields.hoplinePassModelId
-			updates.planModeClinePassModelInfo = sourceFields.hoplinePassModelInfo
-			updates.actModeClinePassModelInfo = sourceFields.hoplinePassModelInfo
+			updates.planModeHoplinePassModelId = sourceFields.hoplinePassModelId
+			updates.actModeHoplinePassModelId = sourceFields.hoplinePassModelId
+			updates.planModeHoplinePassModelInfo = sourceFields.hoplinePassModelInfo
+			updates.actModeHoplinePassModelInfo = sourceFields.hoplinePassModelInfo
 			break
 
 		case "requesty":

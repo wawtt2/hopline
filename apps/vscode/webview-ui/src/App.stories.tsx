@@ -919,7 +919,10 @@ export const DiffEditNewFormatStreaming: Story = {
 				createMessage(5, "say", "task", "Add TypeScript types to the user module"),
 				createMessage(4.7, "say", "text", "I'll add TypeScript types to improve type safety."),
 			])
-			const mockState = useMemo(() => createMockState({ backgroundEditEnabled: true, hoplineMessages: messages }), [messages])
+			const mockState = useMemo(
+				() => createMockState({ backgroundEditEnabled: true, hoplineMessages: messages }),
+				[messages],
+			)
 
 			useEffect(() => {
 				// Simulate streaming: progressively add more content
@@ -1059,7 +1062,10 @@ export const DiffEditReplaceDiffFormatStreaming: Story = {
 				createMessage(5, "say", "task", "Update error handling"),
 				createMessage(4.7, "say", "text", "I'll improve the error handling in the API client."),
 			])
-			const mockState = useMemo(() => createMockState({ backgroundEditEnabled: true, hoplineMessages: messages }), [messages])
+			const mockState = useMemo(
+				() => createMockState({ backgroundEditEnabled: true, hoplineMessages: messages }),
+				[messages],
+			)
 
 			useEffect(() => {
 				const completePatch = `------- SEARCH

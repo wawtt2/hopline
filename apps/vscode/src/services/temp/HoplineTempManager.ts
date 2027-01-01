@@ -154,7 +154,9 @@ class HoplineTempManagerImpl {
 			}
 
 			if (deletedCount > 0) {
-				Logger.info(`Hopline temp cleanup: deleted ${deletedCount} files, freed ${Math.round(freedBytes / 1024 / 1024)}MB`)
+				Logger.info(
+					`Hopline temp cleanup: deleted ${deletedCount} files, freed ${Math.round(freedBytes / 1024 / 1024)}MB`,
+				)
 			}
 		} catch (error) {
 			Logger.error("Error during Hopline temp cleanup", error)

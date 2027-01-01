@@ -597,10 +597,11 @@ export type ThinkingBlockProps = Omit<
 };
 
 /**
- * The standard thinking-trace row: brain icon, "Thinking"/"Thought for Ns"
- * label (shimmering while streaming), and the reasoning body under the shared
- * disclosure rail, capped to a scrollable height. Products supply the rendered
- * body as children so they keep their own Markdown policy.
+ * The standard thinking-trace row: Hopline hexagon-and-H mark,
+ * "Thinking"/"Thought for Ns" label (shimmering while streaming), and the
+ * reasoning body under the shared disclosure rail, capped to a scrollable
+ * height. Products supply the rendered body as children so they keep their
+ * own Markdown policy.
  */
 export const ThinkingBlock = ({
 	children,
@@ -627,7 +628,7 @@ export const ThinkingBlock = ({
 			open={open}
 		>
 			<ReasoningTrigger aria-label={resolvedLabel}>
-				<BrainIcon className="hopline-chat-thinking-icon" />
+				<HoplineMarkIcon className="hopline-chat-thinking-icon" />
 				<span
 					className={isStreaming ? "hopline-chat-streaming-title" : undefined}
 				>
@@ -986,32 +987,38 @@ export const ToolActivityCode = ({
 	<pre className={classNames("hopline-chat-tool-code", className)} {...props} />
 );
 
-function BrainIcon({ className }: { className?: string }) {
+/**
+ * The hexagon-and-H Hopline mark at status-row size: the welcome hero's
+ * geometry scaled from its 120-unit viewBox, drawn as a plain outline in
+ * `currentColor` (no fill, no primary tint) so it sits at the same visual
+ * weight as the neighbouring disclosure chevron instead of reading as a
+ * logo badge. The H is kept bolder than the hexagon outline, as in the hero.
+ * Rendered at 14px (one step below the 16px chevron) so the mark reads as a
+ * quiet status glyph rather than a logo; strokes are nudged up to stay
+ * legible at that size.
+ */
+function HoplineMarkIcon({ className }: { className?: string }) {
 	return (
 		<svg
 			aria-hidden="true"
 			className={className}
 			fill="none"
-			height="16"
+			height="14"
 			viewBox="0 0 24 24"
-			width="16"
+			width="14"
 		>
-			<g
+			<polygon
+				points="12,1.2 21.2,6.6 21.2,17.4 12,22.8 2.8,17.4 2.8,6.6"
+				stroke="currentColor"
+				strokeLinejoin="round"
+				strokeWidth="1.7"
+			/>
+			<path
+				d="M8.8 8.4v7.2M15.2 8.4v7.2M8.8 12h6.4"
 				stroke="currentColor"
 				strokeLinecap="round"
-				strokeLinejoin="round"
-				strokeWidth="2"
-			>
-				<path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z" />
-				<path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z" />
-				<path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4" />
-				<path d="M17.599 6.5a3 3 0 0 0 .399-1.375" />
-				<path d="M6.003 5.125A3 3 0 0 0 6.401 6.5" />
-				<path d="M3.477 10.896a4 4 0 0 1 .585-.396" />
-				<path d="M19.938 10.5a4 4 0 0 1 .585.396" />
-				<path d="M6 18a4 4 0 0 1-1.967-.516" />
-				<path d="M19.967 17.484A4 4 0 0 1 18 18" />
-			</g>
+				strokeWidth="2.9"
+			/>
 		</svg>
 	);
 }

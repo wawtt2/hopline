@@ -1,4 +1,8 @@
-import { HoplineAsk as AppHoplineAsk, HoplineMessage as AppHoplineMessage, HoplineSay as AppHoplineSay } from "@shared/ExtensionMessage"
+import {
+	HoplineAsk as AppHoplineAsk,
+	HoplineMessage as AppHoplineMessage,
+	HoplineSay as AppHoplineSay,
+} from "@shared/ExtensionMessage"
 import { HoplineAsk, HoplineMessageType, HoplineSay, HoplineMessage as ProtoHoplineMessage } from "@shared/proto/hopline/ui"
 
 // Helper function to convert HoplineAsk string to enum

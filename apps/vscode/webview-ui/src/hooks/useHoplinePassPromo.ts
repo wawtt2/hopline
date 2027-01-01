@@ -1,8 +1,8 @@
 import { useCallback, useMemo } from "react"
 import { buildClinePassSubscribeUrl, buildClinePassSubscriptionPageUrl } from "@/components/onboarding/hoplinePassSubscribe"
 import { useApiConfigurationHandlers } from "@/components/settings/utils/useApiConfigurationHandlers"
-import { useHoplineAuth } from "@/context/HoplineAuthContext"
 import { useExtensionState } from "@/context/ExtensionStateContext"
+import { useHoplineAuth } from "@/context/HoplineAuthContext"
 import { useHoplineProviderCapabilities } from "@/hooks/useHoplineProviderCapabilities"
 import { UiServiceClient } from "@/services/grpc-client"
 
@@ -36,7 +36,10 @@ export function useClinePassPromo() {
 			apiConfiguration?.actModeApiProvider === CLINE_PASS_PROVIDER_ID
 
 	const subscribeUrl = useMemo(() => buildClinePassSubscribeUrl(hoplineUser?.appBaseUrl), [hoplineUser?.appBaseUrl])
-	const manageSubscriptionUrl = useMemo(() => buildClinePassSubscriptionPageUrl(hoplineUser?.appBaseUrl), [hoplineUser?.appBaseUrl])
+	const manageSubscriptionUrl = useMemo(
+		() => buildClinePassSubscriptionPageUrl(hoplineUser?.appBaseUrl),
+		[hoplineUser?.appBaseUrl],
+	)
 
 	const openSubscribePage = useCallback(() => {
 		UiServiceClient.openUrl({ value: subscribeUrl }).catch((err) =>

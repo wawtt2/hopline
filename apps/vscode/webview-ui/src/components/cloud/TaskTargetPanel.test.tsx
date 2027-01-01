@@ -47,7 +47,13 @@ vi.mock("@/services/grpc-client", () => ({
 	},
 }))
 
-const hoplineRepo = { id: 7, name: "hopline", fullName: "hopline/hopline", url: "https://github.com/wawtt2/hopline", defaultBranch: "main" }
+const hoplineRepo = {
+	id: 7,
+	name: "hopline",
+	fullName: "hopline/hopline",
+	url: "https://github.com/wawtt2/hopline",
+	defaultBranch: "main",
+}
 
 describe("TaskTargetPanel", () => {
 	afterEach(() => vi.unstubAllGlobals())

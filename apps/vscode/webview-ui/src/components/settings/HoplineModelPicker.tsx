@@ -141,7 +141,9 @@ const HoplineModelPicker: React.FC<HoplineModelPickerProps> = ({
 	const [hoplineCloudModels, setHoplineCloudModels] = useState<FeaturedModelCardEntry[]>([])
 	const freeHoplineModelIds = useMemo(() => {
 		const freeModelIds =
-			hoplineFreeModels.length > 0 ? hoplineFreeModels.map((model) => model.id) : FREE_MODELS_FALLBACK.map((model) => model.id)
+			hoplineFreeModels.length > 0
+				? hoplineFreeModels.map((model) => model.id)
+				: FREE_MODELS_FALLBACK.map((model) => model.id)
 		return [...new Set(freeModelIds)]
 	}, [hoplineFreeModels])
 	const freeHoplineModelIdSet = useMemo(
@@ -153,7 +155,10 @@ const HoplineModelPicker: React.FC<HoplineModelPickerProps> = ({
 		() => (hoplineRecommendedModels.length > 0 ? hoplineRecommendedModels : RECOMMENDED_MODELS_FALLBACK),
 		[hoplineRecommendedModels],
 	)
-	const freeModels = useMemo(() => (hoplineFreeModels.length > 0 ? hoplineFreeModels : FREE_MODELS_FALLBACK), [hoplineFreeModels])
+	const freeModels = useMemo(
+		() => (hoplineFreeModels.length > 0 ? hoplineFreeModels : FREE_MODELS_FALLBACK),
+		[hoplineFreeModels],
+	)
 	const isCloud = cloudSelection !== undefined
 	const includeClinePass = cloudSelection?.includeClinePass ?? false
 	const featuredTabs = useMemo<{ id: FeaturedTabId; label: string; models: FeaturedModelCardEntry[] }[]>(
@@ -161,7 +166,9 @@ const HoplineModelPicker: React.FC<HoplineModelPickerProps> = ({
 			isCloud
 				? [
 						{ id: "recommended", label: "Usage-Billing", models: recommendedModels },
-						...(includeClinePass ? [{ id: "hoplinePass" as const, label: "ClinePass", models: hoplinePassModels }] : []),
+						...(includeClinePass
+							? [{ id: "hoplinePass" as const, label: "ClinePass", models: hoplinePassModels }]
+							: []),
 						{ id: "hoplineCloud", label: "HoplineFree", models: hoplineCloudModels },
 					]
 				: [
@@ -371,7 +378,7 @@ const HoplineModelPicker: React.FC<HoplineModelPickerProps> = ({
 
 	const catalogModelIds = useMemo(() => {
 		const unfilteredModelIds = Object.keys(effectiveHoplineModels ?? {}).sort((a, b) => a.localeCompare(b))
-		return filterOpenRouterModelIds(unfilteredModelIds, "hopline", freeHoplineModelIds)
+		return filterOpenRouterModelIds(unfilteredModelIds, "cline", freeHoplineModelIds)
 	}, [effectiveHoplineModels, freeHoplineModelIds])
 
 	// The local Hopline catalog has no ClinePass or HoplineFree ids; the cloud offers

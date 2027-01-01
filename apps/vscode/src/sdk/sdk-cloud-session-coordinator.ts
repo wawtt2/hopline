@@ -1161,7 +1161,8 @@ export class SdkCloudSessionCoordinator {
 			return true
 		}
 		const title = input.prompt.trim().split("\n")[0]?.trim().slice(0, 120) || input.prompt.trim()
-		const provisioningRow = (phase: HoplineCloudProvisioningInfo["phase"]) => cloudProvisioningRow(startedAt + 1, phase, input)
+		const provisioningRow = (phase: HoplineCloudProvisioningInfo["phase"]) =>
+			cloudProvisioningRow(startedAt + 1, phase, input)
 		const provisioningEvent = { type: "status", payload: { sessionId: provisionalId, status: "running" } } as const
 
 		this.options.messages.appendAndEmit(

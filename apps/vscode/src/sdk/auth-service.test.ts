@@ -748,7 +748,10 @@ describe("AuthService", () => {
 			// variable so tsc doesn't pull the SDK sources into this project's
 			// program (same reason the @hopline/core vitest stub is tsc-excluded);
 			// vitest resolves it at runtime.
-			const realHoplineAuthModulePath = path.resolve(import.meta.dirname, "../../../../sdk/packages/core/src/auth/hopline.ts")
+			const realHoplineAuthModulePath = path.resolve(
+				import.meta.dirname,
+				"../../../../sdk/packages/core/src/auth/hopline.ts",
+			)
 			const { getValidHoplineCredentials: realGetValidHoplineCredentials } = (await import(
 				/* @vite-ignore */ realHoplineAuthModulePath
 			)) as { getValidHoplineCredentials: typeof getValidHoplineCredentials }

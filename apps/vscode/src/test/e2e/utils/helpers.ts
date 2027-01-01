@@ -272,7 +272,10 @@ export class E2ETestHelper {
 	}
 
 	public static async openHoplineSidebar(page: Page): Promise<void> {
-		await page.getByRole("tab", { name: /Hopline/ }).locator("a").click()
+		await page
+			.getByRole("tab", { name: /Hopline/ })
+			.locator("a")
+			.click()
 	}
 
 	public static async runCommandPalette(page: Page, command: string): Promise<void> {

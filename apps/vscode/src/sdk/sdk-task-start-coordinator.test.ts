@@ -161,7 +161,8 @@ describe("SdkTaskStartCoordinator", () => {
 	})
 
 	it.each([
-		"cline", "cline-pass",
+		"cline",
+		"cline-pass",
 	])("blocks new %s tasks after retirement without touching auth or settings, and settles the turn", async (providerId) => {
 		vi.mocked(featureFlagsService.getHoplineProviderStage).mockReturnValue({ stage: "removed" })
 		const { coordinator, options, state } = makeCoordinator({ config: { providerId, modelId: "model", apiKey: "" } })

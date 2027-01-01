@@ -1,10 +1,10 @@
 import { VSCodeButton, VSCodeLink } from "@vscode/webview-ui-toolkit/react"
 import { HoplineAuthStatus } from "@/components/account/HoplineAuthStatus"
-import { useHoplineSignIn } from "@/context/HoplineAuthContext"
 import { useExtensionState } from "@/context/ExtensionStateContext"
+import { useHoplineSignIn } from "@/context/HoplineAuthContext"
 import { useHoplineProviderCapabilities } from "@/hooks/useHoplineProviderCapabilities"
 import HoplineLogoVariable from "../../assets/HoplineLogoVariable"
-import { ClinePassWelcomeCallout } from "./ClinePassCard"
+import { ClinePassWelcomeCallout } from "./HoplinePassCard"
 
 // export const AccountWelcomeView = () => (
 // 	<div className="flex flex-col items-center pr-3 gap-2.5">

@@ -1,17 +1,17 @@
-import { HOPLINE_PROVIDER_REMOVED_GUIDANCE } from "@shared/hopline-provider-stage"
 import type { HoplineMessage } from "@shared/ExtensionMessage"
+import { HOPLINE_PROVIDER_REMOVED_GUIDANCE } from "@shared/hopline-provider-stage"
 import { memo } from "react"
 import { HoplineAuthStatus } from "@/components/account/HoplineAuthStatus"
-import HoplineFreeModelLimitError from "@/components/chat/HoplineFreeModelLimitError"
-import HoplineFreePromotionEndedError from "@/components/chat/HoplineFreePromotionEndedError"
-import ClinePassLimitError from "@/components/chat/ClinePassLimitError"
 import CreditLimitError from "@/components/chat/CreditLimitError"
 import EntitlementError from "@/components/chat/EntitlementError"
-import OrgClinePassRestrictionError from "@/components/chat/OrgClinePassRestrictionError"
+import HoplineFreeModelLimitError from "@/components/chat/HoplineFreeModelLimitError"
+import HoplineFreePromotionEndedError from "@/components/chat/HoplineFreePromotionEndedError"
+import ClinePassLimitError from "@/components/chat/HoplinePassLimitError"
+import OrgClinePassRestrictionError from "@/components/chat/OrgHoplinePassRestrictionError"
 import SpendLimitError from "@/components/chat/SpendLimitError"
 import { Button } from "@/components/ui/button"
-import { useHoplineAuth, useHoplineSignIn } from "@/context/HoplineAuthContext"
 import { useExtensionState } from "@/context/ExtensionStateContext"
+import { useHoplineAuth, useHoplineSignIn } from "@/context/HoplineAuthContext"
 import { HoplineError, HoplineErrorType, MODEL_NOT_FOUND_GUIDANCE } from "../../../../src/services/error/HoplineError"
 
 const _errorColor = "var(--vscode-errorForeground)"
@@ -210,7 +210,8 @@ const ErrorRow = memo((props: ErrorRowProps) => {
 				return (
 					<div className="flex flex-col p-2 rounded text-xs opacity-80 bg-quote text-foreground">
 						<div>
-							Hopline tried to access <code>{message.text}</code> which is blocked by the <code>.hoplineignore</code>
+							Hopline tried to access <code>{message.text}</code> which is blocked by the{" "}
+							<code>.hoplineignore</code>
 							file.
 						</div>
 					</div>

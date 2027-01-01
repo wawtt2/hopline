@@ -814,6 +814,104 @@ describe("resolveProviderConfig", () => {
 		expect(refreshed?.knownModels?.["local-llama"]?.contextWindow).toBe(65_536);
 	});
 
+	it("re-probes the live models.dev feed on refresh instead of serving the cached context size", async () => {
+		let reportedContext = 200_000;
+		const fetchMock = vi.fn(async () => {
+			return new Response(
+				JSON.stringify({
+					openrouter: {
+						models: {
+							"vendor/refresh-live-model": {
+								name: "Refresh Live Model",
+								tool_call: true,
+								limit: { context: reportedContext, output: 32_000 },
+							},
+						},
+					},
+				}),
+				{ status: 200, headers: { "content-type": "application/json" } },
+			);
+		});
+		vi.stubGlobal("fetch", fetchMock);
+		const options = {
+			loadLatestOnInit: true,
+			failOnError: false,
+			cacheTtlMs: 60_000,
+			url: "https://models-refresh-test.example/api.json",
+		};
+
+		const first = await resolveProviderConfig("openrouter", options);
+		expect(
+			first?.knownModels?.["vendor/refresh-live-model"]?.contextWindow,
+		).toBe(200_000);
+
+		reportedContext = 400_000;
+		const cached = await resolveProviderConfig("openrouter", options);
+		expect(
+			cached?.knownModels?.["vendor/refresh-live-model"]?.contextWindow,
+		).toBe(200_000);
+
+		const refreshed = await resolveProviderConfig("openrouter", {
+			...options,
+			refresh: true,
+		});
+		expect(
+			refreshed?.knownModels?.["vendor/refresh-live-model"]?.contextWindow,
+		).toBe(400_000);
+	});
+
+	it("re-probes a private provider endpoint on refresh instead of serving the cached context size", async () => {
+		let reportedContext = 131_072;
+		const fetchMock = vi.fn(async () => {
+			return new Response(
+				JSON.stringify({
+					data: [
+						{
+							id: "poolside/refresh-private-model",
+							name: "Poolside: Refresh Private Model",
+							context_length: reportedContext,
+							max_completion_tokens: 8192,
+							supported_features: ["tools", "reasoning"],
+							supported_sampling_parameters: ["temperature"],
+							input_modalities: ["text"],
+							pricing: { prompt: "0", completion: "0" },
+							status: "active",
+						},
+					],
+				}),
+				{ status: 200, headers: { "content-type": "application/json" } },
+			);
+		});
+		vi.stubGlobal("fetch", fetchMock);
+		const config = {
+			providerId: "poolside" as const,
+			modelId: "poolside/refresh-private-model",
+			apiKey: "poolside-refresh-cache-test-key",
+			baseUrl: "https://refresh-cache-test.poolside.example/v1",
+		};
+		const options = { failOnError: true, cacheTtlMs: 60_000 };
+
+		const first = await resolveProviderConfig("poolside", options, config);
+		expect(
+			first?.knownModels?.["poolside/refresh-private-model"]?.contextWindow,
+		).toBe(131_072);
+
+		reportedContext = 262_144;
+		const cached = await resolveProviderConfig("poolside", options, config);
+		expect(
+			cached?.knownModels?.["poolside/refresh-private-model"]?.contextWindow,
+		).toBe(131_072);
+
+		const refreshed = await resolveProviderConfig(
+			"poolside",
+			{ ...options, refresh: true },
+			config,
+		);
+		expect(
+			refreshed?.knownModels?.["poolside/refresh-private-model"]?.contextWindow,
+		).toBe(262_144);
+	});
+
 	it("loads Poolside models from the authenticated models endpoint", async () => {
 		const fetchMock = vi.fn(async () => {
 			return new Response(

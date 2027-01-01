@@ -65,7 +65,6 @@ const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ open, onClose, version, w
 								<XIcon />
 							</a>
 
-
 							{/* GitHub */}
 							<a
 								aria-label="Star us on GitHub"
@@ -75,7 +74,6 @@ const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ open, onClose, version, w
 								target="_blank">
 								<GitHubIcon />
 							</a>
-
 
 							{/* LinkedIn */}
 							<a
