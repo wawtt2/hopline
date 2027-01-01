@@ -100,7 +100,7 @@ type CatalogLoader = () => Promise<unknown>;
 
 const MAX_OUTPUT_CHARS = 12_000;
 const INSTALL_COMMAND_TIMEOUT_MS = 120_000;
-const OFFICIAL_PLUGINS_REPO = "https://github.com/hopline/plugins.git";
+const OFFICIAL_PLUGINS_REPO = "https://github.com/cline/plugins.git";
 // Remote catalog override only (read per call); by default the vendored
 // snapshot below is served, so no network access (or proxy) is needed for
 // the marketplace.

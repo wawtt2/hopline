@@ -56,7 +56,7 @@ describe("marketplace installer", () => {
 		hoplineDir: string,
 		slug: string,
 	): string {
-		const sourceKey = `official:https://github.com/hopline/plugins.git#plugins/${slug}`;
+		const sourceKey = `official:https://github.com/cline/plugins.git#plugins/${slug}`;
 		const hash = createHash("sha256")
 			.update(sourceKey)
 			.digest("hex")
@@ -803,7 +803,7 @@ describe("marketplace installer", () => {
 		const hoplineDir = mkdtempSync(join(tmpdir(), "hopline-marketplace-test-"));
 		process.env.HOPLINE_DIR = hoplineDir;
 		const sourceKey =
-			"official:https://github.com/hopline/plugins.git#plugins/goal";
+			"official:https://github.com/cline/plugins.git#plugins/goal";
 		const hash = createHash("sha256")
 			.update(sourceKey)
 			.digest("hex")
@@ -862,7 +862,7 @@ describe("marketplace installer", () => {
 		const hoplineDir = mkdtempSync(join(tmpdir(), "hopline-marketplace-test-"));
 		process.env.HOPLINE_DIR = hoplineDir;
 		const sourceKey =
-			"official:https://github.com/hopline/plugins.git#plugins/goal";
+			"official:https://github.com/cline/plugins.git#plugins/goal";
 		const hash = createHash("sha256")
 			.update(sourceKey)
 			.digest("hex")

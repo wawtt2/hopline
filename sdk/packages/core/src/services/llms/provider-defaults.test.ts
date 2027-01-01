@@ -712,6 +712,35 @@ describe("resolveProviderConfig", () => {
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 	});
 
+	it("carries server-reported capability flags onto endpoint-discovered models", async () => {
+		const fetchMock = vi.fn(async () =>
+			new Response(
+				JSON.stringify({
+					data: [
+						{
+							id: "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+							context_length: 524_288,
+							supported_features: ["reasoning", "tools"],
+							architecture: { input_modalities: ["text", "image", "video"] },
+						},
+					],
+				}),
+				{ status: 200, headers: { "content-type": "application/json" } },
+			),
+		);
+		vi.stubGlobal("fetch", fetchMock);
+
+		const resolved = await resolveProviderConfig("ollama", {
+			failOnError: false,
+			cacheTtlMs: 0,
+		});
+
+		const model = resolved?.knownModels?.["Muse-Glimmer-1.5-30B-INT4-Q4_K"];
+		expect(model?.capabilities).toContain("reasoning");
+		expect(model?.capabilities).toContain("images");
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	});
+
 	it("reads max_model_len from a vLLM models entry", async () => {
 		const fetchMock = vi.fn(
 			async () =>
