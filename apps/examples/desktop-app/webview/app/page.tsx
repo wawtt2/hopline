@@ -2005,6 +2005,16 @@ function ChatThreadPane({
 
 	const modelContextWindow =
 		providerModelContextWindows[config.provider.trim()]?.[config.model.trim()];
+	// Windows the composer discovered directly from the catalog/live
+	// endpoint (e.g. a local server's /v1/models) that the provider-catalog
+	// snapshot above does not carry. Server-reported windows always win
+	// over manual overrides, so these gate the manual value too.
+	const [discoveredContextWindows, setDiscoveredContextWindows] = useState<
+		Record<string, Record<string, number>>
+	>({});
+	const authoritativeContextWindow =
+		modelContextWindow ??
+		discoveredContextWindows[config.provider.trim()]?.[config.model.trim()];
 	const [manualContextWindows, setManualContextWindows] =
 		useState<ContextWindowOverrides>(() =>
 			typeof window !== "undefined"
@@ -2012,14 +2022,38 @@ function ChatThreadPane({
 				: {},
 		);
 	const manualContextWindow =
-		modelContextWindow === undefined
+		authoritativeContextWindow === undefined
 			? manualContextWindows[config.provider.trim()]?.[config.model.trim()]
 			: undefined;
+	const handleAuthoritativeContextWindowChange = useCallback(
+		(provider: string, model: string, contextWindow: number) => {
+			const trimmedProvider = provider.trim();
+			const trimmedModel = model.trim();
+			if (!trimmedProvider || !trimmedModel || !(contextWindow > 0)) return;
+			const value = Math.floor(contextWindow);
+			setDiscoveredContextWindows((current) => {
+				if (current[trimmedProvider]?.[trimmedModel] === value) return current;
+				return {
+					...current,
+					[trimmedProvider]: {
+						...current[trimmedProvider],
+						[trimmedModel]: value,
+					},
+				};
+			});
+		},
+		[],
+	);
 	const handleManualContextWindowChange = useCallback(
 		(value: number | undefined) => {
 			const provider = config.provider.trim();
 			const model = config.model.trim();
 			if (!provider || !model) return;
+			// A server/catalog-reported window wins: never let a stale
+			// popover write (or clear) a manual override over one, or the
+			// manual value would keep reaching the sidecar instead of the
+			// reported limit.
+			if (authoritativeContextWindow !== undefined) return;
 			setManualContextWindows((current) => {
 				const next = setContextWindowOverride(current, provider, model, value);
 				if (typeof window !== "undefined") {
@@ -2028,7 +2062,7 @@ function ChatThreadPane({
 				return next;
 			});
 		},
-		[config.model, config.provider],
+		[authoritativeContextWindow, config.model, config.provider],
 	);
 	// Forward the manual window into the session config only while no
 	// catalog-reported window exists for the selected model; the sidecar
@@ -3403,6 +3437,7 @@ function ChatThreadPane({
 			model={config.model}
 			modelContextWindow={modelContextWindow}
 			manualContextWindow={manualContextWindow}
+			onAuthoritativeContextWindowChange={handleAuthoritativeContextWindowChange}
 			onManualContextWindowChange={handleManualContextWindowChange}
 			mode={config.mode}
 			promptsInQueue={promptsInQueue}

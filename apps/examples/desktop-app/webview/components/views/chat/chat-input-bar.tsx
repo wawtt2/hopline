@@ -341,6 +341,13 @@ type ChatInputBarProps = {
 	/** User-set window, used only when the catalog/endpoint reports none. */
 	manualContextWindow?: number;
 	onManualContextWindowChange?: (value: number | undefined) => void;
+	/** Reports a window discovered from the catalog/live endpoint so the
+	    parent can drop any manual override for the same model. */
+	onAuthoritativeContextWindowChange?: (
+		provider: string,
+		model: string,
+		contextWindow: number,
+	) => void;
 	mode: "act" | "plan";
 	thinking: ChatSessionConfig["thinking"];
 	reasoningEffort: ChatSessionConfig["reasoningEffort"];
@@ -407,6 +414,7 @@ function ChatInputBarImpl({
 	modelContextWindow,
 	manualContextWindow,
 	onManualContextWindowChange,
+	onAuthoritativeContextWindowChange,
 	mode,
 	thinking,
 	reasoningEffort,
@@ -528,6 +536,28 @@ function ChatInputBarImpl({
 	const [catalogContextWindow, setCatalogContextWindow] = useState<
 		{ provider: string; model: string; contextWindow?: number } | null
 	>(null);
+	// Re-check the catalog/live endpoint when provider data is invalidated
+	// (credentials saved, models re-discovered) so a window the server
+	// starts reporting later replaces a manual value instead of staying
+	// stale from the first lookup.
+	const [contextWindowRevision, setContextWindowRevision] = useState(0);
+	useEffect(
+		() =>
+			subscribeToProviderCatalogInvalidation(() =>
+				setContextWindowRevision((current) => current + 1),
+			),
+		[],
+	);
+	useEffect(
+		() =>
+			subscribeToProviderModels((providerId) => {
+				if (normalizeProviderId(providerId) === normalizeProviderId(provider)) {
+					setContextWindowRevision((current) => current + 1);
+				}
+			}),
+		[provider],
+	);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: contextWindowRevision is a reload signal.
 	useEffect(() => {
 		if (modelContextWindow !== undefined) {
 			return;
@@ -558,6 +588,10 @@ function ChatInputBarImpl({
 				if (fromCatalog !== undefined) {
 					if (!cancelled) {
 						setCatalogContextWindow({ provider, model, contextWindow: fromCatalog });
+						// The parent gates the manual override on its own
+						// catalog snapshot only; tell it a window exists so
+						// a stored manual value stops reaching the sidecar.
+						onAuthoritativeContextWindowChange?.(provider, model, fromCatalog);
 					}
 					return;
 				}
@@ -566,6 +600,9 @@ function ChatInputBarImpl({
 				const fromLive = findContextWindow(models);
 				if (!cancelled) {
 					setCatalogContextWindow({ provider, model, contextWindow: fromLive });
+					if (fromLive !== undefined) {
+						onAuthoritativeContextWindowChange?.(provider, model, fromLive);
+					}
 				}
 			} catch {
 				// The ring is decorative capacity metadata; keep it hidden
@@ -575,7 +612,7 @@ function ChatInputBarImpl({
 		return () => {
 			cancelled = true;
 		};
-	}, [executionTarget, model, modelContextWindow, provider]);
+	}, [contextWindowRevision, executionTarget, model, modelContextWindow, onAuthoritativeContextWindowChange, provider]);
 	// Authoritative = reported by the catalog/endpoint; the manual value only
 	// fills in when neither source knows the window.
 	const authoritativeContextWindow =

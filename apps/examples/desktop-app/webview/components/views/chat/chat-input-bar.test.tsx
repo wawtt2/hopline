@@ -3560,6 +3560,15 @@ describe("ChatInputBar token ring", () => {
 	const renderTokenUsage = async (
 		summary: Parameters<typeof ChatInputBar>[0]["summary"],
 		modelContextWindow?: number,
+		options?: {
+			manualContextWindow?: number;
+			onManualContextWindowChange?: (value: number | undefined) => void;
+			onAuthoritativeContextWindowChange?: (
+				provider: string,
+				model: string,
+				contextWindow: number,
+			) => void;
+		},
 	) => {
 		await act(async () => {
 			root.render(
@@ -3578,9 +3587,14 @@ describe("ChatInputBar token ring", () => {
 						attachments={[]}
 						environmentId="local"
 						gitBranch="main"
+						manualContextWindow={options?.manualContextWindow}
 						mode="act"
 						model="test-model"
 						modelContextWindow={modelContextWindow}
+						onAuthoritativeContextWindowChange={
+							options?.onAuthoritativeContextWindowChange
+						}
+						onManualContextWindowChange={options?.onManualContextWindowChange}
 						onAbort={vi.fn()}
 						onAttachFiles={vi.fn()}
 						onEditPromptInQueue={vi.fn()}
@@ -3813,6 +3827,109 @@ describe("ChatInputBar token ring", () => {
 			"circle.stroke-hopline-ui-error-text",
 		);
 		expect(progressCircle?.getAttribute("stroke-dashoffset")).toBe("0");
+	});
+
+	it("hides the manual editor when the catalog reports a window", async () => {
+		const trigger = await renderTokenUsage(
+			{ toolCalls: 0, tokensIn: 0, tokensOut: 0 },
+			512_000,
+		);
+		await act(async () => {
+			trigger?.click();
+		});
+		const panel = document.querySelector("#token-usage-panel");
+		expect(panel?.textContent).toContain(
+			"Reported by the server/catalog — editing is disabled.",
+		);
+		expect(document.querySelector("#manual-context-window")).toBeNull();
+	});
+
+	it("reports a live-endpoint window and lets it override a manual value", async () => {
+		loadProviderModelsMock.mockResolvedValue([
+			{ id: "test-model", name: "Test model", contextWindow: 512_000 },
+		]);
+		const onAuthoritative = vi.fn();
+		await renderTokenUsage(
+			{ toolCalls: 0, tokensIn: 0, tokensOut: 0 },
+			undefined,
+			{
+				manualContextWindow: 8_000,
+				onAuthoritativeContextWindowChange: onAuthoritative,
+			},
+		);
+		await vi.waitFor(() => {
+			expect(onAuthoritative).toHaveBeenCalledWith(
+				"cline",
+				"test-model",
+				512_000,
+			);
+		});
+		// The ring divides by the reported 512K, not the stored 8K manual value.
+		expect(
+			container.querySelector("#token-usage")?.getAttribute("aria-label"),
+		).toBe("Context window: 0 of 512,000 tokens used (0%)");
+		await act(async () => {
+			container.querySelector<HTMLButtonElement>("#token-usage")?.click();
+		});
+		expect(document.querySelector("#manual-context-window")).toBeNull();
+	});
+
+	it("renders the preset list in-flow so the lower presets stay reachable", async () => {
+		const onManual = vi.fn();
+		await renderTokenUsage(
+			{ toolCalls: 0, tokensIn: 0, tokensOut: 0 },
+			undefined,
+			{ onManualContextWindowChange: onManual },
+		);
+		await vi.waitFor(() => {
+			expect(container.querySelector("#token-usage")?.textContent).toBe("?");
+		});
+		await act(async () => {
+			container.querySelector<HTMLButtonElement>("#token-usage")?.click();
+		});
+		const input = document.querySelector<HTMLInputElement>(
+			"#manual-context-window",
+		);
+		expect(input).not.toBeNull();
+		await act(async () => {
+			input?.focus();
+		});
+		const listbox = document.querySelector("#manual-context-window-listbox");
+		expect(listbox).not.toBeNull();
+		// An absolutely-positioned overlay below the input spills past the
+		// composer and off the bottom of the window; the list must grow the
+		// popover instead.
+		expect(listbox?.className).not.toContain("absolute");
+		expect(listbox?.className).not.toContain("top-full");
+		expect(
+			document.querySelector("#manual-context-window-option-1000000"),
+		).not.toBeNull();
+		await act(async () => {
+			document
+				.querySelector("#manual-context-window-option-1000000")
+				?.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+		});
+		expect(onManual).toHaveBeenCalledWith(1_000_000);
+	});
+
+	it("clears a manual value from the unknown-window panel", async () => {
+		const onManual = vi.fn();
+		await renderTokenUsage(
+			{ toolCalls: 0, tokensIn: 0, tokensOut: 0 },
+			undefined,
+			{ manualContextWindow: 128_000, onManualContextWindowChange: onManual },
+		);
+		await act(async () => {
+			container.querySelector<HTMLButtonElement>("#token-usage")?.click();
+		});
+		const clearButton = Array.from(
+			document.querySelectorAll<HTMLButtonElement>("#token-usage-panel button"),
+		).find((button) => button.textContent === "Clear");
+		expect(clearButton).toBeDefined();
+		await act(async () => {
+			clearButton?.click();
+		});
+		expect(onManual).toHaveBeenCalledWith(undefined);
 	});
 });
 

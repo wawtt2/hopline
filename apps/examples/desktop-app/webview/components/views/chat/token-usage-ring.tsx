@@ -42,6 +42,7 @@ function ManualContextWindowEditor({
 	const [open, setOpen] = useState(false);
 	const [highlightedIndex, setHighlightedIndex] = useState(-1);
 	const inputRef = useRef<HTMLInputElement>(null);
+	const optionRefs = useRef<Array<HTMLDivElement | null>>([]);
 	useEffect(() => {
 		const next = manualContextWindow
 			? formatManualContextWindowInput(manualContextWindow)
@@ -56,6 +57,13 @@ function ManualContextWindowEditor({
 					String(preset.value).includes(query),
 			)
 		: MANUAL_CONTEXT_WINDOW_PRESETS;
+	// The list is height-capped and scrollable, so arrow-key navigation must
+	// bring the highlighted preset into view instead of leaving it hidden
+	// below the fold.
+	useEffect(() => {
+		if (!open || highlightedIndex < 0) return;
+		optionRefs.current[highlightedIndex]?.scrollIntoView({ block: "nearest" });
+	}, [highlightedIndex, open]);
 	const committedDraft = () =>
 		manualContextWindow
 			? formatManualContextWindowInput(manualContextWindow)
@@ -99,131 +107,144 @@ function ManualContextWindowEditor({
 					</span>
 				) : null}
 			</label>
-			<div className="mt-2 flex items-center gap-2">
-				<div className="relative min-w-0 flex-1">
-					<input
-						aria-activedescendant={
-							open && highlightedIndex >= 0 && filteredPresets[highlightedIndex]
-								? `manual-context-window-option-${filteredPresets[highlightedIndex].value}`
-								: undefined
-						}
-						aria-controls="manual-context-window-listbox"
-						aria-expanded={open}
-						aria-haspopup="listbox"
-						aria-label={te("chatSessions.contextWindow.manualLabel")}
-						className="h-8 w-full rounded-md border border-input bg-background px-2 pr-8 text-sm tabular-nums"
-						id="manual-context-window"
-						onBlur={commit}
-						onChange={(event) => {
-							setDraft(event.target.value);
-							setOpen(true);
-							setHighlightedIndex(-1);
-						}}
-						onFocus={() => setOpen(true)}
-						onKeyDown={(event) => {
-							if (event.key === "ArrowDown") {
-								event.preventDefault();
-								setOpen(true);
-								setHighlightedIndex((current) =>
-									current < 0
-										? 0
-										: Math.min(current + 1, filteredPresets.length - 1),
-								);
-							} else if (event.key === "ArrowUp") {
-								event.preventDefault();
-								setOpen(true);
-								setHighlightedIndex((current) =>
-									current <= 0 ? filteredPresets.length - 1 : current - 1,
-								);
-							} else if (event.key === "Enter") {
-								event.preventDefault();
-								if (
-									open &&
-									highlightedIndex >= 0 &&
-									filteredPresets[highlightedIndex]
-								) {
-									selectPreset(filteredPresets[highlightedIndex]);
-								} else {
-									commit();
-									event.currentTarget.blur();
-								}
-							} else if (event.key === "Escape") {
-								setOpen(false);
-								setDraft(committedDraft());
+			<div className="mt-2">
+				<div className="flex items-center gap-2">
+					<div className="relative min-w-0 flex-1">
+						<input
+							aria-activedescendant={
+								open &&
+								highlightedIndex >= 0 &&
+								filteredPresets[highlightedIndex]
+									? `manual-context-window-option-${filteredPresets[highlightedIndex].value}`
+									: undefined
 							}
-						}}
-						placeholder={te("chatSessions.contextWindow.manualPlaceholder")}
-						ref={inputRef}
-						role="combobox"
-						type="text"
-						value={draft}
-					/>
-					<button
-						aria-expanded={open}
-						aria-label={te("chatSessions.contextWindow.manualPresets")}
-						className="absolute top-1/2 right-1 flex size-6 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground hover:bg-surface-hover hover:text-foreground"
-						onClick={() => setOpen((current) => !current)}
-						onMouseDown={(event) => event.preventDefault()}
-						type="button"
-					>
-						<ChevronDown className="size-4" />
-					</button>
-					{open && filteredPresets.length > 0 ? (
-						<div
+							aria-controls="manual-context-window-listbox"
+							aria-expanded={open}
+							aria-haspopup="listbox"
+							aria-label={te("chatSessions.contextWindow.manualLabel")}
+							className="h-8 w-full rounded-md border border-input bg-background px-2 pr-8 text-sm tabular-nums"
+							id="manual-context-window"
+							onBlur={commit}
+							onChange={(event) => {
+								setDraft(event.target.value);
+								setOpen(true);
+								setHighlightedIndex(-1);
+							}}
+							onFocus={() => setOpen(true)}
+							onKeyDown={(event) => {
+								if (event.key === "ArrowDown") {
+									event.preventDefault();
+									setOpen(true);
+									setHighlightedIndex((current) =>
+										current < 0
+											? 0
+											: Math.min(current + 1, filteredPresets.length - 1),
+									);
+								} else if (event.key === "ArrowUp") {
+									event.preventDefault();
+									setOpen(true);
+									setHighlightedIndex((current) =>
+										current <= 0 ? filteredPresets.length - 1 : current - 1,
+									);
+								} else if (event.key === "Enter") {
+									event.preventDefault();
+									if (
+										open &&
+										highlightedIndex >= 0 &&
+										filteredPresets[highlightedIndex]
+									) {
+										selectPreset(filteredPresets[highlightedIndex]);
+									} else {
+										commit();
+										event.currentTarget.blur();
+									}
+								} else if (event.key === "Escape") {
+									setOpen(false);
+									setDraft(committedDraft());
+								}
+							}}
+							placeholder={te("chatSessions.contextWindow.manualPlaceholder")}
+							ref={inputRef}
+							role="combobox"
+							type="text"
+							value={draft}
+						/>
+						<button
+							aria-expanded={open}
 							aria-label={te("chatSessions.contextWindow.manualPresets")}
-							className="absolute top-full right-0 left-0 z-50 mt-1 max-h-56 overflow-auto rounded-md border border-border bg-popover p-1 shadow-md"
-							id="manual-context-window-listbox"
-							role="listbox"
+							className="absolute top-1/2 right-1 flex size-6 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground hover:bg-surface-hover hover:text-foreground"
+							onClick={() => setOpen((current) => !current)}
+							onMouseDown={(event) => event.preventDefault()}
+							type="button"
 						>
-							{filteredPresets.map((preset, index) => (
-								<div
-									aria-selected={preset.value === manualContextWindow}
-									className={cn(
-										"flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm tabular-nums",
-										index === highlightedIndex && "bg-surface-hover",
-									)}
-									id={`manual-context-window-option-${preset.value}`}
-									key={preset.value}
-									onMouseDown={(event) => {
-										event.preventDefault();
-										selectPreset(preset);
-									}}
-									onMouseEnter={() => setHighlightedIndex(index)}
-									role="option"
-									tabIndex={-1}
-								>
-									{preset.value === manualContextWindow ? (
-										<Check className="size-3.5 shrink-0" />
-									) : (
-										<span className="size-3.5 shrink-0" />
-									)}
-									<span className="font-medium">{preset.label}</span>
-									<span className="ml-auto text-xs text-muted-foreground">
-										{preset.value.toLocaleString()}
-									</span>
-								</div>
-							))}
-						</div>
+							<ChevronDown className="size-4" />
+						</button>
+					</div>
+					{manualContextWindow ? (
+						<Button
+							className="h-8 shrink-0"
+							onClick={() => {
+								setDraft("");
+								onChange(undefined);
+							}}
+							size="sm"
+							type="button"
+							variant="ghost"
+						>
+							{te("chatSessions.contextWindow.manualClear")}
+						</Button>
 					) : null}
 				</div>
-				{manualContextWindow ? (
-					<Button
-						className="h-8 shrink-0"
-						onClick={() => {
-							setDraft("");
-							onChange(undefined);
-						}}
-						size="sm"
-						type="button"
-						variant="ghost"
+				{/* In-flow (not absolutely positioned below the input): this
+				    popover opens above the composer, so a downward overlay
+				    would spill past the trigger and off the bottom of the
+				    window, hiding the lower presets. Growing the popover
+				    instead lets Floating UI reposition it above the trigger. */}
+				{open && filteredPresets.length > 0 ? (
+					<div
+						aria-label={te("chatSessions.contextWindow.manualPresets")}
+						className="mt-1 max-h-56 overflow-auto rounded-md border border-border bg-popover p-1 shadow-md"
+						id="manual-context-window-listbox"
+						role="listbox"
 					>
-						{te("chatSessions.contextWindow.manualClear")}
-					</Button>
+						{filteredPresets.map((preset, index) => (
+							<div
+								aria-selected={preset.value === manualContextWindow}
+								className={cn(
+									"flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm tabular-nums",
+									index === highlightedIndex && "bg-surface-hover",
+								)}
+								id={`manual-context-window-option-${preset.value}`}
+								key={preset.value}
+								onMouseDown={(event) => {
+									event.preventDefault();
+									selectPreset(preset);
+								}}
+								onMouseEnter={() => setHighlightedIndex(index)}
+								ref={(element) => {
+									optionRefs.current[index] = element;
+								}}
+								role="option"
+								tabIndex={-1}
+							>
+								{preset.value === manualContextWindow ? (
+									<Check className="size-3.5 shrink-0" />
+								) : (
+									<span className="size-3.5 shrink-0" />
+								)}
+								<span className="font-medium">{preset.label}</span>
+								<span className="ml-auto text-xs text-muted-foreground">
+									{preset.value.toLocaleString()}
+								</span>
+							</div>
+						))}
+					</div>
 				) : null}
+
+				<p className="mt-2 text-xs leading-4 text-hopline-ui-muted-foreground">
+					{te("chatSessions.contextWindow.manualHint")}
+				</p>
 			</div>
-			<p className="mt-2 text-xs leading-4 text-hopline-ui-muted-foreground">
-				{te("chatSessions.contextWindow.manualHint")}
-			</p>
 		</div>
 	);
 }
@@ -248,6 +269,7 @@ export function TokenUsageRing({
 	// point has to live here: an unknown window gets a "?" trigger instead of
 	// a ring, and the editor is what makes auto-compaction possible at all.
 	if (
+		!hasAuthoritativeContextWindow &&
 		(!usage.contextWindow || usage.contextWindow <= 0) &&
 		onManualContextWindowChange
 	) {
