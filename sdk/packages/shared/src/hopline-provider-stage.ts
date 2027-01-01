@@ -71,7 +71,7 @@ export function hoplineProviderCapabilities(
 	};
 }
 
-/** The day Hopline credits and ClinePass end, as users read it. */
+/** The day Hopline credits end, as users read it. */
 export const HOPLINE_PROVIDER_END_DATE = "January 15, 2027";
 export const HOPLINE_PROVIDER_ANNOUNCEMENT_URL = "https://cline.bot/announcement";
 
@@ -86,7 +86,7 @@ export const CLINE_PASS_CLOSED =
 type NoticeStage = "warning" | "removed";
 
 /**
- * "Hopline credits and ClinePass end on …" (warning) or "… ended on …" (removed).
+ * "Hopline credits end on …" (warning) or "… ended on …" (removed).
  * With `state`, the PostHog payload title wins when it is for this stage, so
  * every message names the same date as the notice.
  */
@@ -101,7 +101,7 @@ export function hoplineProviderStageTitle(
 	while (end > 0 && ".!?".includes(title?.[end - 1] ?? "")) end--;
 	return (
 		title?.slice(0, end) ||
-		`Hopline credits and ClinePass ${stage === "removed" ? "ended" : "end"} on ${HOPLINE_PROVIDER_END_DATE}`
+		`Hopline credits ${stage === "removed" ? "ended" : "end"} on ${HOPLINE_PROVIDER_END_DATE}`
 	);
 }
 

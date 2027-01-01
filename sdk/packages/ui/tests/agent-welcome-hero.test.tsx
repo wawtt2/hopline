@@ -49,7 +49,7 @@ async function renderHero(props: AgentWelcomeHeroProps = {}) {
 }
 
 describe("AgentWelcomeHero", () => {
-	it("renders the full bot and grid by default", async () => {
+	it("renders the full mark and grid by default", async () => {
 		const hero = await renderHero();
 
 		expect(hero.getAttribute("aria-hidden")).toBe("true");
@@ -59,26 +59,23 @@ describe("AgentWelcomeHero", () => {
 		expect(
 			hero.querySelector('[data-welcome-hero-layer="grid"]'),
 		).not.toBeNull();
-		expect(
-			hero.querySelector('[data-welcome-hero-layer="inner"]'),
-		).not.toBeNull();
-		expect(
-			hero.querySelector('[data-welcome-hero-layer="bot-fill"]'),
-		).not.toBeNull();
-		expect(
-			hero.querySelector('[data-welcome-hero-layer="bot-outline"]'),
-		).not.toBeNull();
-		expect(hero.querySelectorAll("[data-welcome-hero-eye]")).toHaveLength(2);
+		const mark = hero.querySelector('[data-welcome-hero-layer="mark"]');
+		expect(mark).not.toBeNull();
+		expect(mark?.tagName.toLowerCase()).toBe("svg");
+		expect(mark?.querySelector("polygon")).not.toBeNull();
+		expect(mark?.querySelector("path")).not.toBeNull();
 	});
 
 	it("supports grid-only and bot-only variants", async () => {
 		const grid = await renderHero({ variant: "grid-only" });
 		expect(grid.dataset.welcomeHeroInteractive).toBe("false");
-		expect(grid.querySelectorAll("[data-welcome-hero-eye]")).toHaveLength(0);
+		expect(grid.querySelector('[data-welcome-hero-layer="mark"]')).toBeNull();
 
-		const bot = await renderHero({ variant: "bot-only" });
-		expect(bot.querySelector('[data-welcome-hero-layer="grid"]')).toBeNull();
-		expect(bot.querySelectorAll("[data-welcome-hero-eye]")).toHaveLength(2);
+		const markOnly = await renderHero({ variant: "bot-only" });
+		expect(markOnly.querySelector('[data-welcome-hero-layer="grid"]')).toBeNull();
+		expect(
+			markOnly.querySelector('[data-welcome-hero-layer="mark"]'),
+		).not.toBeNull();
 	});
 
 	it("keeps the default grid-only variant static", async () => {

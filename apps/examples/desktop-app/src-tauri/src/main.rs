@@ -435,7 +435,13 @@ fn resolve_workspace_root(launch_cwd: &str) -> String {
                 value
             }
         }
-        _ => launch_cwd.to_string(),
+        // Not inside a work tree: an installed app launched from the Start
+        // menu would otherwise default to its install directory. The home
+        // directory is neutral; the sidecar falls back to the chat workspace
+        // for untrusted roots.
+        _ => std::env::var("HOME")
+            .or_else(|_| std::env::var("USERPROFILE"))
+            .unwrap_or_else(|_| launch_cwd.to_string()),
     }
 }
 

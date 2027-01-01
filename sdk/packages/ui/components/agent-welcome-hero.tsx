@@ -11,7 +11,7 @@ export interface AgentWelcomeHeroProps {
 	variant?: "full" | "grid-only" | "bot-only";
 }
 
-/** Hopline bot illustration and grid backdrop used on agent welcome surfaces. */
+/** Hopline hexagon-and-H mark and grid backdrop used on agent welcome surfaces. */
 export function AgentWelcomeHero({
 	interactive,
 	layout = "default",
@@ -19,8 +19,8 @@ export function AgentWelcomeHero({
 }: AgentWelcomeHeroProps) {
 	const heroRef = useRef<HTMLDivElement>(null);
 	const showsGrid = variant !== "bot-only";
-	const showsBot = variant !== "grid-only";
-	const tracksPointer = interactive ?? showsBot;
+	const showsMark = variant !== "grid-only";
+	const tracksPointer = interactive ?? showsMark;
 	useAgentWelcomeHeroPointer(heroRef, tracksPointer);
 
 	return (
@@ -39,29 +39,21 @@ export function AgentWelcomeHero({
 					data-welcome-hero-layer="grid"
 				/>
 			) : null}
-			{showsBot ? (
-				<>
-					<span
-						className="hopline-ui-agent-welcome-hero__inner"
-						data-welcome-hero-layer="inner"
+			{showsMark ? (
+				<svg
+					className="hopline-ui-agent-welcome-hero__mark"
+					data-welcome-hero-layer="mark"
+					viewBox="0 0 120 120"
+				>
+					<polygon
+						className="hopline-ui-agent-welcome-hero__mark-hex"
+						points="60,6 106,33 106,87 60,114 14,87 14,33"
 					/>
-					<span
-						className="hopline-ui-agent-welcome-hero__bot-fill"
-						data-welcome-hero-layer="bot-fill"
+					<path
+						className="hopline-ui-agent-welcome-hero__mark-h"
+						d="M44 42v36M76 42v36M44 60h32"
 					/>
-					<span
-						className="hopline-ui-agent-welcome-hero__bot-outline"
-						data-welcome-hero-layer="bot-outline"
-					/>
-					<span
-						className="hopline-ui-agent-welcome-hero__eye hopline-ui-agent-welcome-hero__eye--left"
-						data-welcome-hero-eye="left"
-					/>
-					<span
-						className="hopline-ui-agent-welcome-hero__eye hopline-ui-agent-welcome-hero__eye--right"
-						data-welcome-hero-eye="right"
-					/>
-				</>
+				</svg>
 			) : null}
 		</div>
 	);

@@ -125,7 +125,7 @@ appearance; explicit `disabled` keeps the unavailable appearance.
 `AgentHeroHeading` renders the shared cycling “What would you like to …?”
 welcome heading and respects reduced-motion preferences.
 
-`AgentWelcomeHero` renders the interactive Hopline bot and grid used on agent
+`AgentWelcomeHero` renders the interactive Hopline mark and grid used on agent
 welcome surfaces. It supports bot-only and grid-only compositions and becomes
 static when reduced motion is requested.
 
