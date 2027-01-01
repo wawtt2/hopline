@@ -3981,20 +3981,13 @@ describe("ChatInputBar token ring", () => {
 				512_000,
 			);
 		});
-		// The server now reports a smaller window; the ring must not keep
-		// trusting the startup value once the user refreshes.
-		loadProviderModelCatalogMock.mockResolvedValue({
-			providers: [],
-			enabledProviderIds: ["cline"],
-			providerModels: {},
-			providerModelDetails: {
-				cline: [
-					{ id: "test-model", name: "Test model", contextWindow: 256_000 },
-				],
-			},
-			providerReasoningModels: {},
-			voiceInput: null,
-		});
+		// The server now reports a smaller window via the live endpoint;
+		// the ring must not keep trusting the startup value once the user
+		// refreshes (the refresh goes straight to the live lookup with
+		// `refresh`, skipping the bundled catalog).
+		loadProviderModelsMock.mockResolvedValue([
+			{ id: "test-model", name: "Test model", contextWindow: 256_000 },
+		]);
 		await act(async () => {
 			container.querySelector<HTMLButtonElement>("#token-usage")?.click();
 		});
@@ -4020,6 +4013,9 @@ describe("ChatInputBar token ring", () => {
 				"test-model",
 				256_000,
 			);
+		});
+		expect(loadProviderModelsMock).toHaveBeenCalledWith("cline", {
+			refresh: true,
 		});
 		expect(
 			container.querySelector("#token-usage")?.getAttribute("aria-label"),

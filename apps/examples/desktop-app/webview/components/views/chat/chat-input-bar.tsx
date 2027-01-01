@@ -343,11 +343,12 @@ type ChatInputBarProps = {
 	manualContextWindow?: number;
 	onManualContextWindowChange?: (value: number | undefined) => void;
 	/** Reports a window discovered from the catalog/live endpoint so the
-	    parent can drop any manual override for the same model. */
+	    parent can drop any manual override for the same model; `undefined`
+	    clears a previously discovered value. */
 	onAuthoritativeContextWindowChange?: (
 		provider: string,
 		model: string,
-		contextWindow: number,
+		contextWindow: number | undefined,
 	) => void;
 	mode: "act" | "plan";
 	thinking: ChatSessionConfig["thinking"];
@@ -595,14 +596,22 @@ function ChatInputBarImpl({
 		};
 		(async () => {
 			try {
-				const payload = await loadProviderModelCatalog(
-					executionTarget === "cloud"
-						? { includeCloudModels: true }
-						: undefined,
-				);
-				const fromCatalog = findContextWindow(
-					payload.providerModelDetails?.[provider],
-				);
+				// A manual refresh goes straight to the live endpoint with
+				// `refresh`, skipping the bundled catalog (which only ever
+				// carries defaults) and the server-side models cache, so a
+				// changed server-side limit actually replaces the startup
+				// value instead of being short-circuited by it.
+				const isRefresh = contextWindowRefreshCount > 0;
+				const payload = isRefresh
+					? null
+					: await loadProviderModelCatalog(
+							executionTarget === "cloud"
+								? { includeCloudModels: true }
+								: undefined,
+						);
+				const fromCatalog = payload
+					? findContextWindow(payload.providerModelDetails?.[provider])
+					: undefined;
 				if (fromCatalog !== undefined) {
 					if (!cancelled) {
 						setCatalogContextWindow({
@@ -618,13 +627,16 @@ function ChatInputBarImpl({
 					return;
 				}
 				if (executionTarget === "cloud") return;
-				const models = await loadProviderModels(provider);
+				const models = await loadProviderModels(
+					provider,
+					isRefresh ? { refresh: true } : undefined,
+				);
 				const fromLive = findContextWindow(models);
 				if (!cancelled) {
 					setCatalogContextWindow({ provider, model, contextWindow: fromLive });
-					if (fromLive !== undefined) {
-						onAuthoritativeContextWindowChange?.(provider, model, fromLive);
-					}
+					// Report even a miss so the parent drops a stale
+					// discovered value when the server stops reporting one.
+					onAuthoritativeContextWindowChange?.(provider, model, fromLive);
 				}
 			} catch {
 				// The ring is decorative capacity metadata; keep it hidden
@@ -644,13 +656,15 @@ function ChatInputBarImpl({
 		provider,
 	]);
 	// Authoritative = reported by the catalog/endpoint; the manual value only
-	// fills in when neither source knows the window.
-	const authoritativeContextWindow =
-		modelContextWindow ??
-		(catalogContextWindow?.provider === provider &&
+	// fills in when neither source knows the window. A live lookup result
+	// (including one from a manual refresh) wins over the parent's
+	// startup snapshot, which only ever carries bundled defaults.
+	const discoveredContextWindow =
+		catalogContextWindow?.provider === provider &&
 		catalogContextWindow.model === model
 			? catalogContextWindow.contextWindow
-			: undefined);
+			: undefined;
+	const authoritativeContextWindow = discoveredContextWindow ?? modelContextWindow;
 	const resolvedContextWindow =
 		authoritativeContextWindow ?? manualContextWindow;
 	const handleModelSupportsReasoningChange = useCallback(

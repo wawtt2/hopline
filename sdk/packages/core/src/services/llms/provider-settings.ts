@@ -129,6 +129,8 @@ export type OcaSettings = z.infer<typeof OcaSettingsSchema>;
 
 export const ModelCatalogSettingsSchema = z.object({
 	loadLatestOnInit: z.boolean().optional(),
+	/** Bypass the public-models cache and re-probe the endpoint. */
+	refresh: z.boolean().optional(),
 	includeHoplineCloudModels: z.boolean().optional(),
 	loadPrivateOnAuth: z.boolean().optional(),
 	url: z.string().url().optional(),

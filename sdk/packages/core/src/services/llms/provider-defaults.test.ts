@@ -187,7 +187,8 @@ describe("resolveProviderConfig", () => {
 			}),
 		);
 
-		const resolved = await resolveProviderConfig("hopline",
+		const resolved = await resolveProviderConfig(
+			"hopline",
 			{
 				loadLatestOnInit: true,
 				failOnError: false,
@@ -351,12 +352,12 @@ describe("resolveProviderConfig", () => {
 			"cline-pass/live-pass-model",
 			"hopline-free/live-free-model",
 		]);
-		expect(resolved?.knownModels?.["hopline-free/live-free-model"]).toMatchObject(
-			{
-				id: "hopline-free/live-free-model",
-				name: "Live Free Model (free)",
-			},
-		);
+		expect(
+			resolved?.knownModels?.["hopline-free/live-free-model"],
+		).toMatchObject({
+			id: "hopline-free/live-free-model",
+			name: "Live Free Model (free)",
+		});
 		expect(
 			resolved?.knownModels?.["hopline-free/live-free-model"]?.pricing,
 		).toEqual({
@@ -420,16 +421,16 @@ describe("resolveProviderConfig", () => {
 		});
 
 		expect(fetchMock).toHaveBeenCalledTimes(2);
-		expect(resolved?.knownModels?.["hopline-free/live-free-model"]).toMatchObject(
-			{
-				id: "hopline-free/live-free-model",
-				name: "Live Free Model (free)",
-				contextWindow: 300_000,
-				maxInputTokens: 250_000,
-				maxTokens: 64_000,
-				pricing: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
-			},
-		);
+		expect(
+			resolved?.knownModels?.["hopline-free/live-free-model"],
+		).toMatchObject({
+			id: "hopline-free/live-free-model",
+			name: "Live Free Model (free)",
+			contextWindow: 300_000,
+			maxInputTokens: 250_000,
+			maxTokens: 64_000,
+			pricing: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+		});
 	});
 
 	it("falls back to generated ClinePass models when no live ClinePass models are found", async () => {
@@ -614,9 +615,9 @@ describe("resolveProviderConfig", () => {
 				`Bearer ${apiKey}:${tenant}`,
 			]);
 		}
-		// Three model-list fetches plus one /props context-size probe per
-		// credential set.
-		expect(fetchMock).toHaveBeenCalledTimes(6);
+		// Three model-list fetches plus one /props probe and one
+		// /api/show probe per credential set (the /api/tags shape).
+		expect(fetchMock).toHaveBeenCalledTimes(9);
 	});
 
 	it("uses built-in modelsSourceUrl for keyless local provider models", async () => {
@@ -677,6 +678,140 @@ describe("resolveProviderConfig", () => {
 		);
 
 		expect(resolved?.knownModels?.["local-llama"]?.contextWindow).toBe(32768);
+	});
+
+	it("prefers the context_length carried by a llama.cpp models entry over /props", async () => {
+		const fetchMock = vi.fn(async (input: unknown) => {
+			const url = String(input);
+			if (url.endsWith("/props")) {
+				throw new Error("no /props route on this proxy");
+			}
+			return new Response(
+				JSON.stringify({
+					data: [
+						{
+							id: "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+							context_length: 524_288,
+							meta: { n_ctx: 524_288, n_ctx_train: 1_048_576 },
+						},
+					],
+				}),
+				{ status: 200, headers: { "content-type": "application/json" } },
+			);
+		});
+		vi.stubGlobal("fetch", fetchMock);
+
+		const resolved = await resolveProviderConfig("ollama", {
+			failOnError: false,
+			cacheTtlMs: 0,
+		});
+
+		expect(
+			resolved?.knownModels?.["Muse-Glimmer-1.5-30B-INT4-Q4_K"]?.contextWindow,
+		).toBe(524_288);
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	});
+
+	it("reads max_model_len from a vLLM models entry", async () => {
+		const fetchMock = vi.fn(
+			async () =>
+				new Response(
+					JSON.stringify({
+						data: [{ id: "qwen3-32b", max_model_len: 32_768 }],
+					}),
+					{ status: 200, headers: { "content-type": "application/json" } },
+				),
+		);
+		vi.stubGlobal("fetch", fetchMock);
+
+		const resolved = await resolveProviderConfig("ollama", {
+			failOnError: false,
+			cacheTtlMs: 0,
+		});
+
+		expect(resolved?.knownModels?.["qwen3-32b"]?.contextWindow).toBe(32_768);
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	});
+
+	it("falls back to Ollama /api/show when the tags list carries no context size", async () => {
+		const fetchMock = vi.fn(async (input: unknown) => {
+			const url = String(input);
+			if (url.endsWith("/api/show")) {
+				return new Response(
+					JSON.stringify({
+						model_info: { "llama.context_length": 131_072 },
+						parameters: "num_ctx 4096",
+					}),
+					{ status: 200, headers: { "content-type": "application/json" } },
+				);
+			}
+			if (url.endsWith("/props")) {
+				return new Response("not found", { status: 404 });
+			}
+			return new Response(
+				JSON.stringify({ models: [{ name: "llama3.1:8b", details: {} }] }),
+				{ status: 200, headers: { "content-type": "application/json" } },
+			);
+		});
+		vi.stubGlobal("fetch", fetchMock);
+
+		const resolved = await resolveProviderConfig("ollama", {
+			failOnError: false,
+			cacheTtlMs: 0,
+		});
+
+		expect(resolved?.knownModels?.["llama3.1:8b"]?.contextWindow).toBe(131_072);
+		expect(fetchMock).toHaveBeenCalledWith(
+			"http://localhost:11434/api/show",
+			expect.objectContaining({ method: "POST" }),
+		);
+	});
+
+	it("re-probes the endpoint on refresh instead of serving the cached context size", async () => {
+		let reported = 32_768;
+		const fetchMock = vi.fn(async (input: unknown) => {
+			const url = String(input);
+			if (url.endsWith("/props")) {
+				return new Response(
+					JSON.stringify({
+						default_generation_settings: { n_ctx: reported },
+					}),
+					{ status: 200, headers: { "content-type": "application/json" } },
+				);
+			}
+			return new Response(
+				JSON.stringify({ models: [{ name: "local-llama" }] }),
+				{ status: 200, headers: { "content-type": "application/json" } },
+			);
+		});
+		vi.stubGlobal("fetch", fetchMock);
+		const config = {
+			providerId: "ollama" as const,
+			modelId: "",
+			baseUrl: "http://refresh-cache-test:11434/v1",
+		};
+
+		const first = await resolveProviderConfig(
+			"ollama",
+			{ failOnError: false, cacheTtlMs: 60_000 },
+			config,
+		);
+		expect(first?.knownModels?.["local-llama"]?.contextWindow).toBe(32_768);
+
+		reported = 65_536;
+		const cached = await resolveProviderConfig(
+			"ollama",
+			{ failOnError: false, cacheTtlMs: 60_000 },
+			config,
+		);
+		expect(cached?.knownModels?.["local-llama"]?.contextWindow).toBe(32_768);
+
+		const refreshed = await resolveProviderConfig(
+			"ollama",
+			{ failOnError: false, cacheTtlMs: 60_000, refresh: true },
+			config,
+		);
+		expect(refreshed?.knownModels?.["local-llama"]?.contextWindow).toBe(65_536);
 	});
 
 	it("loads Poolside models from the authenticated models endpoint", async () => {

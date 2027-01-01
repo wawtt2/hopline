@@ -2012,9 +2012,11 @@ function ChatThreadPane({
 	const [discoveredContextWindows, setDiscoveredContextWindows] = useState<
 		Record<string, Record<string, number>>
 	>({});
+	// A live lookup (including a manual refresh) wins over the bundled
+	// snapshot, which only ever carries defaults.
 	const authoritativeContextWindow =
-		modelContextWindow ??
-		discoveredContextWindows[config.provider.trim()]?.[config.model.trim()];
+		discoveredContextWindows[config.provider.trim()]?.[config.model.trim()] ??
+		modelContextWindow;
 	const [manualContextWindows, setManualContextWindows] =
 		useState<ContextWindowOverrides>(() =>
 			typeof window !== "undefined"
@@ -2026,12 +2028,23 @@ function ChatThreadPane({
 			? manualContextWindows[config.provider.trim()]?.[config.model.trim()]
 			: undefined;
 	const handleAuthoritativeContextWindowChange = useCallback(
-		(provider: string, model: string, contextWindow: number) => {
+		(provider: string, model: string, contextWindow: number | undefined) => {
 			const trimmedProvider = provider.trim();
 			const trimmedModel = model.trim();
-			if (!trimmedProvider || !trimmedModel || !(contextWindow > 0)) return;
-			const value = Math.floor(contextWindow);
+			if (!trimmedProvider || !trimmedModel) return;
 			setDiscoveredContextWindows((current) => {
+				if (contextWindow === undefined || !(contextWindow > 0)) {
+					if (current[trimmedProvider]?.[trimmedModel] === undefined) {
+						return current;
+					}
+					const next = { ...current, [trimmedProvider]: { ...current[trimmedProvider] } };
+					delete next[trimmedProvider][trimmedModel];
+					if (Object.keys(next[trimmedProvider]).length === 0) {
+						delete next[trimmedProvider];
+					}
+					return next;
+				}
+				const value = Math.floor(contextWindow);
 				if (current[trimmedProvider]?.[trimmedModel] === value) return current;
 				return {
 					...current,

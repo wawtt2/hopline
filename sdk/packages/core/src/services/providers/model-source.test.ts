@@ -1,5 +1,9 @@
-import { afterEach, expect, it, vi } from "vitest";
-import { fetchModelIdsFromSource } from "./model-source";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+	extractContextWindowFromEntry,
+	fetchModelEntriesFromSource,
+	fetchModelIdsFromSource,
+} from "./model-source";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -40,6 +44,66 @@ it("honors explicit authorization headers without duplicating bearer auth", asyn
 		["authorization", "Basic custom"],
 	]);
 	expect(init.redirect).toBe("error");
+});
+
+describe("extractContextWindowFromEntry", () => {
+	it.each([
+		["llama.cpp context_length", { context_length: 524_288 }, 524_288],
+		["vLLM max_model_len", { max_model_len: 32_768 }, 32_768],
+		["LM Studio max_context_length", { max_context_length: 131_072 }, 131_072],
+		["generic context_window", { context_window: 65_536 }, 65_536],
+		["llama.cpp meta.n_ctx", { meta: { n_ctx: 32_768 } }, 32_768],
+		[
+			"LM Studio loaded_context_length",
+			{ loaded_context_length: 16_384 },
+			16_384,
+		],
+		["numeric string", { context_length: "262144" }, 262_144],
+	])("reads %s", (_label, entry, expected) => {
+		expect(extractContextWindowFromEntry(entry)).toBe(expected);
+	});
+
+	it("prefers the loaded context over the model maximum", () => {
+		expect(
+			extractContextWindowFromEntry({
+				context_length: 524_288,
+				max_context_length: 1_048_576,
+			}),
+		).toBe(524_288);
+	});
+
+	it.each([
+		{},
+		{ context_length: 0 },
+		{ context_length: -1 },
+		{ context_length: "nope" },
+	])("returns undefined for %j", (entry) => {
+		expect(extractContextWindowFromEntry(entry)).toBeUndefined();
+	});
+});
+
+it("fetches entries with server-reported context windows", async () => {
+	const fetchMock = vi.fn(async () =>
+		Response.json({
+			data: [
+				{
+					id: "llama-model",
+					context_length: 524_288,
+					meta: { n_ctx: 524_288 },
+				},
+				{ id: "vllm-model", max_model_len: 32_768 },
+				{ id: "bare-model" },
+			],
+		}),
+	);
+	vi.stubGlobal("fetch", fetchMock);
+	await expect(
+		fetchModelEntriesFromSource("https://host.example/v1/models", "custom"),
+	).resolves.toEqual([
+		{ id: "llama-model", contextWindow: 524_288 },
+		{ id: "vllm-model", contextWindow: 32_768 },
+		{ id: "bare-model" },
+	]);
 });
 
 it("does not send provider credentials to a different origin", async () => {

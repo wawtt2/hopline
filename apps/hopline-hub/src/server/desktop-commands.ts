@@ -112,6 +112,7 @@ export async function handleDesktopCommand(
 			providerSettingsManager.getProviderConfig(provider, {
 				includeKnownModels: false,
 			}),
+			{ loadLatest: args?.refresh === true, refresh: args?.refresh === true },
 		);
 	}
 	if (command === "save_provider_settings") {

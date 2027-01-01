@@ -2,7 +2,7 @@
 
 import * as Llms from "@hopline/llms";
 import {
-	fetchModelIdsFromSource,
+	fetchModelEntriesFromSource,
 	type ModelSourceAuth,
 	resolveModelsSourceUrl,
 } from "../providers/model-source";
@@ -754,6 +754,74 @@ async function fetchServerContextSize(
 	}
 }
 
+/**
+ * Ollama reports no context size on `/api/tags`; the loaded model's
+ * context length lives in `/api/show` under `model_info` keys ending in
+ * `.context_length` (or a `num_ctx` parameter). Probe one model at a
+ * time, sequentially, and never fail the model list when the endpoint
+ * has no such route.
+ */
+async function fetchOllamaContextSize(
+	sourceUrl: string,
+	modelId: string,
+	auth: ModelSourceAuth,
+): Promise<number | undefined> {
+	let origin: string;
+	try {
+		origin = new URL(sourceUrl).origin;
+	} catch {
+		return undefined;
+	}
+	const headers = new Headers();
+	let hasHeaders = false;
+	try {
+		if (auth.baseUrl && new URL(auth.baseUrl).origin === origin) {
+			if (auth.apiKey?.trim()) {
+				headers.set("Authorization", `Bearer ${auth.apiKey.trim()}`);
+				hasHeaders = true;
+			}
+			for (const [name, value] of Object.entries(auth.headers ?? {})) {
+				headers.set(name, value);
+				hasHeaders = true;
+			}
+		}
+	} catch {
+		// A bad baseUrl cannot establish trust; probe unauthenticated.
+	}
+	try {
+		const response = await fetch(`${origin}/api/show`, {
+			method: "POST",
+			...(hasHeaders ? { headers, redirect: "error" as const } : {}),
+			body: JSON.stringify({ name: modelId }),
+			signal: AbortSignal.timeout(3_000),
+		});
+		if (!response.ok) return undefined;
+		const payload = (await response.json()) as {
+			model_info?: Record<string, unknown>;
+			parameters?: unknown;
+		};
+		for (const [key, value] of Object.entries(payload.model_info ?? {})) {
+			if (
+				key.endsWith(".context_length") &&
+				typeof value === "number" &&
+				value > 0
+			) {
+				return Math.floor(value);
+			}
+		}
+		if (typeof payload.parameters === "string") {
+			const match = /(?:^|\n)num_ctx\s+(\d+)/.exec(payload.parameters);
+			if (match) {
+				const parsed = Number(match[1]);
+				if (Number.isFinite(parsed) && parsed > 0) return Math.floor(parsed);
+			}
+		}
+		return undefined;
+	} catch {
+		return undefined;
+	}
+}
+
 async function getPublicProviderModels(
 	providerId: string,
 	modelCatalog: ModelCatalogConfig | undefined,
@@ -773,9 +841,13 @@ async function getPublicProviderModels(
 	const cacheKey = `${resolvePublicCacheKey(providerId, config)}:${sourceUrl}`;
 	const now = Date.now();
 
-	const cached = PUBLIC_MODELS_CACHE.get(cacheKey);
-	if (cached && cached.expiresAt > now) {
-		return cached.data;
+	// A manual refresh re-probes the endpoint instead of serving the
+	// cached snapshot captured at first startup.
+	if (!modelCatalog?.refresh) {
+		const cached = PUBLIC_MODELS_CACHE.get(cacheKey);
+		if (cached && cached.expiresAt > now) {
+			return cached.data;
+		}
 	}
 
 	const inFlight = PUBLIC_MODELS_IN_FLIGHT.get(cacheKey);
@@ -783,49 +855,65 @@ async function getPublicProviderModels(
 		return inFlight;
 	}
 
-	const request = fetchModelIdsFromSource(sourceUrl, providerId, {
+	const auth: ModelSourceAuth = {
 		baseUrl: config.baseUrl ?? collection?.provider.baseUrl,
 		apiKey: resolveAuthToken(config),
 		headers: config.headers,
-	})
-		.then(async (modelIds) => {
-			// The endpoint only reports model ids, so borrow capacity metadata
-			// from the bundled catalog when the id is known there, and fall
-			// back to the server's own reported context size (llama.cpp
-			// `/props`) when it is not. Without this, endpoint-discovered
-			// models (Ollama, LiteLLM, custom OpenAI-compatible servers)
-			// never carry a contextWindow and the context-usage ring stays
-			// hidden even though the model is usable.
+	};
+	const request = fetchModelEntriesFromSource(sourceUrl, providerId, auth)
+		.then(async (entries) => {
+			// Resolve each model's context window sequentially, first hit
+			// wins: bundled catalog metadata, then the context size the
+			// models-source entry itself reports (llama.cpp/llama-swap
+			// `context_length`, vLLM `max_model_len`, LM Studio
+			// `max_context_length`, ...), then the server's `/props`
+			// `n_ctx` (llama.cpp), then Ollama's `/api/show` per model.
+			// Without this, endpoint-discovered models never carry a
+			// contextWindow and the context-usage ring stays hidden even
+			// though the model is usable.
 			const bundled = collection?.models;
-			const serverContextSize = await fetchServerContextSize(sourceUrl, {
-				baseUrl: config.baseUrl ?? collection?.provider.baseUrl,
-				apiKey: resolveAuthToken(config),
-				headers: config.headers,
-			});
-			const data = Object.fromEntries(
-				modelIds.map((id) => {
-					const known = bundled?.[id];
-					const contextWindow = known?.contextWindow ?? serverContextSize;
-					return [
-						id,
-						buildModelFromPrivateSource(id, {
-							name: known?.name ?? id,
-							...(contextWindow !== undefined
-								? { contextWindow }
-								: {}),
-							...(known?.maxInputTokens !== undefined
-								? { maxInputTokens: known.maxInputTokens }
-								: {}),
-							...(known?.maxTokens !== undefined
-								? { maxTokens: known.maxTokens }
-								: {}),
-							...(known?.releaseDate
-								? { releaseDate: known.releaseDate }
-								: {}),
-						}),
-					];
-				}),
+			const needsServerProbe = entries.some(
+				(entry) =>
+					bundled?.[entry.id]?.contextWindow === undefined &&
+					entry.contextWindow === undefined,
 			);
+			const serverContextSize = needsServerProbe
+				? await fetchServerContextSize(sourceUrl, auth)
+				: undefined;
+			let isOllamaSource = false;
+			try {
+				isOllamaSource = new URL(sourceUrl).pathname
+					.replace(/\/+$/, "")
+					.endsWith("/api/tags");
+			} catch {
+				isOllamaSource = false;
+			}
+			const data: Record<string, ModelInfo> = {};
+			for (const entry of entries) {
+				const known = bundled?.[entry.id];
+				let contextWindow = known?.contextWindow ?? entry.contextWindow;
+				if (contextWindow === undefined && serverContextSize !== undefined) {
+					contextWindow = serverContextSize;
+				}
+				if (contextWindow === undefined && isOllamaSource) {
+					contextWindow = await fetchOllamaContextSize(
+						sourceUrl,
+						entry.id,
+						auth,
+					);
+				}
+				data[entry.id] = buildModelFromPrivateSource(entry.id, {
+					name: known?.name ?? entry.id,
+					...(contextWindow !== undefined ? { contextWindow } : {}),
+					...(known?.maxInputTokens !== undefined
+						? { maxInputTokens: known.maxInputTokens }
+						: {}),
+					...(known?.maxTokens !== undefined
+						? { maxTokens: known.maxTokens }
+						: {}),
+					...(known?.releaseDate ? { releaseDate: known.releaseDate } : {}),
+				});
+			}
 			PUBLIC_MODELS_CACHE.set(cacheKey, {
 				data,
 				expiresAt: now + cacheTtlMs,

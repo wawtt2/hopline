@@ -657,7 +657,12 @@ export interface HubCommandInputMap {
 	"mcp.servers.install": { args: string[] };
 
 	"providers.list": { isClinePassEnabled?: boolean };
-	"providers.models.list": { providerId: string; includeCloudModels?: boolean };
+	"providers.models.list": {
+		providerId: string;
+		includeCloudModels?: boolean;
+		/** Bypass the public-models cache and re-probe the endpoint. */
+		refresh?: boolean;
+	};
 	"providers.models.recommended": Record<string, never>;
 	"providers.settings.save": Omit<SaveProviderSettingsActionRequest, "action">;
 	"providers.add": Omit<AddProviderActionRequest, "action">;

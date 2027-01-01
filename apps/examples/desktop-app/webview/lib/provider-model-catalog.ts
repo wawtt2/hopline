@@ -407,11 +407,13 @@ export function loadTranscriptionModels(
 
 export async function loadProviderModels(
 	providerId: string,
+	options?: { refresh?: boolean },
 ): Promise<ProviderModel[]> {
 	const payload = await desktopClient.invoke<ProviderModelsResponse>(
 		"list_provider_models",
 		{
 			provider: providerId,
+			...(options?.refresh ? { refresh: true } : {}),
 		},
 	);
 	return filterChatModels(payload.models);

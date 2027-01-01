@@ -176,7 +176,7 @@ function toSortedProviderModels(
 async function resolveProviderModelMap(
 	providerId: string,
 	config?: ProviderConfig,
-	options: { loadLatest?: boolean } = {},
+	options: { loadLatest?: boolean; refresh?: boolean } = {},
 ): Promise<Record<string, ModelInfo>> {
 	const [registeredModels, registeredModelOverrides] = await Promise.all([
 		LlmsModels.getModelsForProvider(providerId),
@@ -195,6 +195,7 @@ async function resolveProviderModelMap(
 		providerId,
 		{
 			loadLatestOnInit: shouldLoadLiveCatalog || options.loadLatest,
+			refresh: options.refresh,
 			includeHoplineCloudModels: options.loadLatest,
 			loadPrivateOnAuth: true,
 			// Endpoint-owned catalogs (LiteLLM, Baseten, Ollama, custom
@@ -1087,7 +1088,7 @@ export async function listLocalProviders(
 export async function getLocalProviderModels(
 	providerId: string,
 	config?: ProviderConfig,
-	options?: { loadLatest?: boolean },
+	options?: { loadLatest?: boolean; refresh?: boolean },
 ): Promise<{ providerId: string; models: ProviderModel[] }> {
 	const id = providerId.trim();
 	const modelMap = await resolveProviderModelMap(id, config, options);

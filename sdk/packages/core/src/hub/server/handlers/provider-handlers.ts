@@ -31,6 +31,7 @@ const modelsSchema = z
 	.object({
 		providerId,
 		includeCloudModels: z.boolean().optional(),
+		refresh: z.boolean().optional(),
 	})
 	.strict();
 /** Match the merge/delete semantics of saveLocalProviderSettings before validating persisted state. */
@@ -128,8 +129,10 @@ export async function handleProviderCommand(
 						}),
 						{
 							loadLatest:
-								input.providerId === "hopline" &&
-								input.includeCloudModels === true,
+								input.refresh === true ||
+								(input.providerId === "hopline" &&
+									input.includeCloudModels === true),
+							refresh: input.refresh === true,
 						},
 					),
 				);

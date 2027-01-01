@@ -3131,6 +3131,7 @@ export async function handleCommand(
 		const providers = createHubProvidersApi(await ensureSharedHubClient(ctx));
 		return await providers.listModels({
 			providerId: String(args?.provider ?? "").trim(),
+			...(args?.refresh === true ? { refresh: true } : {}),
 		});
 	}
 	if (command === "list_hopline_recommended_models") {
