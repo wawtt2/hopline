@@ -477,6 +477,11 @@ function ChatInputBarImpl({
 	const latestDraftVersionRef = useRef(promptDraft.version);
 	latestDraftVersionRef.current = promptDraft.version;
 	const promptInputRef = useRef<HTMLTextAreaElement | null>(null);
+	// While an IME composition is in flight the browser owns the textarea's
+	// DOM value; syncing React state per pinyin keystroke re-renders the
+	// composer and makes the candidate window flicker in WebView2. Defer
+	// the state sync to compositionend instead.
+	const composingRef = useRef(false);
 	// The sidebar's "New" action asks the prompt input to grab focus through a
 	// window event (see lib/prompt-input-focus.ts).
 	useEffect(
@@ -565,8 +570,7 @@ function ChatInputBarImpl({
 	// parent's snapshot and this fallback both re-read the server instead
 	// of trusting the value captured at first startup. The invalidation
 	// bumps contextWindowRevision below, which re-runs the lookup.
-	const [contextWindowRefreshCount, setContextWindowRefreshCount] =
-		useState(0);
+	const [contextWindowRefreshCount, setContextWindowRefreshCount] = useState(0);
 	const handleRefreshContextWindow = useCallback(() => {
 		setContextWindowRefreshCount((current) => current + 1);
 		invalidateProviderCatalogCache();
@@ -669,7 +673,8 @@ function ChatInputBarImpl({
 		catalogContextWindow.model === model
 			? catalogContextWindow.contextWindow
 			: undefined;
-	const authoritativeContextWindow = discoveredContextWindow ?? modelContextWindow;
+	const authoritativeContextWindow =
+		discoveredContextWindow ?? modelContextWindow;
 	const resolvedContextWindow =
 		authoritativeContextWindow ?? manualContextWindow;
 	const handleModelSupportsReasoningChange = useCallback(
@@ -1582,9 +1587,24 @@ function ChatInputBarImpl({
 							variant={variant}
 							onChange={(e) => {
 								if (speechInputActive) return;
+								// Mid-composition: leave the DOM value alone until
+								// compositionend syncs the committed text once.
+								if (composingRef.current || e.nativeEvent.isComposing) return;
 								setPromptInput(e.target.value);
 								setCursorIndex(
 									e.target.selectionStart ?? e.target.value.length,
+								);
+							}}
+							onCompositionStart={() => {
+								composingRef.current = true;
+							}}
+							onCompositionEnd={(e) => {
+								composingRef.current = false;
+								if (speechInputActive) return;
+								setPromptInput(e.currentTarget.value);
+								setCursorIndex(
+									e.currentTarget.selectionStart ??
+										e.currentTarget.value.length,
 								);
 							}}
 							onClick={(e) =>
@@ -1690,11 +1710,12 @@ function ChatInputBarImpl({
 									}
 								}
 							}}
-							onKeyUp={(e) =>
+							onKeyUp={(e) => {
+								if (composingRef.current || e.nativeEvent.isComposing) return;
 								setCursorIndex(
 									e.currentTarget.selectionStart ?? promptInput.length,
-								)
-							}
+								);
+							}}
 							placeholder={
 								speechInputProcessing
 									? t("chat.placeholderTranscribing")

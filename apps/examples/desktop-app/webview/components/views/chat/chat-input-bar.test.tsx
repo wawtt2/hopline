@@ -804,6 +804,42 @@ describe("ChatInputBar", () => {
 		expect(onSend).toHaveBeenCalledWith("你好");
 	});
 
+	it("defers prompt state sync until IME composition ends", async () => {
+		const onPromptInputChange = vi.fn();
+		await renderVoiceComposer({ onPromptInputChange });
+		const textarea = container.querySelector("textarea");
+		expect(textarea).not.toBeNull();
+		const setDomValue = (value: string) => {
+			const setValue = Object.getOwnPropertyDescriptor(
+				HTMLTextAreaElement.prototype,
+				"value",
+			)?.set;
+			setValue?.call(textarea, value);
+		};
+		await act(async () => {
+			textarea?.dispatchEvent(
+				new CompositionEvent("compositionstart", { bubbles: true }),
+			);
+			setDomValue("ni");
+			textarea?.dispatchEvent(new Event("input", { bubbles: true }));
+		});
+		// Mid-composition the browser owns the DOM value; the composer must
+		// not re-render from every pinyin keystroke.
+		expect(onPromptInputChange).not.toHaveBeenCalled();
+		expect(textarea?.value).toBe("ni");
+		await act(async () => {
+			setDomValue("你");
+			textarea?.dispatchEvent(
+				new CompositionEvent("compositionend", {
+					bubbles: true,
+					data: "你",
+				}),
+			);
+		});
+		expect(onPromptInputChange).toHaveBeenCalledWith("你");
+		expect(textarea?.value).toBe("你");
+	});
+
 	it("allows a parent session with a running child agent to be stopped", async () => {
 		const onAbort = vi.fn();
 		await renderVoiceComposer({

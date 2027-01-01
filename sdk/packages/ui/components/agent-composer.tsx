@@ -5,7 +5,10 @@ import {
 	type ComponentPropsWithoutRef,
 	createContext,
 	forwardRef,
+	useCallback,
 	useContext,
+	useEffect,
+	useRef,
 	useState,
 } from "react";
 
@@ -121,13 +124,50 @@ export const AgentComposerTextarea = forwardRef<
 		highlights,
 		onKeyDown,
 		onScroll,
+		onCompositionStart,
+		onCompositionEnd,
+		value: valueProp,
+		defaultValue: defaultValueProp,
 		...props
 	},
 	ref,
 ) {
 	const variant = useAgentComposerVariant(variantProp);
 	const [scrollTop, setScrollTop] = useState(0);
-	const value = typeof props.value === "string" ? props.value : "";
+	const value = typeof valueProp === "string" ? valueProp : "";
+	const internalRef = useRef<HTMLTextAreaElement | null>(null);
+	const composingRef = useRef(false);
+	const setTextareaRef = useCallback(
+		(node: HTMLTextAreaElement | null) => {
+			internalRef.current = node;
+			if (typeof ref === "function") {
+				ref(node);
+			} else if (ref) {
+				ref.current = node;
+			}
+		},
+		[ref],
+	);
+	// Uncontrolled on purpose: passing `value` to the DOM textarea makes
+	// React write element.value on every commit, which resets the DOM
+	// value mid-IME-composition in WebView2 and cancels the candidate
+	// window (flicker / lost candidates while typing CJK). Hosts still
+	// receive onChange; external `value` changes are applied
+	// imperatively here, never while a composition is in flight.
+	useEffect(() => {
+		const node = internalRef.current;
+		if (!node || composingRef.current || node.value === value) {
+			return;
+		}
+		const { selectionStart, selectionEnd } = node;
+		node.value = value;
+		if (document.activeElement === node) {
+			node.setSelectionRange(
+				Math.min(selectionStart, value.length),
+				Math.min(selectionEnd, value.length),
+			);
+		}
+	}, [value]);
 	let renderedUpTo = 0;
 	// The wrapper is always rendered so toggling the highlight never remounts
 	// (and blurs) the textarea mid-typing. Both layers reserve the scrollbar
@@ -160,7 +200,18 @@ export const AgentComposerTextarea = forwardRef<
 			)}
 			<textarea
 				{...props}
-				ref={ref}
+				ref={setTextareaRef}
+				defaultValue={
+					typeof defaultValueProp === "string" ? defaultValueProp : value
+				}
+				onCompositionStart={(event) => {
+					composingRef.current = true;
+					onCompositionStart?.(event);
+				}}
+				onCompositionEnd={(event) => {
+					composingRef.current = false;
+					onCompositionEnd?.(event);
+				}}
 				onKeyDown={(event) => {
 					onKeyDown?.(event);
 					const textarea = event.currentTarget;
