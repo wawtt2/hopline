@@ -64,7 +64,10 @@ import { CommandBadge, PageFrame, PageHeader } from "../page-layout";
 import { subscribeToExtensionInventoryInvalidation } from "./extensions-view";
 import { useLocale } from "@/contexts/locale-context";
 import { createExtTranslate } from "@/lib/i18n-ext/shared";
-import { en as settingsProvidersEn, zhCN as settingsProvidersZhCN } from "@/lib/i18n-ext/settings-providers";
+import {
+	en as settingsProvidersEn,
+	zhCN as settingsProvidersZhCN,
+} from "@/lib/i18n-ext/settings-providers";
 
 type McpTransportType = "stdio" | "sse" | "streamableHttp";
 
@@ -187,7 +190,10 @@ export function McpServersContent({
 	onInventoryChanged?: () => void;
 } = {}) {
 	const { locale } = useLocale();
-	const te = createExtTranslate(settingsProvidersEn, settingsProvidersZhCN)(locale);
+	const te = createExtTranslate(
+		settingsProvidersEn,
+		settingsProvidersZhCN,
+	)(locale);
 	const [servers, setServers] = useState<McpServer[]>([]);
 	const [settingsPath, setSettingsPath] = useState("");
 	const [hasSettingsFile, setHasSettingsFile] = useState(false);
@@ -368,54 +374,60 @@ export function McpServersContent({
 		}
 	};
 
-	const buildServerInput = useCallback((form: McpServerFormState) => {
-		const name = form.name.trim();
-		if (!name) {
-			throw new Error(te("settingsProviders.mcp.errNameRequired"));
-		}
-		const env = form.envEntries.reduce<Record<string, string>>((acc, entry) => {
-			const key = entry.key.trim();
-			if (!key) {
-				return acc;
+	const buildServerInput = useCallback(
+		(form: McpServerFormState) => {
+			const name = form.name.trim();
+			if (!name) {
+				throw new Error(te("settingsProviders.mcp.errNameRequired"));
 			}
-			acc[key] = entry.value;
-			return acc;
-		}, {});
-		const metadataText = form.metadataText.trim();
-		const metadata =
-			metadataText.length > 0 ? JSON.parse(metadataText) : undefined;
-		if (form.transportType === "stdio") {
-			const command = form.command.trim();
-			if (!command) {
-				throw new Error(te("settingsProviders.mcp.errCommandRequired"));
+			const env = form.envEntries.reduce<Record<string, string>>(
+				(acc, entry) => {
+					const key = entry.key.trim();
+					if (!key) {
+						return acc;
+					}
+					acc[key] = entry.value;
+					return acc;
+				},
+				{},
+			);
+			const metadataText = form.metadataText.trim();
+			const metadata =
+				metadataText.length > 0 ? JSON.parse(metadataText) : undefined;
+			if (form.transportType === "stdio") {
+				const command = form.command.trim();
+				if (!command) {
+					throw new Error(te("settingsProviders.mcp.errCommandRequired"));
+				}
+				const args = splitCsv(form.argsText);
+				return {
+					name,
+					previousName: form.previousName,
+					transportType: form.transportType,
+					command,
+					args: args.length > 0 ? args : undefined,
+					cwd: form.cwd.trim() || undefined,
+					env: Object.keys(env).length > 0 ? env : undefined,
+					disabled: form.disabled,
+					metadata,
+				} satisfies McpServerUpsertInput;
 			}
-			const args = splitCsv(form.argsText);
+			const url = form.url.trim();
+			if (!url) {
+				throw new Error(te("settingsProviders.mcp.errUrlRequired"));
+			}
 			return {
 				name,
 				previousName: form.previousName,
 				transportType: form.transportType,
-				command,
-				args: args.length > 0 ? args : undefined,
-				cwd: form.cwd.trim() || undefined,
-				env: Object.keys(env).length > 0 ? env : undefined,
+				url,
+				headers: parseKeyValuePairs(form.headersText),
 				disabled: form.disabled,
 				metadata,
 			} satisfies McpServerUpsertInput;
-		}
-		const url = form.url.trim();
-		if (!url) {
-			throw new Error(te("settingsProviders.mcp.errUrlRequired"));
-		}
-		return {
-			name,
-			previousName: form.previousName,
-			transportType: form.transportType,
-			url,
-			headers: parseKeyValuePairs(form.headersText),
-			disabled: form.disabled,
-			metadata,
-		} satisfies McpServerUpsertInput;
-	}, []);
+		},
+		[te],
+	);
 
 	const openCreateDialog = () => {
 		setEditorMode("create");
@@ -517,7 +529,9 @@ export function McpServersContent({
 				checked={!server.disabled}
 				onCheckedChange={(enabled) => toggleServer(server, !enabled)}
 				disabled={isBusy}
-				aria-label={te("settingsProviders.mcp.enableAria", { name: server.name })}
+				aria-label={te("settingsProviders.mcp.enableAria", {
+					name: server.name,
+				})}
 			/>
 		);
 	};
@@ -530,7 +544,9 @@ export function McpServersContent({
 				<Button
 					variant="ghost"
 					size="icon-sm"
-					aria-label={te("settingsProviders.mcp.editAria", { name: server.name })}
+					aria-label={te("settingsProviders.mcp.editAria", {
+						name: server.name,
+					})}
 					onClick={() => openEditDialog(server)}
 					disabled={isBusy || isAuthorizing}
 				>
@@ -539,7 +555,9 @@ export function McpServersContent({
 				<Button
 					variant="ghost"
 					size="icon-sm"
-					aria-label={te("settingsProviders.mcp.deleteAria", { name: server.name })}
+					aria-label={te("settingsProviders.mcp.deleteAria", {
+						name: server.name,
+					})}
 					onClick={() => setDeleteTarget(server)}
 					disabled={isBusy || isAuthorizing}
 				>
@@ -553,35 +571,49 @@ export function McpServersContent({
 		<div className="flex flex-col gap-1 text-xs text-muted-foreground">
 			{server.command && (
 				<p>
-					<span className="text-muted-foreground/70">{te("settingsProviders.mcp.labelCommand")}</span>{" "}
+					<span className="text-muted-foreground/70">
+						{te("settingsProviders.mcp.labelCommand")}
+					</span>{" "}
 					{server.command}
 				</p>
 			)}
 			{server.args && server.args.length > 0 && (
 				<p>
-					<span className="text-muted-foreground/70">{te("settingsProviders.mcp.labelArgs")}</span>{" "}
+					<span className="text-muted-foreground/70">
+						{te("settingsProviders.mcp.labelArgs")}
+					</span>{" "}
 					{server.args.join(", ")}
 				</p>
 			)}
 			{server.cwd && (
 				<p>
-					<span className="text-muted-foreground/70">{te("settingsProviders.mcp.labelCwd")}</span> {server.cwd}
+					<span className="text-muted-foreground/70">
+						{te("settingsProviders.mcp.labelCwd")}
+					</span>{" "}
+					{server.cwd}
 				</p>
 			)}
 			{server.url && (
 				<p>
-					<span className="text-muted-foreground/70">{te("settingsProviders.mcp.labelUrl")}</span> {server.url}
+					<span className="text-muted-foreground/70">
+						{te("settingsProviders.mcp.labelUrl")}
+					</span>{" "}
+					{server.url}
 				</p>
 			)}
 			{server.env && Object.keys(server.env).length > 0 && (
 				<p>
-					<span className="text-muted-foreground/70">{te("settingsProviders.mcp.labelEnv")}</span>{" "}
+					<span className="text-muted-foreground/70">
+						{te("settingsProviders.mcp.labelEnv")}
+					</span>{" "}
 					{stringifyRedactedKeyValuePairs(server.env)}
 				</p>
 			)}
 			{server.headers && Object.keys(server.headers).length > 0 && (
 				<p>
-					<span className="text-muted-foreground/70">{te("settingsProviders.mcp.labelHeaders")}</span>{" "}
+					<span className="text-muted-foreground/70">
+						{te("settingsProviders.mcp.labelHeaders")}
+					</span>{" "}
 					{stringifyKeyValuePairs(server.headers)}
 				</p>
 			)}
@@ -619,7 +651,9 @@ export function McpServersContent({
 						{te(TRANSPORT_TYPE_LABEL_KEYS[server.transportType])}
 					</Badge>
 					{context?.matchedEntries?.length ? (
-						<Badge variant="outline" className="shrink-0 text-muted-foreground">{te("settingsProviders.mcp.marketplace")}</Badge>
+						<Badge variant="outline" className="shrink-0 text-muted-foreground">
+							{te("settingsProviders.mcp.marketplace")}
+						</Badge>
 					) : null}
 					<div className="flex-1" />
 					{renderServerToggle(server)}
@@ -630,7 +664,9 @@ export function McpServersContent({
 							className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2"
 							role="alert"
 						>
-							<p className="text-xs font-medium text-destructive">{te("settingsProviders.mcp.invalidConfiguration")}</p>
+							<p className="text-xs font-medium text-destructive">
+								{te("settingsProviders.mcp.invalidConfiguration")}
+							</p>
 							<p className="mt-0.5 wrap-break-word text-xs text-muted-foreground">
 								{server.configurationError}
 							</p>
@@ -644,7 +680,8 @@ export function McpServersContent({
 							<div className="min-w-0 flex-1 grid gap-0.5">
 								<p className="text-xs font-medium text-foreground">
 									{isAuthorizing
-										? te("settingsProviders.mcp.waitingOAuth") : te("settingsProviders.mcp.oauthRequired")}
+										? te("settingsProviders.mcp.waitingOAuth")
+										: te("settingsProviders.mcp.oauthRequired")}
 								</p>
 								<p className="wrap-break-word text-xs text-muted-foreground">
 									{isAuthorizing
@@ -659,8 +696,12 @@ export function McpServersContent({
 								className="shrink-0"
 								aria-label={
 									isAuthorizing
-										? te("settingsProviders.mcp.cancelOAuthAria", { name: server.name })
-										: te("settingsProviders.mcp.connectOAuthAria", { name: server.name })
+										? te("settingsProviders.mcp.cancelOAuthAria", {
+												name: server.name,
+											})
+										: te("settingsProviders.mcp.connectOAuthAria", {
+												name: server.name,
+											})
 								}
 								onClick={() =>
 									void (isAuthorizing
@@ -669,7 +710,9 @@ export function McpServersContent({
 								}
 								disabled={isBusy}
 							>
-								{isAuthorizing ? te("settingsProviders.mcp.cancel") : te("settingsProviders.mcp.connect")}
+								{isAuthorizing
+									? te("settingsProviders.mcp.cancel")
+									: te("settingsProviders.mcp.connect")}
 							</Button>
 						</div>
 					) : null}
@@ -678,7 +721,9 @@ export function McpServersContent({
 							className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2"
 							role="alert"
 						>
-							<p className="text-xs font-medium text-destructive">{te("settingsProviders.mcp.connectionFailed")}</p>
+							<p className="text-xs font-medium text-destructive">
+								{te("settingsProviders.mcp.connectionFailed")}
+							</p>
 							<p className="mt-0.5 wrap-break-word text-xs text-muted-foreground">
 								{serverError}
 							</p>
@@ -687,7 +732,9 @@ export function McpServersContent({
 					{renderServerDetails(server)}
 					{server.oauthStatus?.configured ? (
 						<div className="flex items-center gap-2 text-xs text-muted-foreground">
-							<span className="rounded-md border border-primary/40 bg-primary/10 px-2 py-0.5 text-primary">{te("settingsProviders.mcp.oauthConnected")}</span>
+							<span className="rounded-md border border-primary/40 bg-primary/10 px-2 py-0.5 text-primary">
+								{te("settingsProviders.mcp.oauthConnected")}
+							</span>
 						</div>
 					) : null}
 					{context?.matchedEntries?.length ? (
@@ -720,7 +767,9 @@ export function McpServersContent({
 				<RefreshCw className={cn("h-4 w-4", isLoading && "animate-spin")} />
 			</Button>
 			<Button size="sm" onClick={openCreateDialog}>
-				<Plus className="h-4 w-4" />{te("settingsProviders.mcp.addMcpServer")}</Button>
+				<Plus className="h-4 w-4" />
+				{te("settingsProviders.mcp.addMcpServer")}
+			</Button>
 		</>
 	);
 
@@ -793,7 +842,9 @@ export function McpServersContent({
 				<DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
 					<DialogHeader>
 						<DialogTitle>
-							{editorMode === "edit" ? te("settingsProviders.mcp.dialogEdit") : te("settingsProviders.mcp.dialogAdd")}
+							{editorMode === "edit"
+								? te("settingsProviders.mcp.dialogEdit")
+								: te("settingsProviders.mcp.dialogAdd")}
 						</DialogTitle>
 						<DialogDescription>
 							{editorMode === "edit"
@@ -808,7 +859,9 @@ export function McpServersContent({
 
 					<div className="grid gap-4">
 						<div className="grid gap-2">
-							<Label htmlFor="mcp-name">{te("settingsProviders.mcp.serverName")}</Label>
+							<Label htmlFor="mcp-name">
+								{te("settingsProviders.mcp.serverName")}
+							</Label>
 							<Input
 								id="mcp-name"
 								value={formState.name}
@@ -849,7 +902,9 @@ export function McpServersContent({
 										value="local"
 									/>
 									<span className="grid gap-0.5">
-										<span className="text-sm font-medium text-foreground">{te("settingsProviders.mcp.local")}</span>
+										<span className="text-sm font-medium text-foreground">
+											{te("settingsProviders.mcp.local")}
+										</span>
 										<span className="text-xs text-muted-foreground">
 											{te("settingsProviders.mcp.localDesc")}
 										</span>
@@ -865,7 +920,9 @@ export function McpServersContent({
 										value="remote"
 									/>
 									<span className="grid gap-0.5">
-										<span className="text-sm font-medium text-foreground">{te("settingsProviders.mcp.remote")}</span>
+										<span className="text-sm font-medium text-foreground">
+											{te("settingsProviders.mcp.remote")}
+										</span>
 										<span className="text-xs text-muted-foreground">
 											{te("settingsProviders.mcp.remoteDesc")}
 										</span>
@@ -877,7 +934,9 @@ export function McpServersContent({
 						{formState.transportType === "stdio" ? (
 							<>
 								<div className="grid gap-2">
-									<Label htmlFor="mcp-command">{te("settingsProviders.mcp.command")}</Label>
+									<Label htmlFor="mcp-command">
+										{te("settingsProviders.mcp.command")}
+									</Label>
 									<Input
 										id="mcp-command"
 										value={formState.command}
@@ -891,7 +950,9 @@ export function McpServersContent({
 									/>
 								</div>
 								<div className="grid gap-2">
-									<Label htmlFor="mcp-args">{te("settingsProviders.mcp.args")}</Label>
+									<Label htmlFor="mcp-args">
+										{te("settingsProviders.mcp.args")}
+									</Label>
 									<Textarea
 										id="mcp-args"
 										value={formState.argsText}
@@ -924,7 +985,10 @@ export function McpServersContent({
 													variant="ghost"
 													size="icon-sm"
 													onClick={() => removeEnvEntry(entry.id)}
-													aria-label={te("settingsProviders.mcp.removeEnvVarAria", { key: entry.key || "row" })}
+													aria-label={te(
+														"settingsProviders.mcp.removeEnvVarAria",
+														{ key: entry.key || "row" },
+													)}
 												>
 													<Minus className="h-3.5 w-3.5" />
 												</Button>
@@ -955,7 +1019,9 @@ export function McpServersContent({
 						) : (
 							<>
 								<div className="grid gap-2">
-									<Label htmlFor="mcp-url">{te("settingsProviders.mcp.serverUrl")}</Label>
+									<Label htmlFor="mcp-url">
+										{te("settingsProviders.mcp.serverUrl")}
+									</Label>
 									<Input
 										id="mcp-url"
 										value={formState.url}
@@ -969,7 +1035,9 @@ export function McpServersContent({
 									/>
 								</div>
 								<div className="grid gap-2">
-									<Label htmlFor="mcp-headers">{te("settingsProviders.mcp.headers")}</Label>
+									<Label htmlFor="mcp-headers">
+										{te("settingsProviders.mcp.headers")}
+									</Label>
 									<Textarea
 										id="mcp-headers"
 										value={formState.headersText}
@@ -994,13 +1062,19 @@ export function McpServersContent({
 										}
 									>
 										<SelectTrigger className="w-full">
-											<SelectValue placeholder={te("settingsProviders.mcp.selectTransport")} />
+											<SelectValue
+												placeholder={te(
+													"settingsProviders.mcp.selectTransport",
+												)}
+											/>
 										</SelectTrigger>
 										<SelectContent>
 											<SelectItem value="streamableHttp">
 												{te("settingsProviders.mcp.streamableHttpRecommended")}
 											</SelectItem>
-											<SelectItem value="sse">{te("settingsProviders.mcp.sseLegacy")}</SelectItem>
+											<SelectItem value="sse">
+												{te("settingsProviders.mcp.sseLegacy")}
+											</SelectItem>
 										</SelectContent>
 									</Select>
 								</div>
@@ -1022,12 +1096,16 @@ export function McpServersContent({
 											"h-3.5 w-3.5 transition-transform",
 											advancedOpen && "rotate-90",
 										)}
-									/>{te("settingsProviders.mcp.advanced")}</button>
+									/>
+									{te("settingsProviders.mcp.advanced")}
+								</button>
 							</CollapsibleTrigger>
 							<CollapsibleContent className="grid gap-4">
 								{formState.transportType === "stdio" && (
 									<div className="grid gap-2">
-										<Label htmlFor="mcp-cwd">{te("settingsProviders.mcp.workingDirectory")}</Label>
+										<Label htmlFor="mcp-cwd">
+											{te("settingsProviders.mcp.workingDirectory")}
+										</Label>
 										<Input
 											id="mcp-cwd"
 											value={formState.cwd}
@@ -1042,7 +1120,9 @@ export function McpServersContent({
 									</div>
 								)}
 								<div className="grid gap-2">
-									<Label htmlFor="mcp-metadata">{te("settingsProviders.mcp.metadataJson")}</Label>
+									<Label htmlFor="mcp-metadata">
+										{te("settingsProviders.mcp.metadataJson")}
+									</Label>
 									<Textarea
 										id="mcp-metadata"
 										value={formState.metadataText}
@@ -1060,7 +1140,9 @@ export function McpServersContent({
 
 						<div className="flex items-center justify-between rounded-md border border-border px-3 py-2">
 							<div>
-								<p className="text-sm font-medium text-foreground">{te("settingsProviders.mcp.enabled")}</p>
+								<p className="text-sm font-medium text-foreground">
+									{te("settingsProviders.mcp.enabled")}
+								</p>
 								<p className="text-xs text-muted-foreground">
 									{te("settingsProviders.mcp.enabledDesc")}
 								</p>
@@ -1089,7 +1171,9 @@ export function McpServersContent({
 							variant="outline"
 							onClick={() => setEditorOpen(false)}
 							disabled={busyServerName !== null}
-						>{te("settingsProviders.mcp.cancel")}</Button>
+						>
+							{te("settingsProviders.mcp.cancel")}
+						</Button>
 						<Button
 							onClick={() => void handleSaveServer()}
 							disabled={busyServerName !== null}
@@ -1114,15 +1198,21 @@ export function McpServersContent({
 			>
 				<AlertDialogContent>
 					<AlertDialogHeader>
-						<AlertDialogTitle>{te("settingsProviders.mcp.deleteTitle")}</AlertDialogTitle>
+						<AlertDialogTitle>
+							{te("settingsProviders.mcp.deleteTitle")}
+						</AlertDialogTitle>
 						<AlertDialogDescription>
 							{deleteTarget
-								? te("settingsProviders.mcp.deleteConfirm", { name: deleteTarget.name })
+								? te("settingsProviders.mcp.deleteConfirm", {
+										name: deleteTarget.name,
+									})
 								: te("settingsProviders.mcp.deleteFallback")}
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
-						<AlertDialogCancel disabled={busyServerName !== null}>{te("settingsProviders.mcp.cancel")}</AlertDialogCancel>
+						<AlertDialogCancel disabled={busyServerName !== null}>
+							{te("settingsProviders.mcp.cancel")}
+						</AlertDialogCancel>
 						<AlertDialogAction
 							disabled={busyServerName !== null || !deleteTarget}
 							onClick={() => {
@@ -1131,7 +1221,9 @@ export function McpServersContent({
 									setDeleteTarget(null);
 								}
 							}}
-						>{te("settingsProviders.mcp.delete")}</AlertDialogAction>
+						>
+							{te("settingsProviders.mcp.delete")}
+						</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>
 			</AlertDialog>

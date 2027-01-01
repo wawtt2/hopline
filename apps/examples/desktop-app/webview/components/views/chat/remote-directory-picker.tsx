@@ -127,7 +127,7 @@ export function RemoteDirectoryPicker({
 		return () => {
 			cancelled = true;
 		};
-	}, [environmentId, open, reloadVersion, requestedPath]);
+	}, [environmentId, open, reloadVersion, requestedPath, te]);
 
 	const canGoUp = Boolean(parentPath && parentPath !== currentPath);
 

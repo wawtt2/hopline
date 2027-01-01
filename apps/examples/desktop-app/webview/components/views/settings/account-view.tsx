@@ -146,15 +146,14 @@ async function fetchOrganizationUsageTransactions(
 	organizationId: string,
 	memberId?: string,
 ): Promise<HoplineAccountOrganizationUsageTransaction[]> {
-	return await desktopClient.invoke<HoplineAccountOrganizationUsageTransaction[]>(
-		"hopline_account",
-		{
-			action: "hoplineAccount",
-			operation: "fetchOrganizationUsageTransactions",
-			organizationId,
-			...(memberId?.trim() ? { memberId: memberId.trim() } : {}),
-		},
-	);
+	return await desktopClient.invoke<
+		HoplineAccountOrganizationUsageTransaction[]
+	>("hopline_account", {
+		action: "hoplineAccount",
+		operation: "fetchOrganizationUsageTransactions",
+		organizationId,
+		...(memberId?.trim() ? { memberId: memberId.trim() } : {}),
+	});
 }
 
 async function fetchPaymentTransactions(): Promise<
@@ -222,7 +221,9 @@ export function AccountView() {
 	const [organizations, setOrganizations] = useState<
 		HoplineAccountOrganization[]
 	>([]);
-	const [hoplinePassModels, setClinePassModels] = useState<string[] | null>(null);
+	const [hoplinePassModels, setClinePassModels] = useState<string[] | null>(
+		null,
+	);
 	const hoplinePassGenerationRef = useRef(0);
 	const [overviewLoading, setOverviewLoading] = useState(true);
 	const [overviewError, setOverviewError] = useState<string | null>(null);
@@ -330,7 +331,7 @@ export function AccountView() {
 		} finally {
 			setOverviewLoading(false);
 		}
-	}, [resetAccountData]);
+	}, [resetAccountData, locale]);
 
 	useEffect(() => {
 		void loadOverview();
@@ -431,7 +432,7 @@ export function AccountView() {
 				setUsageLoading(false);
 			}
 		}
-	}, [activeOrganization, resetAccountData]);
+	}, [activeOrganization, resetAccountData, locale]);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: we need to reset usage state when the organization changes
 	useEffect(() => {
@@ -467,7 +468,7 @@ export function AccountView() {
 		} finally {
 			setBillingLoading(false);
 		}
-	}, [resetAccountData]);
+	}, [resetAccountData, locale]);
 
 	useEffect(() => {
 		if (activeTab === "billing" && !billingLoaded) {
@@ -551,7 +552,9 @@ export function AccountView() {
 						) : (
 							<LogIn className="h-4 w-4" />
 						)}
-						{signingIn ? te("settingsCore.signingIn") : te("settingsCore.signIn")}
+						{signingIn
+							? te("settingsCore.signingIn")
+							: te("settingsCore.signIn")}
 					</button>
 					{signingIn || canSignUp ? (
 						<button
@@ -564,7 +567,9 @@ export function AccountView() {
 							}
 							className="flex items-center gap-2 rounded-lg border border-border px-3.5 py-2 text-sm font-medium text-muted-foreground hover:bg-surface-hover hover:text-foreground disabled:opacity-60"
 						>
-							{signingIn ? te("settingsCore.cancel") : te("settingsCore.createAccount")}
+							{signingIn
+								? te("settingsCore.cancel")
+								: te("settingsCore.createAccount")}
 							{!signingIn && <ExternalLink className="h-4 w-4" />}
 						</button>
 					) : null}
@@ -625,10 +630,12 @@ export function AccountView() {
 				<Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
 			) : input.active ? (
 				<span className="rounded-full bg-primary/20 px-2 py-0.5 text-xs font-medium text-primary">
-											{te("settingsCore.active")}
-									</span>
+					{te("settingsCore.active")}
+				</span>
 			) : (
-				<span className="text-xs text-muted-foreground">{te("settingsCore.switch")}</span>
+				<span className="text-xs text-muted-foreground">
+					{te("settingsCore.switch")}
+				</span>
 			)}
 		</button>
 	);
@@ -637,9 +644,7 @@ export function AccountView() {
 		<PageFrame contentClassName="max-w-3xl">
 			<PageHeader
 				description={
-					user || !canSignUp
-						? undefined
-						: te("settingsCore.headerDescription")
+					user || !canSignUp ? undefined : te("settingsCore.headerDescription")
 				}
 				meta={<InUseBadge section="Account" />}
 				title={te("settingsCore.accountTitle")}
@@ -656,7 +661,9 @@ export function AccountView() {
 							) : (
 								<LogOut className="size-4" />
 							)}
-							{signingOut ? te("settingsCore.signingOut") : te("settingsCore.signOut")}
+							{signingOut
+								? te("settingsCore.signingOut")
+								: te("settingsCore.signOut")}
 						</button>
 					) : undefined
 				}
@@ -721,8 +728,8 @@ export function AccountView() {
 										</p>
 										<p className="mt-2 text-xs text-muted-foreground">
 											{te("settingsCore.memberSince", {
-										date: formatDate(user.createdAt),
-									})}
+												date: formatDate(user.createdAt),
+											})}
 										</p>
 									</div>
 									<div className="flex items-center gap-1">
@@ -756,18 +763,27 @@ export function AccountView() {
 											<h3 className="text-sm font-semibold text-foreground">
 												ClinePass
 											</h3>
-											<span className="rounded-full bg-primary/20 px-2 py-0.5 text-xs font-medium text-primary"> {te("settingsCore.active")} </span>
+											<span className="rounded-full bg-primary/20 px-2 py-0.5 text-xs font-medium text-primary">
+												{" "}
+												{te("settingsCore.active")}{" "}
+											</span>
 										</div>
 										<button
 											type="button"
 											onClick={() => void openExternalUrl(CLINE_PASS_URL)}
 											className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:bg-surface-hover hover:text-foreground transition-colors"
-										> {te("settingsCore.manage")} <ExternalLink className="h-3.5 w-3.5" />
+										>
+											{" "}
+											{te("settingsCore.manage")}{" "}
+											<ExternalLink className="h-3.5 w-3.5" />
 										</button>
 									</div>
 									{hoplinePassModels.length > 0 ? (
 										<>
-											<p className="mb-2 text-xs font-medium text-muted-foreground"> {te("settingsCore.includedModels")} </p>
+											<p className="mb-2 text-xs font-medium text-muted-foreground">
+												{" "}
+												{te("settingsCore.includedModels")}{" "}
+											</p>
 											<div className="flex flex-wrap gap-1.5">
 												{hoplinePassModels.map((model) => (
 													<span
@@ -781,7 +797,9 @@ export function AccountView() {
 										</>
 									) : null}
 									<p className="mt-3 text-xs text-muted-foreground">
-										{activeOrganization ? te("settingsCore.hoplinePassOrgNote") : te("settingsCore.hoplinePassNote")}
+										{activeOrganization
+											? te("settingsCore.hoplinePassOrgNote")
+											: te("settingsCore.hoplinePassNote")}
 									</p>
 								</div>
 							) : null}
@@ -793,7 +811,11 @@ export function AccountView() {
 										<div className="flex items-center gap-3">
 											<CreditCard className="h-5 w-5 text-primary" />
 											<h3 className="text-sm font-semibold text-foreground">
-												{activeOrganization ? te("settingsCore.balanceTitleOrg", { name: activeOrganization.name }) : te("settingsCore.creditsBalance")}
+												{activeOrganization
+													? te("settingsCore.balanceTitleOrg", {
+															name: activeOrganization.name,
+														})
+													: te("settingsCore.creditsBalance")}
 											</h3>
 										</div>
 										{canPurchase ? (
@@ -824,7 +846,9 @@ export function AccountView() {
 									</div>
 									{activeOrganization && balance && (
 										<p className="mt-2 text-xs text-muted-foreground">
-											{te("settingsCore.personalAccountCredits", { amount: formatCreditBalance(balance.balance) })}
+											{te("settingsCore.personalAccountCredits", {
+												amount: formatCreditBalance(balance.balance),
+											})}
 										</p>
 									)}
 								</div>
@@ -884,7 +908,11 @@ export function AccountView() {
 			{activeTab === "usage" && (
 				<div>
 					<p className="mb-6 text-sm text-muted-foreground">
-						{activeOrganization ? te("settingsCore.usageDescriptionOrg", { name: activeOrganization.name }) : te("settingsCore.usageDescription")}
+						{activeOrganization
+							? te("settingsCore.usageDescriptionOrg", {
+									name: activeOrganization.name,
+								})
+							: te("settingsCore.usageDescription")}
 					</p>
 					{usageLoading && renderLoading()}
 					{usageError && renderError(usageError, loadUsage)}
@@ -892,9 +920,15 @@ export function AccountView() {
 						<div className="overflow-hidden rounded-lg border border-border">
 							<div className="grid grid-cols-[minmax(0,1fr)_5.5rem_4.5rem_5.5rem] gap-4 border-b border-border bg-secondary/50 px-4 py-2.5 text-xs font-medium text-muted-foreground">
 								<span>{te("settingsCore.modelColumn")}</span>
-								<span className="text-right">{te("settingsCore.tokensColumn")}</span>
-								<span className="text-right">{te("settingsCore.creditsColumn")}</span>
-								<span className="text-right">{te("settingsCore.timeColumn")}</span>
+								<span className="text-right">
+									{te("settingsCore.tokensColumn")}
+								</span>
+								<span className="text-right">
+									{te("settingsCore.creditsColumn")}
+								</span>
+								<span className="text-right">
+									{te("settingsCore.timeColumn")}
+								</span>
 							</div>
 							{usageTransactions.length === 0 ? (
 								<p className="px-4 py-8 text-center text-sm text-muted-foreground">
@@ -963,8 +997,12 @@ export function AccountView() {
 							<div className="rounded-lg border border-border overflow-hidden">
 								<div className="grid grid-cols-[1fr_auto_auto] gap-4 border-b border-border bg-secondary/50 px-4 py-2.5 text-xs font-medium text-muted-foreground">
 									<span>{te("settingsCore.dateColumn")}</span>
-									<span className="text-right">{te("settingsCore.amountColumn")}</span>
-									<span className="text-right">{te("settingsCore.creditsColumn")}</span>
+									<span className="text-right">
+										{te("settingsCore.amountColumn")}
+									</span>
+									<span className="text-right">
+										{te("settingsCore.creditsColumn")}
+									</span>
 								</div>
 								<div className="divide-y divide-border">
 									{paymentTransactions.map((tx) => (

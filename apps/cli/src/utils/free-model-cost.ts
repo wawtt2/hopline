@@ -74,7 +74,7 @@ function getHoplineFreeModelIds(baseUrl: string): Promise<readonly string[]> {
 export async function shouldZeroHoplineFreeModelCost(
 	config: Pick<Config, "providerId" | "modelId" | "baseUrl">,
 ): Promise<boolean> {
-	// Free models are also selectable on ClinePass â€?they ride usage billing at $0
+	// Free models are also selectable on ClinePass â€”they ride usage billing at $0
 	if (config.providerId !== "cline" && config.providerId !== "cline-pass")
 		return false;
 	const modelId = normalizeModelId(config.modelId);

@@ -42,7 +42,10 @@ import { CommandBadge, PageFrame, PageHeader } from "../page-layout";
 import { WebSearchProviderGuidance } from "./web-search-provider-guidance";
 import { useLocale } from "@/contexts/locale-context";
 import { createExtTranslate } from "@/lib/i18n-ext/shared";
-import { en as settingsProvidersEn, zhCN as settingsProvidersZhCN } from "@/lib/i18n-ext/settings-providers";
+import {
+	en as settingsProvidersEn,
+	zhCN as settingsProvidersZhCN,
+} from "@/lib/i18n-ext/settings-providers";
 
 export type CustomizationSection =
 	| "Rules"
@@ -345,10 +348,17 @@ function getPathScope(path: string, workspaceRoot: string): ItemScope {
 
 function ScopeBadge({ scope }: { scope: ItemScope }) {
 	const { locale } = useLocale();
-	const te = createExtTranslate(settingsProvidersEn, settingsProvidersZhCN)(locale);
+	const te = createExtTranslate(
+		settingsProvidersEn,
+		settingsProvidersZhCN,
+	)(locale);
 	return (
 		<Badge variant="outline" className="shrink-0 text-muted-foreground">
-			{te(scope === "Global" ? "settingsProviders.extensions.scopeGlobal" : "settingsProviders.extensions.scopeProject")}
+			{te(
+				scope === "Global"
+					? "settingsProviders.extensions.scopeGlobal"
+					: "settingsProviders.extensions.scopeProject",
+			)}
 		</Badge>
 	);
 }
@@ -402,7 +412,10 @@ export function CustomizationSectionView({
 	showTabs?: boolean;
 }) {
 	const { locale } = useLocale();
-	const te = createExtTranslate(settingsProvidersEn, settingsProvidersZhCN)(locale);
+	const te = createExtTranslate(
+		settingsProvidersEn,
+		settingsProvidersZhCN,
+	)(locale);
 	const [activeTab, setActiveTab] = useState<CustomizationSection>(section);
 	const [isLoading, setIsLoading] = useState(
 		() => !hasFreshExtensionsListsCache(extensionListsCache, Date.now()),
@@ -643,7 +656,7 @@ export function CustomizationSectionView({
 				});
 			}
 		},
-		[applyResponse],
+		[applyResponse, te],
 	);
 
 	const setAllToolsEnabled = useCallback(
@@ -687,7 +700,7 @@ export function CustomizationSectionView({
 				});
 			}
 		},
-		[applyResponse],
+		[applyResponse, te],
 	);
 
 	const setPluginEnabled = useCallback(
@@ -775,7 +788,9 @@ export function CustomizationSectionView({
 						status: "success",
 						message:
 							result.message ??
-							te("settingsProviders.extensions.uninstalled", { name: target.name ?? target.id ?? target.path }),
+							te("settingsProviders.extensions.uninstalled", {
+								name: target.name ?? target.id ?? target.path,
+							}),
 					});
 					return next;
 				});
@@ -796,22 +811,25 @@ export function CustomizationSectionView({
 				});
 			}
 		},
-		[localUninstallingKeys, refresh],
+		[localUninstallingKeys, refresh, te],
 	);
 
-	const formatExecutionTs = useCallback((value: string | null): string => {
-		if (!value) {
-			return te("settingsProviders.extensions.never");
-		}
-		const asNumber = Number(value);
-		const date = Number.isFinite(asNumber)
-			? new Date(asNumber)
-			: new Date(value);
-		if (Number.isNaN(date.getTime())) {
-			return value;
-		}
-		return date.toLocaleString();
-	}, []);
+	const formatExecutionTs = useCallback(
+		(value: string | null): string => {
+			if (!value) {
+				return te("settingsProviders.extensions.never");
+			}
+			const asNumber = Number(value);
+			const date = Number.isFinite(asNumber)
+				? new Date(asNumber)
+				: new Date(value);
+			if (Number.isNaN(date.getTime())) {
+				return value;
+			}
+			return date.toLocaleString();
+		},
+		[te],
+	);
 
 	useEffect(() => {
 		const timeoutId = window.setTimeout(() => {
@@ -1067,7 +1085,9 @@ export function CustomizationSectionView({
 				variant="destructive"
 			>
 				{uninstalling ? <Spinner /> : <Trash2 className="size-4" />}
-				{uninstalling ? te("settingsProviders.extensions.uninstalling") : te("settingsProviders.extensions.uninstall")}
+				{uninstalling
+					? te("settingsProviders.extensions.uninstalling")
+					: te("settingsProviders.extensions.uninstall")}
 			</Button>
 		);
 	};
@@ -1082,7 +1102,9 @@ export function CustomizationSectionView({
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
 					<Button
-						aria-label={te("settingsProviders.extensions.moreActionsAria", { name: target.name ?? "plugin" })}
+						aria-label={te("settingsProviders.extensions.moreActionsAria", {
+							name: target.name ?? "plugin",
+						})}
 						className="m-0 size-auto shrink-0 p-0 text-muted-foreground"
 						onClick={(event) => event.stopPropagation()}
 						size="icon"
@@ -1098,7 +1120,9 @@ export function CustomizationSectionView({
 							void navigator.clipboard.writeText(target.path ?? "")
 						}
 					>
-						<Copy className="size-4" />{te("settingsProviders.extensions.copyPath")}</DropdownMenuItem>
+						<Copy className="size-4" />
+						{te("settingsProviders.extensions.copyPath")}
+					</DropdownMenuItem>
 					{showDelete ? (
 						<DropdownMenuItem
 							className="text-destructive focus:text-destructive"
@@ -1106,7 +1130,9 @@ export function CustomizationSectionView({
 							onClick={() => void uninstallLocalPrimitive(target)}
 						>
 							{uninstalling ? <Spinner /> : <Trash2 className="size-4" />}
-							{uninstalling ? te("settingsProviders.extensions.uninstalling") : te("settingsProviders.extensions.uninstall")}
+							{uninstalling
+								? te("settingsProviders.extensions.uninstalling")
+								: te("settingsProviders.extensions.uninstall")}
 						</DropdownMenuItem>
 					) : null}
 				</DropdownMenuContent>
@@ -1135,13 +1161,19 @@ export function CustomizationSectionView({
 					</h3>
 					<ScopeBadge scope={item.scope} />
 					<Badge variant="outline" className="shrink-0 text-muted-foreground">
-						{item.type === "workflow" ? te("settingsProviders.extensions.typeWorkflow") : te("settingsProviders.extensions.typeSkill")}
+						{item.type === "workflow"
+							? te("settingsProviders.extensions.typeWorkflow")
+							: te("settingsProviders.extensions.typeSkill")}
 					</Badge>
 					{item.agentPlugin === true ? (
-						<Badge variant="outline" className="shrink-0 text-muted-foreground">{te("settingsProviders.extensions.agentPlugin")}</Badge>
+						<Badge variant="outline" className="shrink-0 text-muted-foreground">
+							{te("settingsProviders.extensions.agentPlugin")}
+						</Badge>
 					) : null}
 					{context?.matchedEntries?.length ? (
-						<Badge variant="outline" className="shrink-0 text-muted-foreground">{te("settingsProviders.extensions.marketplace")}</Badge>
+						<Badge variant="outline" className="shrink-0 text-muted-foreground">
+							{te("settingsProviders.extensions.marketplace")}
+						</Badge>
 					) : null}
 					<Switch
 						checked={item.enabled !== false}
@@ -1158,7 +1190,9 @@ export function CustomizationSectionView({
 								? te("settingsProviders.extensions.toggleWorkflowNotSupported")
 								: undefined
 						}
-						aria-label={te("settingsProviders.extensions.toggleName", { name: item.name })}
+						aria-label={te("settingsProviders.extensions.toggleName", {
+							name: item.name,
+						})}
 					/>
 					{item.agentPlugin !== true
 						? renderLocalItemMenu({
@@ -1204,12 +1238,30 @@ export function CustomizationSectionView({
 						(tool) => tool.name,
 					),
 			},
-			{ label: te("settingsProviders.extensions.groupSkills"), items: plugin.contributions?.skills ?? [] },
-			{ label: te("settingsProviders.extensions.groupRules"), items: plugin.contributions?.rules ?? [] },
-			{ label: te("settingsProviders.extensions.groupHooks"), items: plugin.contributions?.hooks ?? [] },
-			{ label: te("settingsProviders.extensions.groupCommands"), items: plugin.contributions?.commands ?? [] },
-			{ label: te("settingsProviders.extensions.groupMcpServers"), items: plugin.contributions?.mcpServers ?? [] },
-			{ label: te("settingsProviders.extensions.groupProviders"), items: plugin.contributions?.providers ?? [] },
+			{
+				label: te("settingsProviders.extensions.groupSkills"),
+				items: plugin.contributions?.skills ?? [],
+			},
+			{
+				label: te("settingsProviders.extensions.groupRules"),
+				items: plugin.contributions?.rules ?? [],
+			},
+			{
+				label: te("settingsProviders.extensions.groupHooks"),
+				items: plugin.contributions?.hooks ?? [],
+			},
+			{
+				label: te("settingsProviders.extensions.groupCommands"),
+				items: plugin.contributions?.commands ?? [],
+			},
+			{
+				label: te("settingsProviders.extensions.groupMcpServers"),
+				items: plugin.contributions?.mcpServers ?? [],
+			},
+			{
+				label: te("settingsProviders.extensions.groupProviders"),
+				items: plugin.contributions?.providers ?? [],
+			},
 			{
 				label: te("settingsProviders.extensions.groupCapabilities"),
 				items: plugin.contributions?.capabilities ?? [],
@@ -1222,12 +1274,22 @@ export function CustomizationSectionView({
 					<h3 className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">
 						{plugin.name}
 					</h3>
-					<ScopeBadge scope={te(scope === "Global" ? "settingsProviders.extensions.scopeGlobal" : "settingsProviders.extensions.scopeProject")} />
+					<ScopeBadge
+						scope={te(
+							scope === "Global"
+								? "settingsProviders.extensions.scopeGlobal"
+								: "settingsProviders.extensions.scopeProject",
+						)}
+					/>
 					<Badge variant="outline" className="shrink-0 text-muted-foreground">
-						{plugin.agentPlugin === true ? te("settingsProviders.extensions.agentPlugin") : te("settingsProviders.extensions.hoplinePlugin")}
+						{plugin.agentPlugin === true
+							? te("settingsProviders.extensions.agentPlugin")
+							: te("settingsProviders.extensions.hoplinePlugin")}
 					</Badge>
 					{context?.matchedEntries?.length ? (
-						<Badge variant="outline" className="shrink-0 text-muted-foreground">{te("settingsProviders.extensions.marketplace")}</Badge>
+						<Badge variant="outline" className="shrink-0 text-muted-foreground">
+							{te("settingsProviders.extensions.marketplace")}
+						</Badge>
 					) : null}
 					<Switch
 						checked={plugin.enabled}
@@ -1270,7 +1332,9 @@ export function CustomizationSectionView({
 					{contributionGroups.length > 0 ? (
 						<div>
 							<div className="flex flex-wrap items-center gap-2 py-2 text-xs font-medium text-foreground">
-								<span className="mr-1">{te("settingsProviders.extensions.contributions")}</span>
+								<span className="mr-1">
+									{te("settingsProviders.extensions.contributions")}
+								</span>
 								{contributionGroups.map((group) => (
 									<Badge key={group.label} variant="outline">
 										{group.label} {group.items.length}
@@ -1295,7 +1359,9 @@ export function CustomizationSectionView({
 							</div>
 						</div>
 					) : (
-						<p className="text-xs text-muted-foreground">{te("settingsProviders.extensions.noPluginContributions")}</p>
+						<p className="text-xs text-muted-foreground">
+							{te("settingsProviders.extensions.noPluginContributions")}
+						</p>
 					)}
 				</div>
 				{context?.matchedEntries?.length ? (
@@ -1338,10 +1404,14 @@ export function CustomizationSectionView({
 						{server.transportType}
 					</Badge>
 					{context?.matchedEntries?.length ? (
-						<Badge variant="outline" className="shrink-0 text-muted-foreground">{te("settingsProviders.extensions.marketplace")}</Badge>
+						<Badge variant="outline" className="shrink-0 text-muted-foreground">
+							{te("settingsProviders.extensions.marketplace")}
+						</Badge>
 					) : null}
 					{server.disabled ? (
-						<Badge variant="outline" className="shrink-0 text-muted-foreground">{te("settingsProviders.extensions.disabled")}</Badge>
+						<Badge variant="outline" className="shrink-0 text-muted-foreground">
+							{te("settingsProviders.extensions.disabled")}
+						</Badge>
 					) : null}
 				</div>
 				<p className="line-clamp-2 text-xs leading-5 text-muted-foreground">
@@ -1456,14 +1526,18 @@ export function CustomizationSectionView({
 
 			{errorMessage && (
 				<div className="mb-4 rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-					{te("settingsProviders.extensions.loadListsFailed", { error: errorMessage })}
+					{te("settingsProviders.extensions.loadListsFailed", {
+						error: errorMessage,
+					})}
 				</div>
 			)}
 
 			{warnings.length > 0 && (
 				<div className="mb-4 rounded-lg border border-yellow-500/40 bg-yellow-500/10 px-4 py-3 text-sm text-yellow-700 dark:text-yellow-300">
 					<div className="mb-2 flex items-center gap-2 font-medium">
-						<TriangleAlert className="h-4 w-4" />{te("settingsProviders.extensions.partialResults")}</div>
+						<TriangleAlert className="h-4 w-4" />
+						{te("settingsProviders.extensions.partialResults")}
+					</div>
 					<ul className="list-disc space-y-1 pl-5">
 						{warnings.map((warning) => (
 							<li key={warning}>{warning}</li>
@@ -1486,7 +1560,9 @@ export function CustomizationSectionView({
 				<div>
 					<div className="grid gap-3">
 						<div className="flex items-center justify-between gap-3">
-							<h3 className="text-base font-semibold text-foreground">{te("settingsProviders.extensions.installed")}</h3>
+							<h3 className="text-base font-semibold text-foreground">
+								{te("settingsProviders.extensions.installed")}
+							</h3>
 							<span className="text-sm text-muted-foreground">
 								{scopedRules.length}
 							</span>
@@ -1502,13 +1578,24 @@ export function CustomizationSectionView({
 										<span className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">
 											{rule.name}
 										</span>
-										<ScopeBadge scope={te(scope === "Global" ? "settingsProviders.extensions.scopeGlobal" : "settingsProviders.extensions.scopeProject")} />
+										<ScopeBadge
+											scope={te(
+												scope === "Global"
+													? "settingsProviders.extensions.scopeGlobal"
+													: "settingsProviders.extensions.scopeProject",
+											)}
+										/>
 										<Switch
 											checked
 											onCheckedChange={() => {}}
 											disabled
-											title={te("settingsProviders.extensions.togglingRulesNotSupported")}
-											aria-label={te("settingsProviders.extensions.toggleName", { name: rule.name })}
+											title={te(
+												"settingsProviders.extensions.togglingRulesNotSupported",
+											)}
+											aria-label={te(
+												"settingsProviders.extensions.toggleName",
+												{ name: rule.name },
+											)}
 										/>
 										{renderLocalItemMenu(
 											{
@@ -1527,7 +1614,9 @@ export function CustomizationSectionView({
 								</div>
 							))}
 							{scopedRules.length === 0 && (
-								<p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">{te("settingsProviders.extensions.noRulesFound")}</p>
+								<p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
+									{te("settingsProviders.extensions.noRulesFound")}
+								</p>
 							)}
 						</div>
 					</div>
@@ -1538,13 +1627,17 @@ export function CustomizationSectionView({
 				<div>
 					{hookExecutionLoading && hookExecutionSessionId && (
 						<p className="mb-4 text-xs text-muted-foreground">
-							{te("settingsProviders.extensions.executionStatusNote", { id: hookExecutionSessionId })}
+							{te("settingsProviders.extensions.executionStatusNote", {
+								id: hookExecutionSessionId,
+							})}
 						</p>
 					)}
 
 					<div className="grid gap-3">
 						<div className="flex items-center justify-between gap-3">
-							<h3 className="text-base font-semibold text-foreground">{te("settingsProviders.extensions.installed")}</h3>
+							<h3 className="text-base font-semibold text-foreground">
+								{te("settingsProviders.extensions.installed")}
+							</h3>
 							<span className="text-sm text-muted-foreground">
 								{scopedHooks.length}
 							</span>
@@ -1560,7 +1653,13 @@ export function CustomizationSectionView({
 										<span className="min-w-0 truncate text-sm font-semibold text-foreground">
 											{hook.fileName}
 										</span>
-										<ScopeBadge scope={te(scope === "Global" ? "settingsProviders.extensions.scopeGlobal" : "settingsProviders.extensions.scopeProject")} />
+										<ScopeBadge
+											scope={te(
+												scope === "Global"
+													? "settingsProviders.extensions.scopeGlobal"
+													: "settingsProviders.extensions.scopeProject",
+											)}
+										/>
 										{hook.hookEventName && (
 											<>
 												<Badge
@@ -1584,8 +1683,13 @@ export function CustomizationSectionView({
 															)}
 														>
 															{executed
-																? te("settingsProviders.extensions.executedCount", { count: stats?.count ?? 0 })
-																: te("settingsProviders.extensions.neverExecuted")}
+																? te(
+																		"settingsProviders.extensions.executedCount",
+																		{ count: stats?.count ?? 0 },
+																	)
+																: te(
+																		"settingsProviders.extensions.neverExecuted",
+																	)}
 														</Badge>
 													);
 												})()}
@@ -1607,7 +1711,9 @@ export function CustomizationSectionView({
 								</div>
 							))}
 							{scopedHooks.length === 0 && (
-								<p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">{te("settingsProviders.extensions.noHooksFound")}</p>
+								<p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
+									{te("settingsProviders.extensions.noHooksFound")}
+								</p>
 							)}
 						</div>
 					</div>
@@ -1640,7 +1746,9 @@ export function CustomizationSectionView({
 										{item.name}
 									</h3>
 									<span className="rounded border border-border px-2 py-0.5 text-xs text-muted-foreground">
-										{item.type === "workflow" ? te("settingsProviders.extensions.typeWorkflow") : te("settingsProviders.extensions.typeSkill")}
+										{item.type === "workflow"
+											? te("settingsProviders.extensions.typeWorkflow")
+											: te("settingsProviders.extensions.typeSkill")}
 									</span>
 								</div>
 								<p className="mt-2 ml-7 text-xs text-muted-foreground">
@@ -1652,7 +1760,9 @@ export function CustomizationSectionView({
 							</div>
 						))}
 						{commandItems.length === 0 && (
-							<p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">{te("settingsProviders.extensions.noEnabledSkills")}</p>
+							<p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
+								{te("settingsProviders.extensions.noEnabledSkills")}
+							</p>
 						)}
 					</div>
 				</div>
@@ -1682,7 +1792,9 @@ export function CustomizationSectionView({
 							</div>
 						))}
 						{agents.length === 0 && (
-							<p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">{te("settingsProviders.extensions.noAgentsFound")}</p>
+							<p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
+								{te("settingsProviders.extensions.noAgentsFound")}
+							</p>
 						)}
 					</div>
 				</div>
@@ -1696,24 +1808,32 @@ export function CustomizationSectionView({
 
 					<div className="mb-6">
 						<h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-							{te("settingsProviders.extensions.hoplinePluginsHeading", { count: hoplinePlugins.length })}
+							{te("settingsProviders.extensions.hoplinePluginsHeading", {
+								count: hoplinePlugins.length,
+							})}
 						</h3>
 						<div className="flex flex-col gap-3">
 							{hoplinePlugins.map((plugin) => renderPluginCard(plugin))}
 							{hoplinePlugins.length === 0 && (
-								<p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">{te("settingsProviders.extensions.noHoplinePlugins")}</p>
+								<p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
+									{te("settingsProviders.extensions.noHoplinePlugins")}
+								</p>
 							)}
 						</div>
 					</div>
 
 					<div>
 						<h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-							{te("settingsProviders.extensions.agentPluginsHeading", { count: agentPlugins.length })}
+							{te("settingsProviders.extensions.agentPluginsHeading", {
+								count: agentPlugins.length,
+							})}
 						</h3>
 						<div className="flex flex-col gap-3">
 							{agentPlugins.map((plugin) => renderPluginCard(plugin))}
 							{agentPlugins.length === 0 && (
-								<p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">{te("settingsProviders.extensions.noAgentPlugins")}</p>
+								<p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
+									{te("settingsProviders.extensions.noAgentPlugins")}
+								</p>
 							)}
 						</div>
 					</div>
@@ -1759,14 +1879,17 @@ export function CustomizationSectionView({
 									id="builtin-tools-toggle-all"
 									aria-label={
 										allBuiltinToolsEnabled
-											? te("settingsProviders.extensions.disableAllBuiltin") : te("settingsProviders.extensions.enableAllBuiltin")
+											? te("settingsProviders.extensions.disableAllBuiltin")
+											: te("settingsProviders.extensions.enableAllBuiltin")
 									}
 								/>
 								<label
 									className="cursor-pointer"
 									htmlFor="builtin-tools-toggle-all"
 								>
-									{allBuiltinToolsEnabled ? te("settingsProviders.extensions.disableAll") : te("settingsProviders.extensions.enableAll")}
+									{allBuiltinToolsEnabled
+										? te("settingsProviders.extensions.disableAll")
+										: te("settingsProviders.extensions.enableAll")}
 								</label>
 							</div>
 						</div>
@@ -1790,7 +1913,10 @@ export function CustomizationSectionView({
 														void setToolEnabled(tool);
 													}}
 													disabled={isToggling}
-													aria-label={te("settingsProviders.extensions.toggleName", { name: tool.name })}
+													aria-label={te(
+														"settingsProviders.extensions.toggleName",
+														{ name: tool.name },
+													)}
 												/>
 											</div>
 											<p className="line-clamp-2 text-xs leading-5 text-muted-foreground">
@@ -1815,7 +1941,8 @@ export function CustomizationSectionView({
 							{filteredBuiltinTools.length === 0 && (
 								<p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
 									{builtinTools.length === 0
-										? te("settingsProviders.extensions.noBuiltinTools") : te("settingsProviders.extensions.noToolsMatch")}
+										? te("settingsProviders.extensions.noBuiltinTools")
+										: te("settingsProviders.extensions.noToolsMatch")}
 								</p>
 							)}
 						</div>
@@ -1847,14 +1974,17 @@ export function CustomizationSectionView({
 									id="plugin-tools-toggle-all"
 									aria-label={
 										allPluginToolsEnabled
-											? te("settingsProviders.extensions.disableAllPlugin") : te("settingsProviders.extensions.enableAllPlugin")
+											? te("settingsProviders.extensions.disableAllPlugin")
+											: te("settingsProviders.extensions.enableAllPlugin")
 									}
 								/>
 								<label
 									className="cursor-pointer"
 									htmlFor="plugin-tools-toggle-all"
 								>
-									{allPluginToolsEnabled ? te("settingsProviders.extensions.disableAll") : te("settingsProviders.extensions.enableAll")}
+									{allPluginToolsEnabled
+										? te("settingsProviders.extensions.disableAll")
+										: te("settingsProviders.extensions.enableAll")}
 								</label>
 							</div>
 						</div>
@@ -1887,7 +2017,10 @@ export function CustomizationSectionView({
 														void setToolEnabled(tool);
 													}}
 													disabled={isToggling}
-													aria-label={te("settingsProviders.extensions.toggleName", { name: tool.name })}
+													aria-label={te(
+														"settingsProviders.extensions.toggleName",
+														{ name: tool.name },
+													)}
 												/>
 											</div>
 											<p className="line-clamp-2 text-xs leading-5 text-muted-foreground">
@@ -1901,7 +2034,8 @@ export function CustomizationSectionView({
 							{filteredPluginTools.length === 0 && (
 								<p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
 									{pluginTools.length === 0
-										? te("settingsProviders.extensions.noPluginTools") : te("settingsProviders.extensions.noToolsMatch")}
+										? te("settingsProviders.extensions.noPluginTools")
+										: te("settingsProviders.extensions.noToolsMatch")}
 								</p>
 							)}
 						</div>
