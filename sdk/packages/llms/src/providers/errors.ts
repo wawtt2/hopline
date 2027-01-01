@@ -29,7 +29,7 @@ function findClinePassLimitMessageBounds(
 	}
 
 	const end = suffixStart + CLINE_PASS_LIMIT_SUFFIX.length;
-	if (!normalized.slice(start, end).includes(CLINE_PASS_LIMIT_MARKER)) {
+	if (!normalized.slice(start, end).includes(CLINE_PASS_LIMIT_MARKER) && !normalized.slice(start, end).includes("hoplinepass limit")) {
 		return undefined;
 	}
 
