@@ -99,7 +99,16 @@ const PACKAGE_DIRECTORY_NAME = "package";
 const OFFICIAL_PLUGINS_REPO = "https://github.com/cline/plugins.git";
 const REMOTE_PLUGIN_FETCH_TIMEOUT_MS = 30_000;
 const REMOTE_PLUGIN_MAX_BYTES = 10 * 1024 * 1024;
-const HOST_PROVIDED_SDK_PREFIX = "@hopline/";
+// The host provides both the current `@hopline/*` SDK and the pre-rename
+// `@cline/*` names marketplace plugins still declare. Neither is installed
+// per-plugin; the loader aliases both onto the host's SDK.
+const HOST_PROVIDED_SDK_PREFIXES = ["@hopline/", "@cline/"] as const;
+
+function isHostProvidedSdkDependency(dependencyName: string): boolean {
+	return HOST_PROVIDED_SDK_PREFIXES.some((prefix) =>
+		dependencyName.startsWith(prefix),
+	);
+}
 const DEPENDENCY_FIELDS = [
 	"dependencies",
 	"devDependencies",
@@ -604,7 +613,7 @@ async function removeHostProvidedSdkDependencies(
 			continue;
 		}
 		for (const dependencyName of Object.keys(dependencies)) {
-			if (!dependencyName.startsWith(HOST_PROVIDED_SDK_PREFIX)) {
+			if (!isHostProvidedSdkDependency(dependencyName)) {
 				continue;
 			}
 			delete dependencies[dependencyName];
@@ -617,7 +626,7 @@ async function removeHostProvidedSdkDependencies(
 	}
 	if (manifest.peerDependenciesMeta) {
 		for (const dependencyName of Object.keys(manifest.peerDependenciesMeta)) {
-			if (!dependencyName.startsWith(HOST_PROVIDED_SDK_PREFIX)) {
+			if (!isHostProvidedSdkDependency(dependencyName)) {
 				continue;
 			}
 			delete manifest.peerDependenciesMeta[dependencyName];
@@ -641,19 +650,21 @@ function removeInstalledHostProvidedSdkDependencies(
 	packageRoot: string,
 	preservePackageName?: string,
 ): void {
-	const hoplineScopeDir = join(packageRoot, "node_modules", "@hopline");
-	if (!existsSync(hoplineScopeDir)) {
-		return;
-	}
-	for (const entry of statSafeReadDir(hoplineScopeDir)) {
-		const packageName = `@hopline/${entry.name}`;
-		if (packageName === preservePackageName) {
+	for (const scope of ["@hopline", "@cline"] as const) {
+		const scopeDir = join(packageRoot, "node_modules", scope);
+		if (!existsSync(scopeDir)) {
 			continue;
 		}
-		rmSync(join(hoplineScopeDir, entry.name), {
-			recursive: true,
-			force: true,
-		});
+		for (const entry of statSafeReadDir(scopeDir)) {
+			const packageName = `${scope}/${entry.name}`;
+			if (packageName === preservePackageName) {
+				continue;
+			}
+			rmSync(join(scopeDir, entry.name), {
+				recursive: true,
+				force: true,
+			});
+		}
 	}
 }
 

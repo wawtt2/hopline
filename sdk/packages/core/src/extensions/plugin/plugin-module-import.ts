@@ -217,6 +217,43 @@ function isHoplineSdkSpecifier(specifier: string): boolean {
 	return getPackageName(specifier).startsWith("@hopline/");
 }
 
+/**
+ * Pre-rename SDK specifiers. Marketplace plugins published against the
+ * upstream Cline SDK still import `@cline/core`, `@cline/sdk`, and their
+ * subpaths; the rename to `@hopline/*` did not republish those plugins.
+ * Map the legacy scope onto the host's SDK so already-installed plugin
+ * copies load without a plugin rebuild or reinstall. Only packages the
+ * host actually provides are mapped; anything else falls through to
+ * normal resolution (and its own error).
+ */
+const LEGACY_SDK_PACKAGE_NAMES = new Set([
+	"@hopline/agents",
+	"@hopline/core",
+	"@hopline/llms",
+	"@hopline/sdk",
+	"@hopline/shared",
+]);
+
+function mapLegacySdkSpecifier(specifier: string): string | null {
+	if (!specifier.startsWith("@cline/")) {
+		return null;
+	}
+	const packageName = getPackageName(specifier);
+	const mappedPackageName = `@hopline/${packageName.slice("@cline/".length)}`;
+	if (!LEGACY_SDK_PACKAGE_NAMES.has(mappedPackageName)) {
+		return null;
+	}
+	return `${mappedPackageName}${specifier.slice(packageName.length)}`;
+}
+
+function isSdkSpecifier(specifier: string): boolean {
+	return isHoplineSdkSpecifier(specifier) || mapLegacySdkSpecifier(specifier) !== null;
+}
+
+function canonicalSdkSpecifier(specifier: string): string {
+	return mapLegacySdkSpecifier(specifier) ?? specifier;
+}
+
 function hasInstalledDependency(
 	pluginFilePath: string,
 	specifier: string,
@@ -466,12 +503,16 @@ function assertPluginDependenciesInstalled(
 			if (!preflightBareDependencies) {
 				continue;
 			}
+			const legacySdkSpecifier = mapLegacySdkSpecifier(specifier);
 			if (
 				Object.hasOwn(WORKSPACE_ALIASES, specifier) ||
 				Object.hasOwn(WORKSPACE_ALIASES, getPackageName(specifier)) ||
 				hasInstalledDependency(pluginPath, specifier) ||
 				(isHoplineSdkSpecifier(specifier) &&
 					resolvesFromHostRuntime(specifier)) ||
+				(legacySdkSpecifier !== null &&
+					(Object.hasOwn(WORKSPACE_ALIASES, legacySdkSpecifier) ||
+						resolvesFromHostRuntime(legacySdkSpecifier))) ||
 				(preferHostRuntimeDependencies && resolvesFromHostRuntime(specifier))
 			) {
 				continue;
@@ -599,6 +640,26 @@ function collectPluginImportAliases(
 			continue;
 		}
 		const resolved = resolveFromHostRuntime(specifier);
+		if (resolved) {
+			aliases[specifier] = resolved;
+		}
+	}
+	// Legacy `@cline/*` imports (pre-rename marketplace plugins): alias them
+	// onto the host's `@hopline/*` SDK, preserving subpaths. A plugin that
+	// vendors its own `@cline/*` copy keeps it, matching the rule above.
+	for (const specifier of staticSpecifiers) {
+		if (
+			!isBareSpecifier(specifier) ||
+			Object.hasOwn(aliases, specifier) ||
+			hasInstalledDependency(pluginPath, specifier)
+		) {
+			continue;
+		}
+		const mapped = mapLegacySdkSpecifier(specifier);
+		if (!mapped) {
+			continue;
+		}
+		const resolved = resolveFromHostRuntime(mapped) ?? WORKSPACE_ALIASES[mapped];
 		if (resolved) {
 			aliases[specifier] = resolved;
 		}
@@ -734,11 +795,11 @@ export async function importPluginModule(
 	const runtimeDirectory = resolvePluginRuntimeDirectory();
 	const nativeSdkModules = Object.entries(sortedAliases)
 		.filter(([specifier, target]) => {
-			if (!runtimeDirectory || !isHoplineSdkSpecifier(specifier)) return false;
+			if (!runtimeDirectory || !isSdkSpecifier(specifier)) return false;
 			const path = relative(runtimeDirectory, target);
 			return !path.startsWith("..") && !isAbsolute(path);
 		})
-		.map(([specifier]) => getPackageName(specifier));
+		.map(([specifier]) => getPackageName(canonicalSdkSpecifier(specifier)));
 	const transformModules = Object.entries(sortedAliases)
 		.filter(([, target]) => shouldTransformAliasTarget(target))
 		.map(([specifier]) => specifier);

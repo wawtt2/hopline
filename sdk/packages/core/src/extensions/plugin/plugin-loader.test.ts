@@ -190,6 +190,33 @@ describe("plugin-loader", () => {
 			"utf8",
 		);
 
+		const packagedLegacySdkDir = join(copyDir, "packaged-legacy-sdk");
+		await mkdir(packagedLegacySdkDir, { recursive: true });
+		await writeFile(
+			join(packagedLegacySdkDir, "package.json"),
+			JSON.stringify({
+				name: "packaged-legacy-sdk",
+				type: "module",
+				hopline: {
+					plugins: ["index.ts"],
+				},
+			}),
+			"utf8",
+		);
+		await writeFile(
+			join(packagedLegacySdkDir, "index.ts"),
+			[
+				"import type { AgentPlugin } from '@cline/sdk';",
+				"import { createConfiguredTelemetryHandle } from '@cline/core/telemetry';",
+				"const plugin: AgentPlugin = {",
+				"  name: typeof createConfiguredTelemetryHandle === 'function' ? 'legacy-sdk-ok' : 'invalid',",
+				"  manifest: { capabilities: ['tools'] },",
+				"};",
+				"export default plugin;",
+			].join("\n"),
+			"utf8",
+		);
+
 		const packagedTypeOnlyDir = join(copyDir, "packaged-type-only-imports");
 		await mkdir(packagedTypeOnlyDir, { recursive: true });
 		await writeFile(
@@ -396,6 +423,17 @@ describe("plugin-loader", () => {
 			},
 		);
 		expect(plugin.name).toBe("sdk-subpath-ok");
+	});
+
+	it("aliases pre-rename @cline/* imports onto the host @hopline/* SDK", async () => {
+		const plugin = await loadAgentPluginFromPath(
+			join(copyDir, "packaged-legacy-sdk", "index.ts"),
+			{
+				cwd: join(copyDir, "packaged-legacy-sdk"),
+				useCache: true,
+			},
+		);
+		expect(plugin.name).toBe("legacy-sdk-ok");
 	});
 
 	it("allows package-based TypeScript plugins to reference type-only packages", async () => {
