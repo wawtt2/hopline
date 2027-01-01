@@ -84,7 +84,7 @@ type CatalogLoader = () => Promise<unknown>;
 
 const MAX_OUTPUT_CHARS = 12_000;
 const INSTALL_COMMAND_TIMEOUT_MS = 120_000;
-const OFFICIAL_PLUGINS_REPO = "https://github.com/hopline/plugins.git";
+const OFFICIAL_PLUGINS_REPO = "https://github.com/cline/plugins.git";
 const MARKETPLACE_CATALOG_URL =
 	process.env.HOPLINE_MARKETPLACE_CATALOG_URL?.trim() ||
 	"https://hopline.github.io/marketplace/catalog.json";

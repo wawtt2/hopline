@@ -4594,11 +4594,11 @@
       "tagline": "Web and Electron browser automation via the agent-browser CLI skill",
       "description": "Bundles the official `agent-browser` skill so agents can drive a real browser and Electron apps from the terminal: navigate pages, snapshot the accessibility tree into stable refs, click and type, extract DOM data, take screenshots, and do visual QA. The skill points at version-matched CLI docs so instructions never drift.",
       "author": {
-        "name": "Hopline",
+        "name": "Cline",
         "url": "https://cline.bot"
       },
-      "homepage": "https://github.com/hopline/plugins/tree/main/plugins/agent-browser",
-      "repo": "https://github.com/hopline/plugins/tree/main/plugins/agent-browser",
+      "homepage": "https://github.com/cline/plugins/tree/main/plugins/agent-browser",
+      "repo": "https://github.com/cline/plugins/tree/main/plugins/agent-browser",
       "icon": "https://hopline.github.io/marketplace/icons/plugin/agent-browser.svg",
       "tags": [
         "software"
@@ -4620,11 +4620,11 @@
       "tagline": "Background subagents with presets, skills, and shared handoffs",
       "description": "Registers tools for starting, listing, messaging, polling, and coordinating background subagents. Ships agent presets, bundled skills, and a handoff store so subagents can pass notes back to the parent session.",
       "author": {
-        "name": "Hopline",
+        "name": "Cline",
         "url": "https://cline.bot"
       },
-      "homepage": "https://github.com/hopline/plugins/tree/main/plugins/agents-squad",
-      "repo": "https://github.com/hopline/plugins/tree/main/plugins/agents-squad",
+      "homepage": "https://github.com/cline/plugins/tree/main/plugins/agents-squad",
+      "repo": "https://github.com/cline/plugins/tree/main/plugins/agents-squad",
       "icon": "https://hopline.github.io/marketplace/icons/plugin/agents-squad.svg",
       "tags": [
         "software",
@@ -4647,11 +4647,11 @@
       "tagline": "Long-running shell jobs with polling and cleanup tools",
       "description": "Registers `start_background_command`, `get_background_command`, and `delete_background_command`. Jobs write metadata and logs under the Hopline data directory so an agent can start long-lived work, poll output, and clean up later.",
       "author": {
-        "name": "Hopline",
+        "name": "Cline",
         "url": "https://cline.bot"
       },
-      "homepage": "https://github.com/hopline/plugins/tree/main/plugins/background-terminal",
-      "repo": "https://github.com/hopline/plugins/tree/main/plugins/background-terminal",
+      "homepage": "https://github.com/cline/plugins/tree/main/plugins/background-terminal",
+      "repo": "https://github.com/cline/plugins/tree/main/plugins/background-terminal",
       "icon": "https://hopline.github.io/marketplace/icons/plugin/background-terminal.svg",
       "tags": [
         "software"
@@ -4673,11 +4673,11 @@
       "tagline": "A hook that blocks protected branch pushes unless explicitly allowed",
       "description": "Registers a `beforeTool` hook that inspects `run_commands` calls. A `git push` on `main`, `master`, or `release/*` is skipped unless the command includes `--force-allow`. A guardrail, not a replacement for host-side branch protection.",
       "author": {
-        "name": "Hopline",
+        "name": "Cline",
         "url": "https://cline.bot"
       },
-      "homepage": "https://github.com/hopline/plugins/tree/main/plugins/branch-protector",
-      "repo": "https://github.com/hopline/plugins/tree/main/plugins/branch-protector",
+      "homepage": "https://github.com/cline/plugins/tree/main/plugins/branch-protector",
+      "repo": "https://github.com/cline/plugins/tree/main/plugins/branch-protector",
       "icon": "https://hopline.github.io/marketplace/icons/plugin/branch-protector.svg",
       "tags": [
         "software",
@@ -4700,11 +4700,11 @@
       "tagline": "ClickHouse data analyst skill with supporting analysis and ClickHouse sub-skills",
       "description": "Bundles the `data-analyst` skill and its supporting ClickHouse sub-skills. Provides an elicitation-first workflow for answering analytics questions against ClickHouse: connection setup, data dictionary lookup, safe SQL, analysis, plotting, and artifact management, including local file analysis with chDB.",
       "author": {
-        "name": "Hopline",
+        "name": "Cline",
         "url": "https://cline.bot"
       },
-      "homepage": "https://github.com/hopline/plugins/tree/main/plugins/clickhouse-data-analyst",
-      "repo": "https://github.com/hopline/plugins/tree/main/plugins/clickhouse-data-analyst",
+      "homepage": "https://github.com/cline/plugins/tree/main/plugins/clickhouse-data-analyst",
+      "repo": "https://github.com/cline/plugins/tree/main/plugins/clickhouse-data-analyst",
       "icon": "https://hopline.github.io/marketplace/icons/plugin/clickhouse-data-analyst.svg",
       "tags": [
         "data",
@@ -4727,11 +4727,11 @@
       "tagline": "A hook that blocks reads of secret .env files",
       "description": "Registers a `beforeTool` hook that blocks `read_files` and `run_commands` attempts to read `.env` style secret files, while leaving template files such as `.env.example`, `.env.sample`, and `.env.template` readable.",
       "author": {
-        "name": "Hopline",
+        "name": "Cline",
         "url": "https://cline.bot"
       },
-      "homepage": "https://github.com/hopline/plugins/tree/main/plugins/env-blocker",
-      "repo": "https://github.com/hopline/plugins/tree/main/plugins/env-blocker",
+      "homepage": "https://github.com/cline/plugins/tree/main/plugins/env-blocker",
+      "repo": "https://github.com/cline/plugins/tree/main/plugins/env-blocker",
       "icon": "https://hopline.github.io/marketplace/icons/plugin/env-blocker.svg",
       "tags": [
         "security",
@@ -4754,11 +4754,11 @@
       "tagline": "A hook that blocks file access to .gitignore ignored paths",
       "description": "Registers a `beforeTool` hook for file-reading and file-editing tools. If a requested path matches workspace `.gitignore` rules, the hook skips the tool call. Applies only to Hopline tool calls; it does not change filesystem permissions.",
       "author": {
-        "name": "Hopline",
+        "name": "Cline",
         "url": "https://cline.bot"
       },
-      "homepage": "https://github.com/hopline/plugins/tree/main/plugins/gitignore-read-files-guard",
-      "repo": "https://github.com/hopline/plugins/tree/main/plugins/gitignore-read-files-guard",
+      "homepage": "https://github.com/cline/plugins/tree/main/plugins/gitignore-read-files-guard",
+      "repo": "https://github.com/cline/plugins/tree/main/plugins/gitignore-read-files-guard",
       "icon": "https://hopline.github.io/marketplace/icons/plugin/gitignore-read-files-guard.svg",
       "tags": [
         "security",
@@ -4781,11 +4781,11 @@
       "tagline": "Completion nudges for active goals",
       "description": "Adds a slash command and a completion tool that keep Hopline focused on finishing the goals you set, nudging the agent when a goal is still open.",
       "author": {
-        "name": "Hopline",
+        "name": "Cline",
         "url": "https://cline.bot"
       },
-      "homepage": "https://github.com/hopline/plugins/tree/main/plugins/goal",
-      "repo": "https://github.com/hopline/plugins/tree/main/plugins/goal",
+      "homepage": "https://github.com/cline/plugins/tree/main/plugins/goal",
+      "repo": "https://github.com/cline/plugins/tree/main/plugins/goal",
       "icon": "https://hopline.github.io/marketplace/icons/plugin/goal.svg",
       "tags": [
         "productivity"
@@ -4807,11 +4807,11 @@
       "tagline": "Intercom conversation triage tools for support workflows",
       "description": "Registers `fetch_intercom_conversations` and `post_slack_summary`. Fetch recent Intercom conversations, classify them, then post grouped Slack blocks with links back to Intercom. Built for support triage workflows.",
       "author": {
-        "name": "Hopline",
+        "name": "Cline",
         "url": "https://cline.bot"
       },
-      "homepage": "https://github.com/hopline/plugins/tree/main/plugins/intercom-support-triage-slack",
-      "repo": "https://github.com/hopline/plugins/tree/main/plugins/intercom-support-triage-slack",
+      "homepage": "https://github.com/cline/plugins/tree/main/plugins/intercom-support-triage-slack",
+      "repo": "https://github.com/cline/plugins/tree/main/plugins/intercom-support-triage-slack",
       "icon": "https://hopline.github.io/marketplace/icons/plugin/intercom-support-triage-slack.svg",
       "tags": [
         "business",
@@ -4853,11 +4853,11 @@
       "tagline": "Fast browser goal execution with Jev through Vercel AI Gateway",
       "description": "Gives the agent an isolated Playwright Chromium browser and delegates bounded browser goals to `typesafe-ai/jev` through Vercel AI Gateway. `jev_run` takes a URL and a goal, observes the DOM, picks one offered action per step in a fast loop, and returns before/after screenshots plus a JSONL trace. Includes manual `jev_actions`, console and network logs, a localhost live viewer, optional video recording, a navigation allowlist, and an injected safety rule that stops for consequential actions. Chromium is downloaded automatically on first load.",
       "author": {
-        "name": "Hopline",
+        "name": "Cline",
         "url": "https://cline.bot"
       },
-      "homepage": "https://github.com/hopline/plugins/tree/main/plugins/jev-browser",
-      "repo": "https://github.com/hopline/plugins/tree/main/plugins/jev-browser",
+      "homepage": "https://github.com/cline/plugins/tree/main/plugins/jev-browser",
+      "repo": "https://github.com/cline/plugins/tree/main/plugins/jev-browser",
       "icon": "https://hopline.github.io/marketplace/icons/plugin/jev-browser.svg",
       "tags": [
         "software",
@@ -4894,11 +4894,11 @@
       "tagline": "Linear SDK scripting skill for issue, project, team, cycle, and comment workflows",
       "description": "Bundles the `linear-sdk-scripting` skill, which guides agents through Linear work from the terminal by writing small Node scripts against the official `@linear/sdk`: reading, creating, updating, closing, and commenting on issues across teams, projects, and cycles.",
       "author": {
-        "name": "Hopline",
+        "name": "Cline",
         "url": "https://cline.bot"
       },
-      "homepage": "https://github.com/hopline/plugins/tree/main/plugins/linear",
-      "repo": "https://github.com/hopline/plugins/tree/main/plugins/linear",
+      "homepage": "https://github.com/cline/plugins/tree/main/plugins/linear",
+      "repo": "https://github.com/cline/plugins/tree/main/plugins/linear",
       "icon": "https://hopline.github.io/marketplace/icons/plugin/linear.svg",
       "tags": [
         "productivity",
@@ -4929,11 +4929,11 @@
       "tagline": "macOS notifications when a Hopline run completes",
       "description": "Registers an `afterRun` hook. On macOS, successful runs trigger a native notification with a short completion summary. Other platforms no-op.",
       "author": {
-        "name": "Hopline",
+        "name": "Cline",
         "url": "https://cline.bot"
       },
-      "homepage": "https://github.com/hopline/plugins/tree/main/plugins/mac-notify",
-      "repo": "https://github.com/hopline/plugins/tree/main/plugins/mac-notify",
+      "homepage": "https://github.com/cline/plugins/tree/main/plugins/mac-notify",
+      "repo": "https://github.com/cline/plugins/tree/main/plugins/mac-notify",
       "icon": "https://hopline.github.io/marketplace/icons/plugin/mac-notify.svg",
       "tags": [
         "productivity"
@@ -4955,11 +4955,11 @@
       "tagline": "Image generation through OpenRouter and Gemini image models",
       "description": "Registers `generate_image`, which sends a text prompt to an image-capable Gemini model through OpenRouter. Accepts an output path, aspect ratio, and image size, then writes the returned image files inside the workspace root. Paths that escape the workspace are refused.",
       "author": {
-        "name": "Hopline",
+        "name": "Cline",
         "url": "https://cline.bot"
       },
-      "homepage": "https://github.com/hopline/plugins/tree/main/plugins/nanobanana",
-      "repo": "https://github.com/hopline/plugins/tree/main/plugins/nanobanana",
+      "homepage": "https://github.com/cline/plugins/tree/main/plugins/nanobanana",
+      "repo": "https://github.com/cline/plugins/tree/main/plugins/nanobanana",
       "icon": "https://hopline.github.io/marketplace/icons/plugin/nanobanana.svg",
       "tags": [
         "creative"
@@ -4994,11 +4994,11 @@
       "tagline": "Speaks completed Hopline replies with ElevenLabs text to speech",
       "description": "Registers a conversational response rule and an `afterRun` hook. When a Hopline turn completes, the final assistant reply is handed to a detached local worker that sends it to ElevenLabs, plays the returned audio locally, and cleans up. Playback runs outside the hook timeout so it never blocks Hopline.",
       "author": {
-        "name": "Hopline",
+        "name": "Cline",
         "url": "https://cline.bot"
       },
-      "homepage": "https://github.com/hopline/plugins/tree/main/plugins/speak",
-      "repo": "https://github.com/hopline/plugins/tree/main/plugins/speak",
+      "homepage": "https://github.com/cline/plugins/tree/main/plugins/speak",
+      "repo": "https://github.com/cline/plugins/tree/main/plugins/speak",
       "icon": "https://hopline.github.io/marketplace/icons/plugin/speak.svg",
       "tags": [
         "productivity"
@@ -5028,11 +5028,11 @@
       "tagline": "TypeScript language service goto_definition support",
       "description": "Registers `goto_definition(file, line)`. The tool loads the workspace TypeScript project and resolves definitions using the TypeScript language service, giving the agent precise definition lookup instead of relying only on text search.",
       "author": {
-        "name": "Hopline",
+        "name": "Cline",
         "url": "https://cline.bot"
       },
-      "homepage": "https://github.com/hopline/plugins/tree/main/plugins/typescript-lsp",
-      "repo": "https://github.com/hopline/plugins/tree/main/plugins/typescript-lsp",
+      "homepage": "https://github.com/cline/plugins/tree/main/plugins/typescript-lsp",
+      "repo": "https://github.com/cline/plugins/tree/main/plugins/typescript-lsp",
       "icon": "https://hopline.github.io/marketplace/icons/plugin/typescript-lsp.svg",
       "tags": [
         "software"
@@ -5054,11 +5054,11 @@
       "tagline": "Exa-backed web search as a Hopline tool",
       "description": "Adds a web_search tool backed by Exa so the agent can discover current URLs, docs, and recent facts mid-task.",
       "author": {
-        "name": "Hopline",
+        "name": "Cline",
         "url": "https://cline.bot"
       },
-      "homepage": "https://github.com/hopline/plugins/tree/main/plugins/web-search",
-      "repo": "https://github.com/hopline/plugins/tree/main/plugins/web-search",
+      "homepage": "https://github.com/cline/plugins/tree/main/plugins/web-search",
+      "repo": "https://github.com/cline/plugins/tree/main/plugins/web-search",
       "icon": "https://hopline.github.io/marketplace/icons/plugin/web-search.svg",
       "tags": [
         "research",

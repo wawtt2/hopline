@@ -62,6 +62,14 @@ export interface ModelSourceEntry {
 	id: string;
 	/** Server-reported context window, when the payload carries one. */
 	contextWindow?: number;
+	/**
+	 * Capability signals the server itself reported for this loaded model.
+	 * Only ever `true` when a payload shape says so; absence means unknown,
+	 * never "unsupported" — some servers (llama.cpp/llama-swap) report no
+	 * capability fields at all even for reasoning models.
+	 */
+	supportsReasoning?: boolean;
+	supportsImages?: boolean;
 }
 
 function readPositiveTokenCount(value: unknown): number | undefined {
@@ -112,6 +120,84 @@ export function extractContextWindowFromEntry(
 	return undefined;
 }
 
+const REASONING_FEATURE_TOKENS = new Set([
+	"reasoning",
+	"reasoning_effort",
+	"thinking",
+	"extended_thinking",
+	"extended-thinking",
+]);
+const IMAGE_FEATURE_TOKENS = new Set([
+	"vision",
+	"images",
+	"image",
+	"multimodal",
+]);
+
+function stringList(value: unknown): string[] {
+	return Array.isArray(value)
+		? value.filter((item): item is string => typeof item === "string")
+		: [];
+}
+
+function nestedObject(
+	entry: Record<string, unknown>,
+	key: string,
+): Record<string, unknown> | undefined {
+	const value = entry[key];
+	return value && typeof value === "object" && !Array.isArray(value)
+		? (value as Record<string, unknown>)
+		: undefined;
+}
+
+/**
+ * Extract capability signals from one models-source entry, shape-only:
+ * feature lists (`supported_features`, `capabilities`, `features`),
+ * boolean flags (`reasoning`, `supports_reasoning`, `supports_vision`,
+ * ...), and input-modalities lists (`input_modalities`, nested under
+ * `architecture` on llama.cpp/llama-swap). A signal is reported only
+ * when the payload actually carries it — absence yields `undefined`
+ * (unknown), never `false`.
+ */
+export function extractCapabilityFlagsFromEntry(entry: Record<string, unknown>): {
+	supportsReasoning?: boolean;
+	supportsImages?: boolean;
+} {
+	const featureLists = [
+		...stringList(entry.supported_features),
+		...stringList(entry.capabilities),
+		...stringList(entry.features),
+	].map((token) => token.trim().toLowerCase());
+	const modalityLists = [
+		...stringList(entry.input_modalities),
+		...stringList(entry.inputModalities),
+		...stringList(nestedObject(entry, "architecture")?.input_modalities),
+		...stringList(nestedObject(entry, "modalities")?.input),
+		...stringList(entry.modalities),
+	].map((token) => token.trim().toLowerCase());
+
+	const supportsReasoning =
+		entry.reasoning === true ||
+		entry.thinking === true ||
+		entry.supports_reasoning === true ||
+		entry.supportsReasoning === true ||
+		featureLists.some((token) => REASONING_FEATURE_TOKENS.has(token));
+	const supportsImages =
+		entry.supports_vision === true ||
+		entry.supportsImages === true ||
+		entry.supports_images === true ||
+		entry.vision === true ||
+		featureLists.some((token) => IMAGE_FEATURE_TOKENS.has(token)) ||
+		modalityLists.some(
+			(token) => token === "image" || token === "vision",
+		);
+
+	return {
+		...(supportsReasoning ? { supportsReasoning: true } : {}),
+		...(supportsImages ? { supportsImages: true } : {}),
+	};
+}
+
 function parseModelEntryList(input: unknown): ModelSourceEntry[] {
 	if (!Array.isArray(input)) return [];
 	const entries: ModelSourceEntry[] = [];
@@ -125,11 +211,11 @@ function parseModelEntryList(input: unknown): ModelSourceEntry[] {
 		for (const value of [entry.id, entry.name, entry.model]) {
 			if (typeof value === "string" && value.trim()) {
 				const contextWindow = extractContextWindowFromEntry(entry);
-				entries.push(
-					contextWindow !== undefined
-						? { id: value.trim(), contextWindow }
-						: { id: value.trim() },
-				);
+				entries.push({
+					id: value.trim(),
+					...(contextWindow !== undefined ? { contextWindow } : {}),
+					...extractCapabilityFlagsFromEntry(entry),
+				});
 				break;
 			}
 		}

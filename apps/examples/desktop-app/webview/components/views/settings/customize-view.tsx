@@ -16,6 +16,7 @@ import { ComposioConnectorsView } from "./composio-connectors-view";
 import {
 	CustomizationSectionView,
 	invalidateExtensionInventoryCache,
+	type CustomizationSection,
 } from "./extensions-view";
 import { McpServersContent } from "./mcp-view";
 
@@ -44,6 +45,20 @@ const CUSTOMIZE_TABS: { id: CustomizeTab; labelKey: string }[] = [
 	{ id: "mcp", labelKey: "customize.tab.mcp" },
 	{ id: "hooks", labelKey: "customize.tab.hooks" },
 ];
+
+/**
+ * Stable, locale-independent identity for each sub-view. `CustomizationSectionView`
+ * compares `section` against English literals ("Tools", "Skills", ...), so never
+ * pass a translated label here — in Chinese `te("customize.tab.tools")` is
+ * "工具", which matches no branch and renders an empty pane.
+ */
+const CUSTOMIZE_SECTION: Partial<Record<CustomizeTab, CustomizationSection>> = {
+	skills: "Skills",
+	plugins: "Plugins",
+	rules: "Rules",
+	hooks: "Hooks",
+	tools: "Tools",
+};
 
 type TabCounts = Partial<Record<CustomizeTab, number>>;
 
@@ -201,7 +216,7 @@ export function CustomizeView({
 					chrome="embedded"
 					marketplaceVariant="installed"
 					onInventoryChanged={handleInventoryChanged}
-					section={te("customize.tab.skills")}
+					section={CUSTOMIZE_SECTION.skills}
 				/>
 			) : tab === "mcp" ? (
 				<McpServersContent
@@ -221,25 +236,25 @@ export function CustomizeView({
 					chrome="embedded"
 					marketplaceVariant="installed"
 					onInventoryChanged={handleInventoryChanged}
-					section={te("customize.tab.plugins")}
+					section={CUSTOMIZE_SECTION.plugins}
 				/>
 			) : tab === "rules" ? (
 				<CustomizationSectionView
 					chrome="embedded"
 					onInventoryChanged={handleInventoryChanged}
-					section={te("customize.tab.rules")}
+					section={CUSTOMIZE_SECTION.rules}
 				/>
 			) : tab === "hooks" ? (
 				<CustomizationSectionView
 					chrome="embedded"
 					onInventoryChanged={handleInventoryChanged}
-					section={te("customize.tab.hooks")}
+					section={CUSTOMIZE_SECTION.hooks}
 				/>
 			) : (
 				<CustomizationSectionView
 					chrome="embedded"
 					onInventoryChanged={handleInventoryChanged}
-					section={te("customize.tab.tools")}
+					section={CUSTOMIZE_SECTION.tools}
 					onOpenModelProviders={onOpenModelProviders}
 				/>
 			)}

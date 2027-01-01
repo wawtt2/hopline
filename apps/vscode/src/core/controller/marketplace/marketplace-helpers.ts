@@ -49,7 +49,7 @@ type SpawnResult = {
 }
 
 const MARKETPLACE_CATALOG_URL = "https://hopline.github.io/marketplace/catalog.json"
-const OFFICIAL_PLUGINS_REPO = "https://github.com/hopline/plugins.git"
+const OFFICIAL_PLUGINS_REPO = "https://github.com/cline/plugins.git"
 const INSTALL_COMMAND_TIMEOUT_MS = 120_000
 const MAX_OUTPUT_CHARS = 12_000
 const SECRET_PATTERN =

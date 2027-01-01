@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+	extractCapabilityFlagsFromEntry,
 	extractContextWindowFromEntry,
 	fetchModelEntriesFromSource,
 	fetchModelIdsFromSource,
@@ -103,6 +104,63 @@ it("fetches entries with server-reported context windows", async () => {
 		{ id: "llama-model", contextWindow: 524_288 },
 		{ id: "vllm-model", contextWindow: 32_768 },
 		{ id: "bare-model" },
+	]);
+});
+
+describe("extractCapabilityFlagsFromEntry", () => {
+	it.each([
+		["supported_features", { supported_features: ["reasoning", "tools"] }, { supportsReasoning: true }],
+		["capabilities thinking", { capabilities: ["thinking"] }, { supportsReasoning: true }],
+		["reasoning boolean", { reasoning: true }, { supportsReasoning: true }],
+		["vision feature", { supported_features: ["vision"] }, { supportsImages: true }],
+		[
+			"llama-swap architecture modalities",
+			{ architecture: { input_modalities: ["text", "image", "video"] } },
+			{ supportsImages: true },
+		],
+		[
+			"top-level input_modalities",
+			{ input_modalities: ["text", "image"] },
+			{ supportsImages: true },
+		],
+	])("reads %s", (_label, entry, expected) => {
+		expect(extractCapabilityFlagsFromEntry(entry)).toEqual(expected);
+	});
+
+	it("reports nothing when the payload carries no capability signal", () => {
+		// The llama.cpp/llama-swap shape for a reasoning model: modalities
+		// say nothing about reasoning, and no feature field exists.
+		expect(
+			extractCapabilityFlagsFromEntry({
+				id: "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+				context_length: 524_288,
+				architecture: { input_modalities: ["text", "image", "video"] },
+			}),
+		).toEqual({ supportsImages: true });
+		expect(extractCapabilityFlagsFromEntry({ id: "bare-model" })).toEqual({});
+		expect(extractCapabilityFlagsFromEntry({ supported_features: [] })).toEqual({});
+	});
+});
+
+it("fetches entries with server-reported capability flags", async () => {
+	const fetchMock = vi.fn(async () =>
+		Response.json({
+			data: [
+				{
+					id: "reasoner",
+					supported_features: ["reasoning", "tools"],
+					input_modalities: ["text", "image"],
+				},
+				{ id: "plain" },
+			],
+		}),
+	);
+	vi.stubGlobal("fetch", fetchMock);
+	await expect(
+		fetchModelEntriesFromSource("https://host.example/v1/models", "custom"),
+	).resolves.toEqual([
+		{ id: "reasoner", supportsReasoning: true, supportsImages: true },
+		{ id: "plain" },
 	]);
 });
 

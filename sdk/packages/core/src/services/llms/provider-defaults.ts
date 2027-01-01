@@ -927,6 +927,18 @@ async function getPublicProviderModels(
 					...(known?.maxTokens !== undefined
 						? { maxTokens: known.maxTokens }
 						: {}),
+					// Server-reported flags for this loaded model win; fall back
+					// to the bundled catalog's capability list. Neither source
+					// asserting a capability must not read as "unsupported" —
+					// leave it unset and the model keeps the base capabilities.
+					...(entry.supportsReasoning ??
+					known?.capabilities?.includes("reasoning")
+						? { supportsReasoning: true }
+						: {}),
+					...(entry.supportsImages ??
+					known?.capabilities?.includes("images")
+						? { supportsImages: true }
+						: {}),
 					...(known?.releaseDate ? { releaseDate: known.releaseDate } : {}),
 				});
 			}
