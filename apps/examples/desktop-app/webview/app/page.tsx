@@ -783,6 +783,7 @@ function App() {
 			activeRemoteEnvironment,
 			localEnvironmentSelection,
 			selectEnvironmentDraft,
+			t,
 		],
 	);
 	const pickRemoteWorkspaceDirectory = useCallback(
@@ -899,7 +900,7 @@ function App() {
 			});
 			return { opened: true };
 		},
-		[promptDrafts],
+		[promptDrafts, t],
 	);
 
 	const handleDeleteSession = useCallback(
@@ -1130,7 +1131,7 @@ function App() {
 				return { opened: false };
 			}
 		},
-		[handleOpenSession],
+		[handleOpenSession, t],
 	);
 	const openSessionFromNavigation = useCallback(
 		async (sessionId: string) => {
@@ -2037,7 +2038,10 @@ function ChatThreadPane({
 					if (current[trimmedProvider]?.[trimmedModel] === undefined) {
 						return current;
 					}
-					const next = { ...current, [trimmedProvider]: { ...current[trimmedProvider] } };
+					const next = {
+						...current,
+						[trimmedProvider]: { ...current[trimmedProvider] },
+					};
 					delete next[trimmedProvider][trimmedModel];
 					if (Object.keys(next[trimmedProvider]).length === 0) {
 						delete next[trimmedProvider];
@@ -2086,7 +2090,7 @@ function ChatThreadPane({
 			...prev,
 			contextWindowOverride: manualContextWindow,
 		}));
-	}, [config.contextWindowOverride, manualContextWindow]);
+	}, [config.contextWindowOverride, manualContextWindow, setConfig]);
 
 	useEffect(() => {
 		const selected = providerCredentials[config.provider];
@@ -3450,7 +3454,9 @@ function ChatThreadPane({
 			model={config.model}
 			modelContextWindow={modelContextWindow}
 			manualContextWindow={manualContextWindow}
-			onAuthoritativeContextWindowChange={handleAuthoritativeContextWindowChange}
+			onAuthoritativeContextWindowChange={
+				handleAuthoritativeContextWindowChange
+			}
 			onManualContextWindowChange={handleManualContextWindowChange}
 			mode={config.mode}
 			promptsInQueue={promptsInQueue}

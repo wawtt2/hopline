@@ -24,7 +24,10 @@ import { PageFrame, PageHeader } from "../page-layout";
 import { AudioModelBadges } from "./audio-model-badges";
 import { useLocale } from "@/contexts/locale-context";
 import { createExtTranslate } from "@/lib/i18n-ext/shared";
-import { en as settingsProvidersEn, zhCN as settingsProvidersZhCN } from "@/lib/i18n-ext/settings-providers";
+import {
+	en as settingsProvidersEn,
+	zhCN as settingsProvidersZhCN,
+} from "@/lib/i18n-ext/settings-providers";
 
 type VoiceProviderEntry = {
 	provider: Provider;
@@ -44,7 +47,10 @@ export function VoiceInputContent({
 	onOpenModelProviders: () => void;
 }) {
 	const { locale } = useLocale();
-	const te = createExtTranslate(settingsProvidersEn, settingsProvidersZhCN)(locale);
+	const te = createExtTranslate(
+		settingsProvidersEn,
+		settingsProvidersZhCN,
+	)(locale);
 	const [initialCatalog] = useState(readVoiceInputCatalog);
 	const [providers, setProviders] = useState<Provider[] | null>(
 		initialCatalog?.providers ?? null,
@@ -74,7 +80,9 @@ export function VoiceInputContent({
 							};
 						} catch {
 							errors.push(
-								te("settingsProviders.voice.verifyFailed", { name: provider.name }),
+								te("settingsProviders.voice.verifyFailed", {
+									name: provider.name,
+								}),
 							);
 							return { ...provider, modelList: [] };
 						}
@@ -95,7 +103,7 @@ export function VoiceInputContent({
 		return () => {
 			cancelled = true;
 		};
-	}, []);
+	}, [te]);
 
 	const connectedProviders = (providers ?? []).filter(isProviderConnected);
 	const voiceProviders: VoiceProviderEntry[] = connectedProviders
@@ -188,7 +196,9 @@ export function VoiceInputContent({
 		return (
 			<PageFrame>
 				{header}
-				<p className="text-sm text-muted-foreground">{te("settingsProviders.voice.loadingProviders")}</p>
+				<p className="text-sm text-muted-foreground">
+					{te("settingsProviders.voice.loadingProviders")}
+				</p>
 			</PageFrame>
 		);
 	}
@@ -218,7 +228,9 @@ export function VoiceInputContent({
 					</p>
 					<p className="text-sm text-muted-foreground">
 						{voiceCapableProviderNames.length > 0
-							? te("settingsProviders.voice.emptyHintWithExamples", { examples: voiceCapableProviderNames.slice(0, 4).join(", ") })
+							? te("settingsProviders.voice.emptyHintWithExamples", {
+									examples: voiceCapableProviderNames.slice(0, 4).join(", "),
+								})
 							: te("settingsProviders.voice.emptyHint")}
 					</p>
 					<Button onClick={onOpenModelProviders} size="sm" type="button">
@@ -237,7 +249,9 @@ export function VoiceInputContent({
 			<section className="max-w-2xl">
 				<div className="flex items-center justify-between gap-5 border-y py-4">
 					<div className="flex flex-col gap-1">
-						<p className="text-base font-semibold text-foreground">{te("settingsProviders.voice.enableTitle")}</p>
+						<p className="text-base font-semibold text-foreground">
+							{te("settingsProviders.voice.enableTitle")}
+						</p>
 						<p className="text-sm text-muted-foreground">
 							{te("settingsProviders.voice.enableDesc")}
 						</p>
@@ -262,7 +276,9 @@ export function VoiceInputContent({
 				{enabled ? (
 					<>
 						<div className="mt-6">
-							<p className="mb-2 text-sm font-semibold text-foreground">{te("settingsProviders.voice.providerLabel")}</p>
+							<p className="mb-2 text-sm font-semibold text-foreground">
+								{te("settingsProviders.voice.providerLabel")}
+							</p>
 							<div className="flex flex-wrap gap-2">
 								{voiceProviders.map(({ provider }) => {
 									const isSelected = voiceInput?.providerId === provider.id;
@@ -289,7 +305,9 @@ export function VoiceInputContent({
 
 						{selectedEntry ? (
 							<div className="mt-6">
-								<p className="mb-2 text-sm font-semibold text-foreground">{te("settingsProviders.voice.modelLabel")}</p>
+								<p className="mb-2 text-sm font-semibold text-foreground">
+									{te("settingsProviders.voice.modelLabel")}
+								</p>
 								<div
 									aria-label={te("settingsProviders.voice.voiceInputModelAria")}
 									className="overflow-hidden rounded-lg border"
@@ -339,7 +357,9 @@ export function VoiceInputContent({
 														</span>
 														<AudioModelBadges model={model} />
 														{isDefault ? (
-															<span className="shrink-0 text-[0.625rem] font-medium uppercase tracking-wide text-muted-foreground">{te("settingsProviders.voice.defaultBadge")}</span>
+															<span className="shrink-0 text-[0.625rem] font-medium uppercase tracking-wide text-muted-foreground">
+																{te("settingsProviders.voice.defaultBadge")}
+															</span>
 														) : null}
 													</div>
 													<p className="mt-0.5 truncate font-mono text-xs text-muted-foreground">

@@ -41,10 +41,12 @@ export function AgentWelcomeHero({
 			) : null}
 			{showsMark ? (
 				<svg
+					aria-hidden="true"
 					className="hopline-ui-agent-welcome-hero__mark"
 					data-welcome-hero-layer="mark"
 					viewBox="0 0 120 120"
 				>
+					<title>Hopline</title>
 					<polygon
 						className="hopline-ui-agent-welcome-hero__mark-hex"
 						points="60,6 106,33 106,87 60,114 14,87 14,33"

@@ -73,10 +73,7 @@ function pullRequestIcon(pr: PullRequest) {
 
 type TranslateFn = ReturnType<ReturnType<typeof createExtTranslate>>;
 
-function checksLabel(
-	checks: PullRequestCheck[],
-	te: TranslateFn,
-): string {
+function checksLabel(checks: PullRequestCheck[], te: TranslateFn): string {
 	const count = (state: PullRequestCheck["state"]) =>
 		checks.filter((check) => check.state === state).length;
 	switch (summarizeChecks(checks)) {
@@ -198,7 +195,7 @@ function WorkspacePullRequestMenu({ cwd }: { cwd: string }) {
 			window.removeEventListener("focus", onFocus);
 			document.removeEventListener("visibilitychange", onFocus);
 		};
-	}, [cwd]);
+	}, [cwd, te]);
 
 	async function open(url: string) {
 		try {

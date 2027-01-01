@@ -2725,7 +2725,7 @@ export function reshapeErrorForWebview(
 	// spend limit), so "hopline" stays their fallback id. The missing-credential
 	// message instead gets the raw value: defaulting there would name the wrong
 	// provider when the active provider id is unknown.
-	const hoplineErrorProviderId = providerId ?? "cline"
+	const hoplineErrorProviderId = providerId ?? "hopline"
 	const rawMessage = error.message ?? "Unknown error"
 
 	// A retired hopline-free/ model answers "model not found" once its free

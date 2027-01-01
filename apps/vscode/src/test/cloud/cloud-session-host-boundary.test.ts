@@ -64,7 +64,7 @@ describe("CloudSessionHost real Hub boundary", () => {
 			interactive: true,
 			prompt: undefined,
 			config: {
-				providerId: "cline",
+				providerId: "hopline",
 				modelId: "fixture-model",
 				apiKey: "fixture-key",
 				systemPrompt: "normal Hopline guidance",

@@ -1,9 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { useClinePassPromo } from "@/hooks/useClinePassPromo"
-import { ClinePassCard, ClinePassWelcomeCallout } from "../ClinePassCard"
+import { useClinePassPromo } from "@/hooks/useHoplinePassPromo"
+import { ClinePassCard, ClinePassWelcomeCallout } from "../HoplinePassCard"
 
-vi.mock("@/hooks/useClinePassPromo", async (importOriginal) => {
+vi.mock("@/hooks/useHoplinePassPromo", async (importOriginal) => {
 	const actual = await importOriginal()
 	return {
 		...(actual as Record<string, unknown>),

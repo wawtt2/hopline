@@ -1,5 +1,5 @@
-import { HOPLINE_PROVIDER_REMOVED_MESSAGE, hoplineProviderRemovedMessage } from "@shared/hopline-provider-stage"
 import type { HoplineMessage } from "@shared/ExtensionMessage"
+import { HOPLINE_PROVIDER_REMOVED_MESSAGE, hoplineProviderRemovedMessage } from "@shared/hopline-provider-stage"
 import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 import ErrorRow from "./ErrorRow"
@@ -336,8 +336,8 @@ describe("ErrorRow", () => {
 
 			await waitFor(() => expect(mockUpdateApiConfigurationProto).toHaveBeenCalledTimes(1))
 			const request = mockUpdateApiConfigurationProto.mock.calls[0][0]
-			expect(request.apiConfiguration.planModeApiProvider).toBe("hopline")
-			expect(request.apiConfiguration.actModeApiProvider).toBe("hopline")
+			expect(request.apiConfiguration.planModeApiProvider).toBe("cline")
+			expect(request.apiConfiguration.actModeApiProvider).toBe("cline")
 			expect(request.apiConfiguration.planModeHoplineModelId).toBeUndefined()
 			expect(request.apiConfiguration.actModeHoplineModelId).toBeUndefined()
 			expect(screen.getByText("Switched to Usage-Based billing")).toBeInTheDocument()

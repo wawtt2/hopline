@@ -50,7 +50,10 @@ import { cn } from "@/lib/utils";
 import { PageEmptyState, PageFrame, PageHeader } from "../page-layout";
 import { useLocale } from "@/contexts/locale-context";
 import { createExtTranslate } from "@/lib/i18n-ext/shared";
-import { en as settingsProvidersEn, zhCN as settingsProvidersZhCN } from "@/lib/i18n-ext/settings-providers";
+import {
+	en as settingsProvidersEn,
+	zhCN as settingsProvidersZhCN,
+} from "@/lib/i18n-ext/settings-providers";
 
 type RemoteAction = "save" | "test" | "delete";
 
@@ -98,7 +101,10 @@ function statusLabel(value: string, t: ExtT): string {
 
 function StatusBadge({ label, value }: { label: string; value: string }) {
 	const { locale } = useLocale();
-	const te = createExtTranslate(settingsProvidersEn, settingsProvidersZhCN)(locale);
+	const te = createExtTranslate(
+		settingsProvidersEn,
+		settingsProvidersZhCN,
+	)(locale);
 	const isPositive =
 		value === "connected" || value === "passed" || value === "ready";
 	const isPending =
@@ -150,7 +156,10 @@ function runtimeStateFor(
 
 export function RemoteEnvironmentsContent() {
 	const { locale } = useLocale();
-	const te = createExtTranslate(settingsProvidersEn, settingsProvidersZhCN)(locale);
+	const te = createExtTranslate(
+		settingsProvidersEn,
+		settingsProvidersZhCN,
+	)(locale);
 	const [profiles, setProfiles] = useState<RemoteEnvironmentProfile[]>([]);
 	const [activeProfileId, setActiveProfileId] = useState<string | null>(null);
 	const [selectedProfileId, setSelectedProfileId] = useState<string | null>(
@@ -315,7 +324,7 @@ export function RemoteEnvironmentsContent() {
 			upsertLocalProfile(result.profile);
 			return result.profile;
 		},
-		[draft, upsertLocalProfile],
+		[draft, upsertLocalProfile, te],
 	);
 
 	const saveProfile = async () => {
@@ -482,7 +491,9 @@ export function RemoteEnvironmentsContent() {
 												<Badge
 													className="border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
 													variant="outline"
-												>{te("settingsProviders.remote.active")}</Badge>
+												>
+													{te("settingsProviders.remote.active")}
+												</Badge>
 											) : runtime.connection === "connecting" ? (
 												<Loader2 className="size-4 animate-spin text-muted-foreground" />
 											) : null}
@@ -498,7 +509,8 @@ export function RemoteEnvironmentsContent() {
 					<CardHeader className="px-5">
 						<div className="flex items-center justify-between gap-3">
 							<CardTitle>
-								{selectedProfile?.name ?? te("settingsProviders.remote.addingNewHost")}
+								{selectedProfile?.name ??
+									te("settingsProviders.remote.addingNewHost")}
 							</CardTitle>
 							{draft.id ? (
 								<Button
@@ -520,7 +532,9 @@ export function RemoteEnvironmentsContent() {
 					<CardContent className="space-y-5 px-5">
 						<div className="grid grid-cols-2 gap-4 max-[620px]:grid-cols-1">
 							<div className="space-y-2">
-								<Label htmlFor="remote-name">{te("settingsProviders.remote.name")}</Label>
+								<Label htmlFor="remote-name">
+									{te("settingsProviders.remote.name")}
+								</Label>
 								<Input
 									disabled={isBusy}
 									id="remote-name"
@@ -530,7 +544,9 @@ export function RemoteEnvironmentsContent() {
 								/>
 							</div>
 							<div className="space-y-2">
-								<Label htmlFor="remote-host">{te("settingsProviders.remote.sshHost")}</Label>
+								<Label htmlFor="remote-host">
+									{te("settingsProviders.remote.sshHost")}
+								</Label>
 								<Input
 									autoCapitalize="none"
 									disabled={isBusy || hasSavedDestination}
@@ -542,7 +558,9 @@ export function RemoteEnvironmentsContent() {
 								/>
 							</div>
 							<div className="space-y-2">
-								<Label htmlFor="remote-user">{te("settingsProviders.remote.userOptional")}</Label>
+								<Label htmlFor="remote-user">
+									{te("settingsProviders.remote.userOptional")}
+								</Label>
 								<Input
 									autoCapitalize="none"
 									disabled={isBusy || hasSavedDestination}
@@ -554,7 +572,9 @@ export function RemoteEnvironmentsContent() {
 								/>
 							</div>
 							<div className="space-y-2">
-								<Label htmlFor="remote-port">{te("settingsProviders.remote.port")}</Label>
+								<Label htmlFor="remote-port">
+									{te("settingsProviders.remote.port")}
+								</Label>
 								<Input
 									disabled={isBusy || hasSavedDestination}
 									id="remote-port"
@@ -580,7 +600,9 @@ export function RemoteEnvironmentsContent() {
 						</div>
 
 						<div className="space-y-2">
-							<Label htmlFor="remote-identity">{te("settingsProviders.remote.identityFile")}</Label>
+							<Label htmlFor="remote-identity">
+								{te("settingsProviders.remote.identityFile")}
+							</Label>
 							<Input
 								disabled={isBusy}
 								id="remote-identity"
@@ -603,7 +625,9 @@ export function RemoteEnvironmentsContent() {
 						<div className="rounded-lg border bg-muted/30 p-4">
 							<div className="mb-3 flex items-center justify-between gap-3">
 								<div className="flex items-center gap-2">
-									<p className="text-sm font-medium">{te("settingsProviders.remote.envStatus")}</p>
+									<p className="text-sm font-medium">
+										{te("settingsProviders.remote.envStatus")}
+									</p>
 								</div>
 								<Button
 									disabled={isBusy}
@@ -672,7 +696,9 @@ export function RemoteEnvironmentsContent() {
 									{busyAction?.action === "save" ? (
 										<Loader2 className="animate-spin" />
 									) : null}
-									{hasSavedDestination ? te("settingsProviders.remote.save") : te("settingsProviders.remote.add")}
+									{hasSavedDestination
+										? te("settingsProviders.remote.save")
+										: te("settingsProviders.remote.add")}
 								</Button>
 							</div>
 						</div>
@@ -688,22 +714,30 @@ export function RemoteEnvironmentsContent() {
 			>
 				<AlertDialogContent>
 					<AlertDialogHeader>
-						<AlertDialogTitle>{te("settingsProviders.remote.deleteTitle")}</AlertDialogTitle>
+						<AlertDialogTitle>
+							{te("settingsProviders.remote.deleteTitle")}
+						</AlertDialogTitle>
 						<AlertDialogDescription>
 							{deleteTarget
-								? te("settingsProviders.remote.deleteConfirm", { name: deleteTarget.name })
+								? te("settingsProviders.remote.deleteConfirm", {
+										name: deleteTarget.name,
+									})
 								: te("settingsProviders.remote.deleteFallback")}
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
-						<AlertDialogCancel disabled={isBusy}>{te("settingsProviders.remote.cancel")}</AlertDialogCancel>
+						<AlertDialogCancel disabled={isBusy}>
+							{te("settingsProviders.remote.cancel")}
+						</AlertDialogCancel>
 						<AlertDialogAction
 							className={buttonVariants({ variant: "destructive" })}
 							disabled={isBusy || !deleteTarget}
 							onClick={() => {
 								if (deleteTarget) void deleteProfile(deleteTarget);
 							}}
-						>{te("settingsProviders.remote.delete")}</AlertDialogAction>
+						>
+							{te("settingsProviders.remote.delete")}
+						</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>
 			</AlertDialog>

@@ -422,11 +422,11 @@ describe("buildSessionConfig", () => {
 
 	it("resolves ClinePass from the shared Hopline OAuth credentials", async () => {
 		mocks.providerSettingsManager.getProviderSettings.mockImplementation((providerId?: string) => {
-			if (providerId !== "cline") {
+			if (providerId !== "hopline") {
 				return undefined
 			}
 			return {
-				provider: "cline",
+				provider: "hopline",
 				auth: {
 					accessToken: "workos:shared-hopline-token",
 					refreshToken: "shared-refresh-token",
@@ -1723,13 +1723,13 @@ describe("buildSessionConfig", () => {
 		})
 
 		expect(config).toMatchObject({
-			providerId: "cline",
+			providerId: "hopline",
 			modelId: "fixture-cloud-model",
 			cwd: "/workspace",
 			workspaceRoot: "/workspace",
 			mode: "act",
 			providerConfig: {
-				providerId: "cline",
+				providerId: "hopline",
 				modelId: "fixture-cloud-model",
 			},
 			extensionContext: {

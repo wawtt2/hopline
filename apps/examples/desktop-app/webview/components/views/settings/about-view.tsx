@@ -260,7 +260,7 @@ export function AboutContent({
 		return () => {
 			cancelled = true;
 		};
-	}, []);
+	}, [te]);
 
 	return (
 		<PageFrame>

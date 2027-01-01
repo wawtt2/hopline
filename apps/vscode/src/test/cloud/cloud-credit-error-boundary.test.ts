@@ -44,7 +44,7 @@ describe("cloud insufficient-credit failures through the real Hub", () => {
 			interactive: true,
 			prompt: undefined,
 			config: {
-				providerId: "cline",
+				providerId: "hopline",
 				modelId: "fixture-model",
 				apiKey: "fixture-key",
 				systemPrompt: "normal Hopline guidance",
@@ -73,7 +73,7 @@ describe("cloud insufficient-credit failures through the real Hub", () => {
 		expect(failed).toHaveLength(1)
 		expect(JSON.parse(failed[0].text ?? "{}")).toMatchObject({
 			code: "insufficient_credits",
-			providerId: "cline",
+			providerId: "hopline",
 			details: { message: "Not enough credits available" },
 		})
 	})

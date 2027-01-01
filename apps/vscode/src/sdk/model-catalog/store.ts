@@ -559,7 +559,7 @@ function writeStateFields(providerId: ProviderId, patch: ProviderConfigPatch): v
 		}
 	}
 
-	if (provider === "cline" && "auth" in patch) {
+	if ((provider === "cline" || provider === "hopline") && "auth" in patch) {
 		writeStateKey("hoplineApiKey", patch.auth?.accessToken)
 		writeStateKey("hoplineAccountId", patch.auth?.accountId)
 	}

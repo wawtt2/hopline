@@ -113,7 +113,7 @@ describe("cloud outcome → History and notifications through a real Hub", () =>
 		await host.start({
 			source: SessionSource.VSCODE,
 			config: {
-				providerId: "cline",
+				providerId: "hopline",
 				modelId: "fixture-model",
 				apiKey: "fixture-key",
 				systemPrompt: "Hopline test guidance",

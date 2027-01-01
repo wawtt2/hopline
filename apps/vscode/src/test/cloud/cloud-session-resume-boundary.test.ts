@@ -14,7 +14,7 @@ vi.mock("@/hosts/host-provider", () => ({ HostProvider: { window: { showMessage:
 vi.mock("@/core/controller/models/refreshHoplineRecommendedModels", () => ({ refreshHoplineRecommendedModels: vi.fn() }))
 
 const config = {
-	providerId: "cline",
+	providerId: "hopline",
 	modelId: "fixture-model",
 	systemPrompt: "normal Hopline guidance",
 	enableTools: false,

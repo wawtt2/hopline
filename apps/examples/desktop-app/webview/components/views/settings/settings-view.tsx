@@ -317,7 +317,7 @@ export function SettingsView({
 				invalidateProviderCatalogCache();
 			}
 		},
-		[loadProviderCatalog, resyncProviderCatalog],
+		[loadProviderCatalog, resyncProviderCatalog, te],
 	);
 
 	const connectProvider = useCallback(
@@ -508,9 +508,7 @@ export function SettingsView({
 			setSelectedProviderId(id);
 		} catch (error) {
 			const message = error instanceof Error ? error.message : String(error);
-			window.alert(
-				te("settingsCore.signInToProviderFailed", { id, message }),
-			);
+			window.alert(te("settingsCore.signInToProviderFailed", { id, message }));
 		} finally {
 			setOauthSigningProviderId(null);
 		}
@@ -599,7 +597,9 @@ export function SettingsView({
 	) : providerCatalogError ? (
 		<div className="flex h-full items-center justify-center">
 			<p className="max-w-xl px-4 text-center text-sm text-destructive">
-				{te("settingsCore.loadProvidersFailed", { error: providerCatalogError })}
+				{te("settingsCore.loadProvidersFailed", {
+					error: providerCatalogError,
+				})}
 			</p>
 		</div>
 	) : selectedProvider ? (
@@ -713,12 +713,36 @@ const ACCENT_OPTIONS: {
 	labelKey: string;
 	swatch: string;
 }[] = [
-	{ id: "violet", labelKey: "settingsCore.accentViolet", swatch: "var(--brand-violet)" },
-	{ id: "graphite", labelKey: "settingsCore.accentGraphite", swatch: "oklch(0.27 0.012 248)" },
-	{ id: "cyan", labelKey: "settingsCore.accentCyan", swatch: "oklch(0.6 0.12 222)" },
-	{ id: "pink", labelKey: "settingsCore.accentPink", swatch: "oklch(0.75 0.1 354)" },
-	{ id: "espresso", labelKey: "settingsCore.accentEspresso", swatch: "oklch(0.36 0.035 35)" },
-	{ id: "ember", labelKey: "settingsCore.accentEmber", swatch: "oklch(0.6 0.19 33)" },
+	{
+		id: "violet",
+		labelKey: "settingsCore.accentViolet",
+		swatch: "var(--brand-violet)",
+	},
+	{
+		id: "graphite",
+		labelKey: "settingsCore.accentGraphite",
+		swatch: "oklch(0.27 0.012 248)",
+	},
+	{
+		id: "cyan",
+		labelKey: "settingsCore.accentCyan",
+		swatch: "oklch(0.6 0.12 222)",
+	},
+	{
+		id: "pink",
+		labelKey: "settingsCore.accentPink",
+		swatch: "oklch(0.75 0.1 354)",
+	},
+	{
+		id: "espresso",
+		labelKey: "settingsCore.accentEspresso",
+		swatch: "oklch(0.36 0.035 35)",
+	},
+	{
+		id: "ember",
+		labelKey: "settingsCore.accentEmber",
+		swatch: "oklch(0.6 0.19 33)",
+	},
 ];
 
 function GeneralSettingsContent() {
@@ -877,12 +901,19 @@ function GeneralSettingsContent() {
 			<section className="max-w-344">
 				<div className="flex py-4 items-center justify-between gap-5 border-b max-[720px]:flex-col max-[720px]:items-stretch max-[720px]:py-4">
 					<div className="flex flex-col gap-1">
-						<p className="text-base font-semibold text-foreground">{t("settings.language")}</p>
+						<p className="text-base font-semibold text-foreground">
+							{t("settings.language")}
+						</p>
 						<p className="text-sm text-muted-foreground">
 							{t("settings.languageDescription")}
 						</p>
 					</div>
-					<div className="flex shrink-0 gap-2" role="group" aria-label={t("settings.language")}>
+					{/* biome-ignore lint/a11y/useSemanticElements: flex button row, not a form group */}
+					<div
+						className="flex shrink-0 gap-2"
+						role="group"
+						aria-label={t("settings.language")}
+					>
 						{LOCALES.map((option) => (
 							<Button
 								aria-pressed={locale === option}
@@ -893,7 +924,9 @@ function GeneralSettingsContent() {
 								type="button"
 								variant={locale === option ? "default" : "outline"}
 							>
-								{option === "zh-CN" ? t("settings.languageChinese") : t("settings.languageEnglish")}
+								{option === "zh-CN"
+									? t("settings.languageChinese")
+									: t("settings.languageEnglish")}
 							</Button>
 						))}
 					</div>
@@ -901,7 +934,9 @@ function GeneralSettingsContent() {
 				<NotificationSettings />
 				<div className="flex py-4 items-center justify-between gap-5 border-b max-[720px]:flex-col max-[720px]:items-stretch max-[720px]:py-4">
 					<div className="flex flex-col gap-1">
-						<p className="text-base font-semibold text-foreground">{t("settings.darkMode")}</p>
+						<p className="text-base font-semibold text-foreground">
+							{t("settings.darkMode")}
+						</p>
 						<p className="text-sm text-muted-foreground">
 							{t("settings.darkModeDescription")}
 						</p>
@@ -914,7 +949,9 @@ function GeneralSettingsContent() {
 				</div>
 				<div className="flex items-center justify-between gap-5 border-b py-4 max-[720px]:flex-col max-[720px]:items-stretch">
 					<div className="flex flex-col gap-1">
-						<p className="text-base font-semibold text-foreground">{t("settings.fontSize")}</p>
+						<p className="text-base font-semibold text-foreground">
+							{t("settings.fontSize")}
+						</p>
 						<p className="text-sm text-muted-foreground">
 							{t("settings.fontSizeDescription")}
 						</p>
@@ -989,7 +1026,9 @@ function GeneralSettingsContent() {
 				</div>
 				<div className="flex items-center justify-between gap-5 border-b py-4 max-[720px]:flex-col max-[720px]:items-stretch">
 					<div className="flex flex-col gap-1">
-						<p className="text-base font-semibold text-foreground">{t("settings.appIcon")}</p>
+						<p className="text-base font-semibold text-foreground">
+							{t("settings.appIcon")}
+						</p>
 						<p className="text-sm text-muted-foreground">
 							{t("settings.appIconDescription", { location: appIconLocation })}
 						</p>
@@ -1045,7 +1084,9 @@ function GeneralSettingsContent() {
 						</p>
 						{autoUpdateError ? (
 							<p className="mt-2 text-xs text-destructive" role="alert">
-								{t("settings.keepCliUpToDateFailed", { error: autoUpdateError })}
+								{t("settings.keepCliUpToDateFailed", {
+									error: autoUpdateError,
+								})}
 							</p>
 						) : null}
 					</div>

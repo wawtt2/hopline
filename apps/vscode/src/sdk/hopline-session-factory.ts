@@ -11,9 +11,9 @@
 import { BlockList, isIP } from "node:net"
 import {
 	buildWorkspaceMetadata,
-	type HoplineCoreStartInput,
 	type CoreSessionConfig,
 	getProviderAuthHandler,
+	type HoplineCoreStartInput,
 	type ProviderSettings,
 	readCompactionStrategyGlobally,
 	resolveHoplineDefaultModelId,
@@ -30,8 +30,8 @@ import {
 } from "@hopline/llms"
 import { buildHoplineSystemPrompt, isHoplineProvider } from "@hopline/shared"
 import type { ApiConfiguration } from "@shared/api"
-import { HoplineClient } from "@shared/hopline"
 import type { HistoryItem } from "@shared/HistoryItem"
+import { HoplineClient } from "@shared/hopline"
 import { DEFAULT_LANGUAGE_SETTINGS, getLanguageKey, type LanguageDisplay } from "@shared/Languages"
 import { toLegacyApiProvider } from "@shared/model-catalog/provider-helpers"
 import { Logger } from "@shared/services/Logger"
@@ -1012,7 +1012,7 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 	} else {
 		// A Hopline user with no saved model starts on the first free model
 		// (live feed, else bundled list, else the Hopline default).
-		if (!modelId && providerId === "cline") {
+		if (!modelId && (providerId === "cline" || providerId === "hopline")) {
 			modelId = await resolveHoplineDefaultModelId().catch(() => undefined)
 		}
 		modelId = modelId ?? getDefaultModelIdForProvider(providerId) ?? getDefaultModelIdForProvider(DEFAULT_PROVIDER_ID) ?? ""

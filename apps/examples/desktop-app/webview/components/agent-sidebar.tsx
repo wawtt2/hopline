@@ -277,7 +277,11 @@ function SettingsSectionNavigation({
 					? PROVIDER_SECTIONS.map((section) => (
 							<Button
 								aria-current={activeSection === section ? "page" : undefined}
-								aria-label={localizedLabel(PROVIDER_SECTION_LABELS_BY_LOCALE, section, locale)}
+								aria-label={localizedLabel(
+									PROVIDER_SECTION_LABELS_BY_LOCALE,
+									section,
+									locale,
+								)}
 								className={cn(
 									"min-w-0 justify-start pl-8!",
 									activeSection === section &&
@@ -285,12 +289,20 @@ function SettingsSectionNavigation({
 								)}
 								key={section}
 								onClick={() => onSelect(section)}
-								title={localizedLabel(PROVIDER_SECTION_LABELS_BY_LOCALE, section, locale)}
+								title={localizedLabel(
+									PROVIDER_SECTION_LABELS_BY_LOCALE,
+									section,
+									locale,
+								)}
 								type="button"
 								variant="sidebarItem"
 							>
 								<span className="truncate">
-									{localizedLabel(PROVIDER_SECTION_LABELS_BY_LOCALE, section, locale)}
+									{localizedLabel(
+										PROVIDER_SECTION_LABELS_BY_LOCALE,
+										section,
+										locale,
+									)}
 								</span>
 							</Button>
 						))
@@ -466,13 +478,11 @@ export function AgentSidebar({
 			setHubStatus({
 				connected: false,
 				error:
-					error instanceof Error
-						? error.message
-						: t("common.hubNotConnected"),
+					error instanceof Error ? error.message : t("common.hubNotConnected"),
 				url: null,
 			});
 		}
-	}, []);
+	}, [t]);
 
 	useEffect(() => {
 		void loadProcessContext();
@@ -776,7 +786,11 @@ export function AgentSidebar({
 	// the click switches to, not the one currently active.
 	const sortToggle = (
 		<Button
-			aria-label={sortMode === "time" ? t("common.sortSessionsTime") : t("common.sortSessionsProject")}
+			aria-label={
+				sortMode === "time"
+					? t("common.sortSessionsTime")
+					: t("common.sortSessionsProject")
+			}
 			className="m-0! inline-flex size-8 items-center justify-center rounded-md p-0! text-muted-foreground hover:bg-surface-hover hover:text-sidebar-foreground"
 			onClick={() => {
 				const next = sortMode === "time" ? "project" : "time";
@@ -968,7 +982,9 @@ export function AgentSidebar({
 									{productNameForVersion(appVersion)}
 								</p>
 								<p className="mt-0.5 text-xs text-muted-foreground">
-									{appVersion ? t("common.version", { version: appVersion }) : t("common.versionUnavailable")}
+									{appVersion
+										? t("common.version", { version: appVersion })
+										: t("common.versionUnavailable")}
 								</p>
 								<div className="mt-3 border-border border-t pt-3">
 									<div className="flex items-center gap-2 text-xs">
@@ -982,7 +998,8 @@ export function AgentSidebar({
 											)}
 										/>
 										<span className="font-medium">
-											Hopline Hub @{hubPort(hubStatus?.url ?? null) ?? "unknown"}
+											Hopline Hub @
+											{hubPort(hubStatus?.url ?? null) ?? "unknown"}
 										</span>
 									</div>
 									{hubStatus && !hubStatus.connected && (
@@ -1140,7 +1157,9 @@ export function AgentSidebar({
 									onClick={openSessions}
 									type="button"
 								>
-									{sortMode === "time" ? t("common.sessions") : t("common.projects")}
+									{sortMode === "time"
+										? t("common.sessions")
+										: t("common.projects")}
 								</button>
 								<div className="flex shrink-0 items-center gap-0.5">
 									{sortToggle}
@@ -1255,7 +1274,11 @@ export function AgentSidebar({
 															count={project.threads.length}
 															collapsed={collapsedProjects.has(project.id)}
 															key={project.id}
-															label={project.kind === "chat" ? t("common.sessions") : project.label}
+															label={
+																project.kind === "chat"
+																	? t("common.sessions")
+																	: project.label
+															}
 															onToggle={() => toggleProject(project.id)}
 														>
 															{projectRows.slice(0, visibleCount).map(listRow)}
@@ -1268,11 +1291,11 @@ export function AgentSidebar({
 																>
 																	<span className="min-w-0 truncate">
 																		{t("common.showMoreIn", {
-												label:
-													project.kind === "chat"
-														? t("common.sessions")
-														: project.label,
-											})}
+																			label:
+																				project.kind === "chat"
+																					? t("common.sessions")
+																					: project.label,
+																		})}
 																	</span>
 																	<ChevronDown className="size-3" />
 																</Button>
@@ -1404,11 +1427,21 @@ export function AgentSidebar({
 			>
 				<AlertDialogContent>
 					<AlertDialogHeader>
-						<AlertDialogTitle>{t("common.deleteSessionTitle")}</AlertDialogTitle>
+						<AlertDialogTitle>
+							{t("common.deleteSessionTitle")}
+						</AlertDialogTitle>
 						<AlertDialogDescription>
 							{deleteConfirmThread?.origin === "cloud"
-								? t("common.deleteSessionCloud", { title: normalizeTitle(deleteConfirmThread?.title ?? t("common.thisSession")) })
-								: t("common.deleteSessionLocal", { title: normalizeTitle(deleteConfirmThread?.title ?? t("common.thisSession")) })}
+								? t("common.deleteSessionCloud", {
+										title: normalizeTitle(
+											deleteConfirmThread?.title ?? t("common.thisSession"),
+										),
+									})
+								: t("common.deleteSessionLocal", {
+										title: normalizeTitle(
+											deleteConfirmThread?.title ?? t("common.thisSession"),
+										),
+									})}
 							{deleteConfirmThread?.origin !== "cloud" &&
 							isTaskWorktreePath(deleteConfirmThread?.workspacePath ?? "")
 								? ` ${TASK_WORKTREE_DELETE_WARNING}`
@@ -1704,7 +1737,10 @@ function ThreadItem({
 							}
 							pinnedIndicator={
 								thread.pinned ? (
-									<Pin aria-label={t("common.pinned")} className="size-3 fill-current" />
+									<Pin
+										aria-label={t("common.pinned")}
+										className="size-3 fill-current"
+									/>
 								) : null
 							}
 							action={
@@ -1766,12 +1802,18 @@ export function getSessionOverviewItems(
 ): Array<[string, string, string?]> {
 	// Updated time is already visible in the sidebar item.
 	const workspacePath = thread.workspacePath || thread.codebase;
-	const label = (key: Parameters<typeof translate>[1]) => translate(locale, key);
+	const label = (key: Parameters<typeof translate>[1]) =>
+		translate(locale, key);
 	const items: Array<[string, string | null | undefined, string?]> = [
 		[label("common.schedule"), thread.scheduleName],
-		[label("common.runLabel"), thread.scheduleRunNumber ? String(thread.scheduleRunNumber) : null],
 		[
-			thread.origin === "cloud" ? label("common.repository") : label("common.workspace"),
+			label("common.runLabel"),
+			thread.scheduleRunNumber ? String(thread.scheduleRunNumber) : null,
+		],
+		[
+			thread.origin === "cloud"
+				? label("common.repository")
+				: label("common.workspace"),
 			thread.origin === "cloud"
 				? thread.repoUrl
 				: workspaceDisplayName(workspacePath),
@@ -1780,7 +1822,10 @@ export function getSessionOverviewItems(
 		[label("common.branch"), thread.gitBranch],
 		[label("common.provider"), thread.provider],
 		[label("common.model"), thread.model],
-		[label("common.tokens"), formatTokenCount(thread.inputTokens, thread.outputTokens)],
+		[
+			label("common.tokens"),
+			formatTokenCount(thread.inputTokens, thread.outputTokens),
+		],
 		[label("common.cost"), formatCostUsd(thread.totalCostUsd)],
 		[label("common.source"), thread.source],
 	];

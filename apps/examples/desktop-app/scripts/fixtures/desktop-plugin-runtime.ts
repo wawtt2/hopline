@@ -1,4 +1,4 @@
-import { ClineCore, resolvePluginRuntimeDirectory } from "@cline/core";
+import { HoplineCore, resolvePluginRuntimeDirectory } from "@hopline/core";
 import { adoptDesktopCliRuntime } from "../../sidecar/cli-runtime";
 
 async function main() {
@@ -6,7 +6,7 @@ async function main() {
 	const runtime = resolvePluginRuntimeDirectory();
 	if (!runtime?.includes("desktop-backend"))
 		throw new Error(`Expected the packaged backend runtime, got ${runtime}`);
-	const core = await ClineCore.create({ backendMode: "local" });
+	const core = await HoplineCore.create({ backendMode: "local" });
 	try {
 		const workspacePath = process.cwd();
 		const { commands } = await core.pluginCommands.list({ workspacePath });

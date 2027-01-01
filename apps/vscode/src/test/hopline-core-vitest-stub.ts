@@ -386,7 +386,7 @@ const WORKOS_TOKEN_PREFIX = "workos:"
 
 export function getProviderAuthStorageId(providerId: string): string | undefined {
 	const normalized = providerId.trim().toLowerCase()
-	if (normalized === "hopline" || normalized === "cline-pass") {
+	if (normalized === "hopline" || normalized === "cline" || normalized === "cline-pass") {
 		return "hopline"
 	}
 	if (normalized === "oca" || normalized === "openai-codex") {
